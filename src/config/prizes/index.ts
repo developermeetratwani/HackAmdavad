@@ -31,7 +31,7 @@ export const rewardHighlights: RewardHighlight[] = [
     badge: 'Gifts & Gear',
     title: 'Curated Gifts & Tech Products',
     description:
-      'Curated gifts, developer hardware, and official Hacks Amdavad 2027 merchandise — details to be announced.',
+      'Curated gifts, developer hardware, and official Amdavad Hacks 2027 merchandise — details to be announced.',
     iconName: 'gift',
   },
   {

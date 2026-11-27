@@ -1,7 +1,7 @@
 import { InnovationTrack } from '@/types/event';
 
 /**
- * Easily configurable innovation tracks for Hacks Amdavad 2027.
+ * Easily configurable innovation tracks for Amdavad Hacks 2027.
  * Add, remove, or update tracks here.
  */
 export const tracksConfig: {

@@ -25,7 +25,7 @@ export const FaqList: React.FC = () => {
             FAQs
           </Typography.H1>
           <Typography.P className="text-[#E8D5B5] text-sm sm:text-base mt-2">
-            Frequently Asked Questions about Hacks Amdavad 2027
+            Frequently Asked Questions about Amdavad Hacks 2027
           </Typography.P>
         </div>
       </div>

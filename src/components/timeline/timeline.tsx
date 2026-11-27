@@ -4,6 +4,7 @@ import React from 'react';
 import { useScroll, useTransform } from 'motion/react';
 
 import { TimelineEffect } from '../ui/ timeline-effect';
+import { MobileTimeline } from './mobile-timeline';
 import TimelineEvents from './timeline-events';
 
 export function Timeline() {
@@ -18,19 +19,26 @@ export function Timeline() {
   });
 
   return (
-    <div
-      id="timeline"
-      className="mt-20 md:mt-32 mb-24 lg:h-[138vw] xlg:h-[132vw] xl:h-[126vw] relative overflow-x-clip"
-      ref={ref}
-    >
-      <div className="relative z-20">
-        <TimelineEvents />
+    <div id="timeline" className="mt-16 md:mt-32 mb-20 md:mb-24 relative overflow-x-clip">
+      {/* Mobile Animated Timeline (Viewports below LG) */}
+      <div className="block lg:hidden">
+        <MobileTimeline />
       </div>
-      <div className="relative z-0">
-        <TimelineEffect
-          className="hidden lg:block"
-          pathLengths={[pathLengthFirst]}
-        />
+
+      {/* Desktop Winding Animated Timeline (Viewports LG and above) */}
+      <div
+        ref={ref}
+        className="hidden lg:block lg:h-[138vw] xlg:h-[132vw] xl:h-[126vw] relative"
+      >
+        <div className="relative z-20">
+          <TimelineEvents />
+        </div>
+        <div className="relative z-0">
+          <TimelineEffect
+            className="block"
+            pathLengths={[pathLengthFirst]}
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,13 +1,13 @@
 import { EventConfig } from '@/types/event';
 
 /**
- * Centralized event configuration for Hacks Amdavad 2027.
+ * Centralized event configuration for Amdavad Hacks 2027.
  * Update dates, venue, registration fees, and future feature flags here
  * without modifying page or component layouts.
  */
 export const EVENT_CONFIG: EventConfig = {
-  name: 'Hacks Amdavad 2027',
-  shortName: 'Hacks Amdavad',
+  name: 'Amdavad Hacks 2027',
+  shortName: 'Amdavad Hacks',
   year: '2027',
   tagline: 'Where Heritage Meets Innovation.',
   secondaryTagline: 'From Amdavad to the World.',
@@ -25,7 +25,7 @@ export const EVENT_CONFIG: EventConfig = {
     secondaryPhone: '+91 97270 43255',
     secondaryPhoneHref: 'tel:+919727043255',
     sponsorshipNote:
-      'Interested in partnering with Hacks Amdavad 2027? Reach out to our organizing team directly.',
+      'Interested in partnering with Amdavad Hacks 2027? Reach out to our organizing team directly.',
   },
   /**
    * Architectural hooks for Phase 2 integrations (frontend-only in Phase 1).

@@ -12,7 +12,7 @@ export const brochures: Brochure[] = [
     title: 'Sponsorship Brochure',
     pdfUrl: null,
     description:
-      'Partnership tiers and sponsorship opportunities for Hacks Amdavad 2027.',
+      'Partnership tiers and sponsorship opportunities for Amdavad Hacks 2027.',
     comingSoon: true,
   },
   {
@@ -20,7 +20,7 @@ export const brochures: Brochure[] = [
     title: 'Event Brochure',
     pdfUrl: null,
     description:
-      'Complete information, tracks, and schedule for Hacks Amdavad 2027.',
+      'Complete information, tracks, and schedule for Amdavad Hacks 2027.',
     comingSoon: true,
   },
 ];

@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
       phone,
       tier,
       howToHelp,
-      event: 'Hacks Amdavad 2027',
+      event: 'Amdavad Hacks 2027',
       createdAt: new Date(),
     });
 
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       {
         ok: true,
         message:
-          'Thank you! Your sponsorship enquiry has been saved for Hacks Amdavad 2027.',
+          'Thank you! Your sponsorship enquiry has been saved for Amdavad Hacks 2027.',
       },
       { status: 201 }
     );

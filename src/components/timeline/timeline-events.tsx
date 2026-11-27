@@ -7,7 +7,7 @@ import Typography from '../Typography';
 import Event from './events';
 
 function TimelineEvents() {
-  const [isLgScreen, setIsLgScreen] = useState(false);
+  const [isLgScreen, setIsLgScreen] = useState(true);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -25,7 +25,7 @@ function TimelineEvents() {
           TIMELINE
         </Typography.H1>
         <p className="font-averta-std text-sm sm:text-base text-[#524a40] mt-2 text-center">
-          Key milestones for Hacks Amdavad 2027 — Dates Coming Soon
+          Key milestones for Amdavad Hacks 2027 — Dates Coming Soon
         </p>
       </div>
 

@@ -59,12 +59,12 @@ export async function POST(req: NextRequest) {
       profileType,
       organization,
       professionRole,
-      event: 'Hacks Amdavad 2027',
+      event: 'Amdavad Hacks 2027',
       createdAt: new Date(),
     });
 
     return NextResponse.json(
-      { ok: true, message: 'Thank you for showing interest in Hacks Amdavad 2027!' },
+      { ok: true, message: 'Thank you for showing interest in Amdavad Hacks 2027!' },
       { status: 201 }
     );
   } catch (err) {

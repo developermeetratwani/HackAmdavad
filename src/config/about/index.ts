@@ -1,11 +1,11 @@
 import { EVENT_CONFIG } from '@/config/event';
 
 export const aboutConfig = {
-  title: 'About Hacks Amdavad 2027',
+  title: 'About Amdavad Hacks 2027',
   tagline: EVENT_CONFIG.tagline,
   secondaryTagline: EVENT_CONFIG.secondaryTagline,
   description:
-    'Hacks Amdavad 2027 is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, bringing together passionate innovators, developers, designers, and problem-solvers to build impactful technology where heritage meets innovation.',
+    'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, bringing together passionate innovators, developers, designers, and problem-solvers to build impactful technology where heritage meets innovation.',
   highlights: [
     {
       label: 'Format',

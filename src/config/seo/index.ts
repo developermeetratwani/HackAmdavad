@@ -17,8 +17,9 @@ export const metaDataObject = {
   title,
   description,
   keywords: [
+    'Amdavad Hacks',
+    'Amdavad Hacks 2027',
     'Hacks Amdavad',
-    'Hacks Amdavad 2027',
     'Ahmedabad Hackathon',
     'Gujarat Hackathon',
     'Student Hackathon India',

@@ -1,220 +1,232 @@
-[![Starware](https://img.shields.io/badge/Starware-⭐-black?labelColor=f9b00d)](https://github.com/zepfietje/starware)
-
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-11-orange.svg?style=flat-square)](#contributors-)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
-
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-
-<br />
 <p align="center">
-  <a href="https://github.com/dscnitrourkela/project-yogurt">
-    <img src="public/logo.png" alt="Logo" width="130">
-  </a>
-
-  <h3 align="center">HackNITR 7.0</h3>
-
-  <p align="center">
-    The official repository for the website of HackNITR 7.0
-    <br />
-    <br />
-    <a href="https://hacknitr.com">View Live</a>
-    ·
-    <a href="https://github.com/dscnitrourkela/project-yogurt/issues">Report Bugs</a>
-    .
-    <a href="https://github.com/dscnitrourkela/project-yogurt/issues">Add Features</a>
-  </p>
+  <img src="public/logo.png" alt="Amdavad Hacks 2027 Logo" width="220" />
 </p>
 
-<!-- TABLE OF CONTENTS -->
-<details open="open">
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-      </ul>
-        <li><a href="#built-with">Built With</a></li>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#contribution-guidlines">Contribution guidlines</a></li>
-        <li><a href="#local-repository-setup">Local Repository Setup</a></li>
-        <li><a href="#running-the-project">Running the project</a></li>
-      </ul>
-    </li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#dsc-nit-rourkela">DSC NIT Rourkela</a></li>
-    <li><a href="#starware">Starware</a></li>
-  </ol>
-</details>
+<h1 align="center">Amdavad Hacks 2027</h1>
 
-## About The Project
+<p align="center">
+  <b>Where Heritage Meets Innovation. From Amdavad to the World.</b>
+  <br />
+  <i>The premier student-led hybrid hackathon celebrating innovation, technology, and culture in Ahmedabad, Gujarat, India.</i>
+</p>
 
-HackNITR, one of the largest student run hackathons in India, is a kind of hackathon that endeavours to bring and integrate talent, innovation, and creativity under one roof to build solutions for real-world problems using the latest technologies. It is organized by a bunch of tech enthusiasts from Developer Student Clubs (DSC) NIT Rourkela in collaboration with OpenCode, Opensource community, registered under the technical society of Student Activity Centre (SAC), NIT Rourkela.
+<p align="center">
+  <a href="https://github.com/developermeetratwani/HackAmdavad/stargazers"><img src="https://img.shields.io/github/stars/developermeetratwani/HackAmdavad?style=for-the-badge&color=f97316" alt="Stars"></a>
+  <a href="https://github.com/developermeetratwani/HackAmdavad/network/members"><img src="https://img.shields.io/github/forks/developermeetratwani/HackAmdavad?style=for-the-badge&color=ea580c" alt="Forks"></a>
+  <a href="https://github.com/developermeetratwani/HackAmdavad/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License"></a>
+  <img src="https://img.shields.io/badge/Next.js-16.0-black?style=for-the-badge&logo=next.js" alt="Next.js">
+  <img src="https://img.shields.io/badge/React-19.0-61dafb?style=for-the-badge&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/TailwindCSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/MongoDB-Atlas-47a248?style=for-the-badge&logo=mongodb" alt="MongoDB">
+</p>
 
-## Built With
+---
 
-Following technologies and libraries are used for the development of this website
+## 📌 Table of Contents
 
-- [React]()
-- [NextJS]()
-- [Tailwind]()
-- [Netlify]()
+- [About Amdavad Hacks](#-about-amdavad-hacks)
+- [Hackathon Format](#-hackathon-format)
+- [Innovation Tracks](#-innovation-tracks)
+- [Prizes & Rewards](#-prizes--rewards)
+- [Key Features](#-key-features)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Local Setup](#local-setup)
+  - [Environment Variables](#environment-variables)
+  - [Running the App](#running-the-app)
+- [Project Structure](#-project-structure)
+- [Organizing Team & Contact](#-organizing-team--contact)
+- [Attribution & License](#-attribution--license)
 
-## Getting Started
+---
 
-To setup the project locally the steps below.
+## 🏛 About Amdavad Hacks
+
+**Amdavad Hacks 2027** is an independent, student-driven hybrid hackathon born in the heart of Ahmedabad, India's first UNESCO World Heritage City. Designed to bridge timeless architectural heritage with futuristic technologies, Amdavad Hacks invites developers, designers, thinkers, and builders across India and beyond to build solutions that scale globally.
+
+- **Location:** Ahmedabad, Gujarat, India (Hybrid)
+- **Official Repository:** [Amdavad Hacks on GitHub](https://github.com/developermeetratwani/HackAmdavad)
+- **Tagline:** *Where Heritage Meets Innovation. From Amdavad to the World.*
+
+---
+
+## 🏆 Hackathon Format
+
+Amdavad Hacks is organized as a structured **2-stage hybrid competition**:
+
+1. **Round 1: Online Ideation & Prototype Qualifier**
+   - Open to student teams and builders nationwide.
+   - Project submission, code review, and virtual evaluations.
+2. **Round 2: Onsite Grand Finale (Ahmedabad)**
+   - Top shortlisted finalist teams gather in Ahmedabad for a fast-paced in-person hack sprint.
+   - Mentorship sessions, keynote talks, sponsor networking, and live jury pitch presentation.
+
+---
+
+## 🚀 Innovation Tracks
+
+Participants can build solutions across 8 cutting-edge problem domains:
+
+1. **Artificial Intelligence & Machine Learning** — LLMs, agentic workflows, autonomous systems, computer vision.
+2. **FinTech & Web3** — Financial inclusion, decentralized apps, payment infrastructure, fraud prevention.
+3. **EdTech & Digital Literacy** — Accessible learning, gamified education, vernacular language AI tutors.
+4. **Healthcare & MedTech** — Telemedicine, predictive diagnosis, patient management, smart health wearables.
+5. **Sustainable Tech & Clean Energy** — Carbon footprint tracking, circular economy, renewable grid optimization.
+6. **Smart Cities & Urban Mobility** — Traffic optimization, municipal governance, public safety, smart sensors.
+7. **Cybersecurity & Privacy** — Zero trust, data privacy protection, digital forensics, threat mitigation.
+8. **Open Innovation** — Bold, unconventional ideas solving genuine real-world friction.
+
+---
+
+## 🎁 Prizes & Rewards
+
+- **Grand Prizes & Rewards:** Worth up to **₹60,000** in value!
+- Category awards, track bounties, cloud credits, premium developer subscriptions, and exclusive hack merchandise.
+- Detailed prize distribution and sponsor track bounties will be announced leading up to registrations.
+
+---
+
+## ✨ Key Features of the Platform
+
+- **Heritage-Infused Aesthetic:** Custom warm palette (Saffron `#F97316`, Heritage Gold `#D4A853`, Sandstone `#E8D5B5`, Warm Ivory `#FFF9F0`) and an artistic Ahmedabad architectural skyline motif.
+- **Interactive User Experience:** Smooth scroll powered by Lenis, animated winding timeline journey on desktop with traveling logo marker, and a dedicated animated mobile timeline with real-time scroll tracking.
+- **Early Bird Interest Flow (`/interest`):** Live interest form connecting prospective participants directly to MongoDB Atlas.
+- **Sponsorship Portal (`/sponsor`):** Dedicated page featuring 8 flexible sponsorship tiers (Title, Platinum, Gold, Silver, Bronze, Technology, Refreshment, Community), downloadable brochure link, and direct sponsor inquiry pipeline.
+- **Backend API Endpoints:**
+  - `POST /api/interest` — captures participant early-bird entries.
+  - `POST /api/sponsor` — processes corporate & community sponsorship inquiries.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
+| **Frontend UI** | [React 19](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/) |
+| **Motion & UX** | [Framer Motion](https://www.framer.com/motion/), [Lenis Smooth Scroll](https://lenis.darkroom.engineering/) |
+| **Icons & Typography** | [Lucide React](https://lucide.dev/), Custom Google Fonts |
+| **Database** | [MongoDB Atlas](https://www.mongodb.com/atlas) (Official MongoDB Node SDK) |
+| **Deployment** | Firebase / Vercel / Node.js Production Server |
+
+---
+
+## ⚡ Getting Started
+
+Follow these steps to run the Amdavad Hacks platform on your local machine:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/en/download/)
+- [Node.js](https://nodejs.org/) (version `18.x` or higher recommended)
+- `npm` (packaged with Node.js)
+- [Git](https://git-scm.com/)
+- A free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster (or local MongoDB instance)
 
-  ```sh
-  # Homebrew
-  brew install nodejs
+### Local Setup
 
-  # Sudo apt
-  sudo apt install nodejs
+```bash
+# 1. Clone the repository
+git clone git@github.com:developermeetratwani/HackAmdavad.git
+cd HackAmdavad
 
-  # Packman
-  pacman -S nodejs
-
-  # Module Install
-  dnf module install nodejs:<stream> # stream is the version
-
-  # Windows (chocolaty)
-  cinst nodejs.install
-
-  ```
-
-- [Yarn](https://classic.yarnpkg.com/en/docs/install/)
-
-```sh
-  npm install --global yarn
+# 2. Install dependencies
+npm install
 ```
 
-- [Git](https://git-scm.com/downloads)
+### Environment Variables
 
-```sh
-  # Homebrew
-  brew install git
+Create a `.env.local` file in the root directory:
 
-  # Sudo apt
-  apt-get install git
-
-  # Packman
-  pacman -S git
-
-  # Module Install (Fedora)
-  dnf install git
-
+```env
+# MongoDB Atlas Connection URI
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/HacksAmdavad2027?retryWrites=true&w=majority
 ```
 
-### Contribution guidlines
+> **Note:** `.env.local` is strictly ignored by `.gitignore` and must never be committed to git.
 
-`Contributions are welcome 🎉🎉`
+### Running the App
 
-NOTE 1: Please abide by the [Contributing Guidelines][contributing-guidelines].
+```bash
+# Start local development server
+npm run dev
 
-NOTE 2: Please abide by the [Code of Conduct][code-of-conduct].
-
-### Local Repository Setup
-
-Please refer to the project's style and contribution guidelines for submitting patches and additions. In general, we follow the "fork-and-pull" Git workflow.
-
-1.  **Fork** the repo on GitHub
-2.  **Clone** the project to your local system
-3.  **Commit** changes to your own separate branch
-4.  **Push** your work back up to your fork
-5.  Submit a **Pull request** so that we can review your changes
-
-### Running the project.
-
-The project uses Yarn and not NPM. It is strictly advised to stick with Yarn so as to avoid dependency conflicts down the line.
-
-```
-## Install Dependencies
-yarn install
-
-## Run the Project
-yarn dev
-
-## Run the build
-yarn build
-
+# Open in browser: http://localhost:3000
 ```
 
-## License
+To create and run an optimized production build:
 
-Distributed under the MIT License. See `LICENSE` for more information.
+```bash
+# Build the production bundle
+npm run build
 
-## DSC NIT Rourkela
+# Start the production server
+npm run start
+```
 
-[![DSC NIT Rourkela][dsc-nitrourkela]](https://dscnitrourkela.org)
+---
 
-## Starware
+## 📁 Project Structure
 
-dscnitrourkela/project-yogurt is Starware.
-This means you're free to use the project, as long as you star its GitHub repository.
-Your appreciation makes us grow and glow up. ⭐
+```
+project-yogurt/
+├── public/                     # Static assets, logos, heritage skyline illustrations
+│   ├── amdavad-logo.png        # Transparent Amdavad Hacks logo
+│   ├── logo.png                # Brand logo asset
+│   └── amdavad-skyline.png     # Ahmedabad heritage skyline band
+├── src/
+│   ├── app/                    # Next.js App Router
+│   │   ├── api/
+│   │   │   ├── interest/       # MongoDB early bird interest API
+│   │   │   └── sponsor/        # MongoDB sponsorship enquiries API
+│   │   ├── brochure/           # Brochure download & viewing page
+│   │   ├── interest/           # Early bird registration page
+│   │   ├── sponsor/            # Sponsorship portal page
+│   │   ├── layout.tsx          # Root layout & SEO metadata
+│   │   └── page.tsx            # Main landing page
+│   ├── components/             # UI components
+│   │   ├── about/              # About Amdavad Hacks section with text reveal
+│   │   ├── faq/                # Smooth animated accordion FAQs
+│   │   ├── format/             # Hybrid hackathon stages
+│   │   ├── hero/               # Hero banner with Ahmedabad cityscape & animations
+│   │   ├── marginals/          # Navbar, Footer with skyline band
+│   │   ├── prizes/             # Prizes & reward tiers
+│   │   ├── sponsors/           # Sponsor tiers & contact info
+│   │   ├── team/               # Organizing team section
+│   │   ├── timeline/           # Desktop winding SVG & Mobile animated timeline
+│   │   └── tracks/             # 8 innovation track cards
+│   └── lib/
+│       └── mongodb.ts          # Cached MongoDB Atlas client singleton
+├── .gitignore
+├── package.json
+└── README.md
+```
 
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+---
 
-[contributors-shield]: https://img.shields.io/github/contributors/dscnitrourkela/project-yogurt?style=for-the-badge
-[contributors-url]: https://github.com/dscnitrourkela/project-yogurt/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/dscnitrourkela/project-yogurt?style=for-the-badge
-[forks-url]: https://github.com/dscnitrourkela/project-yogurt/network/members
-[stars-shield]: https://img.shields.io/github/stars/dscnitrourkela/project-yogurt?style=for-the-badge
-[stars-url]: https://github.com/dscnitrourkela/project-yogurt/stargazers
-[issues-shield]: https://img.shields.io/github/issues/dscnitrourkela/project-yogurt?style=for-the-badge
-[issues-url]: https://github.com/dscnitrourkela/project-yogurt/issues
-[license-shield]: https://img.shields.io/github/license/dscnitrourkela/project-yogurt?style=for-the-badge
-[license-url]: ./LICENSE
-[dsc-nitrourkela]: public/repoCover.png
-[code-of-conduct]: ./CODE_OF_CONDUCT.md
-[contributing-guidelines]: ./CONTRIBUTING.md
+## 👥 Organizing Team & Contact
 
-## Contributors ✨
+Amdavad Hacks is organized by tech enthusiasts and community builders:
 
-Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/docs/en/emoji-key)):
+- **Meet Ratwani** — Lead Organizer & Tech  
+  📞 Phone: `+91 87348 24104`  
+  🐙 GitHub: [@developermeetratwani](https://github.com/developermeetratwani)
 
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore-start -->
-<!-- markdownlint-disable -->
-<table>
-  <tbody>
-    <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://ayussh.vercel.app/"><img src="https://avatars.githubusercontent.com/u/135319056?v=4?s=100" width="100px;" alt="Ayush"/><br /><sub><b>Ayush</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=ayussh-2" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mshalom27"><img src="https://avatars.githubusercontent.com/u/179662248?v=4?s=100" width="100px;" alt="Shalom Mendonca"/><br /><sub><b>Shalom Mendonca</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=mshalom27" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Amphere1"><img src="https://avatars.githubusercontent.com/u/185503757?v=4?s=100" width="100px;" alt="Krishnakant Sahu"/><br /><sub><b>Krishnakant Sahu</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=Amphere1" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://pratyush-portfolio.vercel.app/"><img src="https://avatars.githubusercontent.com/u/175925778?v=4?s=100" width="100px;" alt="Ptrock2005"/><br /><sub><b>Ptrock2005</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=PratyushPanda2005" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AshutoshMishra1615"><img src="https://avatars.githubusercontent.com/u/135343059?v=4?s=100" width="100px;" alt="AshutoshMishra1615"/><br /><sub><b>AshutoshMishra1615</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=AshutoshMishra1615" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AishwaryJhunjhunwala"><img src="https://avatars.githubusercontent.com/u/195850165?v=4?s=100" width="100px;" alt="AishwaryJhunjhunwala"/><br /><sub><b>AishwaryJhunjhunwala</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=AishwaryJhunjhunwala" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/HIMANSHU6001"><img src="https://avatars.githubusercontent.com/u/92459082?v=4?s=100" width="100px;" alt="Himanshu Kaushik"/><br /><sub><b>Himanshu Kaushik</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=HIMANSHU6001" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/devsw-prayas"><img src="https://avatars.githubusercontent.com/u/64429051?v=4?s=100" width="100px;" alt="DevSw"/><br /><sub><b>DevSw</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=devsw-prayas" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/raaz-tilak"><img src="https://avatars.githubusercontent.com/u/221827602?v=4?s=100" width="100px;" alt="raaz-tilak"/><br /><sub><b>raaz-tilak</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=raaz-tilak" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/srikant3691"><img src="https://avatars.githubusercontent.com/u/180011583?v=4?s=100" width="100px;" alt="Srikant Panigrahy"/><br /><sub><b>Srikant Panigrahy</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=srikant3691" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://portfolioscyy.netlify.app/playground"><img src="https://avatars.githubusercontent.com/u/180634057?v=4?s=100" width="100px;" alt="Ayan"/><br /><sub><b>Ayan</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=AYANscyy2" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Anwesha28S"><img src="https://avatars.githubusercontent.com/u/196036520?v=4?s=100" width="100px;" alt="Anwesha.28"/><br /><sub><b>Anwesha.28</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=Anwesha28S" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/SiddhiB-05"><img src="https://avatars.githubusercontent.com/u/216081167?v=4?s=100" width="100px;" alt="SiddhiB-05"/><br /><sub><b>SiddhiB-05</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=SiddhiB-05" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Krish-2118"><img src="https://avatars.githubusercontent.com/u/195782553?v=4?s=100" width="100px;" alt="Krish-2118"/><br /><sub><b>Krish-2118</b></sub></a><br /><a href="https://github.com/dscnitrourkela/project-yogurt/commits?author=Krish-2118" title="Code">💻</a></td>
-    </tr>
-  </tbody>
-</table>
+- **Kavyaan Peswani** — Lead Organizer  
+  📞 Phone: `+91 97270 43255`
 
-<!-- markdownlint-restore -->
-<!-- prettier-ignore-end -->
+For partnership enquiries, sponsorship decks, or questions:  
+Visit our `/sponsor` page or reach out directly to the organizers.
 
-<!-- ALL-CONTRIBUTORS-LIST:END -->
+---
 
-This project follows the [all-contributors](https://github.com/all-contributors/all-contributors) specification. Contributions of any kind welcome!
+## 📄 Attribution & License
+
+- This project is distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for details.
+- This platform was originally bootstrapped from the open-source [Project Yogurt](https://github.com/dscnitrourkela/project-yogurt) by **DSC NIT Rourkela** and has been extensively transformed, rebranded, and augmented for **Amdavad Hacks 2027**. We gratefully acknowledge and credit DSC NIT Rourkela and all original contributors for their open-source foundation.
+
+---
+
+<p align="center">
+  <b>Built with ❤️ in Ahmedabad for the global developer community.</b>
+</p>

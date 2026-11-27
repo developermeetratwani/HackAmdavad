@@ -3,7 +3,7 @@ import { SponsorTierConfig } from '@/types/event';
 
 export const sponsorshipConfig = {
   heading: 'SPONSORS & PARTNERS',
-  invitationTitle: 'Partner With Hacks Amdavad 2027',
+  invitationTitle: 'Partner With Amdavad Hacks 2027',
   invitationDescription:
     'We are welcoming visionary organizations, technology leaders, and community brands to co-create Ahmedabad’s flagship student-led hackathon. Official sponsors and partners will be announced soon.',
   ctaLabel: 'Become a Sponsor',
@@ -20,7 +20,7 @@ export const SPONSOR_TIERS: SponsorTierConfig[] = [
     id: 'title',
     title: 'Title Sponsor',
     description:
-      'Premier naming rights, keynote stage presence, and flagship brand integration across Hacks Amdavad 2027.',
+      'Premier naming rights, keynote stage presence, and flagship brand integration across Amdavad Hacks 2027.',
     status: 'Open for Partnership',
   },
   {

@@ -16,7 +16,7 @@ export const Sponsors = () => {
       className="min-h-screen pb-24 pt-24 relative overflow-x-clip text-[#FFF9F0]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        {/* Heading with Updated Hacks Amdavad Logo */}
+        {/* Heading with Updated Amdavad Hacks Logo */}
         <div className="flex flex-col items-center justify-center mb-12 text-center">
           <AmdavadLogo
             className="h-20 sm:h-24 w-auto object-contain mb-4 drop-shadow-[0_6px_18px_rgba(249,115,22,0.35)]"

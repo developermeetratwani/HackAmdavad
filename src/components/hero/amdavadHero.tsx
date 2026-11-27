@@ -76,8 +76,8 @@ export const AmdavadHero = () => {
               transition={{ duration: 0.7, delay: 0.1 }}
             >
               <Typography.Display className="font-sketch-block font-normal tracking-tight text-[#171717] !text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.05] mb-2">
-                <span className="text-[#F97316] font-grutch-shaded">HACKS</span>{' '}
-                AMDAVAD{' '}
+                <span className="text-[#F97316] font-grutch-shaded">AMDAVAD</span>{' '}
+                HACKS{' '}
                 <span className="text-[#D4A853]">2027</span>
               </Typography.Display>
             </motion.div>

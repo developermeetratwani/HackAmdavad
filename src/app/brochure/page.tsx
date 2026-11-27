@@ -40,7 +40,7 @@ export default function BrochurePage() {
             Brochures
           </Typography.H1>
           <Typography.P className="text-[#524a40] max-w-2xl mx-auto">
-            Download our brochures to learn more about Hacks Amdavad 2027 and
+            Download our brochures to learn more about Amdavad Hacks 2027 and
             partnership opportunities.
           </Typography.P>
         </div>

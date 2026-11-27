@@ -9,7 +9,7 @@ interface AmdavadLogoProps {
 }
 
 /**
- * React wrapper for the official Hacks Amdavad logo.
+ * React wrapper for the official Amdavad Hacks logo.
  */
 export const AmdavadLogo: React.FC<AmdavadLogoProps> = ({
   className = 'h-12 w-auto object-contain',
@@ -20,7 +20,7 @@ export const AmdavadLogo: React.FC<AmdavadLogoProps> = ({
   return (
     <Image
       src="/amdavad-logo.png"
-      alt="Hacks Amdavad 2027 Logo"
+      alt="Amdavad Hacks 2027 Logo"
       width={width}
       height={height}
       className={className}

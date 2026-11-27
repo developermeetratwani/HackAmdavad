@@ -97,7 +97,7 @@ export default function SponsorPage() {
             Partnerships &amp; Sponsorships
           </span>
           <h1 className="font-sketch-block text-3xl sm:text-5xl text-[#171717] mb-3">
-            Sponsor <span className="text-[#F97316]">Hacks Amdavad 2027</span>
+            Sponsor <span className="text-[#F97316]">Amdavad Hacks 2027</span>
           </h1>
           <p className="font-averta-std text-sm sm:text-base text-[#524a40] leading-relaxed">
             Partner with Ahmedabad’s student-led hybrid hackathon. Choose a
