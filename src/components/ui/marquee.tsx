@@ -1,6 +1,4 @@
 import React, { memo, useMemo } from 'react';
-import Image from 'next/image';
-import { globeLogo } from '@/config/testimonials';
 import ScrollVelocity from '../testimonials/scrollvelocity';
 
 interface MarqueeItem {
@@ -12,32 +10,43 @@ interface MarqueeItem {
 
 const marqueeItems: MarqueeItem[] = [
   {
-    text: 'student run',
-    velocity: -100,
-    className: 'flex items-center h-16',
-    wrapperClassName: 'w-full bg-black text-white relative z-10',
-  },
-  {
-    text: 'biggest hackathon',
-    velocity: 100,
+    text: 'where heritage meets innovation',
+    velocity: -90,
     className: 'flex items-center h-16',
     wrapperClassName:
-      'absolute top-1/2 -translate-y-1/2 -left-5 -rotate-12 lg:-rotate-[8deg] bg-[#0617B0] text-white w-[110%]',
+      'w-full bg-[#171717] text-[#FFF9F0] border-y border-[#D4A853]/40 relative z-10',
+  },
+  {
+    text: 'from amdavad to the world',
+    velocity: 90,
+    className: 'flex items-center h-16',
+    wrapperClassName:
+      'absolute top-1/2 -translate-y-1/2 -left-5 -rotate-[5deg] lg:-rotate-[4deg] bg-[#F97316] text-white border-y-2 border-[#171717] w-[110%] shadow-md',
   },
 ];
 
+const JaliEmblem = () => (
+  <svg
+    viewBox="0 0 32 32"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="h-7 w-7 ml-4 2xl:ml-6 inline-block shrink-0"
+    aria-hidden="true"
+  >
+    <polygon
+      points="16,2 30,16 16,30 2,16"
+      stroke="#D4A853"
+      strokeWidth="2"
+      fill="none"
+    />
+    <circle cx="16" cy="16" r="5" fill="#D4A853" />
+  </svg>
+);
+
 const MarqueeContent = memo(({ text }: { text: string }) => (
   <div className="flex items-center">
-    <Image
-      src={globeLogo}
-      alt="Globe Logo"
-      width={400}
-      height={400}
-      className="h-8 w-8 ml-4 2xl:ml-6 inline-block"
-      priority={false}
-      loading="lazy"
-    />
-    <span className="ml-4 2xl:ml-6 uppercase font-bold font-averta-std text-xl lg:text-3xl py-3 inline-block">
+    <JaliEmblem />
+    <span className="ml-4 2xl:ml-6 uppercase font-bold font-averta-std text-lg lg:text-2xl py-3 inline-block tracking-wider">
       {text}
     </span>
   </div>
@@ -68,7 +77,7 @@ MarqueeStrip.displayName = 'MarqueeStrip';
 
 const ScrollMarquee = memo(() => {
   return (
-    <div className="relative w-full overflow-x-clip">
+    <div className="relative w-full overflow-hidden py-16 md:py-20">
       {marqueeItems.map((item, index) => (
         <MarqueeStrip key={item.text} item={item} index={index} />
       ))}

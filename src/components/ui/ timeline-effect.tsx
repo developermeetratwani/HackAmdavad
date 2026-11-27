@@ -1,10 +1,8 @@
 'use client';
-import React, { useEffect, useState } from 'react';
 
+import React from 'react';
 import { motion, MotionValue, useTransform } from 'motion/react';
 import Image from 'next/image';
-
-import { svgs } from '@/config/timeline';
 import { cn } from '@/lib/utils';
 
 const transition = {
@@ -19,106 +17,70 @@ export const TimelineEffect = ({
   pathLengths: MotionValue[];
   className?: string;
 }) => {
-  const { pencil: PencilIcon, robot: RobotIcon } = svgs;
+  const [pathElement, setPathElement] = React.useState<SVGPathElement | null>(
+    null
+  );
 
-  const [isheight, setIsheight] = useState(0);
-
-  const [pathElement, setPathElement] = useState<SVGPathElement | null>(null);
-
-  useEffect(() => {
-    const checkHeight = () => {
-      setIsheight(window.innerHeight);
-    };
-
-    checkHeight();
-
-    window.addEventListener('resize', checkHeight);
-    return () => window.removeEventListener('resize', checkHeight);
-  }, []);
-
-  const pathProgress = useTransform(pathLengths[0], [0, 1], [0, 1]);
+  const pathProgress = useTransform(pathLengths[0], [0, 1], [0, 1], {
+    clamp: true,
+  });
 
   const getPointAtLength = (progress: number) => {
-    if (!pathElement) return { x: 9, y: 4 }; // Start position
-
+    if (!pathElement) return { x: 9, y: 4 };
     const pathLength = pathElement.getTotalLength();
-    const point = pathElement.getPointAtLength(pathLength * progress);
-    return point;
+    const clamped = Math.max(0, Math.min(1, progress));
+    return pathElement.getPointAtLength(pathLength * clamped);
   };
 
   const tipX = useTransform(pathProgress, (progress) => {
-    const point = getPointAtLength(progress);
-    return point.x;
+    return getPointAtLength(progress).x;
   });
 
   const tipY = useTransform(pathProgress, (progress) => {
-    const point = getPointAtLength(progress);
-    return point.y;
+    return getPointAtLength(progress).y;
   });
+
+  const pathD =
+    'M9.00101 3.99977C9.00101 3.99977 -15.1548 65.4995 50.5004 133.499C116.155 201.499 229.557 204.076 294.5 296.499C352.121 378.502 348.348 441.21 440.5 511.999C550.5 596.499 710.501 479.853 862.001 535.003C985.501 579.959 1090 790 1120 960C1145 1095 880 1205 560 1295';
 
   return (
     <div
       className={cn(
-        'relative mx-20 lg:top-32 xlg:top-36 xl:top-44 2xl:top-60 xl:mx-40 ',
+        'relative mx-20 lg:top-28 xlg:top-32 xl:top-36 2xl:top-44 xl:mx-40 pointer-events-none',
         className
       )}
     >
-      <Image
-        src={PencilIcon.link}
-        alt={PencilIcon.alt}
-        width={0}
-        height={0}
-        className="   absolute lg:h-36 lg:w-36  xl:h-48 xl:w-48 
-        2xl:h-56 2xl:w-56
-        lg:-top-[96px] xlg:-top-[94px] xl:-top-[132px] 2xl:-top-[155px] 3xl:-top-[148px] 5xl:-top-[140px] 6xl:-top-[135px] lg:-left-[86px] xlg:-left-[82px] xl:-left-[124px] 2xl:-left-[136px] 3xl:-left-[130px] 5xl:-left-[122px] 6xl:-left-[110px] "
-      />
-      <Image
-        src={RobotIcon.link}
-        alt={RobotIcon.alt}
-        height={0}
-        width={0}
-        className={cn(
-          'absolute lg:h-60 lg:w-40 xl:w-50 xl:h-76',
-          'lg:top-[42vw] xlg:top-[48vw] xl:top-[44vw] 2xl:top-[50vw]  ',
-          'lg:-right-[7%] xl:-right-[14%] 2xl:-right-[7%] ',
-          isheight > 800 && isheight < 1064 ? 'xl:-right-[6%]' : ''
-        )}
-      />
-
       <svg
-        width="1189 "
-        height="1038"
-        viewBox="-25 -25 1240 1090"
+        width="1189"
+        height="1340"
+        viewBox="-25 -25 1240 1380"
         xmlns="http://www.w3.org/2000/svg"
-        className="absolute  -left-5 xl:-left-8 h-auto w-full"
+        className="absolute -left-5 xl:-left-8 h-auto w-full"
       >
-        {/* dash dash path */}
+        {/* Dashed guide path spanning all 5 milestones */}
         <path
-          d="M9.00101 3.99977C9.00101 3.99977 -15.1548 65.4995 50.5004 133.499C116.155 201.499 229.557 204.076 294.5 296.499C352.121 378.502 348.348 441.21 440.5 511.999C550.5 596.499 710.501 479.853 862.001 535.003C985.501 579.959 1058.43 986.896 1184.5 1033.5"
-          stroke="#ADADAD"
+          d={pathD}
+          stroke="#E8D5B5"
           strokeWidth="7.9875"
           strokeLinecap="round"
           strokeDasharray="15.98 15.98"
           fill="none"
         />
 
-        {/* animated path */}
+        {/* Animated path */}
         <motion.path
           ref={setPathElement}
-          d="M9.00101 3.99977C9.00101 3.99977 -15.1548 65.4995 50.5004 133.499C116.155 201.499 229.557 204.076 294.5 296.499C352.121 378.502 348.348 441.21 440.5 511.999C550.5 596.499 710.501 479.853 862.001 535.003C985.501 579.959 1058.43 986.896 1184.5 1033.5"
-          stroke="url(#paint0_linear_1738_19055)"
+          d={pathD}
+          stroke="url(#hacksAmdavadPathGrad)"
           strokeWidth="7.9875"
           strokeLinecap="round"
           fill="none"
-          initial={{
-            pathLength: 0,
-          }}
-          style={{
-            pathLength: pathLengths[0],
-          }}
+          initial={{ pathLength: 0 }}
+          style={{ pathLength: pathProgress }}
           transition={transition}
         />
 
+        {/* Moving Logo Emblem along the animated path */}
         <motion.g
           style={{
             x: tipX,
@@ -132,35 +94,38 @@ export const TimelineEffect = ({
             transition: { delay: 0.2, duration: 0.3 },
           }}
         >
-          <foreignObject x="-40" y="-40" width="80" height="80">
+          <circle
+            cx="0"
+            cy="0"
+            r="38"
+            fill="#FFF9F0"
+            stroke="#D4A853"
+            strokeWidth="3"
+          />
+          <foreignObject x="-32" y="-32" width="64" height="64">
             <Image
               src="/logo.png"
-              alt="Logo"
-              width={80}
-              height={80}
-              className="rounded-full"
+              alt="Hacks Amdavad Marker"
+              width={64}
+              height={64}
+              className="rounded-full object-contain w-16 h-16"
+              loading="eager"
             />
           </foreignObject>
         </motion.g>
 
         <defs>
           <linearGradient
-            xmlns="http://www.w3.org/2000/svg"
-            id="paint0_linear_1738_19055"
-            x1="1097.57"
-            y1="212.909"
-            x2="665.402"
-            y2="707.481"
+            id="hacksAmdavadPathGrad"
+            x1="10"
+            y1="4"
+            x2="560"
+            y2="1295"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#ADADAD" />
-            <stop offset="1" />
-          </linearGradient>
-
-          {/* Gradient for the tip indicator */}
-          <linearGradient id="tipGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ff6b6b" />
-            <stop offset="100%" stopColor="#4ecdc4" />
+            <stop offset="0%" stopColor="#D4A853" />
+            <stop offset="50%" stopColor="#F97316" />
+            <stop offset="100%" stopColor="#171717" />
           </linearGradient>
         </defs>
       </svg>

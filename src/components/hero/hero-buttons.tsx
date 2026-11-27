@@ -1,60 +1,140 @@
 'use client';
 
-import Image from 'next/image';
-
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { CalendarClock, Handshake, Sparkles, X } from 'lucide-react';
 import Button from '@/components/ui/button';
-import { DEVFOLIO_LINK, DISCORD_LINK } from '@/config/marginals';
-
+import { EVENT_CONFIG } from '@/config/event';
 import Typography from '../Typography';
 
-export function handleRedirect(type: 'devfolio' | 'discord') {
-  let dest = '';
-  if (type == 'devfolio') dest = DEVFOLIO_LINK;
-  else dest = DISCORD_LINK;
-  window.open(dest, '_blank');
+export function scrollToSection(sectionId: string) {
+  const element = document.getElementById(sectionId);
+  if (element) {
+    const offsetPosition =
+      element.getBoundingClientRect().top + window.pageYOffset - 80;
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth',
+    });
+  }
 }
-export default function DevfolioAndDiscordButtons() {
+
+const UNIFORM_BTN_CLASS =
+  'w-[276px] h-14 px-4 flex flex-row items-center justify-center gap-2.5 whitespace-nowrap';
+
+export default function HeroButtons() {
+  const [showRegModal, setShowRegModal] = useState(false);
+
   return (
-    <div
-      className={`relative z-40 flex flex-col mt-10 xs:mt-5 xs:flex-row justify-center w-full scale-90 items-center gap-0 xs:gap-5`}
-    >
-      <Button
-        className={
-          'h-14  lg:h-20 xlg:h-14 xs:mb-0.5 !p-0 min-w-[320px] max-w-[400px] lg:!w-[400px]  my-auto flex flex-row items-center justify-center gap-4 '
-        }
-        onClick={() => handleRedirect('devfolio')}
-      >
-        <Image
-          src={'./devfolio.svg'}
-          alt={'Discord Button'}
-          width={100}
-          height={100}
-          className={'size-7 block'}
-        />
+    <>
+      <div className="relative z-40 flex flex-wrap justify-center items-center gap-4 mt-6 px-4">
+        <Link href="/interest" className="inline-block">
+          <Button variant="primary" className={UNIFORM_BTN_CLASS}>
+            <Sparkles className="size-5 shrink-0 text-white" />
+            <span className="text-white text-[15px] font-semibold">
+              Show Your Interest
+            </span>
+          </Button>
+        </Link>
 
-        <Typography.P className="text-white !text-[1.10rem] md:!text-xl lg:!text-2xl font-semibold text-center mb-0">
-          Apply With Devfolio
-        </Typography.P>
-      </Button>
+        <Button
+          variant="secondary"
+          className={UNIFORM_BTN_CLASS}
+          onClick={() => setShowRegModal(true)}
+        >
+          <CalendarClock className="size-5 shrink-0 text-[#F97316]" />
+          <span className="text-[#171717] text-[15px] font-semibold">
+            Registrations Opening Soon
+          </span>
+        </Button>
 
-      <Button
-        className={
-          'h-20 xlg:h-14 mb-0.5 !p-0 min-w-[320px] xs:!min-w-20 mt-5 xs:mt-0  my-auto lg:flex flex-row items-center justify-center gap-2 hidden'
-        }
-        onClick={() => handleRedirect('discord')}
-      >
-        <Image
-          src={'./discord.svg'}
-          alt={'Discord Button'}
-          width={100}
-          height={100}
-          className={'size-8 block'}
-        />
+        <Link href="/sponsor" className="inline-block">
+          <Button variant="secondary" className={UNIFORM_BTN_CLASS}>
+            <Handshake className="size-5 shrink-0 text-[#F97316]" />
+            <span className="text-[#171717] text-[15px] font-semibold">
+              Become a Sponsor
+            </span>
+          </Button>
+        </Link>
+      </div>
 
-        <Typography.P className="text-white text-lg font-semibold text-center mb-0 xs:hidden">
-          Join Discord
-        </Typography.P>
-      </Button>
-    </div>
+      {showRegModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowRegModal(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl bg-[#FFF9F0] border-2 border-[#D4A853] p-6 sm:p-8 shadow-2xl text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowRegModal(false)}
+              aria-label="Close modal"
+              className="absolute top-4 right-4 text-[#171717]/70 hover:text-[#F97316] transition-colors cursor-pointer"
+            >
+              <X className="size-5" />
+            </button>
+
+            <span className="inline-block px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-semibold tracking-wider uppercase mb-3 border border-[#F97316]/30">
+              Coming Soon
+            </span>
+
+            <Typography.H4 className="font-averta-std text-[#171717] font-bold mb-2">
+              {EVENT_CONFIG.name} Registrations
+            </Typography.H4>
+
+            <p className="font-averta-std text-[#524a40] text-sm sm:text-base leading-relaxed mb-4">
+              Registrations for our Hybrid Hackathon (Round 1: Online Qualifier
+              &amp; Round 2: Onsite Grand Finale in {EVENT_CONFIG.location}) are
+              opening soon.
+            </p>
+
+            <div className="rounded-xl bg-white border border-[#E8D5B5] p-4 space-y-2 text-sm text-[#171717] mb-5">
+              <p>
+                <span className="font-semibold">Dates &amp; Venue:</span>{' '}
+                {EVENT_CONFIG.datesStatus}
+              </p>
+              <p>
+                <span className="font-semibold">Registration Fee:</span>{' '}
+                {EVENT_CONFIG.registrationFeeStatus}
+              </p>
+              <p>
+                <span className="font-semibold">Enquiries:</span>{' '}
+                <a
+                  href={EVENT_CONFIG.contact.phoneHref}
+                  className="text-[#F97316] font-semibold hover:underline"
+                >
+                  {EVENT_CONFIG.contact.primaryName} ({EVENT_CONFIG.contact.phone})
+                </a>
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/interest" className="flex-1">
+                <Button
+                  variant="primary"
+                  className="w-full py-2.5 text-center justify-center flex"
+                  onClick={() => setShowRegModal(false)}
+                >
+                  <span className="font-semibold text-white">
+                    Show Your Interest
+                  </span>
+                </Button>
+              </Link>
+              <Button
+                variant="secondary"
+                className="flex-1 py-2.5 text-center justify-center flex"
+                onClick={() => {
+                  setShowRegModal(false);
+                  scrollToSection('timeline');
+                }}
+              >
+                <span className="font-semibold text-[#171717]">Timeline</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

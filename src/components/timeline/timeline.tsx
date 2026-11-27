@@ -1,6 +1,6 @@
 'use client';
-import React from 'react';
 
+import React from 'react';
 import { useScroll, useTransform } from 'motion/react';
 
 import { TimelineEffect } from '../ui/ timeline-effect';
@@ -13,19 +13,25 @@ export function Timeline() {
     offset: ['start end', 'end start'],
   });
 
-  const pathLengthFirst = useTransform(scrollYProgress, [0.21, 0.9], [0, 1.2]);
+  const pathLengthFirst = useTransform(scrollYProgress, [0.16, 0.86], [0, 1], {
+    clamp: true,
+  });
 
   return (
     <div
       id="timeline"
-      className=" mt-28 md:mt-56 mb-28  lg:h-[128vw] xlg:h-[126vw] xl:h-[118vw] "
+      className="mt-20 md:mt-32 mb-24 lg:h-[138vw] xlg:h-[132vw] xl:h-[126vw] relative overflow-x-clip"
       ref={ref}
     >
-      <TimelineEvents />
-      <TimelineEffect
-        className="  hidden lg:block"
-        pathLengths={[pathLengthFirst]}
-      />
+      <div className="relative z-20">
+        <TimelineEvents />
+      </div>
+      <div className="relative z-0">
+        <TimelineEffect
+          className="hidden lg:block"
+          pathLengths={[pathLengthFirst]}
+        />
+      </div>
     </div>
   );
 }

@@ -1,31 +1,53 @@
-// import { image } from 'motion/react-client';
+import { EVENT_CONFIG } from '@/config/event';
 
-export const firstPrize = {
-  image:
-    'https://res.cloudinary.com/dscnitrourkela/image/upload/v1756052111/hacknitr/ct8dpoxnd7wg8ligyzs0.png',
-  amount: '35k',
-  amtype: 'Cash Prize',
-  title: 'Winners',
+export const prizeHeader = {
+  title: 'PRIZES & REWARDS',
+  headline: EVENT_CONFIG.prizePoolHeadline,
+  availabilityLabel: 'Grand Prizes Available',
+  declarationStatus: 'To Be Declared Later',
+  subtitle:
+    'Grand prizes are available for standout teams and track innovators — with total rewards worth up to ₹60,000. Official prize details and category breakdowns will be declared later.',
 };
-export const secondPrize = {
-  image:
-    'https://res.cloudinary.com/dscnitrourkela/image/upload/v1756042800/hacknitr/vrx5o5hdtvy1hqgz6dds.png',
-  amount: '25k',
-  amtype: 'Cash Prize',
-  title: '1st Runners up',
-};
-export const thirdPrize = {
-  image:
-    'https://res.cloudinary.com/dscnitrourkela/image/upload/v1756042800/hacknitr/vgciny30li62ruv27m0d.png',
-  amount: '15k',
-  amtype: 'Cash Prize',
-  title: '2nd Runners up',
-};
-export const firstxori = {
-  image:
-    'https://res.cloudinary.com/dscnitrourkela/image/upload/v1756052950/hacknitr/ohoazbugjnrrcvm0bmzm.png',
-};
-export const prizeheader = {
-  image: '/pagebreak.svg',
-  title: 'PRIZES',
-};
+
+export interface RewardHighlight {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  iconName: 'trophy' | 'gift' | 'cloud' | 'award';
+}
+
+export const rewardHighlights: RewardHighlight[] = [
+  {
+    id: 'grand-prizes',
+    badge: 'Grand Finale',
+    title: 'Grand Prizes Available',
+    description:
+      'Exciting grand prizes and gifts worth up to ₹60,000 await top-performing teams. Full breakdown to be declared later.',
+    iconName: 'trophy',
+  },
+  {
+    id: 'gifts-gear',
+    badge: 'Gifts & Gear',
+    title: 'Curated Gifts & Tech Products',
+    description:
+      'Curated gifts, developer hardware, and official Hacks Amdavad 2027 merchandise — details to be announced.',
+    iconName: 'gift',
+  },
+  {
+    id: 'credits',
+    badge: 'Builder Perks',
+    title: 'Software & Cloud Credits',
+    description:
+      'Partner developer tools, API credits, and cloud resources to support finalists beyond the hackathon.',
+    iconName: 'cloud',
+  },
+  {
+    id: 'certificates',
+    badge: 'Recognition',
+    title: 'Certificates & Honours',
+    description:
+      'Verified certificates of achievement and participation for qualifiers and grand finalists.',
+    iconName: 'award',
+  },
+];

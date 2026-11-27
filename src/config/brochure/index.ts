@@ -8,19 +8,19 @@ export interface Brochure {
 
 export const brochures: Brochure[] = [
   {
-    id: 2,
+    id: 1,
     title: 'Sponsorship Brochure',
-    pdfUrl:
-      'https://drive.google.com/file/d/1paMq5jSud4C4f_EqQg2kWnuCxSt0hWBL/view?usp=sharing',
-    description: 'Partnership and sponsorship opportunities',
-    comingSoon: false,
+    pdfUrl: null,
+    description:
+      'Partnership tiers and sponsorship opportunities for Hacks Amdavad 2027.',
+    comingSoon: true,
   },
   {
-    id: 1,
+    id: 2,
     title: 'Event Brochure',
-    pdfUrl:
-      'https://drive.google.com/file/d/13uAHJGYJoVjyVpUrP889SoPHeGvv-GJe/view',
-    description: 'Complete details about HackNITR 7.0',
-    comingSoon: false,
+    pdfUrl: null,
+    description:
+      'Complete information, tracks, and schedule for Hacks Amdavad 2027.',
+    comingSoon: true,
   },
 ];

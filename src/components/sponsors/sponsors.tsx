@@ -1,140 +1,123 @@
+'use client';
+
 import React from 'react';
-
-import Image from 'next/image';
-import Marquee from 'react-fast-marquee';
-
-import {
-  CROWN,
-  PAPER_CRACK,
-  PastSponsorsData,
-  SponsorsData,
-} from '@/config/sponsors';
-
+import { motion } from 'motion/react';
+import Link from 'next/link';
+import { Handshake, PhoneCall, Sparkles } from 'lucide-react';
+import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import Button from '@/components/ui/button';
+import { SPONSOR_TIERS, sponsorshipConfig } from '@/config/sponsors';
 import Typography from '../Typography';
-import SponsorCard from './sponsor-card';
-
-interface SponsorGridProps {
-  sponsors: Array<{
-    name: string;
-    logo: string;
-    category: string;
-    link: string;
-  }>;
-  cardType: 'alpha' | 'beta' | 'gamma' | 'delta';
-}
-
-const SponsorGrid: React.FC<SponsorGridProps> = ({ sponsors, cardType }) => {
-  if (cardType === 'delta') {
-    return (
-      <>
-        <div className="block md:hidden mr-[-6px] ml-[-3px]">
-          <Marquee
-            gradient={false}
-            speed={50}
-            pauseOnHover={false}
-            className="w-full gap-x-8"
-          >
-            <div className="flex gap-8">
-              {sponsors.map((sponsor) => (
-                <SponsorCard
-                  key={sponsor.category + sponsor.name}
-                  sponsor={sponsor}
-                  cardType="delta"
-                />
-              ))}
-            </div>
-          </Marquee>
-        </div>
-
-        <div className="hidden md:flex flex-row gap-10 justify-center items-center flex-wrap">
-          {sponsors.map((sponsor) => (
-            <SponsorCard
-              key={sponsor.category + sponsor.name}
-              sponsor={sponsor}
-              cardType="delta"
-            />
-          ))}
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <div className="flex flex-col md:flex-row gap-10 justify-center items-center">
-      {sponsors.map((sponsor) => (
-        <SponsorCard
-          key={sponsor.category + sponsor.name}
-          sponsor={sponsor}
-          cardType={cardType}
-        />
-      ))}
-    </div>
-  );
-};
 
 export const Sponsors = () => {
   return (
     <div
       id="sponsors"
-      className="min-h-screen pb-40 pt-32 relative mt-52 overflow-x-clip"
+      className="min-h-screen pb-24 pt-24 relative overflow-x-clip text-[#FFF9F0]"
     >
-      <Image
-        src={PAPER_CRACK}
-        width={1920}
-        height={200}
-        alt="paper cuttiong"
-        className="absolute -top-0 -translate-y-[90%]"
-      />
-      <div
-        className="flex w-fit justify-center mb-32 relative mx-auto"
-        id="Sponsors"
-      >
-        <Image
-          src={CROWN}
-          height={100}
-          width={100}
-          alt="crown"
-          className="absolute -top-1 left-0 md:-left-1 3xl:-top-2 3xl:-left-2 -translate-x-[10%] -translate-y-[60%] size-[8vw] smd:size-[6vw] md:h-[5vw] md:w-[5vw]"
-        />
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Heading with Updated Hacks Amdavad Logo */}
+        <div className="flex flex-col items-center justify-center mb-12 text-center">
+          <AmdavadLogo
+            className="h-20 sm:h-24 w-auto object-contain mb-4 drop-shadow-[0_6px_18px_rgba(249,115,22,0.35)]"
+            width={280}
+            height={96}
+          />
+          <Typography.H1 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(2.8rem,5vw,5rem)] leading-none mb-4">
+            {sponsorshipConfig.heading}
+          </Typography.H1>
+        </div>
 
-        <Typography.H1 className=" font-normal font-wc-rough-trad text-[#f2f3f7] text-[clamp(3.5rem,5vw,6rem)]">
-          SPONSORS
-        </Typography.H1>
-      </div>
-      <div>
-        <Typography.H3 className="text-white font-semibold text-center mb-12">
-          Alpha Sponsors
-        </Typography.H3>
-      </div>
-      <div className="flex flex-col gap-4 md:gap-8 w-full">
-        <SponsorGrid sponsors={SponsorsData.Alpha} cardType="alpha" />
-      </div>
-      <div>
-        <Typography.H3 className="text-white font-semibold text-center mb-12">
-          Beta Sponsors
-        </Typography.H3>
-      </div>
-      <div className="flex flex-col gap-4 md:gap-8 w-full">
-        <SponsorGrid sponsors={SponsorsData.Beta} cardType="beta" />
-      </div>
-      <div>
-        <Typography.H3 className="text-white font-semibold text-center mb-12">
-          Gamma Sponsors
-        </Typography.H3>
-      </div>
-      <div className="flex flex-col gap-4 md:gap-8 w-full">
-        <SponsorGrid sponsors={SponsorsData.Gamma} cardType="gamma" />
-      </div>
+        {/* Elegant Sponsorship Invitation Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853] bg-[#24211E]/95 p-7 sm:p-10 text-center shadow-[0_12px_40px_-15px_rgba(249,115,22,0.3)] mb-14"
+        >
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest mb-4">
+            <Sparkles className="size-3.5" />
+            Sponsorships Open • Lineup Coming Soon
+          </span>
 
-      <div className="flex w-full justify-center mb-12 mt-20" id="PastSponsors">
-        <Typography.H3 className="text-white font-semibold">
-          Past Sponsors
-        </Typography.H3>
-      </div>
-      <div className="flex flex-col gap-4 md:gap-8 w-full mb-12 mx-auto max-w-7xl">
-        <SponsorGrid sponsors={PastSponsorsData.Alpha} cardType="alpha" />
-        <SponsorGrid sponsors={PastSponsorsData.Beta} cardType="beta" />
-        <SponsorGrid sponsors={PastSponsorsData.Delta} cardType="delta" />
+          <h2 className="font-averta-std font-bold text-[#FFF9F0] text-2xl sm:text-3xl mb-3">
+            {sponsorshipConfig.invitationTitle}
+          </h2>
+
+          <p className="font-averta-std text-[#E8D5B5] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-7">
+            {sponsorshipConfig.invitationDescription}
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/sponsor">
+              <Button
+                variant="primary"
+                className="h-13 px-8 flex items-center justify-center gap-2.5"
+              >
+                <Handshake className="size-5 text-white" />
+                <span className="font-semibold text-white text-base">
+                  {sponsorshipConfig.ctaLabel}
+                </span>
+              </Button>
+            </Link>
+
+            <a
+              href={sponsorshipConfig.contactHref}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded border border-[#D4A853]/60 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#F97316] transition-colors text-sm font-semibold"
+            >
+              <PhoneCall className="size-4 text-[#D4A853]" />
+              <span>
+                {sponsorshipConfig.contactName}: {sponsorshipConfig.contactPhone}
+              </span>
+            </a>
+
+            {sponsorshipConfig.secondaryContactPhone && (
+              <a
+                href={sponsorshipConfig.secondaryContactHref}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded border border-[#D4A853]/60 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#F97316] transition-colors text-sm font-semibold"
+              >
+                <PhoneCall className="size-4 text-[#D4A853]" />
+                <span>
+                  {sponsorshipConfig.secondaryContactName}:{' '}
+                  {sponsorshipConfig.secondaryContactPhone}
+                </span>
+              </a>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Future Sponsor & Partner Tiers Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {SPONSOR_TIERS.map((tier, idx) => (
+            <motion.div
+              key={tier.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              className="rounded-xl border border-[#D4A853]/35 bg-[#1C1917] p-6 flex flex-col justify-between hover:border-[#F97316] transition-colors"
+            >
+              <div>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#D4A853] mb-2">
+                  {tier.status}
+                </span>
+                <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg mb-2 leading-snug">
+                  {tier.title}
+                </h3>
+                <p className="font-averta-std text-[#E8D5B5]/80 text-sm leading-relaxed">
+                  {tier.description}
+                </p>
+              </div>
+              <Link
+                href="/sponsor"
+                className="mt-5 text-left text-xs font-semibold text-[#F97316] hover:underline"
+              >
+                Enquire for {tier.title} →
+              </Link>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </div>
   );

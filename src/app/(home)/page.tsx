@@ -1,48 +1,42 @@
 'use client';
-import React, { useEffect } from 'react';
+
+import React from 'react';
 
 import About from '@/components/about/about';
 import AsciiLogger from '@/components/ASCII/ASCIIlog';
 import { FaqList } from '@/components/faq/faq-list';
-import Gallery from '@/components/gallery/gallery';
+import HackathonFormat from '@/components/format/hackathon-format';
 import Hero from '@/components/hero/hero';
-// import Prizes from '@/components/prizes/prizes';
+import Prizes from '@/components/prizes/prizes';
 import { Sponsors } from '@/components/sponsors/sponsors';
-import Stats from '@/components/stats/stats';
-import Testimonials from '@/components/testimonials/testimonials';
+import OrganizingTeam from '@/components/team/team';
 import { Timeline } from '@/components/timeline/timeline';
+import Tracks from '@/components/tracks/tracks';
 import ScrollMarquee from '@/components/ui/marquee';
 
 export default function Home() {
-  useEffect(() => {
-    fetch('/api/clue')
-      .then((res) => res.json())
-      .then(() => console.warn('help me pleaseee!'));
-  }, []);
-
   return (
     <>
       <Hero />
       <About />
-      <Stats />
+      <HackathonFormat />
+
       <div className="bg-on-black">
-        <Gallery />
+        <Tracks />
       </div>
+
       <ScrollMarquee />
 
-      {/* <Prizes />
-      <ScrollMarquee /> */}
+      <Prizes />
       <Timeline />
 
       <div className="bg-on-black">
         <Sponsors />
         <ScrollMarquee />
-        <Testimonials />
-        <div className="py-20">
-          <ScrollMarquee />
-        </div>
+        <OrganizingTeam />
         <FaqList />
       </div>
+
       <ScrollMarquee />
       <AsciiLogger />
     </>

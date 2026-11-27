@@ -1,136 +1,161 @@
+'use client';
+
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-
-import { Typography } from '@/components';
-import { FOOTER_TEXT, HERO_IMAGES, SOCIALS } from '@/config/marginals';
+import { usePathname } from 'next/navigation';
+import { MapPin, PhoneCall } from 'lucide-react';
+import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { FOOTER_INFO, navItems, SOCIALS } from '@/config/marginals';
 
 export default function Footer() {
-  const leftSocials = SOCIALS.slice(0, 2);
-  const rightSocials = SOCIALS.slice(2);
+  const pathname = usePathname();
+  const showSkyline = pathname !== '/sponsor';
 
   return (
     <footer
       id="footer"
-      className="relative w-full flex flex-col justify-end mt-24 md:mt-32 lg:mt-48 xl:mt-64"
+      className="relative w-full bg-[#FFF9F0] border-t-2 border-[#D4A853]/70 pt-12 pb-8 mt-10 overflow-hidden"
     >
-      {/* Desktop Social Links - Above Logo */}
-      <div className="hidden lg:flex w-full justify-center items-center gap-[30vw]">
-        {/* Left Socials */}
-        <div className="flex gap-6 lg:gap-8 mr-16 ">
-          {leftSocials.map((social) => (
-            <Link
-              key={social.name}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-black hover:opacity-75 transition-opacity"
-            >
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Main Footer Columns + Stretched Subtle Skyline Horizon Behind Lower Content */}
+        <div className="relative border-b border-[#E8D5B5] pb-12">
+          {showSkyline && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden flex items-end">
               <Image
-                src={social.icon}
-                alt={social.name}
-                width={32}
-                height={32}
-                className="w-6 h-6 lg:w-6 lg:h-6 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10"
+                src="/ahmedabad-skyline.webp"
+                alt="Ahmedabad Heritage Skyline featuring Patang Hotel, Atal Bridge, and Twin Minarets"
+                width={1600}
+                height={520}
+                className="w-full h-36 sm:h-48 md:h-60 object-fill object-bottom opacity-30 block"
+                loading="eager"
               />
-              <Typography.P className="font-prompt my-auto text-sm! font-medium text-black">
-                {social.name.toUpperCase()}
-              </Typography.P>
-            </Link>
-          ))}
-        </div>
+            </div>
+          )}
 
-        {/* Right Socials */}
-        <div className="flex gap-6 lg:gap-8">
-          {rightSocials.map((social) => (
-            <Link
-              key={social.name}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-black hover:opacity-75 transition-opacity"
-            >
-              <Image
-                src={social.icon}
-                alt={social.name}
-                width={32}
-                height={32}
-                className="w-5 h-5 lg:w-6 lg:h-6 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10"
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-10">
+            {/* Brand Column */}
+            <div className="flex flex-col items-start">
+              <AmdavadLogo
+                className="h-14 w-auto object-contain mb-3"
+                width={200}
+                height={68}
               />
-              <Typography.P className="font-prompt my-auto text-sm! font-medium text-black">
-                {social.name.toUpperCase()}
-              </Typography.P>
-            </Link>
-          ))}
+              <h3 className="font-averta-std font-bold text-[#171717] text-lg mb-1">
+                {FOOTER_INFO.brandName}
+              </h3>
+              <p className="font-averta-std text-sm text-[#F97316] font-semibold mb-1">
+                {FOOTER_INFO.tagline}
+              </p>
+              <p className="font-averta-std text-xs uppercase tracking-widest text-[#D4A853] font-bold mb-3">
+                {FOOTER_INFO.secondaryTagline}
+              </p>
+              <div className="inline-flex items-center gap-1.5 text-sm text-[#524a40]">
+                <MapPin className="size-4 text-[#F97316]" />
+                <span>{FOOTER_INFO.location}</span>
+              </div>
+            </div>
+
+            {/* Quick Navigation */}
+            <div>
+              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
+                Quick Navigation
+              </h4>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-4">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
+                  >
+                    {item.name}
+                  </Link>
+                ))}
+                <Link
+                  href="/sponsor"
+                  className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
+                >
+                  Become a Sponsor
+                </Link>
+                <Link
+                  href="/brochure"
+                  className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
+                >
+                  Brochures
+                </Link>
+              </div>
+            </div>
+
+            {/* Sponsorship Enquiries & Socials */}
+            <div>
+              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
+                Sponsorship &amp; General Enquiries
+              </h4>
+              <div className="rounded-xl bg-white/75 border border-[#D4A853]/60 p-4 mb-5 space-y-2">
+                <p className="text-xs text-[#524a40] mb-1">
+                  Organizer Contacts
+                </p>
+                <a
+                  href={FOOTER_INFO.contactHref}
+                  className="flex items-center gap-2 font-bold text-[#171717] hover:text-[#F97316] transition-colors text-sm"
+                >
+                  <PhoneCall className="size-4 text-[#F97316]" />
+                  <span>
+                    {FOOTER_INFO.contactName} — {FOOTER_INFO.contactPhone}
+                  </span>
+                </a>
+                {FOOTER_INFO.secondaryContactPhone && (
+                  <a
+                    href={FOOTER_INFO.secondaryContactHref}
+                    className="flex items-center gap-2 font-bold text-[#171717] hover:text-[#F97316] transition-colors text-sm"
+                  >
+                    <PhoneCall className="size-4 text-[#F97316]" />
+                    <span>
+                      {FOOTER_INFO.secondaryContactName} —{' '}
+                      {FOOTER_INFO.secondaryContactPhone}
+                    </span>
+                  </a>
+                )}
+              </div>
+
+              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-2.5">
+                Official Socials
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {SOCIALS.map((social) =>
+                  social.href ? (
+                    <Link
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1 rounded-full bg-white border border-[#D4A853] text-xs font-semibold text-[#171717] hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+                    >
+                      {social.name}
+                    </Link>
+                  ) : (
+                    <span
+                      key={social.name}
+                      title={`${social.name} — ${social.status}`}
+                      className="px-3 py-1 rounded-full bg-[#FFEDD5]/80 border border-[#D4A853]/50 text-xs font-medium text-[#524a40]"
+                    >
+                      {social.name}: {social.status}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <GujaratiPattern className="w-full h-5 my-4 opacity-75" />
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#524a40]">
+          <p>{FOOTER_INFO.copyright}</p>
+          <p>{FOOTER_INFO.attribution}</p>
         </div>
       </div>
-      {/* Mobile Social Links - Horizontal Layout */}
-      <div className="flex lg:hidden w-full justify-center items-center gap-10 xs:gap-20">
-        {SOCIALS.map((social) => (
-          <Link
-            key={social.name}
-            href={social.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center hover:opacity-75 transition-opacity"
-          >
-            <Image
-              src={social.icon}
-              alt={social.name}
-              width={32}
-              height={32}
-              className="w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10"
-            />
-          </Link>
-        ))}
-      </div>
-
-      {/* Main Logo Section */}
-      <div className="w-full flex items-center justify-center relative">
-        <div className="relative flex items-center justify-center">
-          {/* Desktop Logo Layout */}
-          <div className="hidden lg:flex items-center gap-6 relative">
-            <Typography.Display className="text-center font-sketch-block font-normal text-primary text-[16vw] xl:text-[14vw] 2xl:text-[12vw] leading-none">
-              Hack
-            </Typography.Display>
-            <Typography.Display className="text-center font-grutch-shaded font-normal text-[16vw] xl:text-[14vw] 2xl:text-[12vw] leading-none">
-              NITR
-            </Typography.Display>
-          </div>
-
-          {/* Mobile Logo Layout */}
-          <div className="flex lg:hidden flex-col items-center relative mt-8">
-            <Typography.Display className="text-center font-sketch-block font-normal text-primary text-[28vw] sm:text-[24vw] md:text-[20vw] leading-none">
-              Hack
-            </Typography.Display>
-            <Typography.Display className="text-center font-grutch-shaded font-normal text-[28vw] sm:text-[24vw] md:text-[20vw] leading-none -mt-2">
-              NITR
-            </Typography.Display>
-          </div>
-
-          {/* Desktop Logo Overlay */}
-          <Image
-            src={HERO_IMAGES.overlay.desktop}
-            alt="HackNITR Logo Overlay"
-            width={600}
-            height={600}
-            className="hidden lg:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-2/3 w-[32vw] xl:w-[28vw] 2xl:w-[24vw] pointer-events-none"
-          />
-
-          {/* Mobile Logo Image */}
-          <Image
-            src={HERO_IMAGES.main.desktop}
-            alt="HackNITR Logo"
-            width={500}
-            height={500}
-            className="lg:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/3 w-[50vw] sm:w-[44vw] md:w-[40vw] pointer-events-none"
-          />
-        </div>
-      </div>
-
-      {/* Footer Text */}
-      <Typography.Lead className="text-sm sm:text-base lg:text-lg xl:text-xl 2xl:text-2xl text-black text-center mt-5">
-        {FOOTER_TEXT}
-      </Typography.Lead>
     </footer>
   );
 }

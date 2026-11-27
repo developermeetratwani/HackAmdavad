@@ -1,21 +1,46 @@
-const images = [
-  'https://hacknitr.com/logo.png',
-  'https://res.cloudinary.com/dscnitrourkela/image/upload/v1752326964/hacknitr/zblorl5fuiaulxica9cu.png',
-];
-const description =
-  'HackNITR 7.0 is happening on 1st and 2nd November 2025! Get ready for an exciting hackathon where creativity meets technology to solve real-world challenges. Join a vibrant community of tech enthusiasts for innovation, collaboration, and unforgettable experiences. Stay tuned for more details about HackNITR 7.0!';
+import { EVENT_CONFIG } from '@/config/event';
 
-const title = { default: 'HackNITR 7.0', template: `%s | HackNITR 7.0` };
-const url = 'https://hacknitr.com/';
+const images = ['/amdavad-logo.png', '/logo.png'];
+
+const description = `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} An independent, student-led hybrid hackathon in ${EVENT_CONFIG.location} featuring Online Qualifier & Onsite Grand Finale, with ${EVENT_CONFIG.prizePoolHeadline}. ${EVENT_CONFIG.secondaryTagline}`;
+
+const title = {
+  default: `${EVENT_CONFIG.name} | ${EVENT_CONFIG.tagline}`,
+  template: `%s | ${EVENT_CONFIG.name}`,
+};
+
+const url = 'https://hacksamdavad.in/';
 const metadataBase = new URL(url);
 
 export const metaDataObject = {
-  metadataBase: metadataBase,
-  title: title,
+  metadataBase,
+  title,
+  description,
+  keywords: [
+    'Hacks Amdavad',
+    'Hacks Amdavad 2027',
+    'Ahmedabad Hackathon',
+    'Gujarat Hackathon',
+    'Student Hackathon India',
+    'Where Heritage Meets Innovation',
+    'Hybrid Hackathon',
+  ],
   openGraph: {
-    url: url,
-    description: description,
-    images: images,
+    title: EVENT_CONFIG.name,
+    url,
+    description,
+    images,
+    locale: 'en_IN',
+    type: 'website',
   },
-  description: description,
+  twitter: {
+    card: 'summary_large_image',
+    title: EVENT_CONFIG.name,
+    description,
+    images,
+  },
+  icons: {
+    icon: '/amdavad-logo.png',
+    apple: '/amdavad-logo.png',
+  },
 };

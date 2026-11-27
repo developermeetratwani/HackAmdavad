@@ -11,9 +11,11 @@ function HOC({ children }: { children: React.ReactNode }) {
       <ReactLenis
         root
         options={{
-          duration: 1.5,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          touchMultiplier: 1.5,
+          lerp: 0.14,
+          duration: 0.8,
+          wheelMultiplier: 1.05,
+          touchMultiplier: 1.2,
+          smoothWheel: true,
         }}
       >
         {children}

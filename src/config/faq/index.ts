@@ -1,70 +1,42 @@
 export interface Question {
   question: string;
   answer: string;
-  answerStyle: string;
-  questionStyle: string;
-  fontSizeScaling?: string;
 }
 
 export const questions: Question[] = [
-  //{
-   // question: 'What are the dates for HackNITR 7.0?',
-   // answer:
-   //   'HackNITR 7.0 will be held on 31st Oct 1st Nov and 2nd Nov 2025. We will be waiting for you with a warm welcome.\n',
-   // answerStyle: 'h-35',
-//  questionStyle: 'mb-25 -bottom-25',
-    //fontSizeScaling: 'text-[clamp(.85rem,2vw,1rem)]',
-  //},
   {
-    question: 'What could be the size of the team?',
+    question: 'Who can participate in Hacks Amdavad 2027?',
     answer:
-      "We're only looking for groups of 2 to 4 heroes this time. No solo adventurers allowed. Gather your buddies and get ready for an epic adventure together!\n",
-    answerStyle: 'h-40',
-    questionStyle: 'mb-30 -bottom-30',
-    fontSizeScaling: 'text-[clamp(0.8rem,3vw,1rem)]',
+      'Hacks Amdavad 2027 is an independent, student-led hackathon welcoming passionate student innovators, developers, designers, and problem-solvers. Detailed eligibility criteria will be shared when registrations open.',
   },
   {
-    question: 'Will my travel expenses be reimbursed?',
+    question: 'How does the hybrid hackathon format work?',
     answer:
-      'Since HackNITR 7.0 is a student-run hackathon, we will not be able to cover your travel expenses.',
-    answerStyle: 'h-30',
-    questionStyle: 'mb-22 -bottom-22',
-    fontSizeScaling: 'text-[clamp(0.78rem,2vw,1rem)]',
+      'The hackathon runs in two competitive rounds: Round 1 is an Online Qualifier where teams submit their ideas and early prototypes virtually. Shortlisted teams are then invited to Round 2 — the Onsite Grand Finale in Ahmedabad, Gujarat.',
   },
   {
-    question: 'Who can participate?',
+    question: 'When and where will Hacks Amdavad 2027 take place?',
     answer:
-      'Any student with a zeal to innovate and have some fun with creativity can apply. But the status of your application can be changed anytime by the organizing team. ' +
-      'The final decision is vested with the organizing team and the candidature can be changed based on the undertaking.',
-    answerStyle: 'h-60',
-    questionStyle: 'mb-45 -bottom-45',
-    fontSizeScaling: 'text-[clamp(0.75rem,3vw,1rem)]',
+      'Confirmed dates and the exact venue in Ahmedabad, Gujarat, India are Coming Soon. Stay tuned for official announcements.',
   },
   {
-    question: 'Can I participate online?',
+    question: 'What is the registration fee and how do I register?',
     answer:
-      'No, since HackNITR 7.0 is a completely offline hackathon, online participation is not encouraged.',
-    answerStyle: 'h-30',
-    questionStyle: 'mb-22 -bottom-22',
-    fontSizeScaling: 'text-[clamp(0.8rem,3vw,1rem)]',
+      'Registrations are opening soon. Details regarding the registration process and any applicable fees are currently Coming Soon and will be published officially once finalized.',
   },
   {
-    question:
-      'What all things do you need to with while attending the hackathon?',
+    question: 'What is the required team size?',
     answer:
-      'Although we will provide you with a lot of things, you should bring your laptop, chargers, extension cords, and any other hardware you might need. Furthermore it is mandatory' +
-      ' to bring a physical copy of your undertaking form signed by your college authority and the hacker ID assigned to you within 24 hrs before the event along with a valid govt. ID. ' +
-      'For further information please look at Things to carry for HackNITR 7.0 notion link. Students failing to submit the MoU within the stipulated time will be disqualified from the event.',
-    answerStyle: 'h-85',
-    questionStyle: 'mb-73 -bottom-73',
-    fontSizeScaling: 'text-[clamp(0.7rem,3.4vw,.9rem)]',
+      'Final team size guidelines are currently being finalized and will be announced as Coming Soon along with the official rulebook when registrations open.',
   },
-  // {
-  //   question: 'Will food be provided at the hackathon?',
-  //   answer:
-  //     'Of course!! Meals, water, snacks and most importantly- Coffee, will be provided FREE OF COST.',
-  //   answerStyle: 'h-30',
-  //   questionStyle: 'mb-22 -bottom-22',
-  //   fontSizeScaling: 'text-[clamp(0.85rem,3vw,1rem)]',
-  // },
+  {
+    question: 'What prizes and rewards can participants win?',
+    answer:
+      'Grand prizes are available at Hacks Amdavad 2027, featuring gifts and rewards worth up to ₹60,000 such as curated gifts, technology products, merchandise, software credits, and certificates. Exact prize details will be declared later.',
+  },
+  {
+    question: 'How can my organization sponsor or partner with Hacks Amdavad?',
+    answer:
+      'We welcome Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, and Community partners. Please reach out to our organizing team (Meet Ratwani: +91 87348 24104 or Kavyaan Peswani: +91 97270 43255) to discuss partnership opportunities.',
+  },
 ];

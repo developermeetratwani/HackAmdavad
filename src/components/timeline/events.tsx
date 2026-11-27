@@ -1,14 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-
 import { motion, useScroll, useTransform } from 'motion/react';
-import Image from 'next/image';
-
-import { svgs } from '@/config/timeline';
 import { cn } from '@/lib/utils';
-
-import Typography from '../Typography';
 
 function Event({
   eventNumber,
@@ -18,7 +12,6 @@ function Event({
   className,
 }: {
   className?: string | undefined;
-  alignmentStyle?: { top: string; left: string } | undefined;
   eventNumber: number;
   title: string;
   duration: string;
@@ -31,9 +24,8 @@ function Event({
     offset: ['start 60%', 'end 60%'],
   });
 
-  const color = useTransform(scrollYProgress, [0, 0.4], ['#ADADAD', '#000000']);
+  const color = useTransform(scrollYProgress, [0, 0.4], ['#D4A853', '#171717']);
 
-  const { border } = svgs;
   const [isLgScreen, setIsLgScreen] = useState(false);
 
   useEffect(() => {
@@ -48,47 +40,38 @@ function Event({
   }, []);
 
   return (
-    <>
-      <div
-        ref={ref}
-        className={cn(
-          'flex  lg:flex-row w-full max-w-[380px] sm:max-w-[540px] lg:max-w-[480px] xlg:max-w-[680px] xl:max-w-[750px] 2xl:max-w-[850px]  items-start',
-          isLgScreen ? className : undefined
-        )}
-      >
-        <div className=" sm:self-start  ">
-          <motion.h2
-            style={{ color }}
-            className="  font-sketch-block font-normal text-[70px]  sm:text-[100px]  md:text-[130px] lg:text-[130px] xlg:text-[200px] xl:text-[220px] 2xl:text-[280px] leading-[120%] text-[#ADADAD]  tracking-[6px]"
-          >
-            {eventNumber}
-          </motion.h2>
-        </div>
-        <div className=" lg:py-4 px-2 sm:px-6 flex flex-col">
-          <Typography.H5
-            className=" text-[#0617B0] leading-none pt-2 lg:pt-0 sm:leading-10 font-semibold
-          text-base     sm:text-xl lg:text-xl xlg:text-3xl 2xl:text-4xl "
-          >
-            {title}
-          </Typography.H5>
-          <Image
-            src={border.link}
-            alt={border.alt}
-            width={0}
-            height={0}
-            className="w-[54vw] "
-          />
-          <div className=" mt-3">
-            <Typography.H6 className=" text-base sm:text-lg font-semibold text-[#454545] leading-none sm:leading-7">
-              {duration}
-            </Typography.H6>
-            <Typography.P className="text-sm sm:text-base  font-normal text-[#454545] leading-none sm:leading-7">
-              {description}
-            </Typography.P>
-          </div>
+    <div
+      ref={ref}
+      className={cn(
+        'relative z-20 flex lg:flex-row w-full max-w-[380px] sm:max-w-[540px] lg:max-w-[440px] xlg:max-w-[560px] xl:max-w-[620px] 2xl:max-w-[680px] items-start bg-[#FFF9F0]/95 rounded-2xl p-3 sm:p-4',
+        isLgScreen ? className : undefined
+      )}
+    >
+      <div className="sm:self-start shrink-0">
+        <motion.h2
+          style={{ color }}
+          className="font-sketch-block font-normal text-[64px] sm:text-[90px] md:text-[110px] lg:text-[120px] xlg:text-[160px] xl:text-[180px] 2xl:text-[210px] leading-[110%] tracking-[4px]"
+        >
+          {eventNumber}
+        </motion.h2>
+      </div>
+      <div className="lg:py-4 px-3 sm:px-5 flex flex-col">
+        <h3 className="font-averta-std text-[#F97316] leading-tight pt-2 lg:pt-0 font-bold text-lg sm:text-xl lg:text-2xl xlg:text-3xl">
+          {title}
+        </h3>
+
+        <div className="h-[3px] w-44 sm:w-64 bg-gradient-to-r from-[#F97316] via-[#D4A853] to-transparent rounded-full my-2" />
+
+        <div className="mt-1">
+          <p className="font-averta-std text-sm sm:text-base font-bold text-[#C2410C] leading-snug mb-1">
+            {duration}
+          </p>
+          <p className="font-averta-std text-sm sm:text-base font-normal text-[#524a40] leading-relaxed">
+            {description}
+          </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

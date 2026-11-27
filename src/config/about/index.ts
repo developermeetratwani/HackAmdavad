@@ -1,5 +1,27 @@
+import { EVENT_CONFIG } from '@/config/event';
+
 export const aboutConfig = {
-  title: 'What is Hack NITR?',
+  title: 'About Hacks Amdavad 2027',
+  tagline: EVENT_CONFIG.tagline,
+  secondaryTagline: EVENT_CONFIG.secondaryTagline,
   description:
-    "HackNITR isn't just another hackathon it's India's fastest-growing 36-hour coding battleground, where 10,000+ innovators and 4,000+ community members unite to build real-world tech solutions. HackNITR challenges you to dream big, code harder, and create impact.",
+    'Hacks Amdavad 2027 is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, bringing together passionate innovators, developers, designers, and problem-solvers to build impactful technology where heritage meets innovation.',
+  highlights: [
+    {
+      label: 'Format',
+      value: EVENT_CONFIG.format,
+    },
+    {
+      label: 'City',
+      value: EVENT_CONFIG.location,
+    },
+    {
+      label: 'Prize Pool',
+      value: EVENT_CONFIG.prizePoolHeadline,
+    },
+    {
+      label: 'Dates & Venue',
+      value: EVENT_CONFIG.datesStatus,
+    },
+  ],
 };

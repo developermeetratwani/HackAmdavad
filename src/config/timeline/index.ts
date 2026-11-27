@@ -1,51 +1,57 @@
-export const timelineData = {
+export interface TimelineMilestone {
+  eventNumber: number;
+  title: string;
+  duration: string;
+  description: string;
+  className: string;
+}
+
+export const timelineData: { events: TimelineMilestone[] } = {
   events: [
     {
       eventNumber: 1,
-      title: 'Registrations Open',
-      duration: 'Duration - 5th Sept to 20th November',
-      description: `All Aboard! Save your spot at India's largest student-run hackathon.`,
+      title: 'Registration Opening',
+      duration: 'Date: Coming Soon',
+      description:
+        'Applications open for student innovators and builders. Form your team and prepare your ideas.',
       className:
-        'absolute lg:top-[125%]  lg:left-[7%] xlg:left-[6%] xl:left-[12%]',
+        'absolute lg:top-[100%] lg:left-[5%] xlg:left-[6%] xl:left-[9%]',
     },
     {
       eventNumber: 2,
-      title: 'Acceptance mails roll out',
-      duration: 'Duration - 1st week of December',
-      description: `The Golden Ticket Arrive - Keep an eye on your inbox.`,
+      title: 'Online Qualifier',
+      duration: 'Date: Coming Soon',
+      description:
+        'Round 1 — Submit your project proposal and early prototype virtually for evaluation.',
       className:
-        'absolute lg:top-[280%] xlg:top-[280%] xl:top-[280%] 2xl:top-[300%] 3xl:top-[285%] 4xl:top-[270%] 6xl:top-[300%]  lg:right-[-5%] xlg:right-[-4%] xl:right-[-4%] 2xl:right-[0%] 3xl:right-[4%] 4xl:right-[7%] 5xl:right-[15%] 6xl:right-[24%] ',
+        'absolute lg:top-[225%] xlg:top-[220%] xl:top-[215%] lg:right-[0%] xlg:right-[2%] xl:right-[4%]',
     },
     {
       eventNumber: 3,
-      title: ' Registrations Close',
-      duration: 'Last date -  20th November at 11:59 PM',
-      description: `Gate Closes - Last chance to join the hacker caravan.`,
+      title: 'Shortlist Announcement',
+      duration: 'Date: Coming Soon',
+      description:
+        'Selected finalist teams are announced and invited to Ahmedabad for the Onsite Grand Finale.',
       className:
-        'absolute lg:top-[480%] xlg:top-[500%] xl:top-[470%] 2xl:top-[490%] 6xl:top-[470%] lg:left-[-2%] xlg:left-[1%] xl:left-[1%] 2xl:left-[2%] 3xl:left-[6%] 6xl:left-[14%] ',
+        'absolute lg:top-[360%] xlg:top-[350%] xl:top-[340%] lg:left-[0%] xlg:left-[2%] xl:left-[4%]',
     },
     {
       eventNumber: 4,
-      title: `On-spot registration at venue (final check-in)`,
-      duration: '',
-      description: `Final Check-In - Verify, settle in, and gear up to hack.`,
+      title: 'Onsite Grand Finale',
+      duration: 'Date & Venue: Coming Soon — Ahmedabad',
+      description:
+        'Round 2 — Finalists converge in Ahmedabad for the in-person build sprint and live jury demos.',
       className:
-        'absolute lg:top-[685%] xlg:top-[700%] xl:top-[650%] 2xl:top-[680%] lg:right-[-8%] xlg:right-[-6%] xl:right-[-2%]',
+        'absolute lg:top-[495%] xlg:top-[485%] xl:top-[475%] lg:right-[0%] xlg:right-[2%] xl:right-[4%]',
+    },
+    {
+      eventNumber: 5,
+      title: 'Winner Announcement',
+      duration: 'Date: Coming Soon',
+      description:
+        'Closing ceremony celebrating top innovations, track champions, and grand prizes worth up to ₹60,000.',
+      className:
+        'absolute lg:top-[645%] xlg:top-[635%] xl:top-[620%] lg:left-[6%] xlg:left-[8%] xl:left-[12%]',
     },
   ],
-};
-
-export const svgs = {
-  border: {
-    link: 'https://res.cloudinary.com/du5qoczcn/image/upload/v1755931373/Line_3_e44kf3.svg',
-    alt: 'border',
-  },
-  pencil: {
-    link: 'https://res.cloudinary.com/du5qoczcn/image/upload/v1756218415/image_2724_wexjew.svg',
-    alt: 'pencil',
-  },
-  robot: {
-    link: 'https://res.cloudinary.com/du5qoczcn/image/upload/v1756233158/image_2716_ifvv6o.svg',
-    alt: 'robot',
-  },
 };

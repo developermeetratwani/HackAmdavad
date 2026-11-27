@@ -1,0 +1,77 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getMongoClient } from '@/lib/mongodb';
+
+interface InterestPayload {
+  name: string;
+  email: string;
+  profileType: 'college' | 'school' | 'professional';
+  organization: string;
+  professionRole?: string;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as Partial<InterestPayload>;
+
+    const name = body.name?.trim();
+    const email = body.email?.trim().toLowerCase();
+    const profileType = body.profileType;
+    const organization = body.organization?.trim();
+    const professionRole = body.professionRole?.trim() || '';
+
+    if (!name || !email || !profileType || !organization) {
+      return NextResponse.json(
+        { error: 'Please fill in all required fields.' },
+        { status: 400 }
+      );
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        { error: 'Please provide a valid email address.' },
+        { status: 400 }
+      );
+    }
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        {
+          error:
+            'Database connection is not configured yet. Please set MONGODB_URI in .env.local.',
+        },
+        { status: 503 }
+      );
+    }
+
+    const client = await getMongoClient();
+    const rawDbName = process.env.MONGODB_DB || 'HacksAmdavad2027';
+    const dbName = rawDbName.replace(/\s+/g, '');
+    const collectionName =
+      process.env.MONGODB_COLLECTION || 'early_bird_interest';
+
+    const db = client.db(dbName);
+    const collection = db.collection(collectionName);
+
+    await collection.insertOne({
+      name,
+      email,
+      profileType,
+      organization,
+      professionRole,
+      event: 'Hacks Amdavad 2027',
+      createdAt: new Date(),
+    });
+
+    return NextResponse.json(
+      { ok: true, message: 'Thank you for showing interest in Hacks Amdavad 2027!' },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error('Interest submission error:', err);
+    return NextResponse.json(
+      { error: 'Unable to submit right now. Please try again later.' },
+      { status: 500 }
+    );
+  }
+}
