@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
-import { PhoneCall, User } from 'lucide-react';
+import { PhoneCall, User, X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
 import Typography from '../Typography';
@@ -35,7 +35,7 @@ function renderBayerDither(img: HTMLImageElement, targetPx = 124): string | null
   const nh = img.naturalHeight;
   const side = Math.min(nw, nh);
   const sx = (nw - side) / 2;
-  const sy = 0; // align top-cropped portrait (object-top)
+  const sy = 0;
 
   ctx.drawImage(img, sx, sy, side, side, 0, 0, w, h);
 
@@ -79,15 +79,16 @@ function renderBayerDither(img: HTMLImageElement, targetPx = 124): string | null
 function TeamStampCard({
   organizer,
   index,
+  onSelect,
 }: {
   organizer: Organizer;
   index: number;
+  onSelect: (member: Organizer) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const ditherOverlayRef = useRef<HTMLImageElement>(null);
   const [ditherSrc, setDitherSrc] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
 
   const stampColor = organizer.stampColor || '#F97316';
 
@@ -123,8 +124,8 @@ function TeamStampCard({
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
-    const rx = (0.5 - (e.clientY - rect.top) / rect.height) * 6;
+    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 9;
+    const rx = (0.5 - (e.clientY - rect.top) / rect.height) * 7;
     el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
     el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
   };
@@ -147,105 +148,237 @@ function TeamStampCard({
 
   return (
     <motion.div
-      ref={cardRef}
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.45, delay: index * 0.1 }}
-      onPointerMove={handleCardPointerMove}
-      onPointerLeave={handleCardPointerLeave}
-      className="team-card group rounded-2xl border border-[#D4A853]/35 bg-[#1E1C1A] p-5 flex flex-col justify-between shadow-[0_14px_35px_-15px_rgba(0,0,0,0.65)] hover:border-[#D4A853] hover:shadow-[0_20px_45px_-12px_rgba(249,115,22,0.28)]"
     >
-      {/* Perforated Postage-Stamp Frame */}
       <div
-        className="team-stamp-frame relative px-4 pt-3.5 pb-3.5 mb-5"
-        style={{ backgroundColor: stampColor }}
+        ref={cardRef}
+        role="button"
+        tabIndex={0}
+        onClick={() => onSelect(organizer)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(organizer);
+          }
+        }}
+        onPointerMove={handleCardPointerMove}
+        onPointerLeave={handleCardPointerLeave}
+        aria-label={`View full profile for ${organizer.name}`}
+        className="team-card group cursor-pointer rounded-2xl border border-[#D4A853]/30 bg-[#1E1C1A] p-4 sm:p-5 flex flex-col shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] hover:border-[#D4A853]/80 hover:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.75)] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
       >
-        {/* Top Stamp Header with Punch Holes */}
-        <div className="relative z-10 flex items-center justify-between px-1 mb-2.5">
-          <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
-          <span className="font-mono text-[11px] sm:text-xs font-bold tracking-[0.22em] text-white uppercase">
-            {organizer.staffCode || `STAFF : 27-0${index + 1}`}
-          </span>
-          <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
-        </div>
-
-        {/* Inner Portrait Container with Bayer Pixel Dither + Hover Clear Reveal */}
+        {/* Perforated Postage-Stamp Frame */}
         <div
-          ref={photoRef}
-          onPointerMove={handlePhotoPointerMove}
-          onClick={() => setRevealed((prev) => !prev)}
-          title="Hover or tap to reveal clear portrait"
-          className={`team-photo-box relative z-10 aspect-square w-full rounded-[4px] overflow-hidden bg-white shadow-inner cursor-crosshair select-none ${
-            revealed ? 'is-revealed' : ''
-          }`}
+          className="team-stamp-frame relative px-3.5 pt-3 pb-3 mb-4"
+          style={{ backgroundColor: stampColor }}
         >
-          {organizer.image ? (
-            <>
-              <Image
-                src={organizer.image}
-                alt={organizer.name}
-                fill
-                sizes="(max-width: 768px) 90vw, 320px"
-                className="object-cover object-top"
-                priority={index === 0}
-              />
-              {ditherSrc && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  ref={ditherOverlayRef}
-                  src={ditherSrc}
-                  alt=""
-                  aria-hidden="true"
-                  className="team-dither-top"
-                />
-              )}
-            </>
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-[#524a40]">
-              <User className="size-12 mb-1" />
-              <span className="text-xs uppercase tracking-widest">
-                Photo Soon
-              </span>
-            </div>
-          )}
-        </div>
+          {/* Top Stamp Header with Punch Holes */}
+          <div className="relative z-10 flex items-center justify-between px-1 mb-2.5">
+            <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
+            <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
+              {organizer.staffCode || `STAFF : 27-0${index + 1}`}
+            </span>
+            <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
+          </div>
 
-        {/* Bottom Stamp Role Label */}
-        <div className="relative z-10 text-center mt-2.5">
-          <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
-            {organizer.stampRole || organizer.role}
-          </span>
-        </div>
-      </div>
-
-      {/* Card Footer Details */}
-      <div className="px-1 flex flex-col items-start text-left">
-        <h3 className="font-averta-std font-bold text-[#FFF9F0] text-xl sm:text-2xl mb-1">
-          {organizer.name}
-        </h3>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#D4A853] mb-3">
-          AMDAVAD HACKS • {organizer.role}
-        </p>
-        <p className="font-averta-std text-[#E8D5B5]/80 text-xs sm:text-sm leading-relaxed mb-4">
-          {organizer.bio}
-        </p>
-
-        {organizer.phone && (
-          <a
-            href={`tel:${organizer.phone.replace(/\s+/g, '')}`}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#171717] border border-[#D4A853]/50 text-[#FFF9F0] text-xs font-semibold hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+          {/* Inner Portrait Container with Bayer Pixel Dither + Hover Spotlight Reveal */}
+          <div
+            ref={photoRef}
+            onPointerMove={handlePhotoPointerMove}
+            className="team-photo-box relative z-10 aspect-square w-full rounded-[4px] overflow-hidden bg-white shadow-inner"
           >
-            <PhoneCall className="size-3.5 text-[#F97316]" />
-            <span>{organizer.phone}</span>
-          </a>
-        )}
+            {organizer.image ? (
+              <>
+                <Image
+                  src={organizer.image}
+                  alt={organizer.name}
+                  fill
+                  sizes="(max-width: 768px) 90vw, 320px"
+                  className="object-cover object-top"
+                  priority={index === 0}
+                />
+                {ditherSrc && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    ref={ditherOverlayRef}
+                    src={ditherSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="team-dither-top"
+                  />
+                )}
+              </>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-[#524a40]">
+                <User className="size-12 mb-1" />
+                <span className="text-xs uppercase tracking-widest">
+                  Photo Soon
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Stamp Role Label */}
+          <div className="relative z-10 text-center mt-2.5">
+            <span className="font-mono text-[10.5px] font-bold tracking-[0.22em] text-white/95 uppercase">
+              {organizer.stampRole || organizer.role}
+            </span>
+          </div>
+        </div>
+
+        {/* Clean Minimal Card Footer (matching reference card layout) */}
+        <div className="px-1 pb-1 text-left">
+          <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl leading-snug">
+            {organizer.name}
+          </h3>
+          <p className="font-averta-std text-xs sm:text-sm font-medium text-[#D4BE98] mt-1">
+            {organizer.role} · Amdavad Hacks
+          </p>
+        </div>
       </div>
     </motion.div>
   );
 }
 
+function MemberProfileModal({
+  member,
+  onClose,
+}: {
+  member: Organizer | null;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    if (!member) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [member, onClose]);
+
+  const stampColor = member?.stampColor || '#F97316';
+  const paragraphs = member ? member.bio.split('\n\n').filter(Boolean) : [];
+
+  return (
+    <AnimatePresence>
+      {member && (
+        <motion.div
+          key="member-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto"
+          style={{ perspective: '1200px' }}
+        >
+          <motion.div
+            key={member.id}
+            initial={{ opacity: 0, rotateY: -22, scale: 0.92 }}
+            animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+            exit={{ opacity: 0, rotateY: 16, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${member.name} Details`}
+            className="relative w-full max-w-2xl rounded-3xl bg-white text-[#171717] p-6 sm:p-8 shadow-2xl border border-[#E8D5B5] my-auto"
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full border border-[#E8D5B5] bg-[#FFF9F0] text-[#171717] flex items-center justify-center hover:bg-[#F97316] hover:text-white hover:border-[#F97316] transition-colors cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[210px_1fr] gap-6 items-start">
+              {/* Left: Crisp Un-pixelated Stamp Portrait */}
+              <div
+                className="team-stamp-frame relative px-3.5 pt-3 pb-3 mx-auto w-full max-w-[220px]"
+                style={{ backgroundColor: stampColor }}
+              >
+                <div className="relative z-10 flex items-center justify-between px-0.5 mb-2">
+                  <span className="w-3 h-3 rounded-full bg-white inline-block shrink-0" />
+                  <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-white uppercase">
+                    {member.staffCode || 'STAFF'}
+                  </span>
+                  <span className="w-3 h-3 rounded-full bg-white inline-block shrink-0" />
+                </div>
+
+                <div className="relative z-10 aspect-square w-full rounded-[4px] overflow-hidden bg-white">
+                  {member.image ? (
+                    <Image
+                      src={member.image}
+                      alt={member.name}
+                      fill
+                      sizes="220px"
+                      className="object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[#524a40]">
+                      <User className="size-10" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative z-10 text-center mt-2">
+                  <span className="font-mono text-[9.5px] font-bold tracking-[0.2em] text-white/95 uppercase">
+                    {member.stampRole || member.role}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Full Bio & Details */}
+              <div className="flex flex-col text-left pr-2 sm:pr-6">
+                <h3 className="font-averta-std font-bold text-[#171717] text-2xl sm:text-3xl leading-tight mb-1">
+                  {member.name}
+                </h3>
+                <p className="font-averta-std text-sm sm:text-base font-medium text-[#524a40] mb-4">
+                  {member.role} · Amdavad Hacks 2027
+                </p>
+
+                <div className="rounded-2xl border border-[#E8D5B5]/80 bg-[#FFF9F0] p-4 sm:p-5 space-y-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#C2410C]">
+                    ROLE &amp; VISION
+                  </p>
+                  {paragraphs.map((para, i) => (
+                    <p
+                      key={i}
+                      className="font-averta-std text-sm text-[#3d3730] leading-relaxed"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+
+                {member.phone && (
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a
+                      href={`tel:${member.phone.replace(/\s+/g, '')}`}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] text-xs sm:text-sm font-semibold hover:bg-[#F97316] transition-colors"
+                    >
+                      <PhoneCall className="size-3.5" />
+                      <span>{member.phone}</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function OrganizingTeam() {
+  const [selectedMember, setSelectedMember] = useState<Organizer | null>(null);
+
   return (
     <section
       id="team"
@@ -262,9 +395,19 @@ export default function OrganizingTeam() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-7 max-w-6xl mx-auto">
         {organizersData.map((organizer, idx) => (
-          <TeamStampCard key={organizer.id} organizer={organizer} index={idx} />
+          <TeamStampCard
+            key={organizer.id}
+            organizer={organizer}
+            index={idx}
+            onSelect={setSelectedMember}
+          />
         ))}
       </div>
+
+      <MemberProfileModal
+        member={selectedMember}
+        onClose={() => setSelectedMember(null)}
+      />
     </section>
   );
 }

@@ -294,11 +294,16 @@ body {
 
 .team-card {
   transition:
-    transform 0.2s ease-out,
-    box-shadow 0.25s ease-out,
+    transform 0.22s ease-out,
+    box-shadow 0.28s ease-out,
     border-color 0.25s ease-out;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform: perspective(900px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
   transform-style: preserve-3d;
+}
+
+.team-card:hover {
+  --lift: -8px;
 }
 
 .team-stamp-frame {
@@ -312,7 +317,7 @@ body {
 }
 
 .team-card:hover .team-stamp-frame {
-  transform: translateZ(14px);
+  transform: translateZ(18px);
 }
 
 .team-dither-top {

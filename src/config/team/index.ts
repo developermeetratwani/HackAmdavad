@@ -16,7 +16,7 @@ export const organizersData: Organizer[] = [
     stampColor: '#116EC3',
     image: '/team/meet.png',
     phone: '+91 87348 24104',
-    bio: 'Leading operations, sponsorships, and technical execution for Amdavad Hacks 2027.',
+    bio: 'Co-Founder & Lead Organizer driving core operations, strategic sponsorships, and end-to-end technical execution for Amdavad Hacks 2027.\n\nFocused on building a high-energy hybrid hackathon experience in Ahmedabad — coordinating industry partnerships, mentoring frameworks, and seamless platform infrastructure so student builders across India can innovate from online qualifiers right through the onsite grand finale.',
   },
   {
     id: 'kavyaan-peswani',
@@ -27,7 +27,7 @@ export const organizersData: Organizer[] = [
     stampColor: '#229A48',
     image: '/team/kavyaan.png',
     phone: '+91 97270 43255',
-    bio: 'Driving vision, community partnerships, and the hybrid hackathon experience for Amdavad Hacks 2027.',
+    bio: 'Co-Founder & Organizer shaping the vision, community partnerships, and participant experience for Amdavad Hacks 2027.\n\nDedicated to uniting campuses, developer communities, and innovation ecosystems across Gujarat and beyond — fostering a welcoming, ambitious builder culture where heritage meets frontier technology.',
   },
   {
     id: 'jayesh-rajpalani',
@@ -37,6 +37,6 @@ export const organizersData: Organizer[] = [
     staffCode: 'STAFF : 27-03',
     stampColor: '#FF8D28',
     image: '/team/jayesh.png',
-    bio: 'Spearheading outreach, campus ambassadorship, and brand storytelling for Amdavad Hacks 2027.',
+    bio: 'Marketing Lead spearheading brand storytelling, campus outreach, and creative growth campaigns for Amdavad Hacks 2027.\n\nLeading digital presence, student ambassador networks, and high-impact promotional initiatives to connect young developers, designers, and problem-solvers with Ahmedabad’s flagship student-led hackathon.',
   },
 ];
