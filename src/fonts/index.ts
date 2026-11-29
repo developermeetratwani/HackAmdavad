@@ -1,4 +1,4 @@
-import { Cabin_Sketch } from 'next/font/google';
+import { Allura, Cabin_Sketch } from 'next/font/google';
 import localFont from 'next/font/local';
 
 export const avertaStd = localFont({
@@ -151,6 +151,13 @@ export const cabinSketch = Cabin_Sketch({
   weight: ['400', '700'],
 });
 
+export const allura = Allura({
+  subsets: ['latin'],
+  variable: '--font-cursive-script',
+  display: 'swap',
+  weight: '400',
+});
+
 export const fonts = {
   avertaStd,
   grutchShaded,
@@ -158,4 +165,5 @@ export const fonts = {
   sketchBlock,
   wcRoughTrad,
   cabinSketch,
+  allura,
 };

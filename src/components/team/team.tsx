@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { PhoneCall, User, X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
+import { StyledName } from '@/components/ui/styled-name';
 import Typography from '../Typography';
 
 const BAYER_4X4 = [
@@ -231,7 +232,10 @@ function TeamStampCard({
         {/* Clean Minimal Card Footer (matching reference card layout) */}
         <div className="px-1 pb-1 text-left">
           <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl leading-snug">
-            {organizer.name}
+            <StyledName
+              name={organizer.name}
+              nicknameClassName="font-cursive-script text-[1.45em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
+            />
           </h3>
           <p className="font-averta-std text-xs sm:text-sm font-medium text-[#D4BE98] mt-1">
             {organizer.role} · Amdavad Hacks
@@ -336,7 +340,10 @@ function MemberProfileModal({
               {/* Right: Full Bio & Details */}
               <div className="flex flex-col text-left pr-2 sm:pr-6">
                 <h3 className="font-averta-std font-bold text-[#171717] text-2xl sm:text-3xl leading-tight mb-1">
-                  {member.name}
+                  <StyledName
+                    name={member.name}
+                    nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#F97316] ml-1.5 inline-block leading-none tracking-normal"
+                  />
                 </h3>
                 <p className="font-averta-std text-sm sm:text-base font-medium text-[#524a40] mb-4">
                   {member.role} · Amdavad Hacks 2027

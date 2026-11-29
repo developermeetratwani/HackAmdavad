@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Handshake, PhoneCall, Sparkles } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import Button from '@/components/ui/button';
+import { StyledName } from '@/components/ui/styled-name';
 import { SPONSOR_TIERS, sponsorshipConfig } from '@/config/sponsors';
 import Typography from '../Typography';
 
@@ -68,7 +69,8 @@ export const Sponsors = () => {
             >
               <PhoneCall className="size-4 text-[#D4A853]" />
               <span>
-                {sponsorshipConfig.contactName}: {sponsorshipConfig.contactPhone}
+                <StyledName name={sponsorshipConfig.contactName} />:{' '}
+                {sponsorshipConfig.contactPhone}
               </span>
             </a>
 

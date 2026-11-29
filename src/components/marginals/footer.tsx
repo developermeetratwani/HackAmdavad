@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { MapPin, PhoneCall } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { StyledName } from '@/components/ui/styled-name';
 import { FOOTER_INFO, navItems, SOCIALS } from '@/config/marginals';
 
 export default function Footer() {
@@ -102,7 +103,8 @@ export default function Footer() {
                 >
                   <PhoneCall className="size-4 text-[#F97316]" />
                   <span>
-                    {FOOTER_INFO.contactName} — {FOOTER_INFO.contactPhone}
+                    <StyledName name={FOOTER_INFO.contactName} /> —{' '}
+                    {FOOTER_INFO.contactPhone}
                   </span>
                 </a>
                 {FOOTER_INFO.secondaryContactPhone && (

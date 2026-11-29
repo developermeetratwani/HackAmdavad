@@ -6,6 +6,7 @@ import Script from 'next/script';
 import HOC from '@/components/hoc/hoc';
 import { metaDataObject } from '@/config/seo';
 import {
+  allura,
   avertaStd,
   cabinSketch,
   grutchShaded,
@@ -40,7 +41,7 @@ export default function RootLayout({
         </Script>
       </head>
       <body
-        className={` ${avertaStd.variable} ${grutchShaded.variable} ${museo.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${cabinSketch.variable}  antialiased`}
+        className={` ${avertaStd.variable} ${grutchShaded.variable} ${museo.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${cabinSketch.variable} ${allura.variable} antialiased`}
       >
         <HOC>{children}</HOC>
       </body>
