@@ -285,3 +285,65 @@ body {
   height: 65%;
   object-fit: cover;
 }
+
+@property --mtlr {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.team-card {
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.25s ease-out,
+    border-color 0.25s ease-out;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+.team-stamp-frame {
+  transition: transform 0.25s ease-out;
+  -webkit-mask:
+    radial-gradient(6px, #0000 98%, #000) -9px -9px / 18px 18px round,
+    linear-gradient(#000 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  mask:
+    radial-gradient(6px, #0000 98%, #000) -9px -9px / 18px 18px round,
+    linear-gradient(#000 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat;
+}
+
+.team-card:hover .team-stamp-frame {
+  transform: translateZ(14px);
+}
+
+.team-dither-top {
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  transition:
+    --mtlr 0.28s ease-out,
+    opacity 0.28s ease-out;
+  -webkit-mask-image: radial-gradient(
+    circle var(--mtlr) at var(--mtx, 50%) var(--mty, 50%),
+    transparent calc(var(--mtlr) - 34px),
+    #000 var(--mtlr)
+  );
+  mask-image: radial-gradient(
+    circle var(--mtlr) at var(--mtx, 50%) var(--mty, 50%),
+    transparent calc(var(--mtlr) - 34px),
+    #000 var(--mtlr)
+  );
+}
+
+.team-photo-box:hover .team-dither-top {
+  --mtlr: 135px;
+}
+
+.team-photo-box.is-revealed .team-dither-top {
+  --mtlr: 280px;
+  opacity: 0;
+}
