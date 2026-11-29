@@ -208,7 +208,7 @@ project-yogurt/
 
 Amdavad Hacks is organized by tech enthusiasts and community builders:
 
-- **Meet Ratwani** — Lead Organizer & Tech  
+- **Meet Ratwani (Max)** — Lead Organizer & Tech  
   📞 Phone: `+91 87348 24104`  
   🐙 GitHub: [@developermeetratwani](https://github.com/developermeetratwani)
 

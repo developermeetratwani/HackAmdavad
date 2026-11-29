@@ -18,7 +18,7 @@ export const EVENT_CONFIG: EventConfig = {
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
   registrationFeeStatus: 'Coming Soon',
   contact: {
-    primaryName: 'Meet Ratwani',
+    primaryName: 'Meet Ratwani (Max)',
     phone: '+91 87348 24104',
     phoneHref: 'tel:+918734824104',
     secondaryName: 'Kavyaan Peswani',

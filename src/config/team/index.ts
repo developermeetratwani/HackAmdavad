@@ -9,7 +9,7 @@ export const teamConfig = {
 export const organizersData: Organizer[] = [
   {
     id: 'meet-ratwani',
-    name: 'Meet Ratwani',
+    name: 'Meet Ratwani (Max)',
     role: 'Co-Founder & Organizer',
     stampRole: 'CO-FOUNDER & ORGANIZER',
     staffCode: 'STAFF : 27-01',
