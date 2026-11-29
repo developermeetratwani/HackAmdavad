@@ -2,6 +2,9 @@ export interface Organizer {
   id: string;
   name: string;
   role: string;
+  stampRole?: string;
+  staffCode?: string;
+  stampColor?: string;
   image: string;
   phone?: string;
   email?: string;
