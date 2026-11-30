@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { StyledName } from '@/components/ui/styled-name';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
@@ -125,7 +126,7 @@ export default function SponsorPage() {
               <p className="font-averta-std text-sm text-[#E8D5B5] leading-relaxed mb-4">
                 Select any sponsorship tier below to pre-fill the form, or call{' '}
                 <span className="font-semibold text-white">
-                  {EVENT_CONFIG.contact.primaryName}
+                  <StyledName name={EVENT_CONFIG.contact.primaryName} />
                 </span>{' '}
                 directly to customize a partnership package.
               </p>
@@ -136,8 +137,11 @@ export default function SponsorPage() {
                 >
                   <PhoneCall className="size-4" />
                   <span>
-                    {EVENT_CONFIG.contact.primaryName}:{' '}
-                    {EVENT_CONFIG.contact.phone}
+                    <StyledName
+                      name={EVENT_CONFIG.contact.primaryName}
+                      nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FFF9F0] ml-1 inline-block leading-none tracking-normal"
+                    />
+                    : {EVENT_CONFIG.contact.phone}
                   </span>
                 </a>
                 {EVENT_CONFIG.contact.secondaryPhone && (
@@ -147,8 +151,10 @@ export default function SponsorPage() {
                   >
                     <PhoneCall className="size-4 text-[#D4A853]" />
                     <span>
-                      {EVENT_CONFIG.contact.secondaryName}:{' '}
-                      {EVENT_CONFIG.contact.secondaryPhone}
+                      <StyledName
+                        name={EVENT_CONFIG.contact.secondaryName}
+                      />
+                      : {EVENT_CONFIG.contact.secondaryPhone}
                     </span>
                   </a>
                 )}

@@ -212,7 +212,7 @@ Amdavad Hacks is organized by tech enthusiasts and community builders:
   📞 Phone: `+91 87348 24104`  
   🐙 GitHub: [@developermeetratwani](https://github.com/developermeetratwani)
 
-- **Kavyaan Peswani** — Lead Organizer  
+- **Kavyaan Peswani (Checo)** — Lead Organizer  
   📞 Phone: `+91 97270 43255`
 
 For partnership enquiries, sponsorship decks, or questions:  

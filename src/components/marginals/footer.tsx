@@ -114,7 +114,7 @@ export default function Footer() {
                   >
                     <PhoneCall className="size-4 text-[#F97316]" />
                     <span>
-                      {FOOTER_INFO.secondaryContactName} —{' '}
+                      <StyledName name={FOOTER_INFO.secondaryContactName} /> —{' '}
                       {FOOTER_INFO.secondaryContactPhone}
                     </span>
                   </a>

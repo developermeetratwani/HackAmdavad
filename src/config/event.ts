@@ -21,7 +21,7 @@ export const EVENT_CONFIG: EventConfig = {
     primaryName: 'Meet Ratwani (Max)',
     phone: '+91 87348 24104',
     phoneHref: 'tel:+918734824104',
-    secondaryName: 'Kavyaan Peswani',
+    secondaryName: 'Kavyaan Peswani (Checo)',
     secondaryPhone: '+91 97270 43255',
     secondaryPhoneHref: 'tel:+919727043255',
     sponsorshipNote:

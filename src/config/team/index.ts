@@ -20,7 +20,7 @@ export const organizersData: Organizer[] = [
   },
   {
     id: 'kavyaan-peswani',
-    name: 'Kavyaan Peswani',
+    name: 'Kavyaan Peswani (Checo)',
     role: 'Co-Founder & Organizer',
     stampRole: 'CO-FOUNDER & ORGANIZER',
     staffCode: 'STAFF : 27-02',

@@ -8,9 +8,10 @@ export function StyledName({
   name,
   nicknameClassName = 'font-cursive-script text-[1.4em] font-normal text-[#F97316] ml-1 inline-block leading-none tracking-normal',
 }: {
-  name: string;
+  name?: string;
   nicknameClassName?: string;
 }) {
+  if (!name) return null;
   const match = name.match(/^(.*?)\s*(\([^)]+\))$/);
   if (!match) return <>{name}</>;
 

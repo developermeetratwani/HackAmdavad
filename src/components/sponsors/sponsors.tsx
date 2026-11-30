@@ -81,7 +81,7 @@ export const Sponsors = () => {
               >
                 <PhoneCall className="size-4 text-[#D4A853]" />
                 <span>
-                  {sponsorshipConfig.secondaryContactName}:{' '}
+                  <StyledName name={sponsorshipConfig.secondaryContactName} />:{' '}
                   {sponsorshipConfig.secondaryContactPhone}
                 </span>
               </a>

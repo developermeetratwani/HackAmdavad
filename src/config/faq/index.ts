@@ -37,6 +37,6 @@ export const questions: Question[] = [
   {
     question: 'How can my organization sponsor or partner with Amdavad Hacks?',
     answer:
-      'We welcome Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, and Community partners. Please reach out to our organizing team (Meet Ratwani (Max): +91 87348 24104 or Kavyaan Peswani: +91 97270 43255) to discuss partnership opportunities.',
+      'We welcome Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, and Community partners. Please reach out to our organizing team (Meet Ratwani (Max): +91 87348 24104 or Kavyaan Peswani (Checo): +91 97270 43255) to discuss partnership opportunities.',
   },
 ];
