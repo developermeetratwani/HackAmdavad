@@ -215,6 +215,8 @@ Amdavad Hacks is organized by tech enthusiasts and community builders:
 - **Kavyaan Peswani (Checo)** — Lead Organizer  
   📞 Phone: `+91 97270 43255`
 
+- **Jayesh Rajpalani (Jack)** — Marketing Lead
+
 For partnership enquiries, sponsorship decks, or questions:  
 Visit our `/sponsor` page or reach out directly to the organizers.
 

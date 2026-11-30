@@ -31,7 +31,7 @@ export const organizersData: Organizer[] = [
   },
   {
     id: 'jayesh-rajpalani',
-    name: 'Jayesh Rajpalani',
+    name: 'Jayesh Rajpalani (Jack)',
     role: 'Marketing Lead',
     stampRole: 'MARKETING LEAD',
     staffCode: 'STAFF : 27-03',
