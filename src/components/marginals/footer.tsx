@@ -20,6 +20,7 @@ export default function Footer() {
       className="relative w-full bg-[#FFF9F0] border-t-2 border-[#D4A853]/70 pt-12 pb-8 mt-10 overflow-hidden"
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
+        <h2 className="sr-only">Site Navigation and Organizer Contact</h2>
         {/* Main Footer Columns + Stretched Subtle Skyline Horizon Behind Lower Content */}
         <div className="relative border-b border-[#E8D5B5] pb-12">
           {showSkyline && (
@@ -60,9 +61,9 @@ export default function Footer() {
 
             {/* Quick Navigation */}
             <div>
-              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
+              <h3 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
                 Quick Navigation
-              </h4>
+              </h3>
               <div className="grid grid-cols-2 gap-y-2.5 gap-x-4">
                 {navItems.map((item) => (
                   <Link
@@ -90,9 +91,9 @@ export default function Footer() {
 
             {/* Sponsorship Enquiries & Socials */}
             <div>
-              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
+              <h3 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-4">
                 Sponsorship &amp; General Enquiries
-              </h4>
+              </h3>
               <div className="rounded-xl bg-white/75 border border-[#D4A853]/60 p-4 mb-5 space-y-2">
                 <p className="text-xs text-[#524a40] mb-1">
                   Organizer Contacts
@@ -121,9 +122,9 @@ export default function Footer() {
                 )}
               </div>
 
-              <h4 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-2.5">
+              <h3 className="font-averta-std font-bold text-[#171717] uppercase tracking-wider text-xs mb-2.5">
                 Official Socials
-              </h4>
+              </h3>
               <div className="flex flex-wrap gap-2">
                 {SOCIALS.map((social) =>
                   social.href ? (

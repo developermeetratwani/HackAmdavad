@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 
 import About from '@/components/about/about';
@@ -8,36 +6,41 @@ import { FaqList } from '@/components/faq/faq-list';
 import HackathonFormat from '@/components/format/hackathon-format';
 import Hero from '@/components/hero/hero';
 import Prizes from '@/components/prizes/prizes';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Sponsors } from '@/components/sponsors/sponsors';
 import OrganizingTeam from '@/components/team/team';
 import { Timeline } from '@/components/timeline/timeline';
 import Tracks from '@/components/tracks/tracks';
 import ScrollMarquee from '@/components/ui/marquee';
+import { buildHomeJsonLd } from '@/lib/schema';
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <About />
-      <HackathonFormat />
+      <JsonLd data={buildHomeJsonLd()} />
+      <main id="main-content">
+        <Hero />
+        <About />
+        <HackathonFormat />
 
-      <div className="bg-on-black">
-        <Tracks />
-      </div>
+        <div className="bg-on-black">
+          <Tracks />
+        </div>
 
-      <ScrollMarquee />
-
-      <Prizes />
-      <Timeline />
-
-      <div className="bg-on-black">
-        <Sponsors />
         <ScrollMarquee />
-        <OrganizingTeam />
-        <FaqList />
-      </div>
 
-      <ScrollMarquee />
+        <Prizes />
+        <Timeline />
+
+        <div className="bg-on-black">
+          <Sponsors />
+          <ScrollMarquee />
+          <OrganizingTeam />
+          <FaqList />
+        </div>
+
+        <ScrollMarquee />
+      </main>
       <AsciiLogger />
     </>
   );

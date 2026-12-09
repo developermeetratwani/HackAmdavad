@@ -1,0 +1,29 @@
+# Amdavad Hacks 2027
+
+> Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 innovation tracks, and grand prizes worth up to ₹60,000.
+
+## Key Facts
+- **Event Name:** Amdavad Hacks 2027
+- **Format:** Hybrid Hackathon (Round 1: Online Qualifier; Round 2: Onsite Grand Finale)
+- **Location:** Ahmedabad, Gujarat, India (Exact venue: Coming Soon)
+- **Dates & Registration Fee:** Coming Soon
+- **Prize Pool:** Grand prizes, curated gifts, developer hardware, software/cloud credits, and certificates worth up to ₹60,000 (detailed breakdown to be declared later)
+- **Organizing Team:** Meet Ratwani (Max) — Co-Founder & Organizer (+91 87348 24104); Kavyaan Peswani (Checo) — Co-Founder & Organizer (+91 97270 43255); Jayesh Rajpalani (Jack) — Marketing Lead
+- **Official Website:** https://hacksamdavad.in/
+
+## Official Pages
+- [Home & Event Overview](https://hacksamdavad.in/): Full overview of format, 8 innovation tracks, prizes, timeline, sponsors, organizing team, and FAQs.
+- [Show Your Interest (Early Bird)](https://hacksamdavad.in/interest): Early-bird interest form for college students, school students, and professionals to be notified when registrations open.
+- [Sponsors & Partnerships](https://hacksamdavad.in/sponsor): Sponsorship tiers (Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, Community) and partnership enquiry portal.
+- [Brochures](https://hacksamdavad.in/brochure): Sponsorship Brochure and Event Brochure status and downloads.
+- [Extended LLM Reference](https://hacksamdavad.in/llms-full.txt): Complete structured details of all tracks, format rounds, timeline milestones, sponsorship tiers, and FAQs.
+
+## Innovation Tracks
+- **Artificial Intelligence:** Intelligent Systems & ML — applied AI, generative models, computer vision, and agentic workflows.
+- **FinTech:** Digital Finance & Inclusion — payments, financial literacy, MSME credit, fraud prevention, and accessible wealth tools.
+- **EdTech:** Future of Learning — adaptive learning platforms, vernacular skill-building tools, and interactive classrooms.
+- **HealthTech:** Care & Diagnostics — telehealth solutions, preventive diagnostics, mental wellness tools, and accessible clinical workflows.
+- **Sustainability:** Climate & Clean Energy — water conservation, clean energy, waste reduction, and sustainable urban living.
+- **Smart Cities:** Urban Mobility & Heritage — civic infrastructure, public transit, heritage preservation, and citizen services.
+- **Cybersecurity:** Trust, Privacy & Defense — threat detection, privacy-preserving systems, and secure-by-design tooling.
+- **Open Innovation:** Unbounded Creativity — multidisciplinary or category-creating ideas.

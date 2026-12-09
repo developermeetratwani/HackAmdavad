@@ -5,7 +5,6 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import Image from 'next/image';
 
 import { timelineData } from '@/config/timeline';
-import Typography from '../Typography';
 
 function MobileMilestoneItem({
   event,
@@ -100,12 +99,15 @@ export function MobileTimeline() {
   });
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xl mx-auto px-4 py-8">
+    <div
+      ref={containerRef}
+      className="relative w-full max-w-xl mx-auto px-4 py-8"
+    >
       {/* Title */}
       <div className="flex flex-col items-center justify-center mb-10 text-center">
-        <Typography.H1 className="font-wc-rough-trad font-normal leading-none text-[clamp(2.6rem,7vw,4rem)] text-[#F97316]">
+        <h2 className="font-wc-rough-trad font-normal leading-none text-[clamp(2.6rem,7vw,4rem)] text-[#F97316]">
           TIMELINE
-        </Typography.H1>
+        </h2>
         <p className="font-averta-std text-xs sm:text-sm text-[#524a40] mt-2 text-center max-w-xs sm:max-w-md">
           Key milestones for Amdavad Hacks 2027 — Dates Coming Soon
         </p>

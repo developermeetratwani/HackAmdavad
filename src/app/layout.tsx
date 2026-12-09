@@ -15,7 +15,9 @@ import {
   wcRoughTrad,
 } from '@/fonts';
 
-export const metadata = metaDataObject as Metadata;
+export const metadata: Metadata = metaDataObject;
+
+const gaMeasurementId = process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID;
 
 export default function RootLayout({
   children,
@@ -25,20 +27,29 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <Script
-          async
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
-        ></Script>
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-  
-          gtag('config', '${process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID}');
-        `}
-        </Script>
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs.txt Summary"
+          href="/llms.txt"
+        />
+        {gaMeasurementId && (
+          <>
+            <Script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaMeasurementId}');
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body
         className={` ${avertaStd.variable} ${grutchShaded.variable} ${museo.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${cabinSketch.variable} ${allura.variable} antialiased`}

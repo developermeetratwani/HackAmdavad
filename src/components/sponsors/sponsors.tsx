@@ -8,7 +8,6 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import Button from '@/components/ui/button';
 import { StyledName } from '@/components/ui/styled-name';
 import { SPONSOR_TIERS, sponsorshipConfig } from '@/config/sponsors';
-import Typography from '../Typography';
 
 export const Sponsors = () => {
   return (
@@ -24,9 +23,9 @@ export const Sponsors = () => {
             width={280}
             height={96}
           />
-          <Typography.H1 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(2.8rem,5vw,5rem)] leading-none mb-4">
+          <h2 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(2.8rem,5vw,5rem)] leading-none mb-4">
             {sponsorshipConfig.heading}
-          </Typography.H1>
+          </h2>
         </div>
 
         {/* Elegant Sponsorship Invitation Banner */}
@@ -42,9 +41,9 @@ export const Sponsors = () => {
             Sponsorships Open • Lineup Coming Soon
           </span>
 
-          <h2 className="font-averta-std font-bold text-[#FFF9F0] text-2xl sm:text-3xl mb-3">
+          <h3 className="font-averta-std font-bold text-[#FFF9F0] text-2xl sm:text-3xl mb-3">
             {sponsorshipConfig.invitationTitle}
-          </h2>
+          </h3>
 
           <p className="font-averta-std text-[#E8D5B5] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-7">
             {sponsorshipConfig.invitationDescription}
@@ -86,6 +85,15 @@ export const Sponsors = () => {
                 </span>
               </a>
             )}
+          </div>
+
+          <div className="mt-5">
+            <Link
+              href="/brochure"
+              className="text-xs sm:text-sm font-semibold text-[#D4A853] hover:text-[#F97316] underline underline-offset-4 transition-colors"
+            >
+              View Sponsorship &amp; Event Brochures →
+            </Link>
           </div>
         </motion.div>
 

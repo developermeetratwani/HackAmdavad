@@ -1,0 +1,60 @@
+# Amdavad Hacks 2027 — Full Reference
+
+> Amdavad Hacks 2027 is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India ("Where Heritage Meets Innovation. From Amdavad to the World.").
+
+## 1. Event Summary
+- **Official Name:** Amdavad Hacks 2027
+- **Primary Tagline:** Where Heritage Meets Innovation.
+- **Secondary Tagline:** From Amdavad to the World.
+- **Location:** Ahmedabad, Gujarat, India
+- **Format:** Hybrid Hackathon (two competitive rounds)
+- **Prize Pool:** Worth up to ₹60,000 (curated gifts, technology products, official merchandise, software & cloud credits, and verified certificates; exact prize breakdown to be declared later)
+- **Schedule / Venue / Registration Fee:** Coming Soon
+- **Canonical URL:** https://hacksamdavad.in/
+
+## 2. Two-Stage Hybrid Format
+1. **Round 1 — Online Qualifier (Virtual / Remote):** Teams submit their problem statement, architectural approach, and early prototype or proof of concept remotely. Shortlisted teams advance to the Grand Finale in Ahmedabad.
+2. **Round 2 — Onsite Grand Finale (In-Person in Ahmedabad, Gujarat, India):** Qualified finalists gather in Ahmedabad for a build sprint, live mentorship, hardware/software prototyping, and final jury demos.
+
+## 3. Timeline Milestones (Dates Coming Soon)
+1. **Registration Opening:** Applications open for student innovators and builders.
+2. **Online Qualifier:** Round 1 virtual project proposal and early prototype evaluation.
+3. **Shortlist Announcement:** Selected finalist teams announced and invited to Ahmedabad.
+4. **Onsite Grand Finale:** Round 2 in-person build sprint and live jury demos in Ahmedabad.
+5. **Winner Announcement:** Closing ceremony celebrating top innovations, track champions, and prizes worth up to ₹60,000.
+
+## 4. Eight Innovation Tracks
+1. **Artificial Intelligence (Intelligent Systems & ML):** Build applied AI, generative models, computer vision, and agentic workflows solving real-world bottlenecks.
+2. **FinTech (Digital Finance & Inclusion):** Reimagine payments, financial literacy, MSME credit, fraud prevention, and accessible wealth tools.
+3. **EdTech (Future of Learning):** Create adaptive learning platforms, vernacular skill-building tools, and interactive classrooms for every learner.
+4. **HealthTech (Care & Diagnostics):** Design telehealth solutions, preventive diagnostics, mental wellness tools, and accessible clinical workflows.
+5. **Sustainability (Climate & Clean Energy):** Engineer solutions for water conservation, clean energy, waste reduction, and sustainable urban living.
+6. **Smart Cities (Urban Mobility & Heritage):** Transform civic infrastructure, public transit, heritage preservation, and citizen services for modern cities.
+7. **Cybersecurity (Trust, Privacy & Defense):** Strengthen digital resilience with threat detection, privacy-preserving systems, and secure-by-design tooling.
+8. **Open Innovation (Unbounded Creativity):** Bold ideas spanning multiple domains or inventing a new category.
+
+## 5. Sponsorship & Partnership Tiers (Open for Partnership)
+- **Title Sponsor:** Premier naming rights, keynote stage presence, and flagship brand integration.
+- **Platinum Sponsors:** Mentorship slots, judging panel seats, and branded problem statements.
+- **Gold Sponsors:** Event branding, workshop hosting, and direct finalist engagement.
+- **Silver Sponsors:** Digital and onsite brand recognition, swag kit inclusion, and community outreach.
+- **Technology Partners:** APIs, cloud credits, developer tooling, and technical mentorship.
+- **Refreshment Partners:** Meals, coffee, and refreshments for onsite finalists in Ahmedabad.
+- **Merchandise Partners:** Co-branded apparel, stickers, and memorabilia.
+- **Community Partners:** Student clubs, developer communities, and tech ecosystems.
+
+Enquire online at https://hacksamdavad.in/sponsor or contact:
+- **Meet Ratwani (Max)** — Co-Founder & Organizer: +91 87348 24104
+- **Kavyaan Peswani (Checo)** — Co-Founder & Organizer: +91 97270 43255
+- **Jayesh Rajpalani (Jack)** — Marketing Lead
+
+## 6. Frequently Asked Questions
+- **Who can participate in Amdavad Hacks 2027?** An independent, student-led hackathon welcoming passionate student innovators, developers, designers, and problem-solvers. Detailed eligibility criteria will be shared when registrations open.
+- **How does the hybrid hackathon format work?** Round 1 is an Online Qualifier for virtual idea and early-prototype submissions; shortlisted teams advance to Round 2, the Onsite Grand Finale in Ahmedabad, Gujarat.
+- **What are the innovation tracks at Amdavad Hacks 2027?** Artificial Intelligence, FinTech, EdTech, HealthTech, Sustainability, Smart Cities, Cybersecurity, and Open Innovation.
+- **When and where will Amdavad Hacks 2027 take place?** Confirmed dates and the exact venue in Ahmedabad, Gujarat, India are Coming Soon.
+- **What is the registration fee and how do I register?** Registrations are opening soon. Prospective participants can submit early-bird interest at https://hacksamdavad.in/interest; registration fee details are Coming Soon.
+- **What is the required team size?** Final team size guidelines are Coming Soon and will be published with the official rulebook when registrations open.
+- **What prizes and rewards can participants win?** Grand prizes and rewards worth up to ₹60,000 including curated gifts, tech products, merchandise, software credits, and certificates; exact breakdown to be declared later.
+- **Who organizes Amdavad Hacks 2027?** Student organizers Meet Ratwani (Max), Kavyaan Peswani (Checo), and Jayesh Rajpalani (Jack).
+- **How can my organization sponsor or partner with Amdavad Hacks?** Visit https://hacksamdavad.in/sponsor or contact Meet Ratwani (+91 87348 24104) or Kavyaan Peswani (+91 97270 43255).

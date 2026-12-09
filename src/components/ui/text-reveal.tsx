@@ -24,7 +24,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className }) => {
   const words = children.split(' ');
 
   return (
-    <div
+    <p
       ref={targetRef}
       className={cn(
         'flex flex-wrap justify-center gap-x-1.5 gap-y-2 text-center font-averta-std text-base sm:text-lg md:text-xl leading-relaxed font-medium',
@@ -40,7 +40,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className }) => {
           </Word>
         );
       })}
-    </div>
+    </p>
   );
 };
 

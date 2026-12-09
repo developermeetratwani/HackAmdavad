@@ -4,7 +4,6 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, Globe, MapPin } from 'lucide-react';
 import { formatConfig } from '@/config/format';
-import Typography from '../Typography';
 
 export default function HackathonFormat() {
   return (
@@ -13,9 +12,9 @@ export default function HackathonFormat() {
       className="py-20 md:py-28 px-4 sm:px-8 max-w-6xl mx-auto"
     >
       <div className="text-center mb-14">
-        <Typography.H1 className="font-wc-rough-trad font-normal text-[#F97316] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+        <h2 className="font-wc-rough-trad font-normal text-[#F97316] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
           {formatConfig.heading}
-        </Typography.H1>
+        </h2>
         <p className="text-[#524a40] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
           {formatConfig.subheading}
         </p>

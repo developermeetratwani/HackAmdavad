@@ -7,21 +7,18 @@ import { PhoneCall, User, X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
 import { StyledName } from '@/components/ui/styled-name';
-import Typography from '../Typography';
 
-const BAYER_4X4 = [
-  0, 8, 2, 10,
-  12, 4, 14, 6,
-  3, 11, 1, 9,
-  15, 7, 13, 5,
-];
+const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 /**
  * Generates an ordered 4x4 Bayer color-dithered data URL matching the
  * pixelated retro stamp effect, preserving original colors while adding
  * crisp ordered luminance dithering.
  */
-function renderBayerDither(img: HTMLImageElement, targetPx = 124): string | null {
+function renderBayerDither(
+  img: HTMLImageElement,
+  targetPx = 124
+): string | null {
   if (!img.naturalWidth || !img.naturalHeight) return null;
 
   const w = targetPx;
@@ -67,9 +64,18 @@ function renderBayerDither(img: HTMLImageElement, targetPx = 124): string | null
       );
       const gain = quantized / Math.max(adj, 0.001);
 
-      data[idx] = Math.min(255, Math.round(255 * (r * gain * 0.9 + quantized * liftBias)));
-      data[idx + 1] = Math.min(255, Math.round(255 * (g * gain * 0.9 + quantized * liftBias)));
-      data[idx + 2] = Math.min(255, Math.round(255 * (b * gain * 0.9 + quantized * liftBias)));
+      data[idx] = Math.min(
+        255,
+        Math.round(255 * (r * gain * 0.9 + quantized * liftBias))
+      );
+      data[idx + 1] = Math.min(
+        255,
+        Math.round(255 * (g * gain * 0.9 + quantized * liftBias))
+      );
+      data[idx + 2] = Math.min(
+        255,
+        Math.round(255 * (b * gain * 0.9 + quantized * liftBias))
+      );
     }
   }
 
@@ -387,14 +393,11 @@ export default function OrganizingTeam() {
   const [selectedMember, setSelectedMember] = useState<Organizer | null>(null);
 
   return (
-    <section
-      id="team"
-      className="py-24 px-4 sm:px-8 max-w-6xl mx-auto"
-    >
+    <section id="team" className="py-24 px-4 sm:px-8 max-w-6xl mx-auto">
       <div className="text-center mb-14">
-        <Typography.H1 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+        <h2 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
           {teamConfig.heading}
-        </Typography.H1>
+        </h2>
         <p className="text-[#E8D5B5] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
           {teamConfig.subheading}
         </p>

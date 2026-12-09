@@ -1,0 +1,278 @@
+import { aboutConfig } from '@/config/about';
+import { EVENT_CONFIG } from '@/config/event';
+import { questions } from '@/config/faq';
+import { formatConfig } from '@/config/format';
+import { prizeHeader } from '@/config/prizes';
+import { canonicalUrl, SITE_URL } from '@/config/seo';
+import { SPONSOR_TIERS } from '@/config/sponsors';
+import { organizersData } from '@/config/team';
+import { tracksConfig } from '@/config/tracks';
+
+const ORG_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const EVENT_ID = `${SITE_URL}/#event`;
+
+function formatPhoneForSchema(phone: string): string {
+  return phone.replace(/\s+/g, '');
+}
+
+export function buildOrganizationNode() {
+  const founders = organizersData
+    .filter((member) => member.role.toLowerCase().includes('co-founder'))
+    .map((member) => ({
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+    }));
+
+  const members = organizersData.map((member) => ({
+    '@type': 'Person',
+    name: member.name,
+    jobTitle: member.role,
+  }));
+
+  const contactPoint = [
+    {
+      '@type': 'ContactPoint',
+      telephone: formatPhoneForSchema(EVENT_CONFIG.contact.phone),
+      contactType: 'sponsorships and general enquiries',
+      name: EVENT_CONFIG.contact.primaryName,
+      areaServed: 'IN',
+      availableLanguage: ['en', 'hi', 'gu'],
+    },
+    ...(EVENT_CONFIG.contact.secondaryPhone &&
+    EVENT_CONFIG.contact.secondaryName
+      ? [
+          {
+            '@type': 'ContactPoint',
+            telephone: formatPhoneForSchema(
+              EVENT_CONFIG.contact.secondaryPhone
+            ),
+            contactType: 'sponsorships and general enquiries',
+            name: EVENT_CONFIG.contact.secondaryName,
+            areaServed: 'IN',
+            availableLanguage: ['en', 'hi', 'gu'],
+          },
+        ]
+      : []),
+  ];
+
+  return {
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: EVENT_CONFIG.shortName,
+    alternateName: EVENT_CONFIG.name,
+    url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/amdavad-logo.png`,
+    },
+    description: aboutConfig.description,
+    slogan: `${EVENT_CONFIG.tagline} ${EVENT_CONFIG.secondaryTagline}`,
+    location: {
+      '@type': 'Place',
+      name: EVENT_CONFIG.location,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Ahmedabad',
+        addressRegion: 'Gujarat',
+        addressCountry: 'IN',
+      },
+    },
+    founder: founders,
+    member: members,
+    contactPoint,
+  };
+}
+
+export function buildWebSiteNode() {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: SITE_URL,
+    name: EVENT_CONFIG.name,
+    description: aboutConfig.description,
+    publisher: { '@id': ORG_ID },
+    inLanguage: 'en-IN',
+  };
+}
+
+export function buildHomeJsonLd() {
+  const rounds = formatConfig.rounds.map((round) => ({
+    '@type': 'Event',
+    name: `Round ${round.roundNumber}: ${round.title}`,
+    description: round.description,
+    eventAttendanceMode:
+      round.roundNumber === 1
+        ? 'https://schema.org/OnlineEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode',
+    location:
+      round.roundNumber === 1
+        ? {
+            '@type': 'VirtualLocation',
+            url: SITE_URL,
+          }
+        : {
+            '@type': 'Place',
+            name: EVENT_CONFIG.location,
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: 'Ahmedabad',
+              addressRegion: 'Gujarat',
+              addressCountry: 'IN',
+            },
+          },
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(),
+      buildWebSiteNode(),
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
+        description: aboutConfig.description,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': EVENT_ID },
+        mainEntity: { '@id': EVENT_ID },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/opengraph-image`,
+        },
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'Event',
+        '@id': EVENT_ID,
+        name: EVENT_CONFIG.name,
+        description: aboutConfig.description,
+        url: SITE_URL,
+        image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/amdavad-logo.png`],
+        eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: [
+          {
+            '@type': 'VirtualLocation',
+            url: SITE_URL,
+          },
+          {
+            '@type': 'Place',
+            name: EVENT_CONFIG.location,
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: 'Ahmedabad',
+              addressRegion: 'Gujarat',
+              addressCountry: 'IN',
+            },
+          },
+        ],
+        organizer: { '@id': ORG_ID },
+        subEvent: rounds,
+        about: tracksConfig.tracks.map((track) => ({
+          '@type': 'Thing',
+          name: track.title,
+          description: track.description,
+        })),
+        award: `${prizeHeader.headline} — curated gifts, developer hardware, software/cloud credits, and certificates`,
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_URL}/#tracks`,
+        name: 'Amdavad Hacks 2027 Innovation Tracks',
+        numberOfItems: tracksConfig.tracks.length,
+        itemListElement: tracksConfig.tracks.map((track, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `${track.title} (${track.subtitle})`,
+          description: track.description,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}/#faq`,
+        mainEntity: questions.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildSubpageJsonLd({
+  path,
+  title,
+  description,
+  breadcrumbName,
+  pageType = 'WebPage',
+  extraNodes = [],
+}: {
+  path: string;
+  title: string;
+  description: string;
+  breadcrumbName: string;
+  pageType?: 'WebPage' | 'ContactPage' | 'CollectionPage';
+  extraNodes?: Record<string, unknown>[];
+}) {
+  const pageUrl = canonicalUrl(path);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(),
+      buildWebSiteNode(),
+      {
+        '@type': pageType,
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `${title} | ${EVENT_CONFIG.name}`,
+        description,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': ORG_ID },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: EVENT_CONFIG.name,
+            item: SITE_URL,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: breadcrumbName,
+            item: pageUrl,
+          },
+        ],
+      },
+      ...extraNodes,
+    ],
+  };
+}
+
+export function buildSponsorCatalogNode() {
+  return {
+    '@type': 'ItemList',
+    '@id': `${canonicalUrl('/sponsor')}#tiers`,
+    name: 'Amdavad Hacks 2027 Sponsorship & Partnership Tiers',
+    numberOfItems: SPONSOR_TIERS.length,
+    itemListElement: SPONSOR_TIERS.map((tier, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: tier.title,
+      description: tier.description,
+    })),
+  };
+}

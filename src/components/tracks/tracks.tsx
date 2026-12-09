@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { tracksConfig } from '@/config/tracks';
 import { InnovationTrack } from '@/types/event';
-import Typography from '../Typography';
 
 const iconMap: Record<InnovationTrack['iconName'], React.ReactNode> = {
   brain: <Brain className="size-6" />,
@@ -29,15 +28,12 @@ const iconMap: Record<InnovationTrack['iconName'], React.ReactNode> = {
 
 export default function Tracks() {
   return (
-    <section
-      id="tracks"
-      className="py-24 px-4 sm:px-8 text-[#FFF9F0]"
-    >
+    <section id="tracks" className="py-24 px-4 sm:px-8 text-[#FFF9F0]">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-14">
-          <Typography.H1 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+          <h2 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
             {tracksConfig.heading}
-          </Typography.H1>
+          </h2>
           <p className="text-[#E8D5B5] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
             {tracksConfig.subheading}
           </p>

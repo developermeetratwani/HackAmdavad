@@ -48,12 +48,13 @@ function Event({
       )}
     >
       <div className="sm:self-start shrink-0">
-        <motion.h2
+        <motion.span
+          aria-hidden="true"
           style={{ color }}
-          className="font-sketch-block font-normal text-[64px] sm:text-[90px] md:text-[110px] lg:text-[120px] xlg:text-[160px] xl:text-[180px] 2xl:text-[210px] leading-[110%] tracking-[4px]"
+          className="block font-sketch-block font-normal text-[64px] sm:text-[90px] md:text-[110px] lg:text-[120px] xlg:text-[160px] xl:text-[180px] 2xl:text-[210px] leading-[110%] tracking-[4px]"
         >
           {eventNumber}
-        </motion.h2>
+        </motion.span>
       </div>
       <div className="lg:py-4 px-3 sm:px-5 flex flex-col">
         <h3 className="font-averta-std text-[#F97316] leading-tight pt-2 lg:pt-0 font-bold text-lg sm:text-xl lg:text-2xl xlg:text-3xl">

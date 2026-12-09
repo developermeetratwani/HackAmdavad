@@ -1,17 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Plus } from 'lucide-react';
-import Typography from '../Typography';
 
 type DropdownProps = {
+  index?: number;
   question: string;
   answer: string;
 };
 
-export const Dropdown: React.FC<DropdownProps> = ({ question, answer }) => {
+export const Dropdown: React.FC<DropdownProps> = ({
+  index = 0,
+  question,
+  answer,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
+  const panelId = `faq-answer-${index}`;
 
   return (
     <div className="relative w-full max-w-2xl mx-auto mt-6 px-4">
@@ -29,11 +34,12 @@ export const Dropdown: React.FC<DropdownProps> = ({ question, answer }) => {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
+          aria-controls={panelId}
           className="w-full text-left bg-[#171717] hover:bg-[#24211E] rounded-xl px-5 py-4 flex items-center justify-between gap-4 cursor-pointer transition-colors border border-[#D4A853]/40"
         >
-          <Typography.H6 className="text-[#FFF9F0] font-semibold text-base sm:text-lg mb-0 leading-snug">
+          <h3 className="font-averta-std text-[#FFF9F0] font-semibold text-base sm:text-lg mb-0 leading-snug">
             {question}
-          </Typography.H6>
+          </h3>
           <span className="shrink-0 w-8 h-8 rounded-full bg-[#F97316]/15 border border-[#D4A853]/60 flex items-center justify-center">
             <Plus
               size={20}
@@ -45,25 +51,24 @@ export const Dropdown: React.FC<DropdownProps> = ({ question, answer }) => {
           </span>
         </button>
 
-        {/* Smooth Auto-Height Answer Drawer (never clips or hides text) */}
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              key="content"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
-              className="overflow-hidden"
-            >
-              <div className="mt-1.5 rounded-xl bg-[#FFF9F0] border border-[#D4A853] px-5 py-4">
-                <Typography.P className="text-[#171717] text-sm sm:text-base leading-relaxed mb-0">
-                  {answer}
-                </Typography.P>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Smooth Auto-Height Answer Drawer (stays mounted in DOM for crawlability) */}
+        <motion.div
+          id={panelId}
+          initial={false}
+          animate={{
+            height: isOpen ? 'auto' : 0,
+            opacity: isOpen ? 1 : 0,
+          }}
+          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          aria-hidden={!isOpen}
+          className="overflow-hidden"
+        >
+          <div className="mt-1.5 rounded-xl bg-[#FFF9F0] border border-[#D4A853] px-5 py-4">
+            <p className="font-averta-std text-[#171717] text-sm sm:text-base leading-relaxed mb-0">
+              {answer}
+            </p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

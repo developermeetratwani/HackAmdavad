@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { Typography } from '@/components';
 import { Dropdown } from '@/components/faq/dropdown';
 import { questions } from '@/config/faq';
 
@@ -21,12 +20,12 @@ export const FaqList: React.FC = () => {
 
         {/* Centered FAQ Title */}
         <div className="flex flex-col items-center justify-center p-8 w-full text-center">
-          <Typography.H1 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(3rem,5vw,5.2rem)]">
+          <h2 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(3rem,5vw,5.2rem)] leading-tight">
             FAQs
-          </Typography.H1>
-          <Typography.P className="text-[#E8D5B5] text-sm sm:text-base mt-2">
+          </h2>
+          <p className="text-[#E8D5B5] font-averta-std text-sm sm:text-base mt-2">
             Frequently Asked Questions about Amdavad Hacks 2027
-          </Typography.P>
+          </p>
         </div>
       </div>
 
@@ -34,6 +33,7 @@ export const FaqList: React.FC = () => {
         {questions.map((question, index) => (
           <Dropdown
             key={`question-${index}`}
+            index={index}
             question={question.question}
             answer={question.answer}
           />

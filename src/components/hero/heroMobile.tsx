@@ -52,11 +52,10 @@ export const HeroMobile = React.memo(() => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="w-full max-w-md rounded-2xl border-2 border-[#D4A853] bg-gradient-to-b from-[#FFF9F0]/95 to-[#FFEDD5]/60 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)]"
         >
-          <Typography.H1 className="font-sketch-block font-normal text-[#171717] !text-[clamp(2rem,8.5vw,3rem)] leading-tight mb-2">
+          <Typography.H2 className="font-sketch-block font-normal text-[#171717] !text-[clamp(2rem,8.5vw,3rem)] leading-tight mb-2">
             <span className="text-[#F97316] font-grutch-shaded">AMDAVAD</span>{' '}
-            HACKS{' '}
-            <span className="text-[#D4A853]">2027</span>
-          </Typography.H1>
+            HACKS <span className="text-[#D4A853]">2027</span>
+          </Typography.H2>
 
           <p className="font-averta-std text-base sm:text-lg font-semibold text-[#524a40] mb-4">
             {EVENT_CONFIG.tagline}

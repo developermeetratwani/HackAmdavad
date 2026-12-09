@@ -9,7 +9,6 @@ import {
   RewardHighlight,
   rewardHighlights,
 } from '@/config/prizes';
-import Typography from '../Typography';
 
 const rewardIcons: Record<RewardHighlight['iconName'], React.ReactNode> = {
   trophy: <Trophy className="size-6" />,
@@ -25,9 +24,9 @@ export default function Prizes() {
       className="relative py-20 md:py-28 px-4 sm:px-8 max-w-6xl mx-auto"
     >
       <div className="text-center mb-12">
-        <Typography.H1 className="text-center font-normal font-wc-rough-trad text-[#F97316] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+        <h2 className="text-center font-normal font-wc-rough-trad text-[#F97316] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
           {prizeHeader.title}
-        </Typography.H1>
+        </h2>
         <p className="text-[#524a40] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
           {prizeHeader.subtitle}
         </p>
@@ -62,9 +61,9 @@ export default function Prizes() {
             {prizeHeader.availabilityLabel} • {prizeHeader.declarationStatus}
           </span>
 
-          <h2 className="font-sketch-block font-normal text-3xl sm:text-5xl md:text-6xl text-[#FFF9F0] leading-tight mb-3">
+          <h3 className="font-sketch-block font-normal text-3xl sm:text-5xl md:text-6xl text-[#FFF9F0] leading-tight mb-3">
             Grand Prizes Available
-          </h2>
+          </h3>
 
           <p className="font-averta-std font-bold text-lg sm:text-xl text-[#F97316] mb-3">
             Gifts &amp; Rewards Worth Up to ₹60,000
