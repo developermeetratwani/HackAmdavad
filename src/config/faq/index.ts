@@ -7,46 +7,52 @@ export const questions: Question[] = [
   {
     question: 'Who can participate in Amdavad Hacks 2027?',
     answer:
-      'Amdavad Hacks 2027 is an independent, student-led hackathon welcoming passionate student innovators, developers, designers, and problem-solvers. Detailed eligibility criteria will be shared when registrations open.',
-  },
-  {
-    question: 'How does the hybrid hackathon format work?',
-    answer:
-      'The hackathon runs in two competitive rounds: Round 1 is an Online Qualifier where teams submit their ideas and early prototypes virtually. Shortlisted teams are then invited to Round 2 — the Onsite Grand Finale in Ahmedabad, Gujarat.',
-  },
-  {
-    question: 'What are the innovation tracks at Amdavad Hacks 2027?',
-    answer:
-      'Participants can build projects across 8 proposed tracks: Artificial Intelligence (Intelligent Systems & ML), FinTech (Digital Finance & Inclusion), EdTech (Future of Learning), HealthTech (Care & Diagnostics), Sustainability (Climate & Clean Energy), Smart Cities (Urban Mobility & Heritage), Cybersecurity (Trust, Privacy & Defense), and Open Innovation.',
-  },
-  {
-    question: 'When and where will Amdavad Hacks 2027 take place?',
-    answer:
-      'Confirmed dates and the exact venue in Ahmedabad, Gujarat, India are Coming Soon. Stay tuned for official announcements.',
+      'Amdavad Hacks 2027 is open to college students, high-school innovators, and early-career builders across India. Cross-college and interdisciplinary teams (developers, designers, product thinkers) are welcome!',
   },
   {
     question: 'What is the registration fee and how do I register?',
     answer:
-      'Registrations are opening soon. You can submit early-bird interest on the Show Your Interest page to be notified first. Details regarding the registration process and any applicable fees are currently Coming Soon and will be published officially once finalized.',
+      'Tickets are ₹150 per person, payable securely via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
   },
   {
-    question: 'What is the required team size?',
+    question: 'Is solo participation allowed, and what is the team size limit?',
     answer:
-      'Final team size guidelines are currently being finalized and will be announced as Coming Soon along with the official rulebook when registrations open.',
+      'Yes! Solo participation (1 person = ₹150) is completely allowed, and teams can have 2 to 4 builders. Team leaders can either pay for all team seats upfront (₹150 × seats) or pay their own ₹150 ticket and invite teammates via WhatsApp who pay their own ₹150 when joining.',
   },
   {
-    question: 'What prizes and rewards can participants win?',
+    question: 'How do I add teammates via WhatsApp or invite link?',
     answer:
-      'Grand prizes are available at Amdavad Hacks 2027, featuring gifts and rewards worth up to ₹60,000 such as curated gifts, technology products, merchandise, software credits, and certificates. Exact prize details will be declared later.',
+      'Immediately after payment confirmation (and inside your Team Dashboard or Confirmation Email), you receive a unique invite link and a 1-tap Share on WhatsApp button. Teammates open that link, submit their profile, and receive their individual QR E-Ticket.',
   },
   {
-    question: 'Who organizes Amdavad Hacks 2027?',
+    question: 'How does the hybrid hackathon format work?',
     answer:
-      'Amdavad Hacks 2027 is organized by an independent student-led team in Ahmedabad: Co-Founders & Organizers Meet Ratwani (Max) and Kavyaan Peswani (Checo), alongside Marketing Lead Jayesh Rajpalani (Jack).',
+      'The hackathon runs in two rounds: Round 1 is an Online Qualifier where teams submit their GitHub repo, architecture summary, and a short prototype demo video remotely. Shortlisted finalist teams are invited to Round 2 — the Onsite Grand Finale in Ahmedabad.',
   },
   {
-    question: 'How can my organization sponsor or partner with Amdavad Hacks?',
+    question: 'What are the innovation tracks and judging criteria?',
     answer:
-      'We welcome Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, and Community partners. Submit an enquiry on the Sponsor page or reach out to our organizing team (Meet Ratwani (Max): +91 87348 24104 or Kavyaan Peswani (Checo): +91 97270 43255) to discuss partnership opportunities.',
+      'You can build across 8 tracks: Artificial Intelligence, FinTech, EdTech, HealthTech, Sustainability, Smart Cities, Cybersecurity, and Open Innovation. Projects are scored on Technical Execution (30%), Innovation & Originality (25%), Real-World Impact (25%), and UI/UX & Jury Presentation (20%).',
+  },
+  {
+    question: 'Are pre-built projects or open-source libraries allowed?',
+    answer:
+      'Open-source libraries, public datasets, and AI/cloud APIs are allowed with proper attribution, but your core prototype and product code must be built specifically for Amdavad Hacks 2027. Plagiarized or pre-submitted projects are disqualified.',
+  },
+  {
+    question: 'What do participants get with their registration?',
+    answer:
+      'Every participant gets an official QR Confirmation Ticket, Team Dashboard access, and verified digital certificates. Shortlisted Round 2 finalists also receive live mentorship, workspace & refreshments during the onsite sprint, official swag, and a shot at ₹60,000 in prizes.',
+  },
+  {
+    question: 'When and where will Round 2 take place?',
+    answer:
+      'Confirmed Round 1 & Round 2 dates and the exact Ahmedabad venue will be announced soon and emailed directly to all registered participants.',
+  },
+  {
+    question:
+      'Who organizes Amdavad Hacks 2027 and how can sponsors reach out?',
+    answer:
+      'Organized by an independent student-led team in Ahmedabad: Co-Founders & Organizers Meet Ratwani (Max) (+91 87348 24104) and Kavyaan Peswani (Checo) (+91 97270 43255), alongside Marketing Lead Jayesh Rajpalani (Jack). Partners can submit enquiries on /sponsor.',
   },
 ];

@@ -1,0 +1,280 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { tracksConfig } from '@/config/tracks';
+import { constantTimeEqual, generateSecureToken } from '@/lib/crypto-utils';
+import { buildWhatsAppInviteUrl } from '@/lib/email';
+import {
+  getVerifiedLeaderSessionTeam,
+  LEADER_COOKIE_NAME,
+  setSignedLeaderCookie,
+} from '@/lib/leader-auth';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { getEffectiveIntegrations } from '@/lib/settings';
+import { getBaseUrl } from '@/lib/validation';
+import { ParticipantDoc, PaymentDoc, TeamDoc } from '@/types/registration';
+
+async function loadAuthorizedTeam(
+  req: NextRequest,
+  teamCode: string,
+  key: string | null
+) {
+  return withMongoDb(getDatabaseName(), async (db) => {
+    const cookieTeam = await getVerifiedLeaderSessionTeam(req, db);
+    const normalizedCode = (teamCode || cookieTeam || '').toUpperCase();
+    if (!normalizedCode) return null;
+
+    const team = await db
+      .collection<TeamDoc>('teams')
+      .findOne({ teamCode: normalizedCode, status: 'confirmed' });
+    if (!team) return null;
+
+    const cookieMatches = cookieTeam === team.teamCode;
+    const keyMatches = Boolean(
+      key && constantTimeEqual(team.leaderAccessToken, key)
+    );
+
+    if (!cookieMatches && !keyMatches) {
+      return null;
+    }
+
+    const cfg = await getEffectiveIntegrations(db);
+    const members = await db
+      .collection<ParticipantDoc>('participants')
+      .find({ teamCode: team.teamCode })
+      .sort({ seatNumber: 1 })
+      .toArray();
+    const payments = await db
+      .collection<PaymentDoc>('payments')
+      .find(
+        { teamCode: team.teamCode },
+        {
+          projection: {
+            merchantOrderId: 1,
+            phonepeTransactionId: 1,
+            purpose: 1,
+            seatsPurchased: 1,
+            amountInr: 1,
+            status: 1,
+            providerMode: 1,
+            paymentMethodDetail: 1,
+            createdAt: 1,
+          },
+        }
+      )
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    const baseUrl = getBaseUrl(req);
+    const joinUrl = `${baseUrl}/join/${team.inviteToken}`;
+    const whatsappUrl = buildWhatsAppInviteUrl({ baseUrl, team });
+
+    return {
+      authenticatedViaKey: keyMatches && !cookieMatches,
+      payload: {
+        team: {
+          teamCode: team.teamCode,
+          teamName: team.teamName,
+          inviteToken: team.inviteToken,
+          participationType: team.participationType,
+          paymentModel: team.paymentModel,
+          maxTeamSize: team.maxTeamSize,
+          paidSeats: team.paidSeats,
+          claimedSeats: team.claimedSeats,
+          allowSelfPayJoin: team.allowSelfPayJoin,
+          trackId: team.trackId,
+          trackTitle: team.trackTitle,
+          projectTitle: team.projectTitle,
+          projectAbstract: team.projectAbstract,
+          techStack: team.techStack,
+          leader: team.leader,
+          totalPaidAmountInr: team.totalPaidAmountInr,
+          createdAt: team.createdAt,
+        },
+        joinUrl,
+        whatsappUrl,
+        ticketPriceInr: cfg.ticketPriceInr,
+        globalMaxTeamSize: cfg.maxTeamSize,
+        members: members.map((m) => ({
+          ticketId: m.ticketId,
+          qrSignature: m.qrSignature,
+          role: m.role,
+          seatNumber: m.seatNumber,
+          fullName: m.fullName,
+          email: m.email,
+          phone: m.phone,
+          whatsappNumber: m.whatsappNumber,
+          organization: m.organization,
+          degreeOrRole: m.degreeOrRole,
+          skills: m.skills,
+          tshirtSize: m.tshirtSize,
+          dietaryPreference: m.dietaryPreference,
+          paymentStatus: m.paymentStatus,
+          checkedIn: m.checkedIn,
+          confirmationEmailSent: m.confirmationEmailSent,
+        })),
+        payments,
+      },
+    };
+  });
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const teamCode = req.nextUrl.searchParams.get('team')?.trim() || '';
+    const key = req.nextUrl.searchParams.get('key')?.trim() || null;
+
+    const data = await loadAuthorizedTeam(req, teamCode, key);
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Sign in with your Team Code and Leader credentials.' },
+        { status: 401 }
+      );
+    }
+
+    const res = NextResponse.json({ ok: true, ...data.payload });
+    if (data.authenticatedViaKey) {
+      await withMongoDb(getDatabaseName(), (db) =>
+        setSignedLeaderCookie(req, res, db, data.payload.team.teamCode)
+      );
+    }
+    return res;
+  } catch (err) {
+    console.error('Team GET error:', err);
+    return NextResponse.json(
+      { error: 'Unable to load team dashboard.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const body = (await req.json()) as {
+      teamCode?: string;
+      key?: string;
+      projectTitle?: string;
+      projectAbstract?: string;
+      techStack?: string;
+      trackId?: string;
+      maxTeamSize?: number;
+      allowSelfPayJoin?: boolean;
+      regenerateInvite?: boolean;
+    };
+
+    const teamCode = body.teamCode?.trim().toUpperCase() || '';
+    const key = body.key?.trim() || null;
+
+    const updated = await withMongoDb(getDatabaseName(), async (db) => {
+      const cookieTeam = await getVerifiedLeaderSessionTeam(req, db);
+      const effectiveCode = teamCode || cookieTeam || '';
+      if (!effectiveCode) {
+        return {
+          ok: false,
+          statusCode: 401,
+          error: 'Unauthorized team access.',
+        };
+      }
+
+      const team = await db
+        .collection<TeamDoc>('teams')
+        .findOne({ teamCode: effectiveCode, status: 'confirmed' });
+      const cookieOk = cookieTeam === effectiveCode;
+      const keyOk = Boolean(
+        team && key && constantTimeEqual(team.leaderAccessToken, key)
+      );
+      if (!team || (!cookieOk && !keyOk)) {
+        return {
+          ok: false,
+          statusCode: 401,
+          error: 'Unauthorized team access.',
+        };
+      }
+
+      const cfg = await getEffectiveIntegrations(db);
+      const setPayload: Partial<TeamDoc> = {
+        updatedAt: new Date(),
+      };
+
+      if (typeof body.projectTitle === 'string') {
+        setPayload.projectTitle = body.projectTitle.trim().slice(0, 120);
+      }
+      if (typeof body.projectAbstract === 'string') {
+        setPayload.projectAbstract = body.projectAbstract.trim().slice(0, 1200);
+      }
+      if (typeof body.techStack === 'string') {
+        setPayload.techStack = body.techStack.trim().slice(0, 200);
+      }
+      if (typeof body.trackId === 'string') {
+        const track = tracksConfig.tracks.find((t) => t.id === body.trackId);
+        if (track) {
+          setPayload.trackId = track.id;
+          setPayload.trackTitle = track.title;
+        }
+      }
+      if (typeof body.maxTeamSize === 'number') {
+        const clamped = Math.min(
+          cfg.maxTeamSize,
+          Math.max(
+            team.claimedSeats,
+            team.paidSeats,
+            Math.round(body.maxTeamSize)
+          )
+        );
+        setPayload.maxTeamSize = clamped;
+        setPayload.participationType = clamped > 1 ? 'team' : 'solo';
+      }
+      if (typeof body.allowSelfPayJoin === 'boolean') {
+        setPayload.allowSelfPayJoin = body.allowSelfPayJoin;
+      }
+      if (body.regenerateInvite) {
+        setPayload.inviteToken = generateSecureToken(12);
+      }
+
+      await db
+        .collection<TeamDoc>('teams')
+        .updateOne({ teamCode: team.teamCode }, { $set: setPayload });
+
+      return { ok: true, teamCode: team.teamCode };
+    });
+
+    if (!updated.ok || !updated.teamCode) {
+      return NextResponse.json(
+        { error: updated.error },
+        { status: updated.statusCode || 400 }
+      );
+    }
+
+    const refreshed = await loadAuthorizedTeam(req, updated.teamCode, key);
+    return NextResponse.json({ ok: true, ...refreshed?.payload });
+  } catch (err) {
+    console.error('Team PATCH error:', err);
+    return NextResponse.json(
+      { error: 'Unable to update team settings.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE() {
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(LEADER_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
+  return res;
+}

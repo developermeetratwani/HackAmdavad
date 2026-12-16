@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { PhoneCall, User, X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
@@ -412,6 +413,29 @@ export default function OrganizingTeam() {
             onSelect={setSelectedMember}
           />
         ))}
+      </div>
+
+      {/* Volunteer & Campus Ambassador Crew CTA */}
+      <div className="mt-14 max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853]/70 bg-[#211E1A] px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-lg">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#F97316] mb-1">
+            Volunteers &amp; Campus Ambassadors
+          </p>
+          <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl">
+            Want to join the Amdavad Hacks 2027 crew or get your affiliate link?
+          </h3>
+          <p className="font-averta-std text-xs sm:text-sm text-[#E8D5B5] mt-1">
+            Apply for Campus Outreach, Tech Ops, Registration Desk, or Media
+            Crew and track referred teams live via your personal{' '}
+            <code className="font-mono text-[#FDE68A]">/r/CODE</code> link.
+          </p>
+        </div>
+        <Link
+          href="/volunteer"
+          className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F97316] text-white font-bold text-sm border-2 border-[#FFF9F0]/20 hover:brightness-105 transition-all whitespace-nowrap"
+        >
+          <span>Join as Volunteer</span>
+        </Link>
       </div>
 
       <MemberProfileModal

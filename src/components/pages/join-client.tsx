@@ -1,0 +1,466 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  CreditCard,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import {
+  createEmptyParticipant,
+  ParticipantFields,
+} from '@/components/registration/participant-fields';
+import Button from '@/components/ui/button';
+import { EVENT_CONFIG } from '@/config/event';
+import { ParticipantFormInput } from '@/types/registration';
+
+interface JoinTeamInfo {
+  teamCode: string;
+  inviteToken: string;
+  teamName: string;
+  trackTitle: string;
+  leaderName: string;
+  leaderOrganization: string;
+  maxTeamSize: number;
+  paidSeats: number;
+  claimedSeats: number;
+  prepaidSlotsAvailable: number;
+  remainingSlots: number;
+  allowSelfPayJoin: boolean;
+  ticketPriceInr: number;
+  registrationOpen: boolean;
+  members: Array<{
+    fullName: string;
+    role: string;
+    seatNumber: number;
+    organization: string;
+    degreeOrRole: string;
+  }>;
+}
+
+export function JoinLookupClient() {
+  const router = useRouter();
+  const [codeInput, setCodeInput] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGo = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    let cleaned = codeInput.trim();
+    if (!cleaned) {
+      setError('Please paste an invite link or enter a Team Code.');
+      return;
+    }
+    const match = cleaned.match(/\/join\/([^/?#]+)/i);
+    if (match?.[1]) {
+      cleaned = match[1];
+    }
+    router.push(`/join/${encodeURIComponent(cleaned)}`);
+  };
+
+  return (
+    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+      <div className="max-w-xl mx-auto">
+        <Link
+          href="/register"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] mb-6"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Back to Registration</span>
+        </Link>
+
+        <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-xl">
+          <div className="text-center mb-6">
+            <AmdavadLogo
+              className="h-12 w-auto object-contain mx-auto mb-3"
+              width={180}
+              height={58}
+            />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-widest mb-2">
+              <UserPlus className="size-3.5" />
+              Join Existing Team
+            </span>
+            <h1 className="font-sketch-block text-3xl text-[#171717]">
+              Join a <span className="text-[#F97316]">Hackathon Squad</span>
+            </h1>
+            <p className="text-sm text-[#524a40] mt-2">
+              Paste the WhatsApp invite link or Invite Token shared by your Team
+              Leader.
+            </p>
+          </div>
+
+          <form onSubmit={handleGo} className="space-y-4">
+            <div>
+              <label
+                htmlFor="invite-code-input"
+                className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              >
+                Invite Link or Invite Token
+              </label>
+              <input
+                id="invite-code-input"
+                type="text"
+                required
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                placeholder="https://.../join/... or invite token"
+                className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold">
+                {error}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full py-3.5 flex items-center justify-center gap-2 font-bold"
+            >
+              <span>Continue to Team</span>
+              <ArrowRight className="size-4" />
+            </Button>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const [team, setTeam] = useState<JoinTeamInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [member, setMember] = useState<ParticipantFormInput>(
+    createEmptyParticipant
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [claimedTicket, setClaimedTicket] = useState<{
+    ticketId: string;
+    qrSignature: string;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch(`/api/join/${encodeURIComponent(inviteCode)}`)
+      .then(
+        (r) =>
+          r.json() as Promise<{
+            ok?: boolean;
+            team?: JoinTeamInfo;
+            error?: string;
+          }>
+      )
+      .then((data) => {
+        if (!data.ok || !data.team) {
+          setLoadError(data.error || 'Invite link not found.');
+        } else {
+          setTeam(data.team);
+        }
+      })
+      .catch(() => setLoadError('Unable to load team details.'))
+      .finally(() => setLoading(false));
+  }, [inviteCode]);
+
+  const handleJoinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!team) return;
+
+    if (formRef.current && !formRef.current.checkValidity()) {
+      formRef.current.reportValidity();
+      const firstInvalid = formRef.current.querySelector(
+        ':invalid'
+      ) as HTMLElement | null;
+      firstInvalid?.focus();
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      if (team.prepaidSlotsAvailable > 0) {
+        const res = await fetch(
+          `/api/join/${encodeURIComponent(team.inviteToken)}/claim`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member }),
+          }
+        );
+        const data = (await res.json()) as {
+          ok?: boolean;
+          ticketId?: string;
+          qrSignature?: string;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ticketId || !data.qrSignature) {
+          setSubmitError(data.error || 'Could not claim seat.');
+          setSubmitting(false);
+          return;
+        }
+
+        setClaimedTicket({
+          ticketId: data.ticketId,
+          qrSignature: data.qrSignature,
+        });
+        setSubmitting(false);
+        return;
+      }
+
+      // Self-pay ₹150 via PhonePe
+      const res = await fetch(
+        `/api/join/${encodeURIComponent(team.inviteToken)}/initiate`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ member }),
+        }
+      );
+      const data = (await res.json()) as {
+        ok?: boolean;
+        redirectUrl?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.redirectUrl) {
+        setSubmitError(data.error || 'Could not start PhonePe payment.');
+        setSubmitting(false);
+        return;
+      }
+
+      window.location.href = data.redirectUrl;
+    } catch {
+      setSubmitError('Network error while joining team.');
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          href="/join"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] mb-6"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Try Another Code</span>
+        </Link>
+
+        {loading ? (
+          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+            <div className="loader mx-auto mb-3" />
+            <p className="text-sm text-[#524a40]">Loading team invitation...</p>
+          </div>
+        ) : loadError || !team ? (
+          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-8 text-center">
+            <h1 className="font-bold text-2xl text-[#171717] mb-2">
+              Team Invite Unavailable
+            </h1>
+            <p className="text-sm text-[#524a40] mb-5">
+              {loadError ||
+                'This invite link may have been rotated or expired.'}
+            </p>
+            <Link href="/register">
+              <Button variant="primary">Register New Team</Button>
+            </Link>
+          </div>
+        ) : claimedTicket ? (
+          <div className="rounded-3xl border-2 border-[#16A34A] bg-white p-8 sm:p-10 text-center space-y-5 shadow-xl">
+            <div className="w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center mx-auto">
+              <CheckCircle2 className="size-9" />
+            </div>
+            <h1 className="font-sketch-block text-3xl text-[#171717]">
+              Welcome to{' '}
+              <span className="text-[#F97316]">{team.teamName}!</span>
+            </h1>
+            <p className="text-sm text-[#524a40] max-w-md mx-auto">
+              Your pre-paid seat has been claimed! Confirmation ticket{' '}
+              <strong className="font-mono text-[#C2410C]">
+                {claimedTicket.ticketId}
+              </strong>{' '}
+              has been emailed to <strong>{member.email}</strong>.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href={`/ticket/${encodeURIComponent(claimedTicket.ticketId)}`}
+              >
+                <Button
+                  variant="primary"
+                  className="py-3 px-6 flex items-center gap-2 font-bold"
+                >
+                  <Ticket className="size-4" />
+                  <span>Open My QR E-Ticket</span>
+                </Button>
+              </Link>
+              <Link href="/">
+                <Button variant="secondary" className="py-3 px-6">
+                  Back to Event Home
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Team Summary Banner */}
+            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-md space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-wider mb-2">
+                    <Users className="size-3.5" />
+                    Team Invitation • {team.teamCode}
+                  </span>
+                  <h1 className="font-sketch-block text-3xl text-[#171717]">
+                    {team.teamName}
+                  </h1>
+                  <p className="text-sm text-[#524a40] mt-1">
+                    Led by <strong>{team.leaderName}</strong> (
+                    {team.leaderOrganization}) • Track:{' '}
+                    <strong>{team.trackTitle}</strong>
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] px-4 py-3 text-right">
+                  <p className="text-xs font-bold uppercase text-[#73685a]">
+                    Roster Spots
+                  </p>
+                  <p className="text-xl font-extrabold text-[#171717]">
+                    {team.claimedSeats} / {team.maxTeamSize} Filled
+                  </p>
+                </div>
+              </div>
+
+              {/* Current Members Chips */}
+              <div className="flex flex-wrap gap-2">
+                {team.members.map((m) => (
+                  <div
+                    key={m.seatNumber}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFF9F0] border border-[#E8D5B5] text-xs"
+                  >
+                    <span className="font-bold text-[#171717]">
+                      {m.fullName}
+                    </span>
+                    <span className="text-[#C2410C] font-semibold uppercase">
+                      {m.role}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Seat Fee Indicator */}
+              {team.remainingSlots <= 0 ? (
+                <div className="rounded-2xl bg-red-50 border border-red-300 p-4 text-sm text-red-800 font-semibold">
+                  This team is already full ({team.maxTeamSize}/
+                  {team.maxTeamSize} members).
+                </div>
+              ) : team.prepaidSlotsAvailable > 0 ? (
+                <div className="rounded-2xl bg-green-50 border border-green-300 p-4 flex items-center gap-3 text-sm text-green-900">
+                  <Sparkles className="size-5 text-[#16A34A] shrink-0" />
+                  <div>
+                    <strong>Pre-Paid Seat Ready (₹0 Due):</strong> Your Team
+                    Leader already paid for {team.prepaidSlotsAvailable} open
+                    seat(s). Fill your profile below to claim your official QR
+                    ticket immediately!
+                  </div>
+                </div>
+              ) : team.allowSelfPayJoin ? (
+                <div className="rounded-2xl bg-[#5F259F]/[0.06] border border-[#5F259F]/30 p-4 flex items-center gap-3 text-sm text-[#171717]">
+                  <ShieldCheck className="size-5 text-[#5F259F] shrink-0" />
+                  <div>
+                    <strong>
+                      Self-Pay Teammate Seat (₹{team.ticketPriceInr}):
+                    </strong>{' '}
+                    Complete your participant profile below and pay ₹
+                    {team.ticketPriceInr} via PhonePe to join{' '}
+                    <strong>{team.teamName}</strong>.
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900">
+                  This team currently has no open pre-paid seats and self-pay
+                  joining is paused. Ask <strong>{team.leaderName}</strong> to
+                  enable open seats or add a seat in their Team Dashboard.
+                </div>
+              )}
+            </div>
+
+            {team.remainingSlots > 0 &&
+              (team.prepaidSlotsAvailable > 0 || team.allowSelfPayJoin) && (
+                <form
+                  ref={formRef}
+                  onSubmit={handleJoinSubmit}
+                  className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-9 shadow-xl space-y-6"
+                >
+                  <GujaratiPattern className="w-full h-4 opacity-75" />
+                  <h2 className="font-averta-std font-extrabold text-2xl text-[#171717]">
+                    Complete Your {EVENT_CONFIG.shortName} Member Profile
+                  </h2>
+
+                  <ParticipantFields
+                    value={member}
+                    onChange={setMember}
+                    roleLabel="Teammate"
+                  />
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={submitting}
+                      className="py-3.5 px-8 flex items-center gap-2 font-extrabold text-base"
+                    >
+                      {team.prepaidSlotsAvailable > 0 ? (
+                        <>
+                          <Ticket className="size-4" />
+                          <span>
+                            {submitting
+                              ? 'Claiming Ticket...'
+                              : 'Claim Pre-Paid Seat (₹0)'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="size-4" />
+                          <span>
+                            {submitting
+                              ? 'Connecting to PhonePe...'
+                              : `Pay ₹${team.ticketPriceInr} via PhonePe & Join`}
+                          </span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              )}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

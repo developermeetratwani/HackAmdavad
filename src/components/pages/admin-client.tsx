@@ -1,0 +1,2517 @@
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  Eye,
+  Gift,
+  KeyRound,
+  Link2,
+  LogOut,
+  Mail,
+  QrCode,
+  RefreshCw,
+  Save,
+  Search,
+  Send,
+  Settings,
+  Share2,
+  ShieldCheck,
+  UserPlus,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import Button from '@/components/ui/button';
+import { EVENT_CONFIG } from '@/config/event';
+import {
+  EmailProviderMode,
+  PhonePeEnv,
+  PhonePeMode,
+  VolunteerDiscountType,
+} from '@/types/registration';
+
+interface AdminStats {
+  totalTeams: number;
+  soloTeams: number;
+  totalParticipants: number;
+  totalRevenueInr: number;
+  completedPaymentsCount: number;
+  pendingPaymentsCount: number;
+  checkedInCount: number;
+  interestCount: number;
+  sponsorCount: number;
+  referredTeamsCount: number;
+  tshirtCounts: Record<string, number>;
+  dietaryCounts: Record<string, number>;
+  trackCounts: Record<string, number>;
+}
+
+interface AdminTeam {
+  teamCode: string;
+  teamName: string;
+  participationType: string;
+  paymentModel: string;
+  maxTeamSize: number;
+  paidSeats: number;
+  claimedSeats: number;
+  trackTitle: string;
+  projectTitle: string;
+  referralCode?: string;
+  volunteerName?: string;
+  totalDiscountInr?: number;
+  leader: {
+    name: string;
+    email: string;
+    phone: string;
+    whatsappNumber: string;
+    organization: string;
+    city: string;
+    state: string;
+  };
+  totalPaidAmountInr: number;
+  createdAt: string;
+}
+
+interface AdminParticipant {
+  ticketId: string;
+  qrSignature: string;
+  teamCode: string;
+  teamName: string;
+  role: string;
+  seatNumber: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  organization: string;
+  degreeOrRole: string;
+  tshirtSize: string;
+  dietaryPreference: string;
+  paymentStatus: string;
+  ticketAmountInr: number;
+  referralCode?: string;
+  checkedIn: boolean;
+  confirmationEmailSent: boolean;
+}
+
+interface AdminPayment {
+  merchantOrderId: string;
+  phonepeTransactionId: string | null;
+  purpose: string;
+  teamCode: string;
+  payerName: string;
+  payerEmail: string;
+  seatsPurchased: number;
+  amountInr: number;
+  providerMode: string;
+  providerEnv: string;
+  status: string;
+  paymentMethodDetail: string | null;
+  createdAt: string;
+}
+
+interface AdminEmailLog {
+  _id: string;
+  to: string;
+  subject: string;
+  type: string;
+  teamCode?: string;
+  ticketId?: string;
+  provider: string;
+  status: string;
+  error?: string | null;
+  htmlBody: string;
+  createdAt: string;
+}
+
+interface MaskedSettings {
+  phonepeMode: PhonePeMode;
+  phonepeEnv: PhonePeEnv;
+  phonepeClientId: string;
+  hasPhonepeClientSecret: boolean;
+  phonepeClientSecretMasked: string;
+  phonepeClientVersion: string;
+  phonepeWebhookUsername: string;
+  hasPhonepeWebhookPassword: boolean;
+  phonepeMerchantId: string;
+  hasPhonepeSaltKey: boolean;
+  phonepeSaltKeyMasked: string;
+  phonepeSaltIndex: string;
+  emailProvider: EmailProviderMode;
+  resolvedEmailProvider: string;
+  emailFrom: string;
+  hasResendApiKey: boolean;
+  resendApiKeyMasked: string;
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
+  smtpUser: string;
+  hasSmtpPass: boolean;
+  smtpPassMasked: string;
+  registrationOpen: boolean;
+  ticketPriceInr: number;
+  maxTeamSize: number;
+  eventDatesText: string;
+  venueText: string;
+  allowVolunteerSelfSignup?: boolean;
+}
+
+interface AdminVolunteerRow {
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  roleTitle: string;
+  city?: string;
+  availability?: string;
+  motivation?: string;
+  discountType: VolunteerDiscountType;
+  discountValue: number;
+  discountLabel: string;
+  active: boolean;
+  linkClicks: number;
+  createdBy: string;
+  createdAt: string;
+  referredTeamsCount: number;
+  referredParticipantsCount: number;
+  referredRevenueInr: number;
+  totalDiscountGivenInr: number;
+}
+
+type TabId =
+  'overview' | 'teams' | 'participants' | 'volunteers' | 'payments' | 'keys';
+
+export function AdminClient() {
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [adminConfigured, setAdminConfigured] = useState(true);
+  const [setupAllowed, setSetupAllowed] = useState(false);
+  const [passkey, setPasskey] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+
+  const [tab, setTab] = useState<TabId>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [teams, setTeams] = useState<AdminTeam[]>([]);
+  const [participants, setParticipants] = useState<AdminParticipant[]>([]);
+  const [payments, setPayments] = useState<AdminPayment[]>([]);
+  const [emailLogs, setEmailLogs] = useState<AdminEmailLog[]>([]);
+  const [volunteers, setVolunteers] = useState<AdminVolunteerRow[]>([]);
+  const [settings, setSettings] = useState<MaskedSettings | null>(null);
+
+  // Keys form state
+  const [phonepeMode, setPhonepeMode] = useState<PhonePeMode>('simulator');
+  const [phonepeEnv, setPhonepeEnv] = useState<PhonePeEnv>('sandbox');
+  const [phonepeClientId, setPhonepeClientId] = useState('');
+  const [phonepeClientSecret, setPhonepeClientSecret] = useState('');
+  const [phonepeClientVersion, setPhonepeClientVersion] = useState('1');
+  const [phonepeWebhookUsername, setPhonepeWebhookUsername] = useState('');
+  const [phonepeWebhookPassword, setPhonepeWebhookPassword] = useState('');
+  const [phonepeMerchantId, setPhonepeMerchantId] = useState('');
+  const [phonepeSaltKey, setPhonepeSaltKey] = useState('');
+  const [phonepeSaltIndex, setPhonepeSaltIndex] = useState('1');
+
+  const [emailProvider, setEmailProvider] = useState<EmailProviderMode>('auto');
+  const [emailFrom, setEmailFrom] = useState('');
+  const [resendApiKey, setResendApiKey] = useState('');
+  const [smtpHost, setSmtpHost] = useState('');
+  const [smtpPort, setSmtpPort] = useState('587');
+  const [smtpSecure, setSmtpSecure] = useState(false);
+  const [smtpUser, setSmtpUser] = useState('');
+  const [smtpPass, setSmtpPass] = useState('');
+
+  const [registrationOpen, setRegistrationOpen] = useState(true);
+  const [allowVolunteerSelfSignup, setAllowVolunteerSelfSignup] =
+    useState(true);
+  const [ticketPriceInr, setTicketPriceInr] = useState(150);
+  const [maxTeamSize, setMaxTeamSize] = useState(4);
+  const [eventDatesText, setEventDatesText] = useState('');
+  const [venueText, setVenueText] = useState('');
+
+  const [savingKeys, setSavingKeys] = useState(false);
+  const [keysStatus, setKeysStatus] = useState<string | null>(null);
+  const [testEmailInput, setTestEmailInput] = useState('');
+  const [testingAction, setTestingAction] = useState(false);
+  const [copiedEnv, setCopiedEnv] = useState(false);
+
+  // Volunteer creation & management state
+  const [volName, setVolName] = useState('');
+  const [volEmail, setVolEmail] = useState('');
+  const [volPhone, setVolPhone] = useState('');
+  const [volOrg, setVolOrg] = useState('');
+  const [volRole, setVolRole] = useState('Campus Ambassador');
+  const [volCode, setVolCode] = useState('');
+  const [volPin, setVolPin] = useState('');
+  const [volDiscountType, setVolDiscountType] =
+    useState<VolunteerDiscountType>('none');
+  const [volDiscountValue, setVolDiscountValue] = useState('0');
+  const [volSubmitting, setVolSubmitting] = useState(false);
+  const [volMessage, setVolMessage] = useState<string | null>(null);
+  const [copiedVolCode, setCopiedVolCode] = useState<string | null>(null);
+
+  const volEditDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [editingVol, setEditingVol] = useState<AdminVolunteerRow | null>(null);
+  const [editDiscountType, setEditDiscountType] =
+    useState<VolunteerDiscountType>('none');
+  const [editDiscountValue, setEditDiscountValue] = useState('0');
+  const [editNewPin, setEditNewPin] = useState('');
+  const [editVolSaving, setEditVolSaving] = useState(false);
+
+  // Native <dialog> for HTML email preview
+  const previewDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [previewEmail, setPreviewEmail] = useState<AdminEmailLog | null>(null);
+
+  const loadAllAdminData = useCallback(async () => {
+    const [overviewRes, settingsRes, volunteersRes] = await Promise.all([
+      fetch('/api/admin/overview'),
+      fetch('/api/admin/settings'),
+      fetch('/api/admin/volunteers'),
+    ]);
+
+    if (overviewRes.ok) {
+      const ov = (await overviewRes.json()) as {
+        stats: AdminStats;
+        teams: AdminTeam[];
+        participants: AdminParticipant[];
+        payments: AdminPayment[];
+        emailLogs: AdminEmailLog[];
+      };
+      setStats(ov.stats);
+      setTeams(ov.teams);
+      setParticipants(ov.participants);
+      setPayments(ov.payments);
+      setEmailLogs(ov.emailLogs);
+    }
+
+    if (volunteersRes.ok) {
+      const vl = (await volunteersRes.json()) as {
+        ok?: boolean;
+        volunteers?: AdminVolunteerRow[];
+      };
+      if (vl.volunteers) {
+        setVolunteers(vl.volunteers);
+      }
+    }
+
+    if (settingsRes.ok) {
+      const st = (await settingsRes.json()) as { settings: MaskedSettings };
+      const s = st.settings;
+      setSettings(s);
+      setPhonepeMode(s.phonepeMode);
+      setPhonepeEnv(s.phonepeEnv);
+      setPhonepeClientId(s.phonepeClientId);
+      setPhonepeClientVersion(s.phonepeClientVersion);
+      setPhonepeWebhookUsername(s.phonepeWebhookUsername);
+      setPhonepeMerchantId(s.phonepeMerchantId);
+      setPhonepeSaltIndex(s.phonepeSaltIndex);
+      setEmailProvider(s.emailProvider);
+      setEmailFrom(s.emailFrom);
+      setSmtpHost(s.smtpHost);
+      setSmtpPort(String(s.smtpPort || 587));
+      setSmtpSecure(s.smtpSecure);
+      setSmtpUser(s.smtpUser);
+      setRegistrationOpen(s.registrationOpen);
+      setAllowVolunteerSelfSignup(s.allowVolunteerSelfSignup ?? true);
+      setTicketPriceInr(s.ticketPriceInr);
+      setMaxTeamSize(s.maxTeamSize);
+      setEventDatesText(s.eventDatesText);
+      setVenueText(s.venueText);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/admin/auth')
+      .then(
+        (r) =>
+          r.json() as Promise<{
+            authenticated?: boolean;
+            adminConfigured?: boolean;
+            setupAllowed?: boolean;
+          }>
+      )
+      .then((d) => {
+        setAuthenticated(Boolean(d.authenticated));
+        setAdminConfigured(Boolean(d.adminConfigured));
+        setSetupAllowed(Boolean(d.setupAllowed));
+        if (d.authenticated) {
+          loadAllAdminData();
+        }
+      })
+      .finally(() => setSessionLoading(false));
+  }, [loadAllAdminData]);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: adminConfigured ? 'login' : 'setup',
+          passkey,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Authentication failed.');
+      } else {
+        setAuthenticated(true);
+        setAdminConfigured(true);
+        setPasskey('');
+        await loadAllAdminData();
+      }
+    } catch {
+      setAuthError('Network error during authentication.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    });
+    setAuthenticated(false);
+  };
+
+  const handleToggleCheckin = async (ticketId: string, nextState: boolean) => {
+    const res = await fetch('/api/admin/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticketId, checkedIn: nextState }),
+    });
+    if (res.ok) {
+      await loadAllAdminData();
+    }
+  };
+
+  const handleSaveKeys = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingKeys(true);
+    setKeysStatus(null);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phonepeMode,
+          phonepeEnv,
+          phonepeClientId,
+          phonepeClientSecret: phonepeClientSecret || undefined,
+          phonepeClientVersion,
+          phonepeWebhookUsername,
+          phonepeWebhookPassword: phonepeWebhookPassword || undefined,
+          phonepeMerchantId,
+          phonepeSaltKey: phonepeSaltKey || undefined,
+          phonepeSaltIndex,
+          emailProvider,
+          emailFrom,
+          resendApiKey: resendApiKey || undefined,
+          smtpHost,
+          smtpPort,
+          smtpSecure,
+          smtpUser,
+          smtpPass: smtpPass || undefined,
+          registrationOpen,
+          allowVolunteerSelfSignup,
+          ticketPriceInr,
+          maxTeamSize,
+          eventDatesText,
+          venueText,
+        }),
+      });
+
+      const json = (await res.json()) as {
+        ok?: boolean;
+        settings?: MaskedSettings;
+        error?: string;
+      };
+      if (!res.ok || !json.settings) {
+        setKeysStatus(json.error || 'Unable to save settings.');
+      } else {
+        setSettings(json.settings);
+        setPhonepeClientSecret('');
+        setPhonepeWebhookPassword('');
+        setPhonepeSaltKey('');
+        setResendApiKey('');
+        setSmtpPass('');
+        setKeysStatus(
+          'Keys & integration settings saved securely! Secret fields are preserved unless replaced.'
+        );
+      }
+    } catch {
+      setKeysStatus('Network error saving settings.');
+    } finally {
+      setSavingKeys(false);
+    }
+  };
+
+  const handleCreateVolunteer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVolSubmitting(true);
+    setVolMessage(null);
+    try {
+      const res = await fetch('/api/admin/volunteers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: volName.trim(),
+          email: volEmail.trim(),
+          phone: volPhone.trim(),
+          organization: volOrg.trim() || 'Amdavad Hacks Volunteer',
+          roleTitle: volRole.trim() || 'Campus Ambassador',
+          code: volCode.trim().toUpperCase(),
+          pin: volPin,
+          discountType: volDiscountType,
+          discountValue: Number(volDiscountValue) || 0,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        volunteers?: AdminVolunteerRow[];
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setVolMessage(json.error || 'Could not create volunteer code.');
+      } else {
+        if (json.volunteers) setVolunteers(json.volunteers);
+        setVolName('');
+        setVolEmail('');
+        setVolPhone('');
+        setVolOrg('');
+        setVolCode('');
+        setVolPin('');
+        setVolDiscountType('none');
+        setVolDiscountValue('0');
+        setVolMessage('Volunteer affiliate & coupon code created!');
+      }
+    } catch {
+      setVolMessage('Network error creating volunteer code.');
+    } finally {
+      setVolSubmitting(false);
+    }
+  };
+
+  const handleToggleVolunteerActive = async (v: AdminVolunteerRow) => {
+    setVolMessage(null);
+    const res = await fetch('/api/admin/volunteers', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: v.code, active: !v.active }),
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      volunteers?: AdminVolunteerRow[];
+      error?: string;
+    };
+    if (res.ok && json.volunteers) {
+      setVolunteers(json.volunteers);
+    } else if (json.error) {
+      setVolMessage(json.error);
+    }
+  };
+
+  const openEditVolunteer = (v: AdminVolunteerRow) => {
+    setEditingVol(v);
+    setEditDiscountType(v.discountType);
+    setEditDiscountValue(String(v.discountValue));
+    setEditNewPin('');
+    volEditDialogRef.current?.showModal();
+  };
+
+  const handleUpdateVolunteer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingVol) return;
+    setEditVolSaving(true);
+    setVolMessage(null);
+    try {
+      const payload: Record<string, unknown> = {
+        code: editingVol.code,
+        discountType: editDiscountType,
+        discountValue: Number(editDiscountValue) || 0,
+      };
+      if (editNewPin.trim()) {
+        payload.newPin = editNewPin.trim();
+      }
+      const res = await fetch('/api/admin/volunteers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        volunteers?: AdminVolunteerRow[];
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setVolMessage(json.error || 'Unable to update volunteer.');
+      } else {
+        if (json.volunteers) setVolunteers(json.volunteers);
+        setVolMessage(`Updated ${editingVol.code}.`);
+        volEditDialogRef.current?.close();
+      }
+    } catch {
+      setVolMessage('Network error updating volunteer.');
+    } finally {
+      setEditVolSaving(false);
+    }
+  };
+
+  const handleCopyVolunteerLink = async (code: string) => {
+    try {
+      const url = `${window.location.origin}/r/${encodeURIComponent(code)}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedVolCode(code);
+      setTimeout(() => setCopiedVolCode(null), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
+
+  const handleTestIntegration = async (
+    action: 'test_phonepe' | 'test_email'
+  ) => {
+    setTestingAction(true);
+    setKeysStatus(null);
+    try {
+      const res = await fetch('/api/admin/settings/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, testEmail: testEmailInput }),
+      });
+      const json = (await res.json()) as { message?: string; error?: string };
+      setKeysStatus(json.message || json.error || 'Check complete.');
+      await loadAllAdminData();
+    } catch {
+      setKeysStatus('Network error running test.');
+    } finally {
+      setTestingAction(false);
+    }
+  };
+
+  const handleResendParticipantEmail = async (ticketId: string) => {
+    const res = await fetch('/api/admin/emails/resend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticketId }),
+    });
+    if (res.ok) {
+      await loadAllAdminData();
+    }
+  };
+
+  const openEmailPreview = (log: AdminEmailLog) => {
+    setPreviewEmail(log);
+    previewDialogRef.current?.showModal();
+  };
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredTeams = teams.filter(
+    (t) =>
+      !q ||
+      t.teamCode.toLowerCase().includes(q) ||
+      t.teamName.toLowerCase().includes(q) ||
+      t.leader.name.toLowerCase().includes(q) ||
+      t.leader.email.toLowerCase().includes(q) ||
+      t.trackTitle.toLowerCase().includes(q) ||
+      (t.referralCode || '').toLowerCase().includes(q) ||
+      (t.volunteerName || '').toLowerCase().includes(q)
+  );
+  const filteredParticipants = participants.filter(
+    (p) =>
+      !q ||
+      p.ticketId.toLowerCase().includes(q) ||
+      p.fullName.toLowerCase().includes(q) ||
+      p.email.toLowerCase().includes(q) ||
+      p.teamCode.toLowerCase().includes(q) ||
+      p.teamName.toLowerCase().includes(q) ||
+      p.organization.toLowerCase().includes(q) ||
+      (p.referralCode || '').toLowerCase().includes(q)
+  );
+
+  const envSnippet = [
+    `PHONEPE_MODE=${phonepeMode}`,
+    `PHONEPE_ENV=${phonepeEnv}`,
+    `PHONEPE_CLIENT_ID=${phonepeClientId || 'YOUR_CLIENT_ID'}`,
+    `PHONEPE_CLIENT_SECRET=YOUR_CLIENT_SECRET`,
+    `PHONEPE_CLIENT_VERSION=${phonepeClientVersion || '1'}`,
+    `PHONEPE_MERCHANT_ID=${phonepeMerchantId || 'YOUR_MERCHANT_ID'}`,
+    `PHONEPE_SALT_KEY=YOUR_SALT_KEY`,
+    `PHONEPE_SALT_INDEX=${phonepeSaltIndex || '1'}`,
+    `EMAIL_PROVIDER=${emailProvider}`,
+    `EMAIL_FROM=${emailFrom || 'Amdavad Hacks 2027 <tickets@hacksamdavad.in>'}`,
+    `RESEND_API_KEY=YOUR_RESEND_KEY`,
+    `SMTP_HOST=${smtpHost || 'smtp.gmail.com'}`,
+    `SMTP_PORT=${smtpPort || '587'}`,
+    `SMTP_USER=${smtpUser || 'your-email@gmail.com'}`,
+    `SMTP_PASS=YOUR_APP_PASSWORD`,
+  ].join('\n');
+
+  const handleCopyEnv = async () => {
+    await navigator.clipboard.writeText(envSnippet);
+    setCopiedEnv(true);
+    setTimeout(() => setCopiedEnv(false), 2500);
+  };
+
+  return (
+    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316]"
+          >
+            <ArrowLeft className="size-4" />
+            <span>Back to {EVENT_CONFIG.name}</span>
+          </Link>
+
+          {authenticated && (
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={loadAllAdminData}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+              >
+                <RefreshCw className="size-3.5" />
+                <span>Refresh</span>
+              </button>
+              <a
+                href="/api/admin/export"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
+              >
+                <Download className="size-3.5" />
+                <span>Export CSV</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-red-300 text-red-700 text-xs font-bold cursor-pointer"
+              >
+                <LogOut className="size-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {sessionLoading ? (
+          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+            <div className="loader mx-auto" />
+          </div>
+        ) : !authenticated ? (
+          <div className="max-w-md mx-auto rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-xl">
+            <div className="text-center mb-6">
+              <AmdavadLogo
+                className="h-12 w-auto object-contain mx-auto mb-3"
+                width={180}
+                height={58}
+              />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-widest mb-2">
+                <ShieldCheck className="size-3.5" />
+                Organizer Console &amp; Keys Interface
+              </span>
+              <h1 className="font-sketch-block text-3xl text-[#171717]">
+                {adminConfigured
+                  ? 'Admin Sign In'
+                  : setupAllowed
+                    ? 'Setup Admin Passkey'
+                    : 'Admin Key Required'}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#524a40] mt-2">
+                {adminConfigured
+                  ? 'Enter your ADMIN_ACCESS_KEY or saved organizer passkey to manage teams, check-ins, PhonePe keys, and emails.'
+                  : setupAllowed
+                    ? 'First-time setup: create a secure organizer passkey (at least 8 characters) to protect this console and your PhonePe/SMTP keys.'
+                    : 'Production security lock: set ADMIN_ACCESS_KEY in your environment variables before accessing the organizer console.'}
+              </p>
+            </div>
+
+            {!adminConfigured && !setupAllowed ? (
+              <div className="rounded-xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-900 space-y-2">
+                <p className="font-bold">Setup locked in production mode</p>
+                <p>
+                  Add <code>ADMIN_ACCESS_KEY=your-strong-secret</code> to your
+                  hosting environment variables (or <code>.env.local</code>) and
+                  restart the server.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleAuthSubmit} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="admin-passkey"
+                    className="block text-sm font-bold text-[#171717] mb-1.5"
+                  >
+                    {adminConfigured ? 'Admin Passkey' : 'New Admin Passkey'}
+                  </label>
+                  <input
+                    id="admin-passkey"
+                    type="password"
+                    required
+                    minLength={adminConfigured ? 1 : 8}
+                    value={passkey}
+                    onChange={(e) => setPasskey(e.target.value)}
+                    placeholder="Enter passkey..."
+                    className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                  />
+                </div>
+
+                {authError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                  >
+                    {authError}
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={authSubmitting}
+                  className="w-full py-3.5 flex items-center justify-center gap-2 font-bold"
+                >
+                  <KeyRound className="size-4" />
+                  <span>
+                    {authSubmitting
+                      ? 'Unlocking...'
+                      : adminConfigured
+                        ? 'Unlock Organizer Console'
+                        : 'Create Passkey & Continue'}
+                  </span>
+                </Button>
+              </form>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Header + Tabs */}
+            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-7 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-sketch-block text-3xl text-[#171717]">
+                    Organizer{' '}
+                    <span className="text-[#F97316]">Command Center</span>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#524a40]">
+                    PhonePe Mode:{' '}
+                    <strong className="uppercase">
+                      {settings?.phonepeMode}
+                    </strong>{' '}
+                    ({settings?.phonepeEnv}) • Email Transport:{' '}
+                    <strong className="uppercase">
+                      {settings?.resolvedEmailProvider}
+                    </strong>
+                  </p>
+                  {settings?.phonepeMode === 'simulator' && (
+                    <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                      Simulator Mode Active — Switch to PhonePe v2 or v1 before
+                      taking real public payments
+                    </p>
+                  )}
+                </div>
+
+                <div className="relative w-full sm:w-72">
+                  <Search className="size-4 text-[#73685a] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    aria-label="Search teams, participants, or tickets"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search team, name, ticket..."
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-t border-[#E8D5B5] pt-4">
+                {[
+                  {
+                    id: 'overview' as TabId,
+                    label: 'Overview',
+                    icon: <ShieldCheck className="size-4" />,
+                  },
+                  {
+                    id: 'teams' as TabId,
+                    label: `Teams (${teams.length})`,
+                    icon: <Users className="size-4" />,
+                  },
+                  {
+                    id: 'participants' as TabId,
+                    label: `Participants (${participants.length})`,
+                    icon: <QrCode className="size-4" />,
+                  },
+                  {
+                    id: 'volunteers' as TabId,
+                    label: `Volunteers (${volunteers.length})`,
+                    icon: <Share2 className="size-4" />,
+                  },
+                  {
+                    id: 'payments' as TabId,
+                    label: `PhonePe & Emails`,
+                    icon: <Wallet className="size-4" />,
+                  },
+                  {
+                    id: 'keys' as TabId,
+                    label: 'PhonePe & Email Keys',
+                    icon: <Settings className="size-4" />,
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer transition-all ${
+                      tab === item.id
+                        ? 'bg-[#F97316] text-white border-[#171717] shadow-[0_3px_0_0_#171717]'
+                        : 'bg-[#FFF9F0] text-[#524a40] border-[#E8D5B5] hover:border-[#D4A853]'
+                    }`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Tab 1: Overview */}
+            {tab === 'overview' && stats && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    {
+                      label: 'Confirmed Teams',
+                      value: stats.totalTeams,
+                      sub: `${stats.soloTeams} solo • ${stats.referredTeamsCount || 0} referred`,
+                    },
+                    {
+                      label: 'Total Hackers',
+                      value: stats.totalParticipants,
+                      sub: `${stats.checkedInCount} checked in`,
+                    },
+                    {
+                      label: 'PhonePe Revenue',
+                      value: `₹${stats.totalRevenueInr}`,
+                      sub: `${stats.completedPaymentsCount} paid orders`,
+                    },
+                    {
+                      label: 'Early Bird & Sponsors',
+                      value: `${stats.interestCount} / ${stats.sponsorCount}`,
+                      sub: 'Leads recorded',
+                    },
+                  ].map((kpi) => (
+                    <div
+                      key={kpi.label}
+                      className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5 shadow-sm"
+                    >
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#73685a]">
+                        {kpi.label}
+                      </p>
+                      <p className="text-3xl font-extrabold text-[#171717] mt-1">
+                        {kpi.value}
+                      </p>
+                      <p className="text-xs text-[#C2410C] font-semibold mt-1">
+                        {kpi.sub}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                      Tracks Breakdown
+                    </h2>
+                    <ul className="space-y-2 text-sm">
+                      {Object.entries(stats.trackCounts).map(
+                        ([track, count]) => (
+                          <li key={track} className="flex justify-between">
+                            <span className="text-[#524a40]">{track}</span>
+                            <span className="font-bold text-[#171717]">
+                              {count}
+                            </span>
+                          </li>
+                        )
+                      )}
+                      {Object.keys(stats.trackCounts).length === 0 && (
+                        <li className="text-xs text-[#73685a]">
+                          No teams registered yet.
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                      T-Shirt Inventory
+                    </h2>
+                    <ul className="space-y-2 text-sm">
+                      {Object.entries(stats.tshirtCounts).map(([sz, count]) => (
+                        <li key={sz} className="flex justify-between">
+                          <span className="text-[#524a40]">Size {sz}</span>
+                          <span className="font-bold text-[#171717]">
+                            {count}
+                          </span>
+                        </li>
+                      ))}
+                      {Object.keys(stats.tshirtCounts).length === 0 && (
+                        <li className="text-xs text-[#73685a]">
+                          No tickets issued yet.
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                      Dietary Counts
+                    </h2>
+                    <ul className="space-y-2 text-sm">
+                      {Object.entries(stats.dietaryCounts).map(
+                        ([diet, count]) => (
+                          <li key={diet} className="flex justify-between">
+                            <span className="text-[#524a40] uppercase">
+                              {diet}
+                            </span>
+                            <span className="font-bold text-[#171717]">
+                              {count}
+                            </span>
+                          </li>
+                        )
+                      )}
+                      {Object.keys(stats.dietaryCounts).length === 0 && (
+                        <li className="text-xs text-[#73685a]">
+                          No participants yet.
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 2: Teams */}
+            {tab === 'teams' && (
+              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="teams-table-caption"
+                  className="ah-table-wrapper"
+                >
+                  <table className="text-left text-xs sm:text-sm">
+                    <caption
+                      id="teams-table-caption"
+                      className="text-left font-bold text-lg text-[#171717] mb-3"
+                    >
+                      Registered Teams &amp; Leaders
+                    </caption>
+                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <tr>
+                        <th scope="col" className="p-3 font-bold">
+                          Team
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Leader Contact
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Organization
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Track
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Seats
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Paid
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8D5B5]">
+                      {filteredTeams.map((t) => (
+                        <tr key={t.teamCode} className="hover:bg-[#FFF9F0]/50">
+                          <th
+                            scope="row"
+                            className="p-3 font-bold text-[#171717]"
+                          >
+                            <div>{t.teamName}</div>
+                            <div className="font-mono text-xs text-[#C2410C]">
+                              {t.teamCode} ({t.participationType})
+                            </div>
+                            {t.referralCode && (
+                              <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF3DF] border border-[#D4A853] font-mono text-[10px] text-[#9A3412]">
+                                Ref: {t.referralCode}
+                                {t.volunteerName ? ` (${t.volunteerName})` : ''}
+                              </div>
+                            )}
+                          </th>
+                          <td className="p-3">
+                            <div className="font-semibold">{t.leader.name}</div>
+                            <div className="text-xs text-[#524a40]">
+                              {t.leader.email}
+                            </div>
+                            <div className="text-xs text-[#524a40]">
+                              {t.leader.phone} (WA: {t.leader.whatsappNumber})
+                            </div>
+                          </td>
+                          <td className="p-3 text-xs">
+                            <div>{t.leader.organization}</div>
+                            <div className="text-[#73685a]">
+                              {t.leader.city}, {t.leader.state}
+                            </div>
+                          </td>
+                          <td className="p-3">{t.trackTitle}</td>
+                          <td className="p-3 font-semibold">
+                            {t.claimedSeats}/{t.maxTeamSize} ({t.paidSeats}{' '}
+                            paid)
+                          </td>
+                          <td className="p-3 font-bold text-[#16A34A]">
+                            <div>₹{t.totalPaidAmountInr}</div>
+                            {(t.totalDiscountInr ?? 0) > 0 && (
+                              <div className="text-[11px] font-medium text-[#9A3412]">
+                                -₹{t.totalDiscountInr} off
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3: Participants & Check-in */}
+            {tab === 'participants' && (
+              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="participants-table-caption"
+                  className="ah-table-wrapper"
+                >
+                  <table className="text-left text-xs sm:text-sm">
+                    <caption
+                      id="participants-table-caption"
+                      className="text-left font-bold text-lg text-[#171717] mb-3"
+                    >
+                      All Confirmed Tickets &amp; Onsite Check-In
+                    </caption>
+                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <tr>
+                        <th scope="col" className="p-3 font-bold">
+                          Ticket ID
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Participant
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Team
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Logistics
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Email
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Check-In
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8D5B5]">
+                      {filteredParticipants.map((p) => (
+                        <tr key={p.ticketId} className="hover:bg-[#FFF9F0]/50">
+                          <th scope="row" className="p-3 font-mono text-xs">
+                            <Link
+                              href={`/ticket/${encodeURIComponent(p.ticketId)}`}
+                              className="text-[#C2410C] font-bold hover:underline"
+                            >
+                              {p.ticketId}
+                            </Link>
+                          </th>
+                          <td className="p-3">
+                            <div className="font-bold text-[#171717]">
+                              {p.fullName}{' '}
+                              <span className="text-[11px] text-[#73685a] uppercase">
+                                ({p.role})
+                              </span>
+                            </div>
+                            <div className="text-xs text-[#524a40]">
+                              {p.email}
+                            </div>
+                            <div className="text-xs text-[#524a40]">
+                              {p.phone} • {p.organization}
+                            </div>
+                          </td>
+                          <td className="p-3">
+                            <div className="font-semibold">{p.teamName}</div>
+                            <div className="font-mono text-xs text-[#73685a]">
+                              {p.teamCode}
+                            </div>
+                            {p.referralCode && (
+                              <div className="mt-0.5 font-mono text-[10px] font-bold text-[#9A3412]">
+                                Ref: {p.referralCode}
+                              </div>
+                            )}
+                          </td>
+                          <td className="p-3 text-xs">
+                            Tee: <strong>{p.tshirtSize}</strong> •{' '}
+                            {p.dietaryPreference.toUpperCase()}
+                          </td>
+                          <td className="p-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleResendParticipantEmail(p.ticketId)
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                            >
+                              <Mail className="size-3" />
+                              <span>
+                                {p.confirmationEmailSent ? 'Resend' : 'Send'}
+                              </span>
+                            </button>
+                          </td>
+                          <td className="p-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleCheckin(p.ticketId, !p.checkedIn)
+                              }
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                p.checkedIn
+                                  ? 'bg-[#16A34A] text-white'
+                                  : 'bg-[#FFF9F0] border border-[#171717] text-[#171717]'
+                              }`}
+                            >
+                              <CheckCircle2 className="size-3.5" />
+                              <span>
+                                {p.checkedIn ? 'Checked In' : 'Check In'}
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3.5: Volunteers & Affiliate Leaderboard */}
+            {tab === 'volunteers' && (
+              <div className="space-y-6">
+                {volMessage && (
+                  <div className="rounded-2xl border-2 border-[#D4A853] bg-white px-5 py-3.5 text-sm font-semibold text-[#171717]">
+                    {volMessage}
+                  </div>
+                )}
+
+                {/* Volunteer Summary Row */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
+                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                      Total Volunteers
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                      {volunteers.length}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
+                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                      Total Link Clicks
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                      {volunteers.reduce((acc, v) => acc + v.linkClicks, 0)}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
+                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                      Referred Teams
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#C2410C] mt-1">
+                      {volunteers.reduce(
+                        (acc, v) => acc + v.referredTeamsCount,
+                        0
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
+                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                      Referred Hackers
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#16A34A] mt-1">
+                      {volunteers.reduce(
+                        (acc, v) => acc + v.referredParticipantsCount,
+                        0
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Create Volunteer Form */}
+                <form
+                  onSubmit={handleCreateVolunteer}
+                  className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-bold text-lg text-[#171717] flex items-center gap-2">
+                        <UserPlus className="size-5 text-[#F97316]" />
+                        <span>
+                          Create Volunteer Coupon Code &amp; Affiliate Link
+                        </span>
+                      </h2>
+                      <p className="text-xs text-[#524a40] mt-0.5">
+                        Organizers can create coupon codes with optional
+                        per-ticket discounts (enforced server-side above
+                        ₹1/ticket for PhonePe). Volunteers sign in at{' '}
+                        <code className="font-mono">/volunteer</code>.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label
+                        htmlFor="adm-vol-name"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Volunteer Name *
+                      </label>
+                      <input
+                        id="adm-vol-name"
+                        type="text"
+                        required
+                        minLength={2}
+                        value={volName}
+                        onChange={(e) => setVolName(e.target.value)}
+                        placeholder="Aarav Mehta"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-email"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Email *
+                      </label>
+                      <input
+                        id="adm-vol-email"
+                        type="email"
+                        required
+                        value={volEmail}
+                        onChange={(e) => setVolEmail(e.target.value)}
+                        placeholder="aarav@college.edu"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-phone"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Phone / WhatsApp *
+                      </label>
+                      <input
+                        id="adm-vol-phone"
+                        type="tel"
+                        required
+                        value={volPhone}
+                        onChange={(e) => setVolPhone(e.target.value)}
+                        placeholder="+91 9876543210"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-org"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        College / Chapter
+                      </label>
+                      <input
+                        id="adm-vol-org"
+                        type="text"
+                        value={volOrg}
+                        onChange={(e) => setVolOrg(e.target.value)}
+                        placeholder="Nirma University"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-role"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Role Title
+                      </label>
+                      <input
+                        id="adm-vol-role"
+                        type="text"
+                        value={volRole}
+                        onChange={(e) => setVolRole(e.target.value)}
+                        placeholder="Campus Ambassador"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-code"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Coupon / Link Code *
+                      </label>
+                      <input
+                        id="adm-vol-code"
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={20}
+                        pattern="[A-Za-z0-9_-]{3,20}"
+                        value={volCode}
+                        onChange={(e) =>
+                          setVolCode(e.target.value.toUpperCase())
+                        }
+                        placeholder="NIRMA20"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm uppercase"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-pin"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Volunteer Passcode (min 6 chars) *
+                      </label>
+                      <input
+                        id="adm-vol-pin"
+                        type="text"
+                        required
+                        minLength={6}
+                        value={volPin}
+                        onChange={(e) => setVolPin(e.target.value)}
+                        placeholder="Create dashboard PIN"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-dtype"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Coupon Discount Mode
+                      </label>
+                      <select
+                        id="adm-vol-dtype"
+                        value={volDiscountType}
+                        onChange={(e) =>
+                          setVolDiscountType(
+                            e.target.value as VolunteerDiscountType
+                          )
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                      >
+                        <option value="none">Tracking Only (₹0 off)</option>
+                        <option value="flat_per_seat">
+                          Flat ₹ Off Per Ticket
+                        </option>
+                        <option value="percent">Percentage % Off</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="adm-vol-dval"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Discount Value (
+                        {volDiscountType === 'percent' ? '%' : '₹'})
+                      </label>
+                      <input
+                        id="adm-vol-dval"
+                        type="number"
+                        min={0}
+                        max={volDiscountType === 'percent' ? 99 : 500}
+                        disabled={volDiscountType === 'none'}
+                        value={
+                          volDiscountType === 'none' ? '0' : volDiscountValue
+                        }
+                        onChange={(e) => setVolDiscountValue(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm disabled:bg-[#FFF9F0]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-1">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={volSubmitting}
+                      className="px-6 py-2.5 text-sm font-bold inline-flex items-center gap-2"
+                    >
+                      <Gift className="size-4" />
+                      <span>
+                        {volSubmitting
+                          ? 'Creating...'
+                          : 'Create Volunteer Code'}
+                      </span>
+                    </Button>
+                  </div>
+                </form>
+
+                {/* Volunteers Leaderboard Table */}
+                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="volunteers-leaderboard-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <caption
+                        id="volunteers-leaderboard-caption"
+                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                      >
+                        Volunteer Leaderboard &amp; Affiliate Attribution
+                      </caption>
+                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Volunteer
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Code &amp; Link
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Discount
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Clicks
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Referred
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Revenue
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Controls
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {volunteers
+                          .filter(
+                            (v) =>
+                              !q ||
+                              v.code.toLowerCase().includes(q) ||
+                              v.name.toLowerCase().includes(q) ||
+                              v.email.toLowerCase().includes(q) ||
+                              v.organization.toLowerCase().includes(q)
+                          )
+                          .map((v) => (
+                            <tr key={v.code} className="hover:bg-[#FFF9F0]/50">
+                              <th scope="row" className="p-3">
+                                <div className="font-bold text-[#171717]">
+                                  {v.name}
+                                </div>
+                                <div className="text-xs text-[#524a40]">
+                                  {v.roleTitle} • {v.organization}
+                                  {v.city ? ` (${v.city})` : ''}
+                                </div>
+                                <div className="text-[11px] text-[#73685a]">
+                                  {v.email} • {v.phone}
+                                  {v.availability
+                                    ? ` • ${v.availability.replace('_', ' ')}`
+                                    : ''}
+                                </div>
+                                {v.motivation && (
+                                  <div className="text-[11px] italic text-[#9A3412] mt-0.5 max-w-xs truncate">
+                                    “{v.motivation}”
+                                  </div>
+                                )}
+                              </th>
+                              <td className="p-3">
+                                <div className="font-mono font-bold text-[#C2410C]">
+                                  {v.code}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleCopyVolunteerLink(v.code)
+                                  }
+                                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#171717] hover:text-[#F97316] cursor-pointer"
+                                >
+                                  {copiedVolCode === v.code ? (
+                                    <Check className="size-3 text-[#16A34A]" />
+                                  ) : (
+                                    <Link2 className="size-3" />
+                                  )}
+                                  <span>
+                                    {copiedVolCode === v.code
+                                      ? 'Copied /r/' + v.code
+                                      : 'Copy /r/' + v.code}
+                                  </span>
+                                </button>
+                              </td>
+                              <td className="p-3 text-xs font-semibold text-[#9A3412]">
+                                {v.discountLabel}
+                              </td>
+                              <td className="p-3 font-bold">{v.linkClicks}</td>
+                              <td className="p-3">
+                                <div className="font-bold text-[#171717]">
+                                  {v.referredTeamsCount} teams
+                                </div>
+                                <div className="text-xs text-[#524a40]">
+                                  {v.referredParticipantsCount} hackers
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                <div className="font-bold text-[#16A34A]">
+                                  ₹{v.referredRevenueInr}
+                                </div>
+                                {v.totalDiscountGivenInr > 0 && (
+                                  <div className="text-[11px] text-[#9A3412]">
+                                    -₹{v.totalDiscountGivenInr} saved
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3 space-x-1.5 whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleToggleVolunteerActive(v)
+                                  }
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                                    v.active
+                                      ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
+                                      : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
+                                  }`}
+                                >
+                                  {v.active ? 'Active' : 'Paused'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditVolunteer(v)}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                                >
+                                  Edit
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        {volunteers.length === 0 && (
+                          <tr>
+                            <td
+                              colSpan={7}
+                              className="p-6 text-center text-xs text-[#73685a]"
+                            >
+                              No volunteer codes created yet. Use the form above
+                              or share{' '}
+                              <code className="font-mono">/volunteer</code>.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: Payments & Email Preview Vault */}
+            {tab === 'payments' && (
+              <div className="space-y-6">
+                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="payments-table-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <caption
+                        id="payments-table-caption"
+                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                      >
+                        PhonePe Transactions Ledger
+                      </caption>
+                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Order ID
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Payer &amp; Team
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Amount
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Mode
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Status
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {payments.map((pay) => (
+                          <tr key={pay.merchantOrderId}>
+                            <th scope="row" className="p-3 font-mono text-xs">
+                              <div>{pay.merchantOrderId}</div>
+                              {pay.phonepeTransactionId && (
+                                <div className="text-[11px] text-[#73685a]">
+                                  PP: {pay.phonepeTransactionId}
+                                </div>
+                              )}
+                            </th>
+                            <td className="p-3">
+                              <div className="font-bold">{pay.payerName}</div>
+                              <div className="text-xs text-[#524a40]">
+                                {pay.teamCode} • {pay.purpose}
+                              </div>
+                            </td>
+                            <td className="p-3 font-bold">
+                              ₹{pay.amountInr} ({pay.seatsPurchased} seat)
+                            </td>
+                            <td className="p-3 text-xs uppercase">
+                              {pay.providerMode} ({pay.providerEnv})
+                            </td>
+                            <td className="p-3">
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                  pay.status === 'COMPLETED'
+                                    ? 'bg-green-100 text-green-800'
+                                    : pay.status === 'FAILED'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-amber-100 text-amber-800'
+                                }`}
+                              >
+                                {pay.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Email Preview Vault */}
+                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="emails-table-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <caption
+                        id="emails-table-caption"
+                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                      >
+                        Confirmation Emails &amp; Preview Vault
+                      </caption>
+                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Recipient
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Subject
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Provider
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Status
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Inspect
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {emailLogs.map((log) => (
+                          <tr key={log._id}>
+                            <td className="p-3 font-semibold">{log.to}</td>
+                            <td className="p-3">{log.subject}</td>
+                            <td className="p-3 text-xs">{log.provider}</td>
+                            <td className="p-3">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                                  log.status === 'sent'
+                                    ? 'bg-green-100 text-green-800'
+                                    : log.status === 'failed'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-amber-100 text-amber-800'
+                                }`}
+                              >
+                                {log.status}
+                              </span>
+                            </td>
+                            <td className="p-3">
+                              <button
+                                type="button"
+                                onClick={() => openEmailPreview(log)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                              >
+                                <Eye className="size-3.5" />
+                                <span>Preview HTML</span>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 5: PhonePe & Email Keys Configuration Interface */}
+            {tab === 'keys' && (
+              <form onSubmit={handleSaveKeys} className="space-y-6">
+                {keysStatus && (
+                  <div
+                    role="status"
+                    className="rounded-2xl bg-[#FFEDD5] border-2 border-[#F97316] px-5 py-3.5 text-sm font-bold text-[#171717]"
+                  >
+                    {keysStatus}
+                  </div>
+                )}
+
+                {/* PhonePe Keys Card */}
+                <section className="rounded-3xl border-2 border-[#5F259F]/40 bg-white p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D5B5] pb-4">
+                    <div>
+                      <h2 className="font-bold text-xl text-[#171717]">
+                        PhonePe Payment Gateway Keys
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#524a40]">
+                        Provide your PhonePe Standard Checkout v2 (OAuth) OR PG
+                        v1 (Salt Key) credentials whenever ready. Leave on
+                        Simulator to test end-to-end without keys.
+                      </p>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      disabled={testingAction}
+                      onClick={() => handleTestIntegration('test_phonepe')}
+                      className="py-2 px-4 text-xs font-bold"
+                    >
+                      Test PhonePe Connection
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="cfg-pp-mode"
+                        className="block text-sm font-bold mb-1"
+                      >
+                        Active PhonePe Mode
+                      </label>
+                      <select
+                        id="cfg-pp-mode"
+                        value={phonepeMode}
+                        onChange={(e) =>
+                          setPhonepeMode(e.target.value as PhonePeMode)
+                        }
+                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                      >
+                        <option value="simulator">
+                          Built-in PhonePe Sandbox Simulator (No Keys Needed)
+                        </option>
+                        <option value="phonepe_v2">
+                          PhonePe Standard Checkout v2 (OAuth Client ID/Secret)
+                        </option>
+                        <option value="phonepe_v1">
+                          PhonePe PG v1 (Merchant ID + Salt Key Checksum)
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="cfg-pp-env"
+                        className="block text-sm font-bold mb-1"
+                      >
+                        PhonePe Environment
+                      </label>
+                      <select
+                        id="cfg-pp-env"
+                        value={phonepeEnv}
+                        onChange={(e) =>
+                          setPhonepeEnv(e.target.value as PhonePeEnv)
+                        }
+                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                      >
+                        <option value="sandbox">
+                          Sandbox / UAT (api-preprod.phonepe.com)
+                        </option>
+                        <option value="production">
+                          Production Live (api.phonepe.com)
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* v2 Keys */}
+                  <div className="rounded-2xl bg-[#faf7ff] border border-[#e5daf2] p-5 space-y-4">
+                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#5F259F]">
+                      PhonePe Standard Checkout v2 Credentials
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label
+                          htmlFor="pp-client-id"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Client ID
+                        </label>
+                        <input
+                          id="pp-client-id"
+                          type="text"
+                          value={phonepeClientId}
+                          onChange={(e) => setPhonepeClientId(e.target.value)}
+                          placeholder="SU25..."
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-client-secret"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Client Secret{' '}
+                          {settings?.hasPhonepeClientSecret && (
+                            <span className="text-green-700">
+                              (Saved: {settings.phonepeClientSecretMasked})
+                            </span>
+                          )}
+                        </label>
+                        <input
+                          id="pp-client-secret"
+                          type="password"
+                          value={phonepeClientSecret}
+                          onChange={(e) =>
+                            setPhonepeClientSecret(e.target.value)
+                          }
+                          placeholder={
+                            settings?.hasPhonepeClientSecret
+                              ? 'Leave blank to keep existing'
+                              : 'Enter client secret'
+                          }
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-client-ver"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Client Version
+                        </label>
+                        <input
+                          id="pp-client-ver"
+                          type="text"
+                          value={phonepeClientVersion}
+                          onChange={(e) =>
+                            setPhonepeClientVersion(e.target.value)
+                          }
+                          placeholder="1"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-wh-user"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Webhook Username (Optional)
+                        </label>
+                        <input
+                          id="pp-wh-user"
+                          type="text"
+                          value={phonepeWebhookUsername}
+                          onChange={(e) =>
+                            setPhonepeWebhookUsername(e.target.value)
+                          }
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-wh-pass"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Webhook Password{' '}
+                          {settings?.hasPhonepeWebhookPassword && (
+                            <span className="text-green-700">(Saved)</span>
+                          )}
+                        </label>
+                        <input
+                          id="pp-wh-pass"
+                          type="password"
+                          value={phonepeWebhookPassword}
+                          onChange={(e) =>
+                            setPhonepeWebhookPassword(e.target.value)
+                          }
+                          placeholder="Leave blank to keep existing"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* v1 Keys */}
+                  <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] p-5 space-y-4">
+                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#C2410C]">
+                      PhonePe PG v1 Credentials (Salt Key / X-VERIFY)
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label
+                          htmlFor="pp-merchant-id"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Merchant ID
+                        </label>
+                        <input
+                          id="pp-merchant-id"
+                          type="text"
+                          value={phonepeMerchantId}
+                          onChange={(e) => setPhonepeMerchantId(e.target.value)}
+                          placeholder="M1234567890"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-salt-key"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Salt Key{' '}
+                          {settings?.hasPhonepeSaltKey && (
+                            <span className="text-green-700">
+                              (Saved: {settings.phonepeSaltKeyMasked})
+                            </span>
+                          )}
+                        </label>
+                        <input
+                          id="pp-salt-key"
+                          type="password"
+                          value={phonepeSaltKey}
+                          onChange={(e) => setPhonepeSaltKey(e.target.value)}
+                          placeholder={
+                            settings?.hasPhonepeSaltKey
+                              ? 'Leave blank to keep existing'
+                              : 'Enter salt key'
+                          }
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pp-salt-index"
+                          className="block text-xs font-bold mb-1"
+                        >
+                          Salt Index
+                        </label>
+                        <input
+                          id="pp-salt-index"
+                          type="text"
+                          value={phonepeSaltIndex}
+                          onChange={(e) => setPhonepeSaltIndex(e.target.value)}
+                          placeholder="1"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Email Keys Card */}
+                <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D5B5] pb-4">
+                    <div>
+                      <h2 className="font-bold text-xl text-[#171717]">
+                        Confirmation Ticket Email Keys
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#524a40]">
+                        Configure Resend API (recommended for Cloudflare Workers
+                        &amp; Node.js) or Nodemailer SMTP (Gmail App Password,
+                        Zoho, AWS SES).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="email"
+                        aria-label="Test email recipient"
+                        value={testEmailInput}
+                        onChange={(e) => setTestEmailInput(e.target.value)}
+                        placeholder="test@example.com"
+                        className="px-3 py-2 rounded-xl border border-[#E8D5B5] text-xs"
+                      />
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        disabled={testingAction}
+                        onClick={() => handleTestIntegration('test_email')}
+                        className="py-2 px-3.5 text-xs font-bold flex items-center gap-1.5"
+                      >
+                        <Send className="size-3.5" />
+                        <span>Send Test</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="em-provider"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Email Transport Mode
+                      </label>
+                      <select
+                        id="em-provider"
+                        value={emailProvider}
+                        onChange={(e) =>
+                          setEmailProvider(e.target.value as EmailProviderMode)
+                        }
+                        className="w-full px-3 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                      >
+                        <option value="auto">
+                          Auto (Resend → SMTP → Preview Vault)
+                        </option>
+                        <option value="resend">Resend HTTP API</option>
+                        <option value="smtp">Nodemailer SMTP (Node.js)</option>
+                        <option value="preview">
+                          Preview Vault Only (No Outbound Mail)
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-from"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        From Sender Address
+                      </label>
+                      <input
+                        id="em-from"
+                        type="text"
+                        value={emailFrom}
+                        onChange={(e) => setEmailFrom(e.target.value)}
+                        placeholder="Amdavad Hacks 2027 <tickets@hacksamdavad.in>"
+                        className="w-full px-3 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-resend"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Resend API Key{' '}
+                        {settings?.hasResendApiKey && (
+                          <span className="text-green-700">
+                            (Saved: {settings.resendApiKeyMasked})
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        id="em-resend"
+                        type="password"
+                        value={resendApiKey}
+                        onChange={(e) => setResendApiKey(e.target.value)}
+                        placeholder={
+                          settings?.hasResendApiKey
+                            ? 'Leave blank to keep existing'
+                            : 're_...'
+                        }
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-smtp-host"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        SMTP Host (e.g. smtp.gmail.com)
+                      </label>
+                      <input
+                        id="em-smtp-host"
+                        type="text"
+                        value={smtpHost}
+                        onChange={(e) => setSmtpHost(e.target.value)}
+                        placeholder="smtp.gmail.com"
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-smtp-port"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        SMTP Port
+                      </label>
+                      <input
+                        id="em-smtp-port"
+                        type="text"
+                        value={smtpPort}
+                        onChange={(e) => setSmtpPort(e.target.value)}
+                        placeholder="587"
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-smtp-user"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        SMTP Username / Email
+                      </label>
+                      <input
+                        id="em-smtp-user"
+                        type="text"
+                        value={smtpUser}
+                        onChange={(e) => setSmtpUser(e.target.value)}
+                        placeholder="tickets@yourdomain.com"
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="em-smtp-pass"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        SMTP App Password{' '}
+                        {settings?.hasSmtpPass && (
+                          <span className="text-green-700">
+                            (Saved: {settings.smtpPassMasked})
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        id="em-smtp-pass"
+                        type="password"
+                        value={smtpPass}
+                        onChange={(e) => setSmtpPass(e.target.value)}
+                        placeholder={
+                          settings?.hasSmtpPass
+                            ? 'Leave blank to keep existing'
+                            : 'App password'
+                        }
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-xs font-bold pt-5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={smtpSecure}
+                        onChange={(e) => setSmtpSecure(e.target.checked)}
+                        className="size-4 accent-[#F97316]"
+                      />
+                      <span>Use SSL/TLS on connect (Port 465)</span>
+                    </label>
+                  </div>
+                </section>
+
+                {/* Event Controls + .env Generator */}
+                <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-5">
+                  <h2 className="font-bold text-xl text-[#171717]">
+                    Hackathon Pricing &amp; Registration Controls
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                      <label
+                        htmlFor="ev-price"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Ticket Price (₹ / Person)
+                      </label>
+                      <input
+                        id="ev-price"
+                        type="number"
+                        min={1}
+                        value={ticketPriceInr}
+                        onChange={(e) =>
+                          setTicketPriceInr(Number(e.target.value))
+                        }
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ev-max"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Max Team Size (1–4)
+                      </label>
+                      <input
+                        id="ev-max"
+                        type="number"
+                        min={1}
+                        max={4}
+                        value={maxTeamSize}
+                        onChange={(e) => setMaxTeamSize(Number(e.target.value))}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ev-dates"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Event Dates Label
+                      </label>
+                      <input
+                        id="ev-dates"
+                        type="text"
+                        value={eventDatesText}
+                        onChange={(e) => setEventDatesText(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ev-venue"
+                        className="block text-xs font-bold mb-1"
+                      >
+                        Venue Label
+                      </label>
+                      <input
+                        id="ev-venue"
+                        type="text"
+                        value={venueText}
+                        onChange={(e) => setVenueText(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-6">
+                    <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={registrationOpen}
+                        onChange={(e) => setRegistrationOpen(e.target.checked)}
+                        className="size-4 accent-[#F97316]"
+                      />
+                      <span>Registrations Open Publicly</span>
+                    </label>
+
+                    <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allowVolunteerSelfSignup}
+                        onChange={(e) =>
+                          setAllowVolunteerSelfSignup(e.target.checked)
+                        }
+                        className="size-4 accent-[#F97316]"
+                      />
+                      <span>Allow Volunteer Self-Signup (/volunteer)</span>
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={savingKeys}
+                      className="py-3 px-7 flex items-center gap-2 font-bold"
+                    >
+                      <Save className="size-4" />
+                      <span>
+                        {savingKeys ? 'Saving...' : 'Save All Keys & Settings'}
+                      </span>
+                    </Button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyEnv}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#171717] text-xs font-bold cursor-pointer"
+                    >
+                      {copiedEnv ? (
+                        <Check className="size-4 text-[#16A34A]" />
+                      ) : (
+                        <Copy className="size-4" />
+                      )}
+                      <span>
+                        {copiedEnv
+                          ? 'Copied .env.local Template!'
+                          : 'Copy .env.local Template'}
+                      </span>
+                    </button>
+                  </div>
+                </section>
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Native <dialog> Email Preview Modal */}
+      <dialog
+        ref={previewDialogRef}
+        aria-labelledby="email-preview-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClick={(e) => {
+          if (e.target === previewDialogRef.current) {
+            previewDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-full max-w-3xl rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+          <div>
+            <h1
+              id="email-preview-title"
+              className="font-bold text-base text-[#171717]"
+            >
+              {previewEmail?.subject || 'Email Preview'}
+            </h1>
+            <p className="text-xs text-[#524a40]">
+              To: {previewEmail?.to} • Provider: {previewEmail?.provider}
+            </p>
+          </div>
+          <form method="dialog">
+            <button
+              value="close"
+              autoFocus
+              className="px-3 py-1.5 rounded-lg bg-[#171717] text-white text-xs font-bold cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+        {previewEmail && (
+          <iframe
+            title="Confirmation Email Preview"
+            srcDoc={previewEmail.htmlBody}
+            sandbox=""
+            className="w-full h-[520px] border-0 bg-white"
+          />
+        )}
+      </dialog>
+
+      {/* Native <dialog> Volunteer Discount / PIN Modal */}
+      <dialog
+        ref={volEditDialogRef}
+        aria-labelledby="vol-edit-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClick={(e) => {
+          if (e.target === volEditDialogRef.current) {
+            volEditDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-full max-w-md rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+          <div>
+            <h1
+              id="vol-edit-title"
+              className="font-bold text-base text-[#171717]"
+            >
+              Edit Volunteer {editingVol?.code}
+            </h1>
+            <p className="text-xs text-[#524a40]">{editingVol?.name}</p>
+          </div>
+          <form method="dialog">
+            <button
+              value="close"
+              className="px-3 py-1.5 rounded-lg bg-[#171717] text-white text-xs font-bold cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+        {editingVol && (
+          <form onSubmit={handleUpdateVolunteer} className="p-6 space-y-4">
+            <div>
+              <label
+                htmlFor="edit-vol-dtype"
+                className="block text-xs font-bold mb-1"
+              >
+                Discount Type
+              </label>
+              <select
+                id="edit-vol-dtype"
+                value={editDiscountType}
+                onChange={(e) =>
+                  setEditDiscountType(e.target.value as VolunteerDiscountType)
+                }
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              >
+                <option value="none">Tracking Only (₹0 off)</option>
+                <option value="flat_per_seat">Flat ₹ Off Per Ticket</option>
+                <option value="percent">Percentage % Off</option>
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="edit-vol-dval"
+                className="block text-xs font-bold mb-1"
+              >
+                Discount Value ({editDiscountType === 'percent' ? '%' : '₹'})
+              </label>
+              <input
+                id="edit-vol-dval"
+                type="number"
+                min={0}
+                max={editDiscountType === 'percent' ? 99 : 500}
+                disabled={editDiscountType === 'none'}
+                value={editDiscountType === 'none' ? '0' : editDiscountValue}
+                onChange={(e) => setEditDiscountValue(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm disabled:bg-[#FFF9F0]"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-vol-pin"
+                className="block text-xs font-bold mb-1"
+              >
+                Reset Passcode / PIN (optional, min 6 chars)
+              </label>
+              <input
+                id="edit-vol-pin"
+                type="text"
+                minLength={6}
+                value={editNewPin}
+                onChange={(e) => setEditNewPin(e.target.value)}
+                placeholder="Leave blank to keep existing PIN"
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={editVolSaving}
+              className="w-full py-2.5 text-sm font-bold"
+            >
+              {editVolSaving ? 'Saving...' : 'Save Volunteer Changes'}
+            </Button>
+          </form>
+        )}
+      </dialog>
+    </main>
+  );
+}

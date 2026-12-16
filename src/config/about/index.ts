@@ -9,19 +9,19 @@ export const aboutConfig = {
   highlights: [
     {
       label: 'Format',
-      value: EVENT_CONFIG.format,
+      value: '2-Stage Hybrid Hackathon',
     },
     {
-      label: 'City',
-      value: EVENT_CONFIG.location,
+      label: 'Tickets & Team',
+      value: '₹150 / Person • Solo or 1–4',
     },
     {
       label: 'Prize Pool',
       value: EVENT_CONFIG.prizePoolHeadline,
     },
     {
-      label: 'Dates & Venue',
-      value: EVENT_CONFIG.datesStatus,
+      label: 'Checkout & Pass',
+      value: 'PhonePe + QR Email Ticket',
     },
   ],
 };

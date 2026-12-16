@@ -1,1 +1,1 @@
-yarn precommit
+npm run precommit

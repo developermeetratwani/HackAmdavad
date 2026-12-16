@@ -4,6 +4,7 @@ import About from '@/components/about/about';
 import AsciiLogger from '@/components/ASCII/ASCIIlog';
 import { FaqList } from '@/components/faq/faq-list';
 import HackathonFormat from '@/components/format/hackathon-format';
+import HackathonGuidelines from '@/components/guidelines/hackathon-guidelines';
 import Hero from '@/components/hero/hero';
 import Prizes from '@/components/prizes/prizes';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -22,6 +23,7 @@ export default function Home() {
         <Hero />
         <About />
         <HackathonFormat />
+        <HackathonGuidelines />
 
         <div className="bg-on-black">
           <Tracks />

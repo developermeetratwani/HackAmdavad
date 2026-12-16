@@ -82,10 +82,16 @@ const About: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-3 text-xs sm:text-sm font-semibold">
               <Link
-                href="/interest"
+                href="/register"
                 className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
               >
-                Register Early-Bird Interest
+                Register Now (₹150)
+              </Link>
+              <Link
+                href="/join"
+                className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
+              >
+                Join Team
               </Link>
               <Link
                 href="/sponsor"
@@ -128,10 +134,12 @@ const About: React.FC = () => {
               </dd>
             </div>
             <div>
-              <dt className="font-bold text-[#171717]">Schedule &amp; Venue</dt>
+              <dt className="font-bold text-[#171717]">
+                Tickets &amp; Team Size
+              </dt>
               <dd className="text-[#524a40] mt-0.5 leading-relaxed">
-                {EVENT_CONFIG.venueStatus}. Dates and registration fee details
-                are {EVENT_CONFIG.datesStatus}.
+                {EVENT_CONFIG.registrationFeeStatus}. Venue:{' '}
+                {EVENT_CONFIG.venueStatus} ({EVENT_CONFIG.datesStatus}).
               </dd>
             </div>
           </dl>

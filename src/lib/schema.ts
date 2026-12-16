@@ -7,6 +7,7 @@ import { canonicalUrl, SITE_URL } from '@/config/seo';
 import { SPONSOR_TIERS } from '@/config/sponsors';
 import { organizersData } from '@/config/team';
 import { tracksConfig } from '@/config/tracks';
+import { VOLUNTEER_WINGS } from '@/config/volunteers';
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -170,6 +171,13 @@ export function buildHomeJsonLd() {
           },
         ],
         organizer: { '@id': ORG_ID },
+        offers: {
+          '@type': 'Offer',
+          price: '150',
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+          url: canonicalUrl('/register'),
+        },
         subEvent: rounds,
         about: tracksConfig.tracks.map((track) => ({
           '@type': 'Thing',
@@ -273,6 +281,21 @@ export function buildSponsorCatalogNode() {
       position: idx + 1,
       name: tier.title,
       description: tier.description,
+    })),
+  };
+}
+
+export function buildVolunteerProgramNode() {
+  return {
+    '@type': 'ItemList',
+    '@id': `${canonicalUrl('/volunteer')}#wings`,
+    name: 'Amdavad Hacks 2027 Volunteer & Campus Ambassador Roles',
+    numberOfItems: VOLUNTEER_WINGS.length,
+    itemListElement: VOLUNTEER_WINGS.map((wing, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: wing.title,
+      description: wing.description,
     })),
   };
 }

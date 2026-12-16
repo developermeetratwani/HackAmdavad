@@ -16,7 +16,7 @@ export const EVENT_CONFIG: EventConfig = {
   prizePoolHeadline: 'Prizes Worth Up to ₹60,000',
   datesStatus: 'Coming Soon',
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
-  registrationFeeStatus: 'Coming Soon',
+  registrationFeeStatus: '₹150 per person (Solo & Teams of 1–4 via PhonePe)',
   contact: {
     primaryName: 'Meet Ratwani (Max)',
     phone: '+91 87348 24104',
@@ -28,30 +28,30 @@ export const EVENT_CONFIG: EventConfig = {
       'Interested in partnering with Amdavad Hacks 2027? Reach out to our organizing team directly.',
   },
   /**
-   * Architectural hooks for Phase 2 integrations (frontend-only in Phase 1).
-   * Toggle these flags when backend services are connected.
+   * Phase 2 live integrations: native registration, PhonePe payments, QR tickets,
+   * confirmation emails, participant dashboard, and organizer admin console.
    */
   futureIntegrations: {
     nativeRegistration: {
-      enabled: false,
+      enabled: true,
       route: '/register',
     },
     paymentGateway: {
-      enabled: false,
-      provider: null,
+      enabled: true,
+      provider: 'PhonePe',
     },
     pdfTickets: {
-      enabled: false,
+      enabled: true,
     },
     smtpEmails: {
-      enabled: false,
+      enabled: true,
     },
     participantDashboard: {
-      enabled: false,
+      enabled: true,
       route: '/dashboard',
     },
     adminDashboard: {
-      enabled: false,
+      enabled: true,
       route: '/admin',
     },
   },

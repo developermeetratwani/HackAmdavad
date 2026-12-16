@@ -1,0 +1,253 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
+import {
+  ensureRegistrationIndexes,
+  getDatabaseName,
+  withMongoDb,
+} from '@/lib/mongodb';
+import { normalizePhoneDigits } from '@/lib/validation';
+import {
+  getAllVolunteersLeaderboard,
+  isValidVolunteerCode,
+  normalizeVolunteerCode,
+} from '@/lib/volunteers';
+import {
+  VolunteerAvailability,
+  VolunteerDiscountType,
+  VolunteerDoc,
+} from '@/types/registration';
+
+export async function GET(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const list = await withMongoDb(getDatabaseName(), async (db) => {
+      if (!(await isAdminAuthenticated(req, db))) return null;
+      return getAllVolunteersLeaderboard(db);
+    });
+
+    if (!list) {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+
+    return NextResponse.json({ ok: true, volunteers: list });
+  } catch (err) {
+    console.error('Admin volunteers GET error:', err);
+    return NextResponse.json(
+      { error: 'Unable to load volunteers leaderboard.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const body = (await req.json()) as {
+      code?: string;
+      name?: string;
+      email?: string;
+      phone?: string;
+      organization?: string;
+      roleTitle?: string;
+      city?: string;
+      availability?: VolunteerAvailability;
+      motivation?: string;
+      pin?: string;
+      discountType?: VolunteerDiscountType;
+      discountValue?: number;
+    };
+
+    const code = normalizeVolunteerCode(body.code);
+    const name = body.name?.trim() || '';
+    const email = body.email?.trim().toLowerCase() || '';
+    const phone = body.phone?.trim() || '';
+    const organization = body.organization?.trim() || '';
+    const roleTitle = body.roleTitle?.trim() || 'Campus Ambassador';
+    const city = (body.city?.trim() || 'Ahmedabad').slice(0, 80);
+    const availability: VolunteerAvailability =
+      body.availability === 'campus_remote' ||
+      body.availability === 'onsite_ahmedabad'
+        ? body.availability
+        : 'both';
+    const motivation = (body.motivation?.trim() || '').slice(0, 320);
+    const pin = body.pin?.trim() || '';
+    const discountType: VolunteerDiscountType =
+      body.discountType === 'flat_per_seat' || body.discountType === 'percent'
+        ? body.discountType
+        : 'none';
+    const discountValue = Math.max(0, Number(body.discountValue || 0));
+
+    if (!isValidVolunteerCode(code)) {
+      return NextResponse.json(
+        { error: 'Code must be 3–20 chars (A-Z, 0-9, -, _).' },
+        { status: 400 }
+      );
+    }
+    if (name.length < 2 || !email || normalizePhoneDigits(phone).length < 10) {
+      return NextResponse.json(
+        {
+          error:
+            'Volunteer name, valid email, and 10-digit phone are required.',
+        },
+        { status: 400 }
+      );
+    }
+    if (pin.length < 6) {
+      return NextResponse.json(
+        { error: 'Volunteer passcode must be at least 6 characters.' },
+        { status: 400 }
+      );
+    }
+
+    const result = await withMongoDb(getDatabaseName(), async (db) => {
+      if (!(await isAdminAuthenticated(req, db))) {
+        return { ok: false, status: 401, error: 'Unauthorized.' };
+      }
+      await ensureRegistrationIndexes(db);
+
+      const existing = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOne({ code });
+      if (existing) {
+        return {
+          ok: false,
+          status: 409,
+          error: `Volunteer code "${code}" already exists.`,
+        };
+      }
+
+      const pinHash = await hashPasskeyPbkdf2(pin);
+      await db.collection<VolunteerDoc>('volunteers').insertOne({
+        code,
+        name,
+        email,
+        phone,
+        organization: organization || 'Independent',
+        roleTitle,
+        city,
+        availability,
+        motivation,
+        pinHash,
+        discountType,
+        discountValue,
+        active: true,
+        linkClicks: 0,
+        createdBy: 'admin',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const leaderboard = await getAllVolunteersLeaderboard(db);
+      return { ok: true, status: 201, volunteers: leaderboard };
+    });
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status }
+      );
+    }
+
+    return NextResponse.json(
+      { ok: true, volunteers: result.volunteers },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error('Admin volunteers POST error:', err);
+    return NextResponse.json(
+      { error: 'Unable to create volunteer code.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const body = (await req.json()) as {
+      code?: string;
+      active?: boolean;
+      discountType?: VolunteerDiscountType;
+      discountValue?: number;
+      newPin?: string;
+    };
+
+    const code = normalizeVolunteerCode(body.code);
+    if (!isValidVolunteerCode(code)) {
+      return NextResponse.json({ error: 'Invalid code.' }, { status: 400 });
+    }
+
+    const result = await withMongoDb(getDatabaseName(), async (db) => {
+      if (!(await isAdminAuthenticated(req, db))) {
+        return { ok: false, status: 401, error: 'Unauthorized.' };
+      }
+
+      const updates: Partial<VolunteerDoc> = { updatedAt: new Date() };
+      if (typeof body.active === 'boolean') updates.active = body.active;
+      if (
+        body.discountType === 'none' ||
+        body.discountType === 'flat_per_seat' ||
+        body.discountType === 'percent'
+      ) {
+        updates.discountType = body.discountType;
+      }
+      if (body.discountValue !== undefined) {
+        updates.discountValue = Math.max(0, Number(body.discountValue) || 0);
+      }
+      if (body.newPin?.trim()) {
+        if (body.newPin.trim().length < 6) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'New passcode must be at least 6 characters.',
+          };
+        }
+        updates.pinHash = await hashPasskeyPbkdf2(body.newPin.trim());
+      }
+
+      const updated = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOneAndUpdate({ code }, { $set: updates });
+      if (!updated) {
+        return { ok: false, status: 404, error: 'Volunteer not found.' };
+      }
+
+      const leaderboard = await getAllVolunteersLeaderboard(db);
+      return { ok: true, status: 200, volunteers: leaderboard };
+    });
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status }
+      );
+    }
+
+    return NextResponse.json({ ok: true, volunteers: result.volunteers });
+  } catch (err) {
+    console.error('Admin volunteers PATCH error:', err);
+    return NextResponse.json(
+      { error: 'Unable to update volunteer.' },
+      { status: 500 }
+    );
+  }
+}

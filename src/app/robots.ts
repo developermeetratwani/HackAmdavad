@@ -2,7 +2,18 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/config/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const disallowed = ['/api/', '/playground', '/_next/'];
+  const disallowed = [
+    '/api/',
+    '/admin',
+    '/dashboard',
+    '/pay/',
+    '/payment/',
+    '/ticket/',
+    '/verify',
+    '/r/',
+    '/playground',
+    '/_next/',
+  ];
 
   return {
     rules: [

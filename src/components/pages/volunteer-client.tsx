@@ -1,0 +1,1219 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Award,
+  Check,
+  CheckCircle2,
+  Copy,
+  Gift,
+  HelpCircle,
+  Link2,
+  LogOut,
+  MapPin,
+  MousePointerClick,
+  PhoneCall,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Ticket,
+  TrendingUp,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
+import Button from '@/components/ui/button';
+import { StyledName } from '@/components/ui/styled-name';
+import { EVENT_CONFIG } from '@/config/event';
+import {
+  VOLUNTEER_AVAILABILITY_OPTIONS,
+  VOLUNTEER_FAQS,
+  VOLUNTEER_PERKS,
+  VOLUNTEER_WINGS,
+} from '@/config/volunteers';
+import { VolunteerAvailability } from '@/types/registration';
+
+interface ReferredTeamSummary {
+  teamCode: string;
+  teamName: string;
+  participationType: string;
+  trackTitle: string;
+  claimedSeats: number;
+  maxTeamSize: number;
+  organization: string;
+  totalPaidAmountInr: number;
+  createdAt: string;
+}
+
+interface VolunteerDashboardPayload {
+  ok: true;
+  volunteer: {
+    code: string;
+    name: string;
+    email: string;
+    phone: string;
+    organization: string;
+    roleTitle: string;
+    city: string;
+    availability: VolunteerAvailability;
+    motivation: string;
+    active: boolean;
+    discountType: string;
+    discountValue: number;
+    discountLabel: string;
+    finalUnitPriceInr: number;
+    baseUnitPriceInr: number;
+    createdAt: string;
+  };
+  affiliateUrl: string;
+  directRegisterUrl: string;
+  whatsappShareUrl: string;
+  stats: {
+    linkClicks: number;
+    referredTeamsCount: number;
+    referredParticipantsCount: number;
+    referredRevenueInr: number;
+    totalDiscountGivenInr: number;
+    conversionRatePercent: number;
+    referredTeams: ReferredTeamSummary[];
+  };
+}
+
+type AuthMode = 'login' | 'signup';
+
+const AVAILABILITY_LABELS: Record<VolunteerAvailability, string> = {
+  both: 'Campus Outreach + On-Site Finale',
+  campus_remote: 'Remote / Campus Outreach Only',
+  onsite_ahmedabad: 'On-Site Ahmedabad Finale Shifts',
+};
+
+export function VolunteerClient({
+  initialCode = '',
+  initialTab = 'signup',
+}: {
+  initialCode?: string;
+  initialTab?: AuthMode;
+}) {
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [selfSignupAllowed, setSelfSignupAllowed] = useState(true);
+  const [authMode, setAuthMode] = useState<AuthMode>(initialTab);
+
+  // Sign in state
+  const [loginCode, setLoginCode] = useState(initialCode.toUpperCase());
+  const [loginPin, setLoginPin] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Self-signup / application state
+  const [signupName, setSignupName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPhone, setSignupPhone] = useState('');
+  const [signupOrg, setSignupOrg] = useState('');
+  const [signupCity, setSignupCity] = useState('Ahmedabad');
+  const [signupRole, setSignupRole] = useState(VOLUNTEER_WINGS[0].title);
+  const [signupAvailability, setSignupAvailability] =
+    useState<VolunteerAvailability>('both');
+  const [signupMotivation, setSignupMotivation] = useState('');
+  const [signupCode, setSignupCode] = useState('');
+  const [signupPin, setSignupPin] = useState('');
+
+  // Dashboard state
+  const [dashboard, setDashboard] = useState<VolunteerDashboardPayload | null>(
+    null
+  );
+  const [refreshing, setRefreshing] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'link' | 'code' | null>(null);
+  const [dashError, setDashError] = useState<string | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    setRefreshing(true);
+    setDashError(null);
+    try {
+      const res = await fetch('/api/volunteers/dashboard', {
+        cache: 'no-store',
+      });
+      const data = (await res.json()) as
+        VolunteerDashboardPayload | { ok: false; error?: string };
+      if (res.ok && data.ok) {
+        setDashboard(data);
+        setAuthenticated(true);
+      } else {
+        if (res.status === 401) {
+          setAuthenticated(false);
+          setDashboard(null);
+        } else {
+          setDashError(
+            'error' in data && data.error
+              ? data.error
+              : 'Unable to load volunteer dashboard.'
+          );
+        }
+      }
+    } catch {
+      setDashError('Network error loading dashboard stats.');
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/volunteers/auth', { cache: 'no-store' })
+      .then(
+        (r) =>
+          r.json() as Promise<{
+            ok?: boolean;
+            authenticated?: boolean;
+            code?: string | null;
+            selfSignupAllowed?: boolean;
+          }>
+      )
+      .then(async (data) => {
+        const allowSignup = data.selfSignupAllowed !== false;
+        setSelfSignupAllowed(allowSignup);
+        if (!allowSignup) {
+          setAuthMode('login');
+        }
+        if (data.authenticated) {
+          setAuthenticated(true);
+          await loadDashboard();
+        }
+      })
+      .catch(() => {})
+      .finally(() => setSessionLoading(false));
+  }, [loadDashboard]);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/volunteers/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'login',
+          code: loginCode.trim().toUpperCase(),
+          pin: loginPin,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Invalid coupon code or passcode.');
+      } else {
+        setLoginPin('');
+        setAuthenticated(true);
+        await loadDashboard();
+      }
+    } catch {
+      setAuthError('Network error signing in.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleSignupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/volunteers/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: signupName.trim(),
+          email: signupEmail.trim(),
+          phone: signupPhone.trim(),
+          organization: signupOrg.trim() || 'Amdavad Hacks Volunteer',
+          roleTitle: signupRole.trim() || VOLUNTEER_WINGS[0].title,
+          city: signupCity.trim() || 'Ahmedabad',
+          availability: signupAvailability,
+          motivation: signupMotivation.trim(),
+          code: signupCode.trim().toUpperCase(),
+          pin: signupPin,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        code?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Could not create volunteer code.');
+      } else {
+        setSignupPin('');
+        setAuthenticated(true);
+        await loadDashboard();
+      }
+    } catch {
+      setAuthError('Network error creating volunteer account.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/volunteers/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    });
+    setAuthenticated(false);
+    setDashboard(null);
+  };
+
+  const handleCopy = async (text: string, type: 'link' | 'code') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(type);
+      setTimeout(() => setCopiedKey(null), 2200);
+    } catch {
+      // Clipboard fallback ignored cleanly
+    }
+  };
+
+  const handleSelectWing = (wingTitle: string) => {
+    setSignupRole(wingTitle);
+    if (selfSignupAllowed) {
+      setAuthMode('signup');
+    }
+    const formEl = document.getElementById('volunteer-portal-card');
+    if (formEl && window.innerWidth < 1024) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const normalizedPreviewCode = signupCode
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '');
+
+  const perkIcons = [
+    <Award key="award" className="size-5 text-[#F97316]" />,
+    <Gift key="gift" className="size-5 text-[#F97316]" />,
+    <TrendingUp key="trend" className="size-5 text-[#F97316]" />,
+    <Users key="users" className="size-5 text-[#F97316]" />,
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
+      {/* Subtle Heritage Jali Watermark */}
+      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
+        <SidiSaiyyedJali
+          className="w-[540px] h-auto"
+          strokeColor="#D4A853"
+          accentColor="#F97316"
+          animate={false}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] transition-colors"
+          >
+            <ArrowLeft className="size-4" />
+            <span>Back to {EVENT_CONFIG.name}</span>
+          </Link>
+
+          {authenticated && dashboard && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border-2 border-[#171717] bg-white text-xs font-bold text-[#171717] cursor-pointer hover:bg-[#FEF3C7]"
+            >
+              <LogOut className="size-3.5" />
+              <span>Sign Out ({dashboard.volunteer.code})</span>
+            </button>
+          )}
+        </div>
+
+        {/* Hero Heading */}
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <AmdavadLogo
+            className="h-14 w-auto object-contain mx-auto mb-3"
+            width={200}
+            height={68}
+          />
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
+            <Sparkles className="size-3.5 text-[#F97316]" />
+            Volunteers &amp; Campus Ambassadors
+          </span>
+          <h1 className="font-sketch-block text-3xl sm:text-5xl text-[#171717] mb-3">
+            Volunteer Crew &amp;{' '}
+            <span className="text-[#F97316]">Affiliates</span>
+          </h1>
+          <p className="font-averta-std text-sm sm:text-base text-[#524a40] leading-relaxed">
+            Help run Ahmedabad’s flagship student-led hybrid hackathon. Join an
+            on-site operations wing, represent {EVENT_CONFIG.shortName} on your
+            campus, and unlock your instant{' '}
+            <code className="font-mono text-xs bg-[#FFEDD5] px-1.5 py-0.5 rounded font-bold text-[#9A3412]">
+              /r/CODE
+            </code>{' '}
+            affiliate link to track registrations live.
+          </p>
+        </div>
+
+        <GujaratiPattern className="w-full h-5 mb-10 opacity-75" />
+
+        {/* Program Perks Row */}
+        <section aria-labelledby="volunteer-perks-heading" className="mb-10">
+          <h2 id="volunteer-perks-heading" className="sr-only">
+            Volunteer Perks and Benefits
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {VOLUNTEER_PERKS.map((perk, idx) => (
+              <div
+                key={perk.id}
+                className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5 shadow-sm hover:border-[#D4A853] transition-colors"
+              >
+                <div className="size-10 rounded-xl bg-[#FFF3DF] border border-[#F97316]/30 flex items-center justify-center mb-3">
+                  {perkIcons[idx]}
+                </div>
+                <h3 className="font-bold text-sm text-[#171717] mb-1">
+                  {perk.title}
+                </h3>
+                <p className="text-xs text-[#524a40] leading-relaxed">
+                  {perk.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Main Content: Loading / Authenticated Command Dashboard / Two-Column Volunteer Application */}
+        {sessionLoading ? (
+          <div className="max-w-md mx-auto rounded-3xl border-2 border-[#E8D5B5] bg-white p-8 text-center shadow-sm">
+            <p className="text-sm font-semibold text-[#524a40]">
+              Loading your volunteer &amp; affiliate portal...
+            </p>
+          </div>
+        ) : authenticated && dashboard ? (
+          <div className="space-y-6">
+            {dashError && (
+              <div
+                role="alert"
+                className="rounded-2xl border border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#B91C1C]"
+              >
+                {dashError}
+              </div>
+            )}
+
+            {/* Authenticated Header & Share Kit Card */}
+            <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-md">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171717] text-white font-mono text-xs font-bold">
+                      <Ticket className="size-3.5 text-[#F97316]" />
+                      <span>{dashboard.volunteer.code}</span>
+                    </span>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                        dashboard.volunteer.active
+                          ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
+                          : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
+                      }`}
+                    >
+                      {dashboard.volunteer.active
+                        ? 'Active Volunteer Code'
+                        : 'Paused by Organizer'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3DF] border border-[#D4A853] text-xs font-bold text-[#9A3412]">
+                      <Gift className="size-3.5" />
+                      <span>
+                        {dashboard.volunteer.discountLabel} • ₹
+                        {dashboard.volunteer.finalUnitPriceInr}/ticket
+                      </span>
+                    </span>
+                  </div>
+
+                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717]">
+                    Welcome, {dashboard.volunteer.name}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#524a40]">
+                    <span className="font-semibold text-[#171717]">
+                      {dashboard.volunteer.roleTitle}
+                    </span>
+                    <span>• {dashboard.volunteer.organization}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="size-3.5 text-[#F97316]" />
+                      {dashboard.volunteer.city || 'Ahmedabad'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-[#FFF9F0] border border-[#E8D5B5] text-xs font-semibold text-[#9A3412]">
+                      {AVAILABILITY_LABELS[dashboard.volunteer.availability] ||
+                        'Campus Outreach + On-Site Finale'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void loadDashboard()}
+                    disabled={refreshing}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0] text-xs sm:text-sm font-bold text-[#171717] hover:border-[#D4A853] cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
+                    />
+                    <span>
+                      {refreshing ? 'Refreshing...' : 'Refresh Stats'}
+                    </span>
+                  </button>
+                  <a
+                    href={dashboard.whatsappShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[#171717] bg-[#16A34A] text-white text-xs sm:text-sm font-bold shadow-[0_3px_0_0_#171717] hover:brightness-105"
+                  >
+                    <Share2 className="size-4" />
+                    <span>Share on WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Affiliate URL & Coupon Code Copy Boxes */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-[#E8D5B5]">
+                <div className="md:col-span-2 rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412] flex items-center gap-1">
+                      <Link2 className="size-3.5" />
+                      <span>
+                        Your Short Affiliate Link (Auto-Applies Code + Counts
+                        Clicks)
+                      </span>
+                    </p>
+                    <p className="font-mono text-xs sm:text-sm font-bold text-[#171717] truncate mt-1">
+                      {dashboard.affiliateUrl}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy(dashboard.affiliateUrl, 'link')
+                    }
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#F97316] text-white border-2 border-[#171717] text-xs font-bold cursor-pointer"
+                  >
+                    {copiedKey === 'link' ? (
+                      <Check className="size-4" />
+                    ) : (
+                      <Copy className="size-4" />
+                    )}
+                    <span>
+                      {copiedKey === 'link' ? 'Link Copied!' : 'Copy Link'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0] p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
+                      Manual Coupon Code
+                    </p>
+                    <p className="font-mono text-lg font-extrabold text-[#171717] mt-0.5">
+                      {dashboard.volunteer.code}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy(dashboard.volunteer.code, 'code')
+                    }
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-[#171717] bg-white text-xs font-bold cursor-pointer hover:bg-[#FEF9F2]"
+                  >
+                    {copiedKey === 'code' ? (
+                      <Check className="size-4 text-[#16A34A]" />
+                    ) : (
+                      <Copy className="size-4" />
+                    )}
+                    <span>{copiedKey === 'code' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* KPI Cards */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+                  <MousePointerClick className="size-4 text-[#F97316]" />
+                  <span>Affiliate Clicks</span>
+                </p>
+                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                  {dashboard.stats.linkClicks}
+                </p>
+                <p className="text-xs text-[#524a40] mt-1">
+                  Unique link visits
+                </p>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+                  <Users className="size-4 text-[#F97316]" />
+                  <span>Teams Referred</span>
+                </p>
+                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                  {dashboard.stats.referredTeamsCount}
+                </p>
+                <p className="text-xs text-[#C2410C] font-semibold mt-1">
+                  Confirmed PhonePe registrations
+                </p>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+                  <Ticket className="size-4 text-[#16A34A]" />
+                  <span>Hackers Registered</span>
+                </p>
+                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                  {dashboard.stats.referredParticipantsCount}
+                </p>
+                <p className="text-xs text-[#524a40] mt-1">
+                  Confirmed ticket holders
+                </p>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+                  <TrendingUp className="size-4 text-[#F97316]" />
+                  <span>Ticket Revenue</span>
+                </p>
+                <p className="text-3xl font-extrabold text-[#16A34A] mt-2">
+                  ₹{dashboard.stats.referredRevenueInr}
+                </p>
+                <p className="text-xs text-[#524a40] mt-1">
+                  {dashboard.stats.conversionRatePercent}% click-to-team conv.
+                  {dashboard.stats.totalDiscountGivenInr > 0 &&
+                    ` • ₹${dashboard.stats.totalDiscountGivenInr} saved`}
+                </p>
+              </div>
+            </section>
+
+            {/* Privacy-Safe Referred Teams Table */}
+            <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="font-heading text-xl font-bold text-[#171717]">
+                    Confirmed Teams from Your Link / Code
+                  </h3>
+                  <p className="text-xs text-[#524a40] mt-0.5">
+                    Only verified team summaries are displayed; participant
+                    phone numbers and email addresses remain private with
+                    organizers.
+                  </p>
+                </div>
+              </div>
+
+              {dashboard.stats.referredTeams.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#D4A853] bg-[#FFF9F0]/60 p-8 text-center">
+                  <p className="font-bold text-[#171717] text-sm">
+                    No confirmed teams yet under{' '}
+                    <span className="font-mono">
+                      {dashboard.volunteer.code}
+                    </span>
+                  </p>
+                  <p className="text-xs text-[#524a40] mt-1.5 max-w-md mx-auto">
+                    Share your affiliate link in college WhatsApp groups,
+                    Discord servers, or posters. Teams appear here right after
+                    their PhonePe payment completes.
+                  </p>
+                </div>
+              ) : (
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="volunteer-referred-teams-caption"
+                  className="ah-table-wrapper"
+                >
+                  <table className="text-left text-xs sm:text-sm">
+                    <caption
+                      id="volunteer-referred-teams-caption"
+                      className="sr-only"
+                    >
+                      Confirmed teams attributed to volunteer code{' '}
+                      {dashboard.volunteer.code}
+                    </caption>
+                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <tr>
+                        <th scope="col" className="p-3 font-bold">
+                          Team
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          College / Org
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Track
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Seats Claimed
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Amount Paid
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Date
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8D5B5]">
+                      {dashboard.stats.referredTeams.map((t) => (
+                        <tr key={t.teamCode} className="hover:bg-[#FFF9F0]/50">
+                          <th
+                            scope="row"
+                            className="p-3 font-bold text-[#171717]"
+                          >
+                            <div>{t.teamName}</div>
+                            <div className="font-mono text-xs text-[#C2410C]">
+                              {t.teamCode} ({t.participationType})
+                            </div>
+                          </th>
+                          <td className="p-3 text-xs text-[#524a40]">
+                            {t.organization}
+                          </td>
+                          <td className="p-3">{t.trackTitle}</td>
+                          <td className="p-3 font-semibold">
+                            {t.claimedSeats}/{t.maxTeamSize}
+                          </td>
+                          <td className="p-3 font-bold text-[#16A34A]">
+                            ₹{t.totalPaidAmountInr}
+                          </td>
+                          <td className="p-3 text-xs text-[#73685a]">
+                            {new Date(t.createdAt).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+        ) : (
+          /* Two-Column Volunteer Application + Wing Selector */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Organizer Contact Card + Interactive Volunteer Wings */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="rounded-2xl border-2 border-[#D4A853] bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
+                <div className="flex items-center gap-2.5 text-[#F97316] mb-2">
+                  <Users className="size-5" />
+                  <span className="text-xs font-bold uppercase tracking-widest">
+                    Core Organizing Contacts
+                  </span>
+                </div>
+                <h2 className="font-averta-std font-bold text-xl mb-2">
+                  Build Amdavad Hacks With Us
+                </h2>
+                <p className="font-averta-std text-sm text-[#E8D5B5] leading-relaxed mb-4">
+                  Pick a volunteer wing below to pre-select your role, generate
+                  your <code className="font-mono text-[#FDE68A]">/r/CODE</code>{' '}
+                  link instantly, or call our crew leads directly for campus
+                  collaborations.
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={EVENT_CONFIG.contact.phoneHref}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white font-semibold text-xs sm:text-sm hover:brightness-105 transition-all"
+                  >
+                    <PhoneCall className="size-4" />
+                    <span>
+                      <StyledName
+                        name={EVENT_CONFIG.contact.primaryName}
+                        nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FFF9F0] ml-1 inline-block leading-none tracking-normal"
+                      />
+                      : {EVENT_CONFIG.contact.phone}
+                    </span>
+                  </a>
+                  {EVENT_CONFIG.contact.secondaryPhone && (
+                    <a
+                      href={EVENT_CONFIG.contact.secondaryPhoneHref}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-[#D4A853] text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                    >
+                      <PhoneCall className="size-4 text-[#D4A853]" />
+                      <span>
+                        <StyledName name={EVENT_CONFIG.contact.secondaryName} />
+                        : {EVENT_CONFIG.contact.secondaryPhone}
+                      </span>
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h2 className="font-bold text-xs uppercase tracking-widest text-[#9A3412] px-1">
+                  Select a Volunteer Wing ({VOLUNTEER_WINGS.length} Roles)
+                </h2>
+                {VOLUNTEER_WINGS.map((wing) => {
+                  const isSelected = signupRole === wing.title;
+                  return (
+                    <button
+                      key={wing.id}
+                      type="button"
+                      onClick={() => handleSelectWing(wing.title)}
+                      className={`w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#FFF3DF] border-[#F97316] shadow-sm'
+                          : 'bg-white border-[#E8D5B5] hover:border-[#D4A853]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <span className="font-bold text-sm text-[#171717]">
+                          {wing.title}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                            isSelected
+                              ? 'bg-[#F97316] text-white'
+                              : 'bg-[#FFF9F0] text-[#9A3412] border border-[#E8D5B5]'
+                          }`}
+                        >
+                          {isSelected ? 'Selected' : wing.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#524a40] leading-relaxed mb-1.5">
+                        {wing.description}
+                      </p>
+                      <p className="text-[11px] font-semibold text-[#C2410C]">
+                        {wing.commitment}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Application + Affiliate Code Creation / Login Card */}
+            <div id="volunteer-portal-card" className="lg:col-span-7">
+              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-lg">
+                {/* Mode Switcher */}
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] mb-6">
+                  <button
+                    type="button"
+                    disabled={!selfSignupAllowed}
+                    onClick={() => {
+                      setAuthMode('signup');
+                      setAuthError(null);
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                      !selfSignupAllowed
+                        ? 'text-[#A89F91] cursor-not-allowed'
+                        : authMode === 'signup'
+                          ? 'bg-[#F97316] text-white shadow-sm cursor-pointer'
+                          : 'text-[#524a40] hover:text-[#171717] cursor-pointer'
+                    }`}
+                  >
+                    Join Crew &amp; Get Code
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError(null);
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      authMode === 'login'
+                        ? 'bg-[#F97316] text-white shadow-sm'
+                        : 'text-[#524a40] hover:text-[#171717]'
+                    }`}
+                  >
+                    Sign In (Existing Code)
+                  </button>
+                </div>
+
+                {!selfSignupAllowed && (
+                  <div className="mb-5 rounded-2xl border border-[#F59E0B] bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E] font-medium">
+                    Public volunteer self-registration is currently paused by
+                    organizers. If you received a code &amp; PIN from an
+                    organizer, sign in using the tab above.
+                  </div>
+                )}
+
+                {authError && (
+                  <div
+                    role="alert"
+                    className="mb-5 rounded-2xl border border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-xs sm:text-sm font-semibold text-[#B91C1C]"
+                  >
+                    {authError}
+                  </div>
+                )}
+
+                {authMode === 'signup' && selfSignupAllowed ? (
+                  <form onSubmit={handleSignupSubmit} className="space-y-4">
+                    <div className="rounded-2xl border border-[#E8D5B5] bg-[#FFF9F0] p-3.5 text-xs text-[#524a40] flex items-start gap-2.5">
+                      <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
+                      <span>
+                        Submitting creates your Volunteer Crew profile and
+                        activates your live affiliate link (
+                        <code className="font-mono">/r/CODE</code>) right away.
+                        Coupon discounts can be attached anytime by organizers
+                        in Admin.
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="vol-reg-name"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          Full Name *
+                        </label>
+                        <input
+                          id="vol-reg-name"
+                          type="text"
+                          required
+                          minLength={2}
+                          value={signupName}
+                          onChange={(e) => setSignupName(e.target.value)}
+                          placeholder="Priya Patel"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-email"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          Email Address *
+                        </label>
+                        <input
+                          id="vol-reg-email"
+                          type="email"
+                          required
+                          value={signupEmail}
+                          onChange={(e) => setSignupEmail(e.target.value)}
+                          placeholder="priya@college.edu"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-phone"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          WhatsApp / Phone Number *
+                        </label>
+                        <input
+                          id="vol-reg-phone"
+                          type="tel"
+                          required
+                          value={signupPhone}
+                          onChange={(e) => setSignupPhone(e.target.value)}
+                          placeholder="+91 9876543210"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-org"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          College / Tech Community *
+                        </label>
+                        <input
+                          id="vol-reg-org"
+                          type="text"
+                          required
+                          minLength={2}
+                          value={signupOrg}
+                          onChange={(e) => setSignupOrg(e.target.value)}
+                          placeholder="LDCE / DAIICT / Nirma"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-city"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          City *
+                        </label>
+                        <input
+                          id="vol-reg-city"
+                          type="text"
+                          required
+                          value={signupCity}
+                          onChange={(e) => setSignupCity(e.target.value)}
+                          placeholder="Ahmedabad"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-role"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          Preferred Volunteer Wing *
+                        </label>
+                        <select
+                          id="vol-reg-role"
+                          value={signupRole}
+                          onChange={(e) => setSignupRole(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-sm font-medium focus:border-[#F97316] focus:outline-none"
+                        >
+                          {VOLUNTEER_WINGS.map((w) => (
+                            <option key={w.id} value={w.title}>
+                              {w.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="vol-reg-availability"
+                        className="block text-xs font-bold text-[#171717] mb-1"
+                      >
+                        Availability &amp; Mode *
+                      </label>
+                      <select
+                        id="vol-reg-availability"
+                        value={signupAvailability}
+                        onChange={(e) =>
+                          setSignupAvailability(
+                            e.target.value as VolunteerAvailability
+                          )
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-sm font-medium focus:border-[#F97316] focus:outline-none"
+                      >
+                        {VOLUNTEER_AVAILABILITY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="vol-reg-code"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          Choose Coupon / Link Code *
+                        </label>
+                        <p className="text-[11px] text-[#73685a] mb-1">
+                          3–20 chars: A-Z, 0-9, _ or -
+                        </p>
+                        <input
+                          id="vol-reg-code"
+                          type="text"
+                          required
+                          minLength={3}
+                          maxLength={20}
+                          pattern="[A-Za-z0-9_-]{3,20}"
+                          value={signupCode}
+                          onChange={(e) =>
+                            setSignupCode(e.target.value.toUpperCase())
+                          }
+                          placeholder="PRIYA27"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
+                        />
+                        {normalizedPreviewCode.length >= 3 && (
+                          <p className="text-[11px] text-[#16A34A] font-semibold mt-1">
+                            Your link: /r/{normalizedPreviewCode}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-reg-pin"
+                          className="block text-xs font-bold text-[#171717] mb-1"
+                        >
+                          Create Dashboard Passcode / PIN *
+                        </label>
+                        <p className="text-[11px] text-[#73685a] mb-1">
+                          At least 6 characters to lock your portal
+                        </p>
+                        <input
+                          id="vol-reg-pin"
+                          type="password"
+                          required
+                          minLength={6}
+                          value={signupPin}
+                          onChange={(e) => setSignupPin(e.target.value)}
+                          placeholder="••••••"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="vol-reg-motivation"
+                        className="block text-xs font-bold text-[#171717] mb-1"
+                      >
+                        Prior Event / Community Experience (Optional)
+                      </label>
+                      <textarea
+                        id="vol-reg-motivation"
+                        rows={2}
+                        maxLength={320}
+                        value={signupMotivation}
+                        onChange={(e) => setSignupMotivation(e.target.value)}
+                        placeholder="e.g., GDG on-campus lead, fest organizer, or why you want to join the crew..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none resize-none"
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={authSubmitting}
+                      className="w-full py-3.5 font-bold text-sm flex items-center justify-center gap-2"
+                    >
+                      <UserPlus className="size-4" />
+                      <span>
+                        {authSubmitting
+                          ? 'Creating Volunteer Profile...'
+                          : 'Join Crew & Activate Affiliate Link'}
+                      </span>
+                    </Button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleLoginSubmit} className="space-y-4">
+                    <div className="rounded-2xl border border-[#E8D5B5] bg-[#FFF9F0] p-3.5 text-xs text-[#524a40]">
+                      Already registered or received a code from organizers?
+                      Sign in below to copy your{' '}
+                      <code className="font-mono">/r/CODE</code> link and view
+                      live referred team metrics.
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="vol-login-code"
+                        className="block text-xs font-bold text-[#171717] mb-1"
+                      >
+                        Your Referral / Coupon Code
+                      </label>
+                      <p className="text-[11px] text-[#73685a] mb-1.5">
+                        Letters, numbers, underscores, or hyphens (for example,
+                        LDCE27 or MEET_AMB).
+                      </p>
+                      <input
+                        id="vol-login-code"
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={20}
+                        pattern="[A-Za-z0-9_-]{3,20}"
+                        value={loginCode}
+                        onChange={(e) =>
+                          setLoginCode(e.target.value.toUpperCase())
+                        }
+                        placeholder="E.g. LDCE2027"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/50 font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="vol-login-pin"
+                        className="block text-xs font-bold text-[#171717] mb-1"
+                      >
+                        Volunteer Passcode / PIN
+                      </label>
+                      <input
+                        id="vol-login-pin"
+                        type="password"
+                        required
+                        minLength={6}
+                        value={loginPin}
+                        onChange={(e) => setLoginPin(e.target.value)}
+                        placeholder="Minimum 6 characters"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/50 text-sm focus:border-[#F97316] focus:outline-none"
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={authSubmitting}
+                      className="w-full py-3.5 font-bold text-sm"
+                    >
+                      {authSubmitting
+                        ? 'Signing in...'
+                        : 'Open Volunteer Dashboard'}
+                    </Button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Volunteer Program FAQs */}
+        <section aria-labelledby="volunteer-faq-heading" className="mt-14">
+          <div className="flex items-center gap-2 mb-5">
+            <HelpCircle className="size-5 text-[#F97316]" />
+            <h2
+              id="volunteer-faq-heading"
+              className="font-heading text-2xl font-extrabold text-[#171717]"
+            >
+              Volunteer &amp; Affiliate FAQs
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {VOLUNTEER_FAQS.map((faq) => (
+              <article
+                key={faq.question}
+                className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5"
+              >
+                <h3 className="font-bold text-sm text-[#171717] mb-1.5">
+                  {faq.question}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#524a40] leading-relaxed">
+                  {faq.answer}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick Cross-Navigation Strip */}
+        <section className="mt-10 rounded-2xl border-2 border-[#E8D5B5] bg-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 className="font-bold text-base text-[#171717]">
+              Looking to compete or sponsor instead?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#524a40] mt-0.5">
+              Tickets are ₹150/person via PhonePe for Solo &amp; Teams (1–4
+              members).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/register"
+              className="px-4 py-2 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-[#171717]"
+            >
+              Register a Team (₹150)
+            </Link>
+            <Link
+              href="/sponsor"
+              className="px-4 py-2 rounded-xl bg-[#FFF9F0] text-[#171717] text-xs sm:text-sm font-bold border-2 border-[#D4A853]"
+            >
+              Become a Sponsor
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

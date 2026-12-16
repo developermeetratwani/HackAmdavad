@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMongoClient } from '@/lib/mongodb';
+import { withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 
 interface InterestPayload {
   name: string;
@@ -44,27 +49,45 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const client = await getMongoClient();
     const rawDbName = process.env.MONGODB_DB || 'HacksAmdavad2027';
     const dbName = rawDbName.replace(/\s+/g, '');
     const collectionName =
       process.env.MONGODB_COLLECTION || 'early_bird_interest';
+    const clientIp = getClientIp(req);
 
-    const db = client.db(dbName);
-    const collection = db.collection(collectionName);
-
-    await collection.insertOne({
-      name,
-      email,
-      profileType,
-      organization,
-      professionRole,
-      event: 'Amdavad Hacks 2027',
-      createdAt: new Date(),
+    const rate = await withMongoDb(dbName, async (db) => {
+      const check = await checkRateLimit({
+        db,
+        bucket: 'interest_submit',
+        identifier: clientIp,
+        max: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!check.allowed) {
+        return check.retryAfterSec;
+      }
+      const collection = db.collection(collectionName);
+      await collection.insertOne({
+        name,
+        email,
+        profileType,
+        organization,
+        professionRole,
+        event: 'Amdavad Hacks 2027',
+        createdAt: new Date(),
+      });
+      return 0;
     });
 
+    if (rate > 0) {
+      return rateLimitExceededResponse(rate);
+    }
+
     return NextResponse.json(
-      { ok: true, message: 'Thank you for showing interest in Amdavad Hacks 2027!' },
+      {
+        ok: true,
+        message: 'Thank you for showing interest in Amdavad Hacks 2027!',
+      },
       { status: 201 }
     );
   } catch (err) {

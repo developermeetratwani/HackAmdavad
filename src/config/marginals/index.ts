@@ -3,13 +3,15 @@ import { EVENT_CONFIG } from '@/config/event';
 export const navItems = [
   { name: 'About', href: '/#about' },
   { name: 'Format', href: '/#format' },
+  { name: 'Rules', href: '/#rules' },
   { name: 'Tracks', href: '/#tracks' },
   { name: 'Prizes', href: '/#prizes' },
   { name: 'Timeline', href: '/#timeline' },
   { name: 'Sponsors', href: '/#sponsors' },
-  { name: 'Team', href: '/#team' },
   { name: 'FAQs', href: '/#faqs' },
-  { name: 'Show Interest', href: '/interest' },
+  { name: 'Volunteers', href: '/volunteer' },
+  { name: 'Join Team', href: '/join' },
+  { name: 'Register (₹150)', href: '/register' },
 ];
 
 export const logo = {

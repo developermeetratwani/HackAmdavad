@@ -51,3 +51,6 @@ temp/
 certificates
 
 .vscode/
+/dist/
+.vinext/
+.cloudflare/

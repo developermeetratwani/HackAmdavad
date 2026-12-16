@@ -10,46 +10,46 @@ export const timelineData: { events: TimelineMilestone[] } = {
   events: [
     {
       eventNumber: 1,
-      title: 'Registration Opening',
-      duration: 'Date: Coming Soon',
+      title: 'Registrations Open (₹150)',
+      duration: 'Now Live • PhonePe Checkout',
       description:
-        'Applications open for student innovators and builders. Form your team and prepare your ideas.',
+        'Register solo or in a team of 2–4 builders for ₹150/person. Invite teammates in 1 tap via WhatsApp and receive instant QR tickets.',
       className:
         'absolute lg:top-[100%] lg:left-[5%] xlg:left-[6%] xl:left-[9%]',
     },
     {
       eventNumber: 2,
-      title: 'Online Qualifier',
-      duration: 'Date: Coming Soon',
+      title: 'Online Qualifier (Round 1)',
+      duration: 'Dates: Coming Soon • Remote',
       description:
-        'Round 1 — Submit your project proposal and early prototype virtually for evaluation.',
+        'Submit your GitHub repository, architecture brief, and a 3-minute prototype demo video for remote evaluation across your chosen track.',
       className:
         'absolute lg:top-[225%] xlg:top-[220%] xl:top-[215%] lg:right-[0%] xlg:right-[2%] xl:right-[4%]',
     },
     {
       eventNumber: 3,
-      title: 'Shortlist Announcement',
-      duration: 'Date: Coming Soon',
+      title: 'Finalist Shortlist',
+      duration: 'Dates: Coming Soon',
       description:
-        'Selected finalist teams are announced and invited to Ahmedabad for the Onsite Grand Finale.',
+        'Top teams advancing from Round 1 are notified via email & WhatsApp and invited to Ahmedabad for the Onsite Grand Finale.',
       className:
         'absolute lg:top-[360%] xlg:top-[350%] xl:top-[340%] lg:left-[0%] xlg:left-[2%] xl:left-[4%]',
     },
     {
       eventNumber: 4,
       title: 'Onsite Grand Finale',
-      duration: 'Date & Venue: Coming Soon — Ahmedabad',
+      duration: 'Venue: Ahmedabad (Announcing Soon)',
       description:
-        'Round 2 — Finalists converge in Ahmedabad for the in-person build sprint and live jury demos.',
+        'Round 2 — Finalists check in with their QR E-Ticket for the live sprint, mentor checkpoints, refreshments, and in-person jury pitches.',
       className:
         'absolute lg:top-[495%] xlg:top-[485%] xl:top-[475%] lg:right-[0%] xlg:right-[2%] xl:right-[4%]',
     },
     {
       eventNumber: 5,
-      title: 'Winner Announcement',
-      duration: 'Date: Coming Soon',
+      title: 'Winners & Awards',
+      duration: 'Closing Ceremony',
       description:
-        'Closing ceremony celebrating top innovations, track champions, and grand prizes worth up to ₹60,000.',
+        'Celebrating grand winners, track champions, hardware/merchandise giveaways, cloud credits, and prizes worth up to ₹60,000.',
       className:
         'absolute lg:top-[645%] xlg:top-[635%] xl:top-[620%] lg:left-[6%] xlg:left-[8%] xl:left-[12%]',
     },

@@ -1,0 +1,143 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyPasskeyHash } from '@/lib/crypto-utils';
+import {
+  getVerifiedVolunteerCode,
+  setSignedVolunteerCookie,
+  VOLUNTEER_COOKIE_NAME,
+} from '@/lib/leader-auth';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
+import { getEffectiveIntegrations } from '@/lib/settings';
+import { normalizeVolunteerCode } from '@/lib/volunteers';
+import { VolunteerDoc } from '@/types/registration';
+
+export async function GET(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({
+        ok: true,
+        authenticated: false,
+        selfSignupAllowed: true,
+      });
+    }
+
+    const state = await withMongoDb(getDatabaseName(), async (db) => {
+      const [code, cfg] = await Promise.all([
+        getVerifiedVolunteerCode(req, db),
+        getEffectiveIntegrations(db),
+      ]);
+      return {
+        ok: true,
+        authenticated: Boolean(code),
+        code,
+        selfSignupAllowed: cfg.allowVolunteerSelfSignup,
+      };
+    });
+
+    return NextResponse.json(state);
+  } catch (err) {
+    console.error('Volunteer auth GET error:', err);
+    return NextResponse.json(
+      { error: 'Unable to check volunteer session.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const body = (await req.json()) as {
+      action?: 'login' | 'logout';
+      code?: string;
+      pin?: string;
+    };
+
+    if (body.action === 'logout') {
+      const res = NextResponse.json({ ok: true, authenticated: false });
+      res.cookies.set(VOLUNTEER_COOKIE_NAME, '', {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      });
+      return res;
+    }
+
+    const code = normalizeVolunteerCode(body.code);
+    const pin = body.pin?.trim() || '';
+    if (!code || !pin) {
+      return NextResponse.json(
+        { error: 'Volunteer code and passcode are required.' },
+        { status: 400 }
+      );
+    }
+
+    const clientIp = getClientIp(req);
+    const out = await withMongoDb(getDatabaseName(), async (db) => {
+      const rate = await checkRateLimit({
+        db,
+        bucket: 'volunteer_auth',
+        identifier: `${clientIp}:${code}`,
+        max: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rate.allowed) {
+        return {
+          kind: 'rate_limited' as const,
+          retryAfter: rate.retryAfterSec,
+        };
+      }
+
+      const volunteer = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOne({ code });
+      if (!volunteer) {
+        return { kind: 'invalid' as const };
+      }
+
+      const valid = await verifyPasskeyHash(pin, volunteer.pinHash);
+      if (!valid) {
+        return { kind: 'invalid' as const };
+      }
+
+      return { kind: 'ok' as const, code: volunteer.code };
+    });
+
+    if (out.kind === 'rate_limited') {
+      return rateLimitExceededResponse(out.retryAfter);
+    }
+    if (out.kind === 'invalid') {
+      return NextResponse.json(
+        { error: 'Invalid volunteer code or passcode.' },
+        { status: 401 }
+      );
+    }
+
+    const res = NextResponse.json({
+      ok: true,
+      authenticated: true,
+      code: out.code,
+    });
+    await withMongoDb(getDatabaseName(), (db) =>
+      setSignedVolunteerCookie(req, res, db, out.code)
+    );
+    return res;
+  } catch (err) {
+    console.error('Volunteer auth POST error:', err);
+    return NextResponse.json(
+      { error: 'Unable to authenticate.' },
+      { status: 500 }
+    );
+  }
+}

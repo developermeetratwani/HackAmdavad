@@ -1,0 +1,253 @@
+import { NextRequest } from 'next/server';
+import { tracksConfig } from '@/config/tracks';
+import {
+  DIETARY_OPTIONS,
+  MAX_TEAM_SIZE,
+  ParticipantFormInput,
+  TeamRegistrationInput,
+  TSHIRT_SIZES,
+} from '@/types/registration';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^[+\d][\d\s()-]{7,18}$/;
+
+const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
+
+export function getBaseUrl(req?: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/$/, '');
+  }
+  if (req) {
+    const rawHost = req.headers.get('host')?.trim() || '';
+    if (SAFE_HOST_REGEX.test(rawHost)) {
+      const proto =
+        req.headers.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+      return `${proto}://${rawHost}`;
+    }
+  }
+  return 'http://localhost:3000';
+}
+
+export function normalizePhoneDigits(phone: string): string {
+  return phone.replace(/\D/g, '').slice(-10);
+}
+
+export function normalizeOptionalUrl(value?: string): string {
+  const trimmed = value?.trim() || '';
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+export function validateParticipantInput(
+  raw: Partial<ParticipantFormInput> | undefined,
+  label = 'Participant'
+): { ok: true; data: ParticipantFormInput } | { ok: false; error: string } {
+  if (!raw) {
+    return { ok: false, error: `${label} details are required.` };
+  }
+
+  const fullName = raw.fullName?.trim() || '';
+  const email = raw.email?.trim().toLowerCase() || '';
+  const phone = raw.phone?.trim() || '';
+  const whatsappNumber = raw.whatsappNumber?.trim() || phone;
+  const gender = raw.gender || 'prefer-not-to-say';
+  const profileType = raw.profileType || 'college';
+  const organization = raw.organization?.trim() || '';
+  const degreeOrRole = raw.degreeOrRole?.trim() || '';
+  const graduationYear = raw.graduationYear?.trim() || '';
+  const city = raw.city?.trim() || '';
+  const state = raw.state?.trim() || '';
+  const githubUrl = normalizeOptionalUrl(raw.githubUrl);
+  const linkedinUrl = normalizeOptionalUrl(raw.linkedinUrl);
+  const portfolioUrl = normalizeOptionalUrl(raw.portfolioUrl);
+  const skills = Array.isArray(raw.skills)
+    ? raw.skills
+        .map((s) => String(s).trim())
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+  const experienceLevel = raw.experienceLevel || 'first-time';
+  const tshirtSize = raw.tshirtSize || 'L';
+  const dietaryPreference = raw.dietaryPreference || 'veg';
+  const emergencyContactName = raw.emergencyContactName?.trim() || '';
+  const emergencyContactPhone = raw.emergencyContactPhone?.trim() || '';
+  const agreedCodeOfConduct = Boolean(raw.agreedCodeOfConduct);
+  const agreedTerms = Boolean(raw.agreedTerms);
+
+  if (fullName.length < 2) {
+    return {
+      ok: false,
+      error: `${label} full name must be at least 2 characters.`,
+    };
+  }
+  if (!EMAIL_REGEX.test(email)) {
+    return {
+      ok: false,
+      error: `Please enter a valid ${label.toLowerCase()} email address.`,
+    };
+  }
+  if (!PHONE_REGEX.test(phone) || normalizePhoneDigits(phone).length < 10) {
+    return {
+      ok: false,
+      error: `Please enter a valid 10-digit mobile number for ${label.toLowerCase()}.`,
+    };
+  }
+  if (
+    !PHONE_REGEX.test(whatsappNumber) ||
+    normalizePhoneDigits(whatsappNumber).length < 10
+  ) {
+    return {
+      ok: false,
+      error: `Please enter a valid 10-digit WhatsApp number for ${label.toLowerCase()}.`,
+    };
+  }
+  if (!['college', 'school', 'professional'].includes(profileType)) {
+    return {
+      ok: false,
+      error: 'Please select a valid academic or professional category.',
+    };
+  }
+  if (organization.length < 2) {
+    return {
+      ok: false,
+      error: 'Please enter your college, school, or organization name.',
+    };
+  }
+  if (!degreeOrRole) {
+    return {
+      ok: false,
+      error: 'Please enter your degree/branch, grade, or role.',
+    };
+  }
+  if (!city || !state) {
+    return { ok: false, error: 'Please enter your city and state.' };
+  }
+  if (!TSHIRT_SIZES.includes(tshirtSize)) {
+    return { ok: false, error: 'Please select a valid T-shirt size.' };
+  }
+  if (!DIETARY_OPTIONS.some((d) => d.id === dietaryPreference)) {
+    return { ok: false, error: 'Please select a dietary preference.' };
+  }
+  if (
+    !emergencyContactName ||
+    normalizePhoneDigits(emergencyContactPhone).length < 10
+  ) {
+    return {
+      ok: false,
+      error:
+        'Please provide an emergency contact name and 10-digit phone number.',
+    };
+  }
+  if (!agreedCodeOfConduct || !agreedTerms) {
+    return {
+      ok: false,
+      error:
+        'You must accept the Hackathon Code of Conduct and Terms to register.',
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      fullName,
+      email,
+      phone,
+      whatsappNumber,
+      gender,
+      profileType,
+      organization,
+      degreeOrRole,
+      graduationYear,
+      city,
+      state,
+      githubUrl,
+      linkedinUrl,
+      portfolioUrl,
+      skills,
+      experienceLevel,
+      tshirtSize,
+      dietaryPreference,
+      emergencyContactName,
+      emergencyContactPhone,
+      agreedCodeOfConduct,
+      agreedTerms,
+    },
+  };
+}
+
+export function validateTeamRegistrationInput(
+  raw: Partial<TeamRegistrationInput> | undefined,
+  configuredMaxSize = MAX_TEAM_SIZE
+): { ok: true; data: TeamRegistrationInput } | { ok: false; error: string } {
+  if (!raw) {
+    return { ok: false, error: 'Registration payload is required.' };
+  }
+
+  const participationType = raw.participationType === 'solo' ? 'solo' : 'team';
+  const paymentModel =
+    raw.paymentModel === 'split_per_member'
+      ? 'split_per_member'
+      : 'leader_pays_all';
+  const maxAllowed = Math.min(MAX_TEAM_SIZE, Math.max(1, configuredMaxSize));
+
+  let maxTeamSize = Number(
+    raw.maxTeamSize || (participationType === 'solo' ? 1 : 4)
+  );
+  if (participationType === 'solo') {
+    maxTeamSize = 1;
+  } else {
+    maxTeamSize = Math.min(maxAllowed, Math.max(2, Math.round(maxTeamSize)));
+  }
+
+  let seatsToPayNow = Number(raw.seatsToPayNow || 1);
+  if (participationType === 'solo') {
+    seatsToPayNow = 1;
+  } else if (paymentModel === 'leader_pays_all') {
+    seatsToPayNow = maxTeamSize;
+  } else {
+    seatsToPayNow = Math.min(
+      maxTeamSize,
+      Math.max(1, Math.round(seatsToPayNow))
+    );
+  }
+
+  const teamName = raw.teamName?.trim() || '';
+  if (teamName.length < 2 || teamName.length > 60) {
+    return {
+      ok: false,
+      error:
+        participationType === 'solo'
+          ? 'Please enter a Solo Hacker / Team display name (2–60 characters).'
+          : 'Team name must be between 2 and 60 characters.',
+    };
+  }
+
+  const trackId = raw.trackId?.trim() || '';
+  const validTrack = tracksConfig.tracks.find((t) => t.id === trackId);
+  if (!validTrack) {
+    return { ok: false, error: 'Please select a valid innovation track.' };
+  }
+
+  const leaderCheck = validateParticipantInput(raw.leader, 'Team Leader');
+  if (!leaderCheck.ok) return leaderCheck;
+
+  return {
+    ok: true,
+    data: {
+      participationType,
+      paymentModel,
+      maxTeamSize,
+      seatsToPayNow,
+      teamName,
+      trackId: validTrack.id,
+      projectTitle: raw.projectTitle?.trim() || '',
+      projectAbstract: raw.projectAbstract?.trim() || '',
+      techStack: raw.techStack?.trim() || '',
+      referralCode:
+        raw.referralCode?.trim().toUpperCase().replace(/\s+/g, '') || '',
+      leader: leaderCheck.data,
+    },
+  };
+}

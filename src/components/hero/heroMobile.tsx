@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { MapPin, Sparkles, Trophy } from 'lucide-react';
+import { MapPin, Ticket, Trophy } from 'lucide-react';
 
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
@@ -86,10 +86,10 @@ export const HeroMobile = React.memo(() => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.4 }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] border border-[#F97316]/35 text-[#C2410C] font-medium text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] border border-[#F97316]/35 text-[#C2410C] font-bold text-xs"
             >
-              <Sparkles className="size-3.5 text-[#D4A853]" />
-              Dates &amp; Venue: {EVENT_CONFIG.datesStatus}
+              <Ticket className="size-3.5 text-[#F97316]" />
+              ₹150 / Person • Solo &amp; Teams (1–4)
             </motion.span>
           </div>
         </motion.div>

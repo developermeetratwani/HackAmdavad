@@ -124,11 +124,7 @@ function MobileNavbar({
           aria-label="Toggle navigation menu"
           className="z-50 p-1.5 rounded-md transition-colors duration-300 cursor-pointer"
           style={{
-            color: isOpen
-              ? '#171717'
-              : isBlackSection
-                ? '#FFF9F0'
-                : '#171717',
+            color: isOpen ? '#171717' : isBlackSection ? '#FFF9F0' : '#171717',
           }}
         >
           {isOpen ? <X size={26} /> : <Menu size={26} />}
@@ -229,6 +225,7 @@ export default function Navbar() {
         'hero',
         'about',
         'format',
+        'rules',
         'prizes',
         'timeline',
         'footer',

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { MapPin, Sparkles, Trophy } from 'lucide-react';
+import { MapPin, Ticket, Trophy } from 'lucide-react';
 
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
@@ -76,9 +76,10 @@ export const AmdavadHero = () => {
               transition={{ duration: 0.7, delay: 0.1 }}
             >
               <Typography.Display className="font-sketch-block font-normal tracking-tight text-[#171717] !text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.05] mb-2">
-                <span className="text-[#F97316] font-grutch-shaded">AMDAVAD</span>{' '}
-                HACKS{' '}
-                <span className="text-[#D4A853]">2027</span>
+                <span className="text-[#F97316] font-grutch-shaded">
+                  AMDAVAD
+                </span>{' '}
+                HACKS <span className="text-[#D4A853]">2027</span>
               </Typography.Display>
             </motion.div>
 
@@ -108,9 +109,9 @@ export const AmdavadHero = () => {
                 {EVENT_CONFIG.location}
               </span>
 
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/40 font-averta-std font-semibold text-xs xl:text-sm">
-                <Sparkles className="size-3.5 text-[#D4A853]" />
-                Dates &amp; Venue: {EVENT_CONFIG.datesStatus}
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/40 font-averta-std font-bold text-xs xl:text-sm">
+                <Ticket className="size-4 text-[#F97316]" />
+                ₹150 / Person • Solo &amp; Teams (1–4)
               </span>
             </motion.div>
           </div>

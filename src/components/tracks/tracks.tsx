@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   Brain,
@@ -67,9 +68,12 @@ export default function Tracks() {
 
               <div className="mt-5 pt-3 border-t border-[#D4A853]/25 flex items-center justify-between text-xs text-[#D4A853] font-medium">
                 <span>Track 0{idx + 1}</span>
-                <span className="group-hover:text-[#F97316] transition-colors">
-                  Proposed Domain
-                </span>
+                <Link
+                  href={`/register?track=${encodeURIComponent(track.id)}`}
+                  className="font-bold text-[#F97316] hover:underline"
+                >
+                  Build in Track →
+                </Link>
               </div>
             </motion.div>
           ))}

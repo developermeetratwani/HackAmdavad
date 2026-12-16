@@ -1,0 +1,287 @@
+export const TICKET_PRICE_INR = 150;
+export const TICKET_PRICE_PAISE = TICKET_PRICE_INR * 100;
+export const MIN_TEAM_SIZE = 1;
+export const MAX_TEAM_SIZE = 4;
+
+export type ProfileType = 'college' | 'school' | 'professional';
+export type GenderOption =
+  'male' | 'female' | 'non-binary' | 'prefer-not-to-say';
+export type ExperienceLevel = 'first-time' | 'intermediate' | 'veteran';
+export type TshirtSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+export type DietaryPreference = 'veg' | 'jain' | 'non-veg' | 'vegan' | 'other';
+export type ParticipationType = 'solo' | 'team';
+export type PaymentModel = 'leader_pays_all' | 'split_per_member';
+export type PhonePeMode = 'simulator' | 'phonepe_v1' | 'phonepe_v2';
+export type PhonePeEnv = 'sandbox' | 'production';
+export type EmailProviderMode = 'auto' | 'resend' | 'smtp' | 'preview';
+export type VolunteerDiscountType = 'none' | 'flat_per_seat' | 'percent';
+
+export const SKILLS_OPTIONS = [
+  'AI / ML',
+  'Full-Stack Web',
+  'Backend / APIs',
+  'Frontend / UI',
+  'Mobile (Flutter / RN)',
+  'Web3 / FinTech',
+  'Cloud / DevOps',
+  'Cybersecurity',
+  'UI / UX Design',
+  'Hardware / IoT',
+  'Data Science',
+  'Product / Pitching',
+] as const;
+
+export const TSHIRT_SIZES: TshirtSize[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+export const DIETARY_OPTIONS: { id: DietaryPreference; label: string }[] = [
+  { id: 'veg', label: 'Vegetarian' },
+  { id: 'jain', label: 'Jain Vegetarian' },
+  { id: 'non-veg', label: 'Non-Vegetarian' },
+  { id: 'vegan', label: 'Vegan' },
+  { id: 'other', label: 'Other / Allergy' },
+];
+
+export interface ParticipantFormInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  whatsappNumber: string;
+  gender: GenderOption;
+  profileType: ProfileType;
+  organization: string;
+  degreeOrRole: string;
+  graduationYear: string;
+  city: string;
+  state: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  skills: string[];
+  experienceLevel: ExperienceLevel;
+  tshirtSize: TshirtSize;
+  dietaryPreference: DietaryPreference;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  agreedCodeOfConduct: boolean;
+  agreedTerms: boolean;
+}
+
+export interface TeamRegistrationInput {
+  participationType: ParticipationType;
+  paymentModel: PaymentModel;
+  maxTeamSize: number;
+  seatsToPayNow: number;
+  teamName: string;
+  trackId: string;
+  projectTitle?: string;
+  projectAbstract?: string;
+  techStack?: string;
+  referralCode?: string;
+  leader: ParticipantFormInput;
+}
+
+export interface TeamDoc {
+  _id?: string;
+  teamCode: string;
+  inviteToken: string;
+  leaderAccessToken: string;
+  teamName: string;
+  teamNameNormalized: string;
+  participationType: ParticipationType;
+  paymentModel: PaymentModel;
+  maxTeamSize: number;
+  paidSeats: number;
+  claimedSeats: number;
+  allowSelfPayJoin: boolean;
+  trackId: string;
+  trackTitle: string;
+  projectTitle: string;
+  projectAbstract: string;
+  techStack: string;
+  leader: {
+    name: string;
+    email: string;
+    phone: string;
+    whatsappNumber: string;
+    organization: string;
+    profileType: ProfileType;
+    city: string;
+    state: string;
+  };
+  status: 'confirmed' | 'cancelled';
+  referralCode?: string | null;
+  volunteerName?: string | null;
+  discountPerSeatInr?: number;
+  totalDiscountInr?: number;
+  totalPaidAmountInr: number;
+  totalPaidAmountPaise: number;
+  event: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ParticipantDoc {
+  _id?: string;
+  ticketId: string;
+  qrSignature: string;
+  teamCode: string;
+  teamName: string;
+  role: 'leader' | 'member';
+  seatNumber: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  whatsappNumber: string;
+  gender: GenderOption;
+  profileType: ProfileType;
+  organization: string;
+  degreeOrRole: string;
+  graduationYear: string;
+  city: string;
+  state: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  portfolioUrl: string;
+  skills: string[];
+  experienceLevel: ExperienceLevel;
+  tshirtSize: TshirtSize;
+  dietaryPreference: DietaryPreference;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  agreedCodeOfConduct: boolean;
+  agreedTerms: boolean;
+  paymentStatus: 'paid' | 'covered_by_leader';
+  paymentOrderId: string;
+  ticketAmountInr: number;
+  referralCode?: string | null;
+  checkedIn: boolean;
+  checkedInAt?: Date | null;
+  checkedInBy?: string | null;
+  confirmationEmailSent: boolean;
+  confirmationEmailSentAt?: Date | null;
+  confirmationEmailProvider?: string | null;
+  confirmationEmailError?: string | null;
+  event: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type PaymentPurpose = 'team_registration' | 'member_join' | 'add_seats';
+export type PaymentStatus =
+  | 'INITIATED'
+  | 'PENDING'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'EXPIRED'
+  | 'NEEDS_REFUND_TEAM_FULL';
+
+export interface PaymentDoc {
+  _id?: string;
+  merchantOrderId: string;
+  phonepeTransactionId?: string | null;
+  purpose: PaymentPurpose;
+  teamCode: string;
+  payerName: string;
+  payerEmail: string;
+  payerPhone: string;
+  seatsPurchased: number;
+  unitPriceInr: number;
+  originalAmountInr?: number;
+  discountInr?: number;
+  referralCode?: string | null;
+  amountInr: number;
+  amountPaise: number;
+  providerMode: PhonePeMode;
+  providerEnv: PhonePeEnv;
+  status: PaymentStatus;
+  paymentMethodDetail?: string | null;
+  checkoutUrl?: string | null;
+  draftPayload: Record<string, unknown>;
+  finalizedAt?: Date | null;
+  finalizedTicketId?: string | null;
+  failureReason?: string | null;
+  webhookEvents: Array<{
+    receivedAt: Date;
+    source: string;
+    status: string;
+    raw?: unknown;
+  }>;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt?: Date | null;
+}
+
+export interface EmailLogDoc {
+  _id?: string;
+  to: string;
+  subject: string;
+  type:
+    | 'confirmation_ticket'
+    | 'leader_member_joined'
+    | 'seat_upgrade'
+    | 'test_email';
+  teamCode?: string;
+  ticketId?: string;
+  provider: 'resend' | 'nodemailer_smtp' | 'preview_vault';
+  status: 'sent' | 'logged_preview' | 'failed';
+  messageId?: string | null;
+  error?: string | null;
+  htmlBody: string;
+  textBody: string;
+  createdAt: Date;
+}
+
+export interface SiteIntegrationsSettingsDoc {
+  _id: 'integrations_config';
+  adminPasskeyHash?: string | null;
+  signingSecret?: string | null;
+  phonepeMode: PhonePeMode;
+  phonepeEnv: PhonePeEnv;
+  phonepeClientId?: string;
+  phonepeClientSecret?: string;
+  phonepeClientVersion?: string;
+  phonepeWebhookUsername?: string;
+  phonepeWebhookPassword?: string;
+  phonepeMerchantId?: string;
+  phonepeSaltKey?: string;
+  phonepeSaltIndex?: string;
+  emailProvider: EmailProviderMode;
+  emailFrom?: string;
+  resendApiKey?: string;
+  smtpHost?: string;
+  smtpPort?: string;
+  smtpSecure?: boolean;
+  smtpUser?: string;
+  smtpPass?: string;
+  registrationOpen: boolean;
+  allowVolunteerSelfSignup?: boolean;
+  ticketPriceInr: number;
+  maxTeamSize: number;
+  eventDatesText: string;
+  venueText: string;
+  updatedAt: Date;
+}
+
+export type VolunteerAvailability =
+  'both' | 'campus_remote' | 'onsite_ahmedabad';
+
+export interface VolunteerDoc {
+  _id?: string;
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  roleTitle: string;
+  city?: string;
+  availability?: VolunteerAvailability;
+  motivation?: string;
+  pinHash: string;
+  discountType: VolunteerDiscountType;
+  discountValue: number;
+  active: boolean;
+  linkClicks: number;
+  createdBy: 'admin' | 'self';
+  createdAt: Date;
+  updatedAt: Date;
+}

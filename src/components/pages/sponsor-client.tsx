@@ -53,7 +53,7 @@ export function SponsorClient() {
           howToHelp,
         }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         setError(data.error || 'Unable to submit enquiry. Please try again.');
       } else {

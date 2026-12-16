@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMongoClient } from '@/lib/mongodb';
+import { withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 
 interface SponsorPayload {
   contactName: string;
@@ -21,7 +26,14 @@ export async function POST(req: NextRequest) {
     const tier = body.tier?.trim();
     const howToHelp = body.howToHelp?.trim();
 
-    if (!contactName || !organization || !email || !phone || !tier || !howToHelp) {
+    if (
+      !contactName ||
+      !organization ||
+      !email ||
+      !phone ||
+      !tier ||
+      !howToHelp
+    ) {
       return NextResponse.json(
         { error: 'Please complete all required fields.' },
         { status: 400 }
@@ -43,23 +55,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const client = await getMongoClient();
     const rawDbName = process.env.MONGODB_DB || 'HacksAmdavad2027';
     const dbName = rawDbName.replace(/\s+/g, '');
+    const clientIp = getClientIp(req);
 
-    const db = client.db(dbName);
-    const collection = db.collection('sponsor_enquiries');
-
-    await collection.insertOne({
-      contactName,
-      organization,
-      email,
-      phone,
-      tier,
-      howToHelp,
-      event: 'Amdavad Hacks 2027',
-      createdAt: new Date(),
+    const rate = await withMongoDb(dbName, async (db) => {
+      const check = await checkRateLimit({
+        db,
+        bucket: 'sponsor_submit',
+        identifier: clientIp,
+        max: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!check.allowed) {
+        return check.retryAfterSec;
+      }
+      const collection = db.collection('sponsor_enquiries');
+      await collection.insertOne({
+        contactName,
+        organization,
+        email,
+        phone,
+        tier,
+        howToHelp,
+        event: 'Amdavad Hacks 2027',
+        createdAt: new Date(),
+      });
+      return 0;
     });
+
+    if (rate > 0) {
+      return rateLimitExceededResponse(rate);
+    }
 
     return NextResponse.json(
       {

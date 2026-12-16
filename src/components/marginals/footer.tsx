@@ -75,6 +75,18 @@ export default function Footer() {
                   </Link>
                 ))}
                 <Link
+                  href="/dashboard"
+                  className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
+                >
+                  Team Dashboard
+                </Link>
+                <Link
+                  href="/interest"
+                  className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
+                >
+                  Show Interest
+                </Link>
+                <Link
                   href="/sponsor"
                   className="text-sm font-medium text-[#524a40] hover:text-[#F97316] transition-colors"
                 >
