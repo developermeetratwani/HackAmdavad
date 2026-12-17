@@ -9,6 +9,7 @@ export async function GET() {
       return NextResponse.json({
         ok: true,
         registrationOpen: true,
+        allowVolunteerSelfSignup: true,
         ticketPriceInr: TICKET_PRICE_INR,
         maxTeamSize: MAX_TEAM_SIZE,
         phonepeMode: 'simulator',
@@ -24,6 +25,7 @@ export async function GET() {
       return {
         ok: true,
         registrationOpen: cfg.registrationOpen,
+        allowVolunteerSelfSignup: cfg.allowVolunteerSelfSignup,
         ticketPriceInr: cfg.ticketPriceInr,
         maxTeamSize: cfg.maxTeamSize,
         phonepeMode: cfg.phonepeMode,

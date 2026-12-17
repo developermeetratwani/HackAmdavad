@@ -10,6 +10,10 @@ import {
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import { getBaseUrl } from '@/lib/validation';
+import {
+  computeVolunteerPricing,
+  findActiveVolunteerByCode,
+} from '@/lib/volunteers';
 import { ParticipantDoc, PaymentDoc, TeamDoc } from '@/types/registration';
 
 async function loadAuthorizedTeam(
@@ -37,6 +41,14 @@ async function loadAuthorizedTeam(
     }
 
     const cfg = await getEffectiveIntegrations(db);
+    const volunteer = team.referralCode
+      ? await findActiveVolunteerByCode(db, team.referralCode)
+      : null;
+    const pricing = computeVolunteerPricing({
+      baseUnitPriceInr: cfg.ticketPriceInr,
+      seats: 1,
+      volunteer,
+    });
     const members = await db
       .collection<ParticipantDoc>('participants')
       .find({ teamCode: team.teamCode })
@@ -65,7 +77,17 @@ async function loadAuthorizedTeam(
 
     const baseUrl = getBaseUrl(req);
     const joinUrl = `${baseUrl}/join/${team.inviteToken}`;
-    const whatsappUrl = buildWhatsAppInviteUrl({ baseUrl, team });
+    const seatUnitPrice =
+      pricing.discountPerSeatInr > 0
+        ? pricing.finalUnitPriceInr
+        : team.paidSeats > 0 && team.totalPaidAmountInr > 0
+          ? Math.max(1, Math.round(team.totalPaidAmountInr / team.paidSeats))
+          : cfg.ticketPriceInr;
+    const whatsappUrl = buildWhatsAppInviteUrl({
+      baseUrl,
+      team,
+      unitPriceInr: seatUnitPrice,
+    });
 
     return {
       authenticatedViaKey: keyMatches && !cookieMatches,
@@ -85,13 +107,17 @@ async function loadAuthorizedTeam(
           projectTitle: team.projectTitle,
           projectAbstract: team.projectAbstract,
           techStack: team.techStack,
+          referralCode: pricing.code,
+          totalDiscountInr: team.totalDiscountInr || 0,
           leader: team.leader,
           totalPaidAmountInr: team.totalPaidAmountInr,
           createdAt: team.createdAt,
         },
         joinUrl,
         whatsappUrl,
-        ticketPriceInr: cfg.ticketPriceInr,
+        ticketPriceInr: pricing.finalUnitPriceInr,
+        baseTicketPriceInr: cfg.ticketPriceInr,
+        discountPerSeatInr: pricing.discountPerSeatInr,
         globalMaxTeamSize: cfg.maxTeamSize,
         members: members.map((m) => ({
           ticketId: m.ticketId,

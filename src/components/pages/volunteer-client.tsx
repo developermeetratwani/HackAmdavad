@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import {
   MousePointerClick,
   PhoneCall,
   RefreshCw,
+  Settings,
   Share2,
   Sparkles,
   Ticket,
@@ -129,6 +130,73 @@ export function VolunteerClient({
   const [refreshing, setRefreshing] = useState(false);
   const [copiedKey, setCopiedKey] = useState<'link' | 'code' | null>(null);
   const [dashError, setDashError] = useState<string | null>(null);
+
+  // Self-service profile & PIN editor dialog state
+  const profileDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editOrg, setEditOrg] = useState('');
+  const [editRole, setEditRole] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editAvailability, setEditAvailability] =
+    useState<VolunteerAvailability>('both');
+  const [editMotivation, setEditMotivation] = useState('');
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+
+  const openProfileEditor = () => {
+    if (!dashboard) return;
+    setEditName(dashboard.volunteer.name);
+    setEditPhone(dashboard.volunteer.phone);
+    setEditOrg(dashboard.volunteer.organization);
+    setEditRole(dashboard.volunteer.roleTitle);
+    setEditCity(dashboard.volunteer.city || 'Ahmedabad');
+    setEditAvailability(dashboard.volunteer.availability || 'both');
+    setEditMotivation(dashboard.volunteer.motivation || '');
+    setCurrentPin('');
+    setNewPin('');
+    setProfileMessage(null);
+    profileDialogRef.current?.showModal();
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSaving(true);
+    setProfileMessage(null);
+    try {
+      const payload: Record<string, unknown> = {
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        organization: editOrg.trim(),
+        roleTitle: editRole.trim(),
+        city: editCity.trim(),
+        availability: editAvailability,
+        motivation: editMotivation.trim(),
+      };
+      if (newPin.trim()) {
+        payload.currentPin = currentPin.trim();
+        payload.newPin = newPin.trim();
+      }
+      const res = await fetch('/api/volunteers/dashboard', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setProfileMessage(json.error || 'Could not update profile.');
+      } else {
+        profileDialogRef.current?.close();
+        await loadDashboard();
+      }
+    } catch {
+      setProfileMessage('Network error saving profile.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true);
@@ -453,6 +521,14 @@ export function VolunteerClient({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={openProfileEditor}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-xs sm:text-sm font-bold text-[#171717] hover:border-[#F97316] cursor-pointer"
+                  >
+                    <Settings className="size-4 text-[#F97316]" />
+                    <span>Edit Profile &amp; PIN</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => void loadDashboard()}
@@ -1214,6 +1290,230 @@ export function VolunteerClient({
           </div>
         </section>
       </div>
+
+      {/* Native <dialog> Self-Service Volunteer Profile & PIN Editor */}
+      <dialog
+        ref={profileDialogRef}
+        aria-labelledby="vol-profile-dialog-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClick={(e) => {
+          if (e.target === profileDialogRef.current) {
+            profileDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-full max-w-lg rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+          <div>
+            <h2
+              id="vol-profile-dialog-title"
+              className="font-bold text-base text-[#171717]"
+            >
+              Edit Volunteer Profile &amp; Passcode
+            </h2>
+            <p className="text-xs text-[#524a40]">
+              Code:{' '}
+              <span className="font-mono font-bold">
+                {dashboard?.volunteer.code}
+              </span>
+            </p>
+          </div>
+          <form method="dialog">
+            <button
+              value="close"
+              className="px-3 py-1.5 rounded-lg bg-[#171717] text-white text-xs font-bold cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+
+        <form onSubmit={handleSaveProfile} className="p-6 space-y-4">
+          {profileMessage && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#B91C1C]"
+            >
+              {profileMessage}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor="prof-name"
+                className="block text-xs font-bold mb-1"
+              >
+                Full Name *
+              </label>
+              <input
+                id="prof-name"
+                type="text"
+                required
+                minLength={2}
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="prof-phone"
+                className="block text-xs font-bold mb-1"
+              >
+                WhatsApp / Phone *
+              </label>
+              <input
+                id="prof-phone"
+                type="tel"
+                required
+                value={editPhone}
+                onChange={(e) => setEditPhone(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="prof-org"
+                className="block text-xs font-bold mb-1"
+              >
+                College / Community *
+              </label>
+              <input
+                id="prof-org"
+                type="text"
+                required
+                minLength={2}
+                value={editOrg}
+                onChange={(e) => setEditOrg(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="prof-city"
+                className="block text-xs font-bold mb-1"
+              >
+                City
+              </label>
+              <input
+                id="prof-city"
+                type="text"
+                value={editCity}
+                onChange={(e) => setEditCity(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor="prof-role"
+                className="block text-xs font-bold mb-1"
+              >
+                Volunteer Wing
+              </label>
+              <select
+                id="prof-role"
+                value={editRole}
+                onChange={(e) => setEditRole(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+              >
+                {VOLUNTEER_WINGS.map((w) => (
+                  <option key={w.id} value={w.title}>
+                    {w.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="prof-avail"
+                className="block text-xs font-bold mb-1"
+              >
+                Availability Mode
+              </label>
+              <select
+                id="prof-avail"
+                value={editAvailability}
+                onChange={(e) =>
+                  setEditAvailability(e.target.value as VolunteerAvailability)
+                }
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+              >
+                {VOLUNTEER_AVAILABILITY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="prof-motivation"
+              className="block text-xs font-bold mb-1"
+            >
+              Experience / Note
+            </label>
+            <textarea
+              id="prof-motivation"
+              rows={2}
+              maxLength={320}
+              value={editMotivation}
+              onChange={(e) => setEditMotivation(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm resize-none"
+            />
+          </div>
+
+          <div className="border-t border-[#E8D5B5] pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor="prof-cur-pin"
+                className="block text-xs font-bold mb-1"
+              >
+                Current Passcode (to change PIN)
+              </label>
+              <input
+                id="prof-cur-pin"
+                type="password"
+                value={currentPin}
+                onChange={(e) => setCurrentPin(e.target.value)}
+                placeholder="Required if setting new PIN"
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="prof-new-pin"
+                className="block text-xs font-bold mb-1"
+              >
+                New Passcode (optional, 6+ chars)
+              </label>
+              <input
+                id="prof-new-pin"
+                type="password"
+                minLength={6}
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                placeholder="Leave blank to keep current"
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={profileSaving}
+            className="w-full py-2.5 text-sm font-bold"
+          >
+            {profileSaving ? 'Saving Profile...' : 'Save Changes'}
+          </Button>
+        </form>
+      </dialog>
     </main>
   );
 }

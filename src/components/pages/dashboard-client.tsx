@@ -72,11 +72,15 @@ interface DashboardData {
     projectTitle: string;
     projectAbstract: string;
     techStack: string;
+    referralCode?: string | null;
+    totalDiscountInr?: number;
     totalPaidAmountInr: number;
   };
   joinUrl: string;
   whatsappUrl: string;
   ticketPriceInr: number;
+  baseTicketPriceInr?: number;
+  discountPerSeatInr?: number;
   globalMaxTeamSize: number;
   members: DashboardMember[];
   payments: DashboardPayment[];
@@ -568,6 +572,13 @@ export function DashboardClient({
                       Upgrade your team size or pre-pay tickets (₹
                       {data.ticketPriceInr} each) via PhonePe so teammates join
                       at ₹0.
+                      {(data.discountPerSeatInr ?? 0) > 0 &&
+                        data.team.referralCode && (
+                          <span className="block text-xs font-bold text-[#16A34A] mt-1">
+                            Referral coupon {data.team.referralCode} discount
+                            applied (-₹{data.discountPerSeatInr}/seat).
+                          </span>
+                        )}
                     </p>
                     <div className="flex items-center gap-3">
                       <label

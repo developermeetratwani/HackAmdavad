@@ -31,6 +31,16 @@ function VerifyInner() {
   const sig = sp.get('sig') || '';
   const [res, setRes] = useState<VerifyResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [checkinMsg, setCheckinMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/auth')
+      .then((r) => r.json() as Promise<{ authenticated?: boolean }>)
+      .then((d) => setIsAdmin(Boolean(d.authenticated)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!ticket || !sig) {
@@ -47,6 +57,50 @@ function VerifyInner() {
       )
       .finally(() => setLoading(false));
   }, [ticket, sig]);
+
+  const handleAdminCheckinToggle = async () => {
+    if (!res?.ticket) return;
+    setCheckingIn(true);
+    setCheckinMsg(null);
+    try {
+      const nextCheckedIn = !res.ticket.checkedIn;
+      const resp = await fetch('/api/admin/checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId: res.ticket.ticketId,
+          qrSignature: sig,
+          checkedIn: nextCheckedIn,
+        }),
+      });
+      const json = (await resp.json()) as {
+        ok?: boolean;
+        checkedIn?: boolean;
+        error?: string;
+      };
+      if (resp.ok && json.ok) {
+        setRes((prev) =>
+          prev?.ticket
+            ? {
+                ...prev,
+                ticket: { ...prev.ticket, checkedIn: Boolean(json.checkedIn) },
+              }
+            : prev
+        );
+        setCheckinMsg(
+          json.checkedIn
+            ? 'Participant checked in!'
+            : 'Check-in status reverted.'
+        );
+      } else {
+        setCheckinMsg(json.error || 'Could not update check-in status.');
+      }
+    } catch {
+      setCheckinMsg('Network error updating check-in.');
+    } finally {
+      setCheckingIn(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[#FFF9F0] pt-28 pb-16 px-4">
@@ -113,11 +167,36 @@ function VerifyInner() {
                 </span>
               </p>
             </div>
-            <Link href="/admin">
-              <Button variant="primary">
-                Manage Check-In in Admin Console
-              </Button>
-            </Link>
+            {checkinMsg && (
+              <div
+                role="status"
+                className="rounded-xl bg-[#FFF3DF] border border-[#D4A853] px-4 py-2 text-xs font-bold text-[#9A3412]"
+              >
+                {checkinMsg}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {isAdmin && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={checkingIn}
+                  onClick={() => void handleAdminCheckinToggle()}
+                  className="font-bold"
+                >
+                  {checkingIn
+                    ? 'Updating...'
+                    : res.ticket.checkedIn
+                      ? 'Undo Check-In'
+                      : 'Check In Participant Now'}
+                </Button>
+              )}
+              <Link href="/admin">
+                <Button variant={isAdmin ? 'secondary' : 'primary'}>
+                  Manage Check-In in Admin Console
+                </Button>
+              </Link>
+            </div>
           </>
         ) : (
           <>

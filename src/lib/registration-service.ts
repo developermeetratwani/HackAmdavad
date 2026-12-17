@@ -11,6 +11,7 @@ import {
 import {
   sendConfirmationTicketEmail,
   sendLeaderMemberJoinedEmail,
+  sendSeatUpgradeEmail,
 } from '@/lib/email';
 import { ensureRegistrationIndexes } from '@/lib/mongodb';
 import { checkPhonePeOrderStatus, initiatePhonePePayment } from '@/lib/phonepe';
@@ -285,6 +286,14 @@ export async function claimPrepaidTeamSeat(opts: {
   };
 
   await db.collection<ParticipantDoc>('participants').insertOne(participantDoc);
+  const cfg = await getEffectiveIntegrations(db);
+  const seatLabelPrice =
+    updatedTeam.paidSeats > 0 && updatedTeam.totalPaidAmountInr > 0
+      ? Math.max(
+          1,
+          Math.round(updatedTeam.totalPaidAmountInr / updatedTeam.paidSeats)
+        )
+      : cfg.ticketPriceInr;
 
   await Promise.allSettled([
     sendConfirmationTicketEmail({
@@ -292,7 +301,7 @@ export async function claimPrepaidTeamSeat(opts: {
       participant: participantDoc,
       team: updatedTeam,
       baseUrl,
-      amountPaidLabel: '₹150 Seat Pre-Paid by Team Leader',
+      amountPaidLabel: `₹${seatLabelPrice} Seat Pre-Paid by Team Leader`,
       paymentRef: `TEAM-${updatedTeam.teamCode}`,
     }),
     sendLeaderMemberJoinedEmail({
@@ -523,6 +532,9 @@ export async function initiateAddSeatsCheckout(opts: {
     payerPhone: team.leader.phone,
     seatsPurchased: extraSeats,
     unitPriceInr,
+    originalAmountInr: pricing.originalAmountInr,
+    discountInr: pricing.totalDiscountInr,
+    referralCode: team.referralCode || null,
     amountInr,
     amountPaise,
     providerMode: phonepeInit.providerMode,
@@ -918,12 +930,24 @@ export async function finalizeConfirmedPayment(opts: {
       },
       $inc: {
         paidSeats: extraSeats,
+        totalDiscountInr: claimed.discountInr || 0,
         totalPaidAmountInr: claimed.amountInr,
         totalPaidAmountPaise: claimed.amountPaise,
       },
     },
     { returnDocument: 'after' }
   );
+
+  if (updatedTeam) {
+    await sendSeatUpgradeEmail({
+      db,
+      team: updatedTeam,
+      seatsAdded: extraSeats,
+      amountPaidInr: claimed.amountInr,
+      paymentRef: phonepeTransactionId || merchantOrderId,
+      baseUrl,
+    }).catch((err) => console.error('Seat upgrade email error:', err));
+  }
 
   const leaderTicket = await db
     .collection<ParticipantDoc>('participants')
@@ -1010,6 +1034,42 @@ export async function verifyAndSyncPaymentStatus(opts: {
   );
 
   if (remote.state === 'COMPLETED') {
+    if (
+      typeof remote.amountPaise === 'number' &&
+      remote.amountPaise !== payment.amountPaise
+    ) {
+      const reason = `Payment amount mismatch: expected ${payment.amountPaise} paise, received ${remote.amountPaise} paise.`;
+      const updated = await db
+        .collection<PaymentDoc>('payments')
+        .findOneAndUpdate(
+          { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
+          {
+            $set: {
+              status: 'FAILED',
+              failureReason: reason,
+              phonepeTransactionId: remote.phonepeTransactionId || null,
+              updatedAt: new Date(),
+            },
+            $push: {
+              webhookEvents: {
+                receivedAt: new Date(),
+                source: 'status_poll',
+                status: 'AMOUNT_MISMATCH',
+                raw: remote.raw,
+              },
+            },
+          },
+          { returnDocument: 'after' }
+        );
+      return {
+        ok: true,
+        status: 'FAILED',
+        payment: updated || payment,
+        teamCode: payment.teamCode,
+        error: reason,
+      };
+    }
+
     const finalized = await finalizeConfirmedPayment({
       db,
       merchantOrderId,
@@ -1033,15 +1093,20 @@ export async function verifyAndSyncPaymentStatus(opts: {
     };
   }
 
-  if (remote.state === 'FAILED') {
+  if (remote.state === 'FAILED' || remote.state === 'EXPIRED') {
+    const nextStatus = remote.state;
+    const defaultReason =
+      nextStatus === 'EXPIRED'
+        ? 'Checkout session expired at PhonePe.'
+        : 'Payment failed at PhonePe.';
     const updated = await db
       .collection<PaymentDoc>('payments')
       .findOneAndUpdate(
         { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
         {
           $set: {
-            status: 'FAILED',
-            failureReason: remote.error || 'Payment failed at PhonePe.',
+            status: nextStatus,
+            failureReason: remote.error || defaultReason,
             phonepeTransactionId: remote.phonepeTransactionId || null,
             updatedAt: new Date(),
           },
@@ -1049,7 +1114,7 @@ export async function verifyAndSyncPaymentStatus(opts: {
             webhookEvents: {
               receivedAt: new Date(),
               source: 'status_poll',
-              status: 'FAILED',
+              status: nextStatus,
               raw: remote.raw,
             },
           },
@@ -1058,10 +1123,10 @@ export async function verifyAndSyncPaymentStatus(opts: {
       );
     return {
       ok: true,
-      status: 'FAILED',
+      status: nextStatus,
       payment: updated || payment,
       teamCode: payment.teamCode,
-      error: remote.error || 'Payment failed at PhonePe.',
+      error: remote.error || defaultReason,
     };
   }
 

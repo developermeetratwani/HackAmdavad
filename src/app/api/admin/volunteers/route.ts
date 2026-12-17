@@ -1,18 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
+import { sendVolunteerWelcomeEmail } from '@/lib/email';
 import {
   ensureRegistrationIndexes,
   getDatabaseName,
   withMongoDb,
 } from '@/lib/mongodb';
-import { normalizePhoneDigits } from '@/lib/validation';
+import { getBaseUrl, normalizePhoneDigits } from '@/lib/validation';
 import {
   getAllVolunteersLeaderboard,
   isValidVolunteerCode,
   normalizeVolunteerCode,
 } from '@/lib/volunteers';
 import {
+  TeamDoc,
   VolunteerAvailability,
   VolunteerDiscountType,
   VolunteerDoc,
@@ -112,6 +114,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const baseUrl = getBaseUrl(req);
     const result = await withMongoDb(getDatabaseName(), async (db) => {
       if (!(await isAdminAuthenticated(req, db))) {
         return { ok: false, status: 401, error: 'Unauthorized.' };
@@ -130,7 +133,7 @@ export async function POST(req: NextRequest) {
       }
 
       const pinHash = await hashPasskeyPbkdf2(pin);
-      await db.collection<VolunteerDoc>('volunteers').insertOne({
+      const doc: VolunteerDoc = {
         code,
         name,
         email,
@@ -148,7 +151,14 @@ export async function POST(req: NextRequest) {
         createdBy: 'admin',
         createdAt: new Date(),
         updatedAt: new Date(),
-      });
+      };
+
+      await db.collection<VolunteerDoc>('volunteers').insertOne(doc);
+      await sendVolunteerWelcomeEmail({
+        db,
+        volunteer: doc,
+        baseUrl,
+      }).catch((err) => console.error('Admin volunteer email error:', err));
 
       const leaderboard = await getAllVolunteersLeaderboard(db);
       return { ok: true, status: 201, volunteers: leaderboard };
@@ -247,6 +257,69 @@ export async function PATCH(req: NextRequest) {
     console.error('Admin volunteers PATCH error:', err);
     return NextResponse.json(
       { error: 'Unable to update volunteer.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        { error: 'Database not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const rawCode = req.nextUrl.searchParams.get('code') || '';
+    const code = normalizeVolunteerCode(rawCode);
+    if (!isValidVolunteerCode(code)) {
+      return NextResponse.json(
+        { error: 'Valid volunteer code query parameter is required.' },
+        { status: 400 }
+      );
+    }
+
+    const result = await withMongoDb(getDatabaseName(), async (db) => {
+      if (!(await isAdminAuthenticated(req, db))) {
+        return { ok: false, status: 401, error: 'Unauthorized.' };
+      }
+
+      const existing = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOne({ code });
+      if (!existing) {
+        return { ok: false, status: 404, error: 'Volunteer code not found.' };
+      }
+
+      const attributedCount = await db
+        .collection<TeamDoc>('teams')
+        .countDocuments({ referralCode: code, status: 'confirmed' });
+      if (attributedCount > 0) {
+        return {
+          ok: false,
+          status: 409,
+          error: `Cannot delete "${code}" because ${attributedCount} confirmed team(s) are attributed to it. Pause it instead.`,
+        };
+      }
+
+      await db.collection<VolunteerDoc>('volunteers').deleteOne({ code });
+      const volunteers = await getAllVolunteersLeaderboard(db);
+      return { ok: true, status: 200, volunteers };
+    });
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status }
+      );
+    }
+
+    return NextResponse.json({ ok: true, volunteers: result.volunteers });
+  } catch (err) {
+    console.error('Admin volunteers DELETE error:', err);
+    return NextResponse.json(
+      { error: 'Unable to delete volunteer.' },
       { status: 500 }
     );
   }

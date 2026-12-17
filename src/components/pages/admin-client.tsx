@@ -14,6 +14,7 @@ import {
   Link2,
   LogOut,
   Mail,
+  MessageSquareHeart,
   QrCode,
   RefreshCw,
   Save,
@@ -22,6 +23,7 @@ import {
   Settings,
   Share2,
   ShieldCheck,
+  Trash2,
   UserPlus,
   Users,
   Wallet,
@@ -29,8 +31,10 @@ import {
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
+import { tracksConfig } from '@/config/tracks';
 import {
   EmailProviderMode,
+  LeadStatus,
   PhonePeEnv,
   PhonePeMode,
   VolunteerDiscountType,
@@ -60,6 +64,8 @@ interface AdminTeam {
   maxTeamSize: number;
   paidSeats: number;
   claimedSeats: number;
+  allowSelfPayJoin?: boolean;
+  trackId?: string;
   trackTitle: string;
   projectTitle: string;
   referralCode?: string;
@@ -75,6 +81,31 @@ interface AdminTeam {
     state: string;
   };
   totalPaidAmountInr: number;
+  createdAt: string;
+}
+
+interface AdminInterestLead {
+  id: string;
+  name: string;
+  email: string;
+  profileType: string;
+  organization: string;
+  professionRole: string;
+  status: LeadStatus;
+  adminNotes: string;
+  createdAt: string;
+}
+
+interface AdminSponsorEnquiry {
+  id: string;
+  contactName: string;
+  organization: string;
+  email: string;
+  phone: string;
+  tier: string;
+  howToHelp: string;
+  status: LeadStatus;
+  adminNotes: string;
   createdAt: string;
 }
 
@@ -185,7 +216,13 @@ interface AdminVolunteerRow {
 }
 
 type TabId =
-  'overview' | 'teams' | 'participants' | 'volunteers' | 'payments' | 'keys';
+  | 'overview'
+  | 'teams'
+  | 'participants'
+  | 'volunteers'
+  | 'leads'
+  | 'payments'
+  | 'keys';
 
 export function AdminClient() {
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -198,12 +235,17 @@ export function AdminClient() {
 
   const [tab, setTab] = useState<TabId>('overview');
   const [searchQuery, setSearchQuery] = useState('');
+  const [exportDataset, setExportDataset] = useState('participants');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [teams, setTeams] = useState<AdminTeam[]>([]);
   const [participants, setParticipants] = useState<AdminParticipant[]>([]);
   const [payments, setPayments] = useState<AdminPayment[]>([]);
   const [emailLogs, setEmailLogs] = useState<AdminEmailLog[]>([]);
   const [volunteers, setVolunteers] = useState<AdminVolunteerRow[]>([]);
+  const [interestLeads, setInterestLeads] = useState<AdminInterestLead[]>([]);
+  const [sponsorEnquiries, setSponsorEnquiries] = useState<
+    AdminSponsorEnquiry[]
+  >([]);
   const [settings, setSettings] = useState<MaskedSettings | null>(null);
 
   // Keys form state
@@ -264,16 +306,31 @@ export function AdminClient() {
   const [editNewPin, setEditNewPin] = useState('');
   const [editVolSaving, setEditVolSaving] = useState(false);
 
+  // Admin Team Edit Modal state
+  const teamEditDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [editingTeam, setEditingTeam] = useState<AdminTeam | null>(null);
+  const [editTeamTrackId, setEditTeamTrackId] = useState('');
+  const [editTeamProjectTitle, setEditTeamProjectTitle] = useState('');
+  const [editTeamMaxSize, setEditTeamMaxSize] = useState(4);
+  const [editTeamSelfPay, setEditTeamSelfPay] = useState(false);
+  const [editTeamSaving, setEditTeamSaving] = useState(false);
+  const [teamActionMsg, setTeamActionMsg] = useState<string | null>(null);
+
+  // Leads management feedback state
+  const [leadsMessage, setLeadsMessage] = useState<string | null>(null);
+
   // Native <dialog> for HTML email preview
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
   const [previewEmail, setPreviewEmail] = useState<AdminEmailLog | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
-    const [overviewRes, settingsRes, volunteersRes] = await Promise.all([
-      fetch('/api/admin/overview'),
-      fetch('/api/admin/settings'),
-      fetch('/api/admin/volunteers'),
-    ]);
+    const [overviewRes, settingsRes, volunteersRes, leadsRes] =
+      await Promise.all([
+        fetch('/api/admin/overview'),
+        fetch('/api/admin/settings'),
+        fetch('/api/admin/volunteers'),
+        fetch('/api/admin/leads'),
+      ]);
 
     if (overviewRes.ok) {
       const ov = (await overviewRes.json()) as {
@@ -298,6 +355,16 @@ export function AdminClient() {
       if (vl.volunteers) {
         setVolunteers(vl.volunteers);
       }
+    }
+
+    if (leadsRes.ok) {
+      const ld = (await leadsRes.json()) as {
+        ok?: boolean;
+        interestLeads?: AdminInterestLead[];
+        sponsorEnquiries?: AdminSponsorEnquiry[];
+      };
+      if (ld.interestLeads) setInterestLeads(ld.interestLeads);
+      if (ld.sponsorEnquiries) setSponsorEnquiries(ld.sponsorEnquiries);
     }
 
     if (settingsRes.ok) {
@@ -579,6 +646,119 @@ export function AdminClient() {
     }
   };
 
+  const handleDeleteVolunteer = async (v: AdminVolunteerRow) => {
+    if (v.referredTeamsCount > 0) {
+      setVolMessage(
+        `Cannot delete ${v.code} because ${v.referredTeamsCount} confirmed team(s) are attributed to it. Use Active/Paused instead.`
+      );
+      return;
+    }
+    setVolMessage(null);
+    const res = await fetch(
+      `/api/admin/volunteers?code=${encodeURIComponent(v.code)}`,
+      { method: 'DELETE' }
+    );
+    const json = (await res.json()) as {
+      ok?: boolean;
+      volunteers?: AdminVolunteerRow[];
+      error?: string;
+    };
+    if (!res.ok) {
+      setVolMessage(json.error || `Unable to delete ${v.code}.`);
+    } else if (json.volunteers) {
+      setVolunteers(json.volunteers);
+      setVolMessage(`Deleted volunteer code ${v.code}.`);
+    }
+  };
+
+  const openEditTeam = (t: AdminTeam) => {
+    setEditingTeam(t);
+    setEditTeamTrackId(t.trackId || tracksConfig.tracks[0]?.id || 'ai');
+    setEditTeamProjectTitle(t.projectTitle || '');
+    setEditTeamMaxSize(t.maxTeamSize);
+    setEditTeamSelfPay(Boolean(t.allowSelfPayJoin));
+    teamEditDialogRef.current?.showModal();
+  };
+
+  const handleSaveAdminTeam = async (
+    e: React.FormEvent,
+    regenerateInvite = false
+  ) => {
+    e.preventDefault();
+    if (!editingTeam) return;
+    setEditTeamSaving(true);
+    setTeamActionMsg(null);
+    try {
+      const res = await fetch('/api/admin/teams', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teamCode: editingTeam.teamCode,
+          trackId: editTeamTrackId,
+          projectTitle: editTeamProjectTitle.trim(),
+          maxTeamSize: editTeamMaxSize,
+          allowSelfPayJoin: editTeamSelfPay,
+          regenerateInvite,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setTeamActionMsg(json.error || 'Unable to update team.');
+      } else {
+        setTeamActionMsg(
+          regenerateInvite
+            ? `Regenerated invite link and updated ${editingTeam.teamCode}.`
+            : `Updated team ${editingTeam.teamCode}.`
+        );
+        teamEditDialogRef.current?.close();
+        await loadAllAdminData();
+      }
+    } catch {
+      setTeamActionMsg('Network error updating team.');
+    } finally {
+      setEditTeamSaving(false);
+    }
+  };
+
+  const handleUpdateLead = async (
+    kind: 'interest' | 'sponsor',
+    id: string,
+    payload: { status?: LeadStatus; adminNotes?: string }
+  ) => {
+    setLeadsMessage(null);
+    try {
+      const res = await fetch('/api/admin/leads', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, id, ...payload }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setLeadsMessage(json.error || 'Could not update lead.');
+      } else {
+        setLeadsMessage('Lead record updated.');
+        await loadAllAdminData();
+      }
+    } catch {
+      setLeadsMessage('Network error updating lead.');
+    }
+  };
+
+  const handleDeleteLead = async (kind: 'interest' | 'sponsor', id: string) => {
+    setLeadsMessage(null);
+    const res = await fetch(
+      `/api/admin/leads?kind=${kind}&id=${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+    if (res.ok) {
+      setLeadsMessage('Lead entry removed.');
+      await loadAllAdminData();
+    } else {
+      const json = (await res.json()) as { error?: string };
+      setLeadsMessage(json.error || 'Could not remove lead.');
+    }
+  };
+
   const handleTestIntegration = async (
     action: 'test_phonepe' | 'test_email'
   ) => {
@@ -677,7 +857,7 @@ export function AdminClient() {
           </Link>
 
           {authenticated && (
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={loadAllAdminData}
@@ -686,13 +866,28 @@ export function AdminClient() {
                 <RefreshCw className="size-3.5" />
                 <span>Refresh</span>
               </button>
-              <a
-                href="/api/admin/export"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
-              >
-                <Download className="size-3.5" />
-                <span>Export CSV</span>
-              </a>
+              <div className="inline-flex items-center rounded-xl border border-[#171717] overflow-hidden bg-white">
+                <select
+                  aria-label="Choose CSV dataset to export"
+                  value={exportDataset}
+                  onChange={(e) => setExportDataset(e.target.value)}
+                  className="px-2.5 py-1.5 text-xs font-bold bg-white text-[#171717] focus:outline-none cursor-pointer"
+                >
+                  <option value="participants">Participants CSV</option>
+                  <option value="teams">Teams CSV</option>
+                  <option value="payments">Payments CSV</option>
+                  <option value="volunteers">Volunteers CSV</option>
+                  <option value="sponsors">Sponsors CSV</option>
+                  <option value="interest">Interest Leads CSV</option>
+                </select>
+                <a
+                  href={`/api/admin/export?dataset=${encodeURIComponent(exportDataset)}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] text-[#FFF9F0] text-xs font-bold hover:bg-[#2a2723]"
+                >
+                  <Download className="size-3.5" />
+                  <span>Export</span>
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -858,6 +1053,11 @@ export function AdminClient() {
                     icon: <Share2 className="size-4" />,
                   },
                   {
+                    id: 'leads' as TabId,
+                    label: `Leads (${sponsorEnquiries.length + interestLeads.length})`,
+                    icon: <MessageSquareHeart className="size-4" />,
+                  },
+                  {
                     id: 'payments' as TabId,
                     label: `PhonePe & Emails`,
                     icon: <Wallet className="size-4" />,
@@ -1003,7 +1203,15 @@ export function AdminClient() {
 
             {/* Tab 2: Teams */}
             {tab === 'teams' && (
-              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6 space-y-4">
+                {teamActionMsg && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-[#D4A853] bg-[#FFF9F0] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171717]"
+                  >
+                    {teamActionMsg}
+                  </div>
+                )}
                 <div
                   tabIndex={0}
                   role="region"
@@ -1036,6 +1244,9 @@ export function AdminClient() {
                         </th>
                         <th scope="col" className="p-3 font-bold">
                           Paid
+                        </th>
+                        <th scope="col" className="p-3 font-bold">
+                          Controls
                         </th>
                       </tr>
                     </thead>
@@ -1084,6 +1295,15 @@ export function AdminClient() {
                                 -₹{t.totalDiscountInr} off
                               </div>
                             )}
+                          </td>
+                          <td className="p-3 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => openEditTeam(t)}
+                              className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                            >
+                              Manage
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -1611,6 +1831,18 @@ export function AdminClient() {
                                 >
                                   Edit
                                 </button>
+                                {v.referredTeamsCount === 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleDeleteVolunteer(v)
+                                    }
+                                    aria-label={`Delete volunteer ${v.code}`}
+                                    className="inline-flex items-center px-2 py-1 rounded-lg border border-red-300 bg-red-50 text-xs font-bold text-red-700 cursor-pointer hover:bg-red-100"
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -1623,6 +1855,257 @@ export function AdminClient() {
                               No volunteer codes created yet. Use the form above
                               or share{' '}
                               <code className="font-mono">/volunteer</code>.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3.6: Sponsor Enquiries & Early-Bird Leads */}
+            {tab === 'leads' && (
+              <div className="space-y-6">
+                {leadsMessage && (
+                  <div
+                    role="status"
+                    className="rounded-2xl border-2 border-[#D4A853] bg-white px-5 py-3 text-sm font-semibold text-[#171717]"
+                  >
+                    {leadsMessage}
+                  </div>
+                )}
+
+                {/* Sponsor Enquiries */}
+                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 className="font-bold text-lg text-[#171717]">
+                      Sponsor &amp; Partner Enquiries ({sponsorEnquiries.length}
+                      )
+                    </h2>
+                    <a
+                      href="/api/admin/export?dataset=sponsors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
+                    >
+                      <Download className="size-3.5" />
+                      <span>Export Sponsors CSV</span>
+                    </a>
+                  </div>
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="sponsor-leads-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <caption id="sponsor-leads-caption" className="sr-only">
+                        Sponsorship and partnership enquiries
+                      </caption>
+                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Contact
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Tier &amp; Details
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Status &amp; Notes
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Remove
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {sponsorEnquiries
+                          .filter(
+                            (s) =>
+                              !q ||
+                              s.organization.toLowerCase().includes(q) ||
+                              s.contactName.toLowerCase().includes(q) ||
+                              s.email.toLowerCase().includes(q) ||
+                              s.tier.toLowerCase().includes(q)
+                          )
+                          .map((s) => (
+                            <tr key={s.id} className="hover:bg-[#FFF9F0]/50">
+                              <th scope="row" className="p-3">
+                                <div className="font-bold text-[#171717]">
+                                  {s.organization}
+                                </div>
+                                <div className="text-xs text-[#524a40]">
+                                  {s.contactName}
+                                </div>
+                                <div className="text-[11px] text-[#73685a]">
+                                  {s.email} • {s.phone}
+                                </div>
+                              </th>
+                              <td className="p-3">
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FFEDD5] text-[#C2410C] text-[11px] font-bold mb-1">
+                                  {s.tier}
+                                </span>
+                                <div className="text-xs text-[#524a40] max-w-xs">
+                                  {s.howToHelp}
+                                </div>
+                              </td>
+                              <td className="p-3 space-y-1.5">
+                                <select
+                                  aria-label={`Status for ${s.organization}`}
+                                  value={s.status}
+                                  onChange={(e) =>
+                                    void handleUpdateLead('sponsor', s.id, {
+                                      status: e.target.value as LeadStatus,
+                                    })
+                                  }
+                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-white text-xs font-bold"
+                                >
+                                  <option value="new">New</option>
+                                  <option value="contacted">Contacted</option>
+                                  <option value="confirmed">Confirmed</option>
+                                  <option value="archived">Archived</option>
+                                </select>
+                                {s.adminNotes && (
+                                  <div className="text-[11px] text-[#524a40]">
+                                    Note: {s.adminNotes}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3">
+                                <button
+                                  type="button"
+                                  aria-label={`Delete sponsor lead ${s.organization}`}
+                                  onClick={() =>
+                                    void handleDeleteLead('sponsor', s.id)
+                                  }
+                                  className="p-1.5 rounded-lg border border-red-300 bg-red-50 text-red-700 cursor-pointer hover:bg-red-100"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        {sponsorEnquiries.length === 0 && (
+                          <tr>
+                            <td
+                              colSpan={4}
+                              className="p-6 text-center text-xs text-[#73685a]"
+                            >
+                              No sponsorship enquiries submitted yet.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Early Bird Interest Leads */}
+                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 className="font-bold text-lg text-[#171717]">
+                      Early-Bird Interest Leads ({interestLeads.length})
+                    </h2>
+                    <a
+                      href="/api/admin/export?dataset=interest"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
+                    >
+                      <Download className="size-3.5" />
+                      <span>Export Interest CSV</span>
+                    </a>
+                  </div>
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="interest-leads-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <caption id="interest-leads-caption" className="sr-only">
+                        Early-bird hacker interest leads
+                      </caption>
+                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Person
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Category &amp; Organization
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Status
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Remove
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {interestLeads
+                          .filter(
+                            (l) =>
+                              !q ||
+                              l.name.toLowerCase().includes(q) ||
+                              l.email.toLowerCase().includes(q) ||
+                              l.organization.toLowerCase().includes(q)
+                          )
+                          .map((l) => (
+                            <tr key={l.id} className="hover:bg-[#FFF9F0]/50">
+                              <th scope="row" className="p-3">
+                                <div className="font-bold text-[#171717]">
+                                  {l.name}
+                                </div>
+                                <div className="text-xs text-[#524a40]">
+                                  {l.email}
+                                </div>
+                              </th>
+                              <td className="p-3 text-xs">
+                                <span className="uppercase font-bold text-[#C2410C]">
+                                  {l.profileType}
+                                </span>{' '}
+                                • {l.organization}
+                                {l.professionRole
+                                  ? ` (${l.professionRole})`
+                                  : ''}
+                              </td>
+                              <td className="p-3">
+                                <select
+                                  aria-label={`Status for ${l.name}`}
+                                  value={l.status}
+                                  onChange={(e) =>
+                                    void handleUpdateLead('interest', l.id, {
+                                      status: e.target.value as LeadStatus,
+                                    })
+                                  }
+                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-white text-xs font-bold"
+                                >
+                                  <option value="new">New</option>
+                                  <option value="contacted">Contacted</option>
+                                  <option value="confirmed">Confirmed</option>
+                                  <option value="archived">Archived</option>
+                                </select>
+                              </td>
+                              <td className="p-3">
+                                <button
+                                  type="button"
+                                  aria-label={`Delete interest lead ${l.name}`}
+                                  onClick={() =>
+                                    void handleDeleteLead('interest', l.id)
+                                  }
+                                  className="p-1.5 rounded-lg border border-red-300 bg-red-50 text-red-700 cursor-pointer hover:bg-red-100"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        {interestLeads.length === 0 && (
+                          <tr>
+                            <td
+                              colSpan={4}
+                              className="p-6 text-center text-xs text-[#73685a]"
+                            >
+                              No early-bird leads submitted yet.
                             </td>
                           </tr>
                         )}
@@ -2509,6 +2992,129 @@ export function AdminClient() {
             >
               {editVolSaving ? 'Saving...' : 'Save Volunteer Changes'}
             </Button>
+          </form>
+        )}
+      </dialog>
+
+      {/* Native <dialog> Admin Team Management Modal */}
+      <dialog
+        ref={teamEditDialogRef}
+        aria-labelledby="team-edit-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClick={(e) => {
+          if (e.target === teamEditDialogRef.current) {
+            teamEditDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-full max-w-md rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+          <div>
+            <h1
+              id="team-edit-title"
+              className="font-bold text-base text-[#171717]"
+            >
+              Manage Team {editingTeam?.teamCode}
+            </h1>
+            <p className="text-xs text-[#524a40]">{editingTeam?.teamName}</p>
+          </div>
+          <form method="dialog">
+            <button
+              value="close"
+              className="px-3 py-1.5 rounded-lg bg-[#171717] text-white text-xs font-bold cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+        {editingTeam && (
+          <form
+            onSubmit={(e) => void handleSaveAdminTeam(e, false)}
+            className="p-6 space-y-4"
+          >
+            <div>
+              <label
+                htmlFor="adm-team-track"
+                className="block text-xs font-bold mb-1"
+              >
+                Innovation Track
+              </label>
+              <select
+                id="adm-team-track"
+                value={editTeamTrackId}
+                onChange={(e) => setEditTeamTrackId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+              >
+                {tracksConfig.tracks.map((tr) => (
+                  <option key={tr.id} value={tr.id}>
+                    {tr.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="adm-team-project"
+                className="block text-xs font-bold mb-1"
+              >
+                Project Title
+              </label>
+              <input
+                id="adm-team-project"
+                type="text"
+                maxLength={120}
+                value={editTeamProjectTitle}
+                onChange={(e) => setEditTeamProjectTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="adm-team-max"
+                className="block text-xs font-bold mb-1"
+              >
+                Max Team Size (min{' '}
+                {Math.max(editingTeam.claimedSeats, editingTeam.paidSeats)})
+              </label>
+              <input
+                id="adm-team-max"
+                type="number"
+                min={Math.max(editingTeam.claimedSeats, editingTeam.paidSeats)}
+                max={maxTeamSize}
+                value={editTeamMaxSize}
+                onChange={(e) => setEditTeamMaxSize(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editTeamSelfPay}
+                onChange={(e) => setEditTeamSelfPay(e.target.checked)}
+                className="size-4 accent-[#F97316]"
+              />
+              <span>
+                Allow teammates to join &amp; self-pay via invite link
+              </span>
+            </label>
+            <div className="flex flex-col gap-2 pt-1">
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={editTeamSaving}
+                className="w-full py-2.5 text-sm font-bold"
+              >
+                {editTeamSaving ? 'Saving...' : 'Save Team Changes'}
+              </Button>
+              <button
+                type="button"
+                disabled={editTeamSaving}
+                onClick={(e) => void handleSaveAdminTeam(e, true)}
+                className="w-full py-2 rounded-xl border border-[#C2410C] text-[#C2410C] text-xs font-bold cursor-pointer hover:bg-[#FFF9F0]"
+              >
+                Save &amp; Rotate Invite Link Token
+              </button>
+            </div>
           </form>
         )}
       </dialog>

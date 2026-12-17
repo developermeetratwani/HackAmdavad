@@ -7,7 +7,11 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { claimPrepaidTeamSeat } from '@/lib/registration-service';
-import { getBaseUrl, validateParticipantInput } from '@/lib/validation';
+import {
+  getBaseUrl,
+  safeReadJson,
+  validateParticipantInput,
+} from '@/lib/validation';
 import { ParticipantFormInput, TeamDoc } from '@/types/registration';
 
 type ClaimOutcome =
@@ -45,9 +49,15 @@ export async function POST(
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       member?: Partial<ParticipantFormInput>;
-    };
+    }>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
     const validated = validateParticipantInput(body.member, 'Teammate');
     if (!validated.ok) {
       return NextResponse.json({ error: validated.error }, { status: 400 });

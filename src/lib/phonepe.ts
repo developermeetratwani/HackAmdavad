@@ -25,7 +25,7 @@ export interface InitiatePhonePeResult {
 }
 
 export interface PhonePeStatusResult {
-  state: 'COMPLETED' | 'PENDING' | 'FAILED' | 'ERROR';
+  state: 'COMPLETED' | 'PENDING' | 'FAILED' | 'EXPIRED' | 'ERROR';
   phonepeTransactionId?: string | null;
   paymentMode?: string | null;
   amountPaise?: number;
@@ -375,9 +375,9 @@ export async function checkPhonePeOrderStatus(
           raw: data,
         };
       }
-      if (data.state === 'FAILED') {
+      if (data.state === 'FAILED' || data.state === 'EXPIRED') {
         return {
-          state: 'FAILED',
+          state: data.state,
           phonepeTransactionId:
             firstDetail?.transactionId || data.orderId || null,
           paymentMode: firstDetail?.paymentMode || 'PHONEPE_V2',
@@ -442,6 +442,15 @@ export async function checkPhonePeOrderStatus(
         paymentMode: data.data?.paymentInstrument?.type || 'PHONEPE_V1',
         amountPaise: data.data?.amount,
         raw: data,
+      };
+    }
+
+    if (data.code === 'PAYMENT_EXPIRED' || data.data?.state === 'EXPIRED') {
+      return {
+        state: 'EXPIRED',
+        phonepeTransactionId: data.data?.transactionId || null,
+        raw: data,
+        error: data.message || data.code || 'Payment session expired.',
       };
     }
 

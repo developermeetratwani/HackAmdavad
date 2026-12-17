@@ -5,6 +5,7 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
+import { safeReadJson } from '@/lib/validation';
 
 interface InterestPayload {
   name: string;
@@ -16,7 +17,13 @@ interface InterestPayload {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as Partial<InterestPayload>;
+    const body = await safeReadJson<Partial<InterestPayload>>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const name = body.name?.trim();
     const email = body.email?.trim().toLowerCase();

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { verifyQrTicket } from '@/lib/crypto-utils';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { getSigningSecret } from '@/lib/settings';
+import { safeReadJson } from '@/lib/validation';
 import { ParticipantDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
@@ -12,12 +15,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       ticketId?: string;
+      qrSignature?: string;
       checkedIn?: boolean;
-    };
+    }>(req);
+
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const ticketId = body.ticketId?.trim().toUpperCase();
+    const qrSignature = body.qrSignature?.trim();
     if (!ticketId) {
       return NextResponse.json(
         { error: 'Ticket ID is required.' },
@@ -28,6 +40,30 @@ export async function POST(req: NextRequest) {
     const res = await withMongoDb(getDatabaseName(), async (db) => {
       if (!(await isAdminAuthenticated(req, db))) {
         return { ok: false, status: 401, error: 'Unauthorized.' };
+      }
+
+      const existing = await db
+        .collection<ParticipantDoc>('participants')
+        .findOne({ ticketId });
+      if (!existing) {
+        return { ok: false, status: 404, error: 'Ticket ID not found.' };
+      }
+
+      if (qrSignature) {
+        const secret = await getSigningSecret(db);
+        const validSig = await verifyQrTicket(
+          secret,
+          existing.ticketId,
+          existing.teamCode,
+          qrSignature
+        );
+        if (!validSig) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'QR signature mismatch — possible tampered pass.',
+          };
+        }
       }
 
       const nextCheckedIn =
@@ -41,7 +77,11 @@ export async function POST(req: NextRequest) {
             $set: {
               checkedIn: nextCheckedIn,
               checkedInAt: nextCheckedIn ? new Date() : null,
-              checkedInBy: nextCheckedIn ? 'admin_console' : null,
+              checkedInBy: nextCheckedIn
+                ? qrSignature
+                  ? 'qr_scanner'
+                  : 'admin_console'
+                : null,
               updatedAt: new Date(),
             },
           },

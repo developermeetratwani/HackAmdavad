@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
           data?: {
             merchantTransactionId?: string;
             transactionId?: string;
+            amount?: number;
             paymentInstrument?: { type?: string };
           };
         };
@@ -75,6 +76,36 @@ export async function POST(req: NextRequest) {
         }
 
         if (decoded.code === 'PAYMENT_SUCCESS') {
+          const settledAmount = decoded.data?.amount;
+          if (
+            typeof settledAmount === 'number' &&
+            settledAmount !== existingPayment.amountPaise
+          ) {
+            await db.collection<PaymentDoc>('payments').updateOne(
+              { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
+              {
+                $set: {
+                  status: 'FAILED',
+                  failureReason: `Amount mismatch: expected ${existingPayment.amountPaise} paise, got ${settledAmount} paise.`,
+                  updatedAt: new Date(),
+                },
+                $push: {
+                  webhookEvents: {
+                    receivedAt: new Date(),
+                    source: 'phonepe_v1_webhook',
+                    status: 'AMOUNT_MISMATCH',
+                    raw: decoded,
+                  },
+                },
+              }
+            );
+            return {
+              ok: false,
+              statusCode: 400,
+              error: 'Settled payment amount does not match order total.',
+            };
+          }
+
           await finalizeConfirmedPayment({
             db,
             merchantOrderId,
@@ -86,11 +117,13 @@ export async function POST(req: NextRequest) {
             rawEvent: decoded,
           });
         } else {
+          const nextStatus =
+            decoded.code === 'PAYMENT_EXPIRED' ? 'EXPIRED' : 'FAILED';
           await db.collection<PaymentDoc>('payments').updateOne(
             { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
             {
               $set: {
-                status: 'FAILED',
+                status: nextStatus,
                 failureReason: decoded.code || 'Payment failed in callback.',
                 updatedAt: new Date(),
               },
@@ -98,7 +131,7 @@ export async function POST(req: NextRequest) {
                 webhookEvents: {
                   receivedAt: new Date(),
                   source: 'phonepe_v1_webhook',
-                  status: 'FAILED',
+                  status: nextStatus,
                   raw: decoded,
                 },
               },
@@ -113,6 +146,7 @@ export async function POST(req: NextRequest) {
       const payload = (rawBody.payload || rawBody) as {
         merchantOrderId?: string;
         orderId?: string;
+        amount?: number;
         state?: string;
         paymentDetails?: Array<{
           transactionId?: string;
@@ -149,6 +183,16 @@ export async function POST(req: NextRequest) {
           'phonepe_v2'
         );
         if (verifiedStatus.state === 'COMPLETED') {
+          if (
+            typeof verifiedStatus.amountPaise === 'number' &&
+            verifiedStatus.amountPaise !== existingPayment.amountPaise
+          ) {
+            return {
+              ok: false,
+              statusCode: 400,
+              error: 'Settled payment amount does not match order total.',
+            };
+          }
           await finalizeConfirmedPayment({
             db,
             merchantOrderId,
@@ -168,6 +212,35 @@ export async function POST(req: NextRequest) {
       }
 
       if (payload.state === 'COMPLETED') {
+        if (
+          typeof payload.amount === 'number' &&
+          payload.amount !== existingPayment.amountPaise
+        ) {
+          await db.collection<PaymentDoc>('payments').updateOne(
+            { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
+            {
+              $set: {
+                status: 'FAILED',
+                failureReason: `Amount mismatch: expected ${existingPayment.amountPaise} paise, got ${payload.amount} paise.`,
+                updatedAt: new Date(),
+              },
+              $push: {
+                webhookEvents: {
+                  receivedAt: new Date(),
+                  source: 'phonepe_v2_webhook',
+                  status: 'AMOUNT_MISMATCH',
+                  raw: rawBody,
+                },
+              },
+            }
+          );
+          return {
+            ok: false,
+            statusCode: 400,
+            error: 'Settled payment amount does not match order total.',
+          };
+        }
+
         const firstDetail = payload.paymentDetails?.[0];
         await finalizeConfirmedPayment({
           db,
@@ -179,20 +252,24 @@ export async function POST(req: NextRequest) {
           source: 'phonepe_v2_webhook',
           rawEvent: rawBody,
         });
-      } else if (payload.state === 'FAILED') {
+      } else if (payload.state === 'FAILED' || payload.state === 'EXPIRED') {
+        const nextStatus = payload.state === 'EXPIRED' ? 'EXPIRED' : 'FAILED';
         await db.collection<PaymentDoc>('payments').updateOne(
           { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
           {
             $set: {
-              status: 'FAILED',
-              failureReason: 'Payment failed in PhonePe v2 webhook.',
+              status: nextStatus,
+              failureReason:
+                nextStatus === 'EXPIRED'
+                  ? 'Checkout session expired at PhonePe.'
+                  : 'Payment failed in PhonePe v2 webhook.',
               updatedAt: new Date(),
             },
             $push: {
               webhookEvents: {
                 receivedAt: new Date(),
                 source: 'phonepe_v2_webhook',
-                status: 'FAILED',
+                status: nextStatus,
                 raw: rawBody,
               },
             },

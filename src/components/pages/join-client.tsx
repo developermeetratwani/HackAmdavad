@@ -38,6 +38,9 @@ interface JoinTeamInfo {
   remainingSlots: number;
   allowSelfPayJoin: boolean;
   ticketPriceInr: number;
+  baseTicketPriceInr?: number;
+  discountPerSeatInr?: number;
+  referralCode?: string | null;
   registrationOpen: boolean;
   members: Array<{
     fullName: string;
@@ -390,6 +393,14 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                     Complete your participant profile below and pay ₹
                     {team.ticketPriceInr} via PhonePe to join{' '}
                     <strong>{team.teamName}</strong>.
+                    {(team.discountPerSeatInr ?? 0) > 0 &&
+                      team.referralCode && (
+                        <span className="block text-xs font-bold text-[#16A34A] mt-1">
+                          Referral coupon {team.referralCode} applied: saving ₹
+                          {team.discountPerSeatInr} off standard ₹
+                          {team.baseTicketPriceInr}!
+                        </span>
+                      )}
                   </div>
                 </div>
               ) : (

@@ -117,6 +117,7 @@ export async function GET(req: NextRequest) {
           paidSeats: t.paidSeats,
           claimedSeats: t.claimedSeats,
           allowSelfPayJoin: t.allowSelfPayJoin,
+          trackId: t.trackId,
           trackTitle: t.trackTitle,
           projectTitle: t.projectTitle,
           leader: t.leader,

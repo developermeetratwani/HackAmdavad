@@ -3,6 +3,7 @@ import { constantTimeEqual } from '@/lib/crypto-utils';
 import { sendConfirmationTicketEmail } from '@/lib/email';
 import { getVerifiedLeaderSessionTeam } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { getEffectiveIntegrations } from '@/lib/settings';
 import {
   checkRateLimit,
   getClientIp,
@@ -91,6 +92,12 @@ export async function POST(req: NextRequest) {
         };
       }
 
+      const cfg = await getEffectiveIntegrations(db);
+      const seatLabelPrice =
+        team.paidSeats > 0 && team.totalPaidAmountInr > 0
+          ? Math.max(1, Math.round(team.totalPaidAmountInr / team.paidSeats))
+          : cfg.ticketPriceInr;
+
       const dispatch = await sendConfirmationTicketEmail({
         db,
         participant,
@@ -98,7 +105,7 @@ export async function POST(req: NextRequest) {
         baseUrl,
         amountPaidLabel:
           participant.paymentStatus === 'covered_by_leader'
-            ? '₹150 Seat Pre-Paid by Team Leader'
+            ? `₹${seatLabelPrice} Seat Pre-Paid by Team Leader`
             : `₹${participant.ticketAmountInr} Paid via PhonePe`,
         paymentRef: participant.paymentOrderId,
       });

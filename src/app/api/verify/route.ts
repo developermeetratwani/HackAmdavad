@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyQrTicket } from '@/lib/crypto-utils';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { getSigningSecret } from '@/lib/settings';
 import { ParticipantDoc, TeamDoc } from '@/types/registration';
 
@@ -26,12 +31,26 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const clientIp = getClientIp(req);
     const result = await withMongoDb(getDatabaseName(), async (db) => {
+      const rate = await checkRateLimit({
+        db,
+        bucket: 'qr_verify',
+        identifier: clientIp,
+        max: 60,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rate.allowed) {
+        return {
+          rateLimited: rate.retryAfterSec,
+        } as const;
+      }
+
       const participant = await db
         .collection<ParticipantDoc>('participants')
         .findOne({ ticketId });
       if (!participant) {
-        return { valid: false, reason: 'Ticket ID does not exist.' };
+        return { valid: false, reason: 'Ticket ID does not exist.' } as const;
       }
 
       const secret = await getSigningSecret(db);
@@ -46,7 +65,7 @@ export async function GET(req: NextRequest) {
         return {
           valid: false,
           reason: 'QR signature mismatch — possible tampered pass.',
-        };
+        } as const;
       }
 
       const team = await db
@@ -69,8 +88,12 @@ export async function GET(req: NextRequest) {
           checkedIn: participant.checkedIn,
           checkedInAt: participant.checkedInAt || null,
         },
-      };
+      } as const;
     });
+
+    if ('rateLimited' in result && typeof result.rateLimited === 'number') {
+      return rateLimitExceededResponse(result.rateLimited);
+    }
 
     return NextResponse.json(result);
   } catch (err) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
+import { sendVolunteerWelcomeEmail } from '@/lib/email';
 import { setSignedVolunteerCookie } from '@/lib/leader-auth';
 import {
   ensureRegistrationIndexes,
@@ -12,7 +13,7 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
-import { normalizePhoneDigits } from '@/lib/validation';
+import { getBaseUrl, normalizePhoneDigits } from '@/lib/validation';
 import { isValidVolunteerCode, normalizeVolunteerCode } from '@/lib/volunteers';
 import { VolunteerAvailability, VolunteerDoc } from '@/types/registration';
 
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const baseUrl = getBaseUrl(req);
     const clientIp = getClientIp(req);
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
       await ensureRegistrationIndexes(db);
@@ -158,6 +160,12 @@ export async function POST(req: NextRequest) {
       };
 
       await db.collection<VolunteerDoc>('volunteers').insertOne(doc);
+      await sendVolunteerWelcomeEmail({
+        db,
+        volunteer: doc,
+        baseUrl,
+      }).catch((err) => console.error('Volunteer welcome email error:', err));
+
       return { kind: 'ok' as const, code };
     });
 

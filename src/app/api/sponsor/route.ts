@@ -5,6 +5,7 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
+import { safeReadJson } from '@/lib/validation';
 
 interface SponsorPayload {
   contactName: string;
@@ -17,7 +18,13 @@ interface SponsorPayload {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as Partial<SponsorPayload>;
+    const body = await safeReadJson<Partial<SponsorPayload>>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const contactName = body.contactName?.trim();
     const organization = body.organization?.trim();

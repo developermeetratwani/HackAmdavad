@@ -14,7 +14,11 @@ import {
   initiateTeamRegistration,
 } from '@/lib/registration-service';
 import { getEffectiveIntegrations } from '@/lib/settings';
-import { getBaseUrl, validateTeamRegistrationInput } from '@/lib/validation';
+import {
+  getBaseUrl,
+  safeReadJson,
+  validateTeamRegistrationInput,
+} from '@/lib/validation';
 import { TeamRegistrationInput } from '@/types/registration';
 
 type RegisterOutcome =
@@ -30,7 +34,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rawBody = (await req.json()) as Partial<TeamRegistrationInput>;
+    const rawBody = await safeReadJson<Partial<TeamRegistrationInput>>(req);
+    if (!rawBody) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
     const cookieRef =
       rawBody.referralCode === undefined
         ? req.cookies.get(REFERRAL_ATTRIBUTION_COOKIE_NAME)?.value

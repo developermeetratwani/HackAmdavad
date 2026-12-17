@@ -36,8 +36,33 @@ export function normalizePhoneDigits(phone: string): string {
 export function normalizeOptionalUrl(value?: string): string {
   const trimmed = value?.trim() || '';
   if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+    return '';
+  }
+  const withScheme = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
+export async function safeReadJson<T>(req: NextRequest): Promise<T | null> {
+  try {
+    const data = await req.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return null;
+    }
+    return data as T;
+  } catch {
+    return null;
+  }
 }
 
 export function validateParticipantInput(

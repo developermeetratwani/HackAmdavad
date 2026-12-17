@@ -7,7 +7,12 @@ import {
   getEffectiveIntegrations,
   resolveEmailTransport,
 } from '@/lib/settings';
-import { EmailLogDoc, ParticipantDoc, TeamDoc } from '@/types/registration';
+import {
+  EmailLogDoc,
+  ParticipantDoc,
+  TeamDoc,
+  VolunteerDoc,
+} from '@/types/registration';
 
 export interface SendTicketEmailOptions {
   db: Db;
@@ -37,14 +42,15 @@ function escapeHtml(value: string): string {
 export function buildWhatsAppInviteUrl(opts: {
   baseUrl: string;
   team: TeamDoc;
+  unitPriceInr?: number;
 }): string {
-  const { baseUrl, team } = opts;
+  const { baseUrl, team, unitPriceInr = 150 } = opts;
   const joinUrl = `${baseUrl}/join/${team.inviteToken}`;
   const openPrepaidSeats = Math.max(0, team.paidSeats - team.claimedSeats);
   const pricingLine =
     openPrepaidSeats > 0
-      ? `Your ₹150 ticket seat is ALREADY PRE-PAID by ${team.leader.name}! Just fill your details to claim your QR Ticket.`
-      : `Ticket is ₹150 per person via PhonePe (UPI / Card / Wallet) to lock your seat.`;
+      ? `Your ₹${unitPriceInr} ticket seat is ALREADY PRE-PAID by ${team.leader.name}! Just fill your details to claim your QR Ticket.`
+      : `Ticket is ₹${unitPriceInr} per person via PhonePe (UPI / Card / Wallet) to lock your seat.`;
 
   const text = [
     `Hey! Join my team "${team.teamName}" for ${EVENT_CONFIG.name} (${team.trackTitle})!`,
@@ -226,7 +232,15 @@ export async function sendConfirmationTicketEmail(
   const ticketUrl = `${baseUrl}/ticket/${encodeURIComponent(participant.ticketId)}?key=${encodeURIComponent(participant.qrSignature)}`;
   const dashboardUrl = `${baseUrl}/dashboard?team=${encodeURIComponent(team.teamCode)}&key=${encodeURIComponent(team.leaderAccessToken)}`;
   const joinUrl = `${baseUrl}/join/${encodeURIComponent(team.inviteToken)}`;
-  const whatsappUrl = buildWhatsAppInviteUrl({ baseUrl, team });
+  const seatUnitPrice =
+    team.paidSeats > 0 && team.totalPaidAmountInr > 0
+      ? Math.max(1, Math.round(team.totalPaidAmountInr / team.paidSeats))
+      : cfg.ticketPriceInr;
+  const whatsappUrl = buildWhatsAppInviteUrl({
+    baseUrl,
+    team,
+    unitPriceInr: seatUnitPrice,
+  });
   const verifyPayload = `${baseUrl}/verify?ticket=${encodeURIComponent(participant.ticketId)}&sig=${encodeURIComponent(participant.qrSignature)}`;
   const qrBase64Png = await generateQrBase64Png(verifyPayload);
 
@@ -405,6 +419,102 @@ export async function sendLeaderMemberJoinedEmail(opts: {
     type: 'leader_member_joined',
     teamCode: team.teamCode,
     ticketId: newMember.ticketId,
+  });
+}
+
+export async function sendSeatUpgradeEmail(opts: {
+  db: Db;
+  team: TeamDoc;
+  seatsAdded: number;
+  amountPaidInr: number;
+  paymentRef: string;
+  baseUrl: string;
+}): Promise<EmailDispatchResult> {
+  const { db, team, seatsAdded, amountPaidInr, paymentRef, baseUrl } = opts;
+  const cfg = await getEffectiveIntegrations(db);
+  const joinUrl = `${baseUrl}/join/${encodeURIComponent(team.inviteToken)}`;
+  const dashboardUrl = `${baseUrl}/dashboard?team=${encodeURIComponent(team.teamCode)}&key=${encodeURIComponent(team.leaderAccessToken)}`;
+  const remainingUnclaimed = Math.max(0, team.paidSeats - team.claimedSeats);
+
+  const subject = `[Team ${team.teamCode}] ${seatsAdded} Extra ${seatsAdded === 1 ? 'Seat' : 'Seats'} Added for ${team.teamName}`;
+  const htmlBody = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #D4A853;border-radius:16px;padding:24px;">
+    <h2 style="margin:0 0 12px;color:#F97316;">Team Capacity Upgraded!</h2>
+    <p style="font-size:14px;line-height:1.6;">
+      Hi <strong>${escapeHtml(team.leader.name)}</strong>, your PhonePe payment of <strong>₹${amountPaidInr}</strong> (Ref: <code>${escapeHtml(paymentRef)}</code>) added <strong>${seatsAdded}</strong> extra pre-paid ${seatsAdded === 1 ? 'seat' : 'seats'} to team <strong>${escapeHtml(team.teamName)}</strong> (<code>${escapeHtml(team.teamCode)}</code>).
+    </p>
+    <p style="font-size:14px;line-height:1.5;">
+      <strong>Updated Capacity:</strong> ${team.paidSeats} paid / ${team.maxTeamSize} max • ${remainingUnclaimed} open pre-paid ${remainingUnclaimed === 1 ? 'slot' : 'slots'} ready to claim.
+    </p>
+    <p style="font-size:12px;background:#FFF9F0;border:1px solid #E8D5B5;padding:10px;border-radius:8px;word-break:break-all;">
+      Invite link: ${escapeHtml(joinUrl)}
+    </p>
+    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;margin-top:8px;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+      Open Team Dashboard
+    </a>
+  </div>
+</body>
+</html>`;
+
+  const textBody = `Team ${team.teamName} (${team.teamCode}) upgraded with ${seatsAdded} seat(s) for ₹${amountPaidInr} (Ref: ${paymentRef}). Invite link: ${joinUrl}. Dashboard: ${dashboardUrl}`;
+
+  return dispatchEmail({
+    db,
+    cfg,
+    to: team.leader.email,
+    subject,
+    htmlBody,
+    textBody,
+    type: 'seat_upgrade',
+    teamCode: team.teamCode,
+  });
+}
+
+export async function sendVolunteerWelcomeEmail(opts: {
+  db: Db;
+  volunteer: VolunteerDoc;
+  baseUrl: string;
+}): Promise<EmailDispatchResult> {
+  const { db, volunteer, baseUrl } = opts;
+  const cfg = await getEffectiveIntegrations(db);
+  const affiliateUrl = `${baseUrl}/r/${encodeURIComponent(volunteer.code)}`;
+  const portalUrl = `${baseUrl}/volunteer?code=${encodeURIComponent(volunteer.code)}&tab=login`;
+
+  const subject = `[${volunteer.code}] Your ${EVENT_CONFIG.name} Volunteer & Affiliate Link is Live`;
+  const htmlBody = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #D4A853;border-radius:16px;padding:24px;">
+    <h2 style="margin:0 0 10px;color:#F97316;">Welcome to the Volunteer Crew!</h2>
+    <p style="font-size:14px;line-height:1.6;">
+      Namaste <strong>${escapeHtml(volunteer.name)}</strong>, your role (<strong>${escapeHtml(volunteer.roleTitle)}</strong> — ${escapeHtml(volunteer.organization)}) is registered for ${escapeHtml(EVENT_CONFIG.name)}.
+    </p>
+    <div style="background:#FFF9F0;border:1px solid #E8D5B5;border-radius:12px;padding:14px;margin:14px 0;">
+      <p style="margin:0 0 6px;font-size:13px;"><strong>Your Coupon / Referral Code:</strong> <code>${escapeHtml(volunteer.code)}</code></p>
+      <p style="margin:0;font-size:12px;word-break:break-all;"><strong>Short Affiliate Link:</strong> ${escapeHtml(affiliateUrl)}</p>
+    </div>
+    <p style="font-size:13px;color:#524a40;line-height:1.5;">
+      Share your link across your campus and WhatsApp groups to track link clicks, attributed teams, and hackers live on your portal.
+    </p>
+    <a href="${escapeHtml(portalUrl)}" style="display:inline-block;margin-top:8px;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+      Open Volunteer Dashboard
+    </a>
+  </div>
+</body>
+</html>`;
+
+  const textBody = `Welcome ${volunteer.name}! Code: ${volunteer.code}. Affiliate link: ${affiliateUrl}. Dashboard: ${portalUrl}`;
+
+  return dispatchEmail({
+    db,
+    cfg,
+    to: volunteer.email,
+    subject,
+    htmlBody,
+    textBody,
+    type: 'volunteer_welcome',
   });
 }
 

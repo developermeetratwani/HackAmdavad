@@ -6,6 +6,10 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
+import {
+  computeVolunteerPricing,
+  findActiveVolunteerByCode,
+} from '@/lib/volunteers';
 import { ParticipantDoc, TeamDoc } from '@/types/registration';
 
 export async function GET(
@@ -53,6 +57,14 @@ export async function GET(
       }
 
       const cfg = await getEffectiveIntegrations(db);
+      const volunteer = team.referralCode
+        ? await findActiveVolunteerByCode(db, team.referralCode)
+        : null;
+      const pricing = computeVolunteerPricing({
+        baseUnitPriceInr: cfg.ticketPriceInr,
+        seats: 1,
+        volunteer,
+      });
       const members = await db
         .collection<ParticipantDoc>('participants')
         .find(
@@ -93,7 +105,10 @@ export async function GET(
             prepaidSlotsAvailable,
             remainingSlots,
             allowSelfPayJoin: team.allowSelfPayJoin,
-            ticketPriceInr: cfg.ticketPriceInr,
+            ticketPriceInr: pricing.finalUnitPriceInr,
+            baseTicketPriceInr: cfg.ticketPriceInr,
+            discountPerSeatInr: pricing.discountPerSeatInr,
+            referralCode: pricing.code,
             registrationOpen: cfg.registrationOpen,
             members: members.map((m) => ({
               fullName: m.fullName,

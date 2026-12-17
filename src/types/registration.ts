@@ -219,6 +219,7 @@ export interface EmailLogDoc {
     | 'confirmation_ticket'
     | 'leader_member_joined'
     | 'seat_upgrade'
+    | 'volunteer_welcome'
     | 'test_email';
   teamCode?: string;
   ticketId?: string;
@@ -229,6 +230,37 @@ export interface EmailLogDoc {
   htmlBody: string;
   textBody: string;
   createdAt: Date;
+}
+
+export type LeadStatus = 'new' | 'contacted' | 'confirmed' | 'archived';
+
+export interface InterestLeadDoc {
+  _id?: string;
+  name: string;
+  email: string;
+  profileType: 'college' | 'school' | 'professional';
+  organization: string;
+  professionRole?: string;
+  event?: string;
+  status?: LeadStatus;
+  adminNotes?: string;
+  createdAt: Date;
+  updatedAt?: Date;
+}
+
+export interface SponsorEnquiryDoc {
+  _id?: string;
+  contactName: string;
+  organization: string;
+  email: string;
+  phone: string;
+  tier: string;
+  howToHelp: string;
+  event?: string;
+  status?: LeadStatus;
+  adminNotes?: string;
+  createdAt: Date;
+  updatedAt?: Date;
 }
 
 export interface SiteIntegrationsSettingsDoc {
