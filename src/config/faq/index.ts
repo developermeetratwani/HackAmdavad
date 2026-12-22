@@ -12,12 +12,12 @@ export const questions: Question[] = [
   {
     question: 'What is the registration fee and how do I register?',
     answer:
-      'Tickets are ₹150 per person, payable securely via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
+      'Tickets are ₹99 per person, payable securely via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
   },
   {
     question: 'Is solo participation allowed, and what is the team size limit?',
     answer:
-      'Yes! Solo participation (1 person = ₹150) is completely allowed, and teams can have 2 to 4 builders. Team leaders can either pay for all team seats upfront (₹150 × seats) or pay their own ₹150 ticket and invite teammates via WhatsApp who pay their own ₹150 when joining.',
+      'Yes! Solo participation (1 person = ₹99) is completely allowed, and teams can have 2 to 4 builders. Team leaders can either pay for all team seats upfront (₹99 × seats) or pay their own ₹99 ticket and invite teammates via WhatsApp who pay their own ₹99 when joining.',
   },
   {
     question: 'How do I add teammates via WhatsApp or invite link?',
@@ -42,7 +42,7 @@ export const questions: Question[] = [
   {
     question: 'What do participants get with their registration?',
     answer:
-      'Every participant gets an official QR Confirmation Ticket, Team Dashboard access, and verified digital certificates. Shortlisted Round 2 finalists also receive live mentorship, workspace & refreshments during the onsite sprint, official swag, and a shot at ₹60,000 in prizes.',
+      'Every participant gets an official QR Confirmation Ticket, Team Dashboard access, and verified digital certificates. Shortlisted Round 2 finalists also receive live mentorship, workspace & refreshments during the onsite sprint, official swag, and a shot at ₹15+ Lakhs in prizes.',
   },
   {
     question: 'When and where will Round 2 take place?',

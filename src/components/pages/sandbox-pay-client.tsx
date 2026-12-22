@@ -160,7 +160,11 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                   <div>
                     <span className="text-[#73685a]">Tickets:</span>{' '}
                     <strong>
-                      {order.seatsPurchased} × ₹150 = ₹{order.amountInr}
+                      {order.seatsPurchased} × ₹
+                      {Math.round(
+                        order.amountInr / Math.max(1, order.seatsPurchased)
+                      )}{' '}
+                      = ₹{order.amountInr}
                     </strong>
                   </div>
                 </div>

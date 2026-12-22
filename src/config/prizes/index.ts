@@ -6,7 +6,7 @@ export const prizeHeader = {
   availabilityLabel: 'Grand Prizes Available',
   declarationStatus: 'To Be Declared Later',
   subtitle:
-    'Grand prizes are available for standout teams and track innovators — with total rewards worth up to ₹60,000. Official prize details and category breakdowns will be declared later.',
+    'Grand prizes are available for standout teams and track innovators — with total rewards worth up to ₹15+ Lakhs. Official prize details and category breakdowns will be declared later.',
 };
 
 export interface RewardHighlight {
@@ -23,7 +23,7 @@ export const rewardHighlights: RewardHighlight[] = [
     badge: 'Grand Finale',
     title: 'Grand Prizes Available',
     description:
-      'Exciting grand prizes and gifts worth up to ₹60,000 await top-performing teams. Full breakdown to be declared later.',
+      'Exciting grand prizes and gifts worth up to ₹15+ Lakhs await top-performing teams. Full breakdown to be declared later.',
     iconName: 'trophy',
   },
   {

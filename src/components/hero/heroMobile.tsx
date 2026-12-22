@@ -69,7 +69,7 @@ export const HeroMobile = React.memo(() => {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white border border-[#D4A853] font-bold text-xs sm:text-sm tracking-wide"
             >
               <Trophy className="size-4" />
-              PRIZES WORTH UP TO ₹60,000
+              PRIZES WORTH UP TO ₹15+ LAKHS
             </motion.span>
 
             <motion.span
@@ -89,7 +89,7 @@ export const HeroMobile = React.memo(() => {
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] border border-[#F97316]/35 text-[#C2410C] font-bold text-xs"
             >
               <Ticket className="size-3.5 text-[#F97316]" />
-              ₹150 / Person • Solo &amp; Teams (1–4)
+              ₹99 / Person • Solo &amp; Teams (1–4)
             </motion.span>
           </div>
         </motion.div>

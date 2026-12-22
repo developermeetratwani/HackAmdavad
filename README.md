@@ -81,7 +81,7 @@ Participants can build solutions across 8 cutting-edge problem domains:
 
 ## 🎁 Prizes & Rewards
 
-- **Grand Prizes & Rewards:** Worth up to **₹60,000** in value!
+- **Grand Prizes & Rewards:** Worth up to **₹15+ Lakhs** in value!
 - Category awards, track bounties, cloud credits, premium developer subscriptions, and exclusive hack merchandise.
 - Detailed prize distribution and sponsor track bounties will be announced leading up to registrations.
 

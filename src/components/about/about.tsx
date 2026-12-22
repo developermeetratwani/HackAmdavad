@@ -85,7 +85,7 @@ const About: React.FC = () => {
                 href="/register"
                 className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
               >
-                Register Now (₹150)
+                Register Now (₹99)
               </Link>
               <Link
                 href="/join"

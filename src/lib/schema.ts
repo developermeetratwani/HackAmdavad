@@ -173,7 +173,7 @@ export function buildHomeJsonLd() {
         organizer: { '@id': ORG_ID },
         offers: {
           '@type': 'Offer',
-          price: '150',
+          price: '99',
           priceCurrency: 'INR',
           availability: 'https://schema.org/InStock',
           url: canonicalUrl('/register'),

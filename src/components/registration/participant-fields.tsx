@@ -811,7 +811,7 @@ export function ParticipantFields({
           />
           <span>
             I confirm that the above details are accurate and acknowledge the{' '}
-            <strong>₹150/person registration ticket</strong> policy for Round 1
+            <strong>₹99/person registration ticket</strong> policy for Round 1
             &amp; Round 2. <span className="text-[#F97316]">*</span>
           </span>
         </label>

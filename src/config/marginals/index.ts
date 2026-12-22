@@ -11,7 +11,7 @@ export const navItems = [
   { name: 'FAQs', href: '/#faqs' },
   { name: 'Volunteers', href: '/volunteer' },
   { name: 'Join Team', href: '/join' },
-  { name: 'Register (₹150)', href: '/register' },
+  { name: 'Register (₹99)', href: '/register' },
 ];
 
 export const logo = {

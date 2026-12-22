@@ -66,7 +66,7 @@ export default function Prizes() {
           </h3>
 
           <p className="font-averta-std font-bold text-lg sm:text-xl text-[#F97316] mb-3">
-            Gifts &amp; Rewards Worth Up to ₹60,000
+            Gifts &amp; Rewards Worth Up to ₹15+ Lakhs
           </p>
 
           <p className="font-averta-std text-sm sm:text-base text-[#E8D5B5] max-w-xl mx-auto">

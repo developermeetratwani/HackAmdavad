@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
           : `Use my referral code *${volunteer.code}* while registering (₹${cfg.ticketPriceInr}/person)!`;
 
       const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-        `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ₹60,000! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
+        `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ₹15+ Lakhs! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
       )}`;
 
       return {

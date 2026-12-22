@@ -1,4 +1,4 @@
-export const TICKET_PRICE_INR = 150;
+export const TICKET_PRICE_INR = 99;
 export const TICKET_PRICE_PAISE = TICKET_PRICE_INR * 100;
 export const MIN_TEAM_SIZE = 1;
 export const MAX_TEAM_SIZE = 4;

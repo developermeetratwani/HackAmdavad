@@ -101,7 +101,7 @@ export const AmdavadHero = () => {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white border border-[#D4A853] font-averta-std font-bold text-sm xl:text-base tracking-wide shadow-sm">
                 <Trophy className="size-4 text-[#FFF9F0]" />
-                PRIZES WORTH UP TO ₹60,000
+                PRIZES WORTH UP TO ₹15+ LAKHS
               </span>
 
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] font-averta-std font-semibold text-sm xl:text-base">
@@ -111,7 +111,7 @@ export const AmdavadHero = () => {
 
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/40 font-averta-std font-bold text-xs xl:text-sm">
                 <Ticket className="size-4 text-[#F97316]" />
-                ₹150 / Person • Solo &amp; Teams (1–4)
+                ₹99 / Person • Solo &amp; Teams (1–4)
               </span>
             </motion.div>
           </div>

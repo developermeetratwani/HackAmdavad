@@ -102,7 +102,7 @@ export function renderSocialImage() {
             fontWeight: 800,
           }}
         >
-          Prizes Worth Up to INR 60,000
+          Prizes Worth Up to INR 15+ Lakhs
         </div>
         <div
           style={{

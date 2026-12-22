@@ -110,7 +110,7 @@ export default function HackathonGuidelines() {
               className="py-2.5 px-5 text-sm font-bold flex items-center gap-2"
             >
               <Ticket className="size-4" />
-              <span>Register Team (₹150 / Person)</span>
+              <span>Register Team (₹99 / Person)</span>
             </Button>
           </Link>
         </div>

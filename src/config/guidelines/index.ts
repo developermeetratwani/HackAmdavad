@@ -63,7 +63,7 @@ export const eligibilityAndRules: GuidelineCard[] = [
       'Open to college students, high-school builders, and early-career innovators across India.',
       'Solo participation (1 person) and teams of 2 to 4 members are allowed.',
       'Cross-college and cross-discipline teams (developers + designers + pitch leads) are welcome.',
-      'Ticket fee is ₹150 per person via PhonePe (UPI, Cards, Wallet, NetBanking).',
+      'Ticket fee is ₹99 per person via PhonePe (UPI, Cards, Wallet, NetBanking).',
     ],
   },
   {
@@ -85,7 +85,7 @@ export const eligibilityAndRules: GuidelineCard[] = [
       'Instant QR Confirmation Ticket + Email Pass and Team Dashboard access.',
       'Verified digital certificates of participation, qualification, and merit.',
       'Onsite Grand Finale finalists receive mentorship, refreshments, workspace access & official swag.',
-      'Chance to win Grand Prizes worth up to ₹60,000, tech hardware, and cloud/API credits.',
+      'Chance to win Grand Prizes worth up to ₹15+ Lakhs, tech hardware, and cloud/API credits.',
     ],
   },
 ];

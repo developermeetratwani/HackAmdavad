@@ -228,7 +228,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
         return;
       }
 
-      // Self-pay ₹150 via PhonePe
+      // Self-pay ₹99 via PhonePe
       const res = await fetch(
         `/api/join/${encodeURIComponent(team.inviteToken)}/initiate`,
         {

@@ -10,10 +10,10 @@ export const timelineData: { events: TimelineMilestone[] } = {
   events: [
     {
       eventNumber: 1,
-      title: 'Registrations Open (₹150)',
+      title: 'Registrations Open (₹99)',
       duration: 'Now Live • PhonePe Checkout',
       description:
-        'Register solo or in a team of 2–4 builders for ₹150/person. Invite teammates in 1 tap via WhatsApp and receive instant QR tickets.',
+        'Register solo or in a team of 2–4 builders for ₹99/person. Invite teammates in 1 tap via WhatsApp and receive instant QR tickets.',
       className:
         'absolute lg:top-[100%] lg:left-[5%] xlg:left-[6%] xl:left-[9%]',
     },
@@ -49,7 +49,7 @@ export const timelineData: { events: TimelineMilestone[] } = {
       title: 'Winners & Awards',
       duration: 'Closing Ceremony',
       description:
-        'Celebrating grand winners, track champions, hardware/merchandise giveaways, cloud credits, and prizes worth up to ₹60,000.',
+        'Celebrating grand winners, track champions, hardware/merchandise giveaways, cloud credits, and prizes worth up to ₹15+ Lakhs.',
       className:
         'absolute lg:top-[645%] xlg:top-[635%] xl:top-[620%] lg:left-[6%] xlg:left-[8%] xl:left-[12%]',
     },

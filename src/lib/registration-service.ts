@@ -226,7 +226,7 @@ export async function claimPrepaidTeamSeat(opts: {
       ok: false,
       statusCode: 402,
       error:
-        'No pre-paid seats left on this team. Use the paid join option (₹150) instead.',
+        'No pre-paid seats left on this team. Use the paid join option (₹99) instead.',
     };
   }
 

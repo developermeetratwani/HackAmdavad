@@ -1270,7 +1270,7 @@ export function VolunteerClient({
               Looking to compete or sponsor instead?
             </h2>
             <p className="text-xs sm:text-sm text-[#524a40] mt-0.5">
-              Tickets are ₹150/person via PhonePe for Solo &amp; Teams (1–4
+              Tickets are ₹99/person via PhonePe for Solo &amp; Teams (1–4
               members).
             </p>
           </div>
@@ -1279,7 +1279,7 @@ export function VolunteerClient({
               href="/register"
               className="px-4 py-2 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-[#171717]"
             >
-              Register a Team (₹150)
+              Register a Team (₹99)
             </Link>
             <Link
               href="/sponsor"

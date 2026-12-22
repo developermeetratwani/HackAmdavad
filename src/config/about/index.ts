@@ -13,7 +13,7 @@ export const aboutConfig = {
     },
     {
       label: 'Tickets & Team',
-      value: '₹150 / Person • Solo or 1–4',
+      value: '₹99 / Person • Solo or 1–4',
     },
     {
       label: 'Prize Pool',

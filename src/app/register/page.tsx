@@ -6,9 +6,9 @@ import { createPageMetadata } from '@/config/seo';
 import { REFERRAL_ATTRIBUTION_COOKIE_NAME } from '@/lib/leader-auth';
 import { buildSubpageJsonLd } from '@/lib/schema';
 
-const pageTitle = 'Register Your Team (₹150 / Person)';
+const pageTitle = 'Register Your Team (₹99 / Person)';
 const pageDescription =
-  'Register solo or as a team of up to 4 builders for Amdavad Hacks 2027. ₹150 per person via PhonePe with instant QR ticket confirmation and WhatsApp teammate invites.';
+  'Register solo or as a team of up to 4 builders for Amdavad Hacks 2027. ₹99 per person via PhonePe with instant QR ticket confirmation and WhatsApp teammate invites.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,

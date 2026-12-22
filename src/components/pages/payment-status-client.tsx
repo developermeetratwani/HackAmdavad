@@ -256,7 +256,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                     <p className="text-xs sm:text-sm text-[#38332d]">
                       {teamMeta.team.paidSeats > teamMeta.team.claimedSeats
                         ? `You already pre-paid for ${teamMeta.team.paidSeats - teamMeta.team.claimedSeats} more teammate seat(s)! Share this link so they can fill their details and claim their ticket at ₹0.`
-                        : `Share this link so teammates can join "${teamMeta.team.teamName}" and pay their ₹150 ticket.`}
+                        : `Share this link so teammates can join "${teamMeta.team.teamName}" and pay their ₹99 ticket.`}
                     </p>
 
                     <div className="rounded-xl bg-white border border-green-200 px-3 py-2.5 text-xs font-mono text-[#171717] break-all">

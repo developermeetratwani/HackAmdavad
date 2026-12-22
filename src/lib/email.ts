@@ -44,7 +44,7 @@ export function buildWhatsAppInviteUrl(opts: {
   team: TeamDoc;
   unitPriceInr?: number;
 }): string {
-  const { baseUrl, team, unitPriceInr = 150 } = opts;
+  const { baseUrl, team, unitPriceInr = 99 } = opts;
   const joinUrl = `${baseUrl}/join/${team.inviteToken}`;
   const openPrepaidSeats = Math.max(0, team.paidSeats - team.claimedSeats);
   const pricingLine =

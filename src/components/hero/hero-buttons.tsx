@@ -38,7 +38,7 @@ export default function HeroButtons() {
           <Button variant="primary" className={UNIFORM_BTN_CLASS}>
             <Ticket className="size-5 shrink-0 text-white" />
             <span className="text-white text-[15px] font-semibold">
-              Register Now (₹150)
+              Register Now (₹99)
             </span>
           </Button>
         </Link>

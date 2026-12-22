@@ -13,10 +13,10 @@ export const EVENT_CONFIG: EventConfig = {
   secondaryTagline: 'From Amdavad to the World.',
   location: 'Ahmedabad, Gujarat, India',
   format: 'Hybrid Hackathon',
-  prizePoolHeadline: 'Prizes Worth Up to ₹60,000',
+  prizePoolHeadline: 'Prizes Worth Up to ₹15+ Lakhs',
   datesStatus: 'Coming Soon',
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
-  registrationFeeStatus: '₹150 per person (Solo & Teams of 1–4 via PhonePe)',
+  registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via PhonePe)',
   contact: {
     primaryName: 'Meet Ratwani (Max)',
     phone: '+91 87348 24104',

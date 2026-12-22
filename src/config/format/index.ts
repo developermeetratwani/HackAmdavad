@@ -29,7 +29,7 @@ export const formatConfig = {
       highlights: [
         'In-person collaboration & mentoring',
         'Live project demonstrations to jury',
-        'Prizes worth up to ₹60,000',
+        'Prizes worth up to ₹15+ Lakhs',
       ],
     },
   ] as HackathonRound[],
