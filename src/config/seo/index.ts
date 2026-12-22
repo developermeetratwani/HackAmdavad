@@ -76,8 +76,12 @@ export const metaDataObject: Metadata = {
     description,
   },
   icons: {
-    icon: '/amdavad-logo.png',
-    apple: '/amdavad-logo.png',
+    icon: [
+      { url: '/logo.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48' },
+    ],
+    shortcut: '/logo.svg',
+    apple: '/amdavad-avatar.png',
   },
 };
 

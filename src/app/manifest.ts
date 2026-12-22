@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#F97316',
     icons: [
       {
-        src: '/amdavad-logo.png',
+        src: '/amdavad-avatar.png',
         sizes: '512x512',
         type: 'image/png',
       },
