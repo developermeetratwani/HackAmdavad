@@ -349,6 +349,8 @@ export interface SiteIntegrationsSettingsDoc {
 export type VolunteerAvailability =
   'both' | 'campus_remote' | 'onsite_ahmedabad';
 
+export type VolunteerApprovalStatus = 'pending' | 'approved' | 'rejected';
+
 export interface VolunteerDoc {
   _id?: string;
   code: string;
@@ -364,6 +366,8 @@ export interface VolunteerDoc {
   discountType: VolunteerDiscountType;
   discountValue: number;
   active: boolean;
+  approvalStatus?: VolunteerApprovalStatus;
+  reviewedAt?: Date | null;
   linkClicks: number;
   createdBy: 'admin' | 'self';
   createdAt: Date;

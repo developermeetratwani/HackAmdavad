@@ -247,8 +247,8 @@ export function VolunteerClient({
           setAuthMode('login');
         }
         if (data.authenticated) {
-          setAuthenticated(true);
-          await loadDashboard();
+          window.location.href = '/volunteer/dashboard';
+          return;
         }
       })
       .catch(() => {})
@@ -274,8 +274,8 @@ export function VolunteerClient({
         setAuthError(json.error || 'Invalid coupon code or passcode.');
       } else {
         setLoginPin('');
-        setAuthenticated(true);
-        await loadDashboard();
+        window.location.href = '/volunteer/dashboard';
+        return;
       }
     } catch {
       setAuthError('Network error signing in.');
@@ -314,8 +314,8 @@ export function VolunteerClient({
         setAuthError(json.error || 'Could not create volunteer code.');
       } else {
         setSignupPin('');
-        setAuthenticated(true);
-        await loadDashboard();
+        window.location.href = '/volunteer/dashboard';
+        return;
       }
     } catch {
       setAuthError('Network error creating volunteer account.');

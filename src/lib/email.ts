@@ -500,6 +500,47 @@ export async function sendSeatUpgradeEmail(opts: {
   });
 }
 
+export async function sendVolunteerApplicationReceivedEmail(opts: {
+  db: Db;
+  volunteer: VolunteerDoc;
+  baseUrl: string;
+}): Promise<EmailDispatchResult> {
+  const { db, volunteer, baseUrl } = opts;
+  const cfg = await getEffectiveIntegrations(db);
+  const statusUrl = `${baseUrl}/volunteer/dashboard`;
+
+  const subject = `[Application Received] ${EVENT_CONFIG.name} Volunteer Request (${volunteer.code})`;
+  const htmlBody = renderBrandedEmail({
+    title: 'Volunteer Application Received',
+    bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
+      Namaste <strong>${escapeHtml(volunteer.name)}</strong>, we have received your application for <strong>${escapeHtml(volunteer.roleTitle)}</strong> (${escapeHtml(volunteer.organization)}).
+    </p>
+    <div style="background:#FFF9F0;border:1px solid #E8D5B5;border-radius:12px;padding:14px;margin:14px 0;">
+      <p style="margin:0 0 6px;font-size:13px;"><strong>Requested Code:</strong> <code>${escapeHtml(volunteer.code)}</code></p>
+      <p style="margin:0 0 6px;font-size:13px;"><strong>Status:</strong> Pending Admin Approval</p>
+      <p style="margin:0;font-size:12px;color:#524a40;"><strong>Event Timing:</strong> ${escapeHtml(cfg.eventDatesText)} • ${escapeHtml(cfg.venueText)}</p>
+    </div>
+    <p style="margin:0 0 16px;font-size:13px;color:#524a40;line-height:1.5;">
+      Once an organizer approves your application, your personalized referral link and downloadable QR code will unlock automatically inside your Volunteer Dashboard.
+    </p>
+    <a href="${escapeHtml(statusUrl)}" style="display:inline-block;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+      Check Application Status
+    </a>`,
+  });
+
+  const textBody = `Application received for ${volunteer.name} (${volunteer.code}). Status: Pending Admin Approval. Event Timing: ${cfg.eventDatesText}. Check status: ${statusUrl}`;
+
+  return dispatchEmail({
+    db,
+    cfg,
+    to: volunteer.email,
+    subject,
+    htmlBody,
+    textBody,
+    type: 'volunteer_welcome',
+  });
+}
+
 export async function sendVolunteerWelcomeEmail(opts: {
   db: Db;
   volunteer: VolunteerDoc;
@@ -508,27 +549,28 @@ export async function sendVolunteerWelcomeEmail(opts: {
   const { db, volunteer, baseUrl } = opts;
   const cfg = await getEffectiveIntegrations(db);
   const affiliateUrl = `${baseUrl}/r/${encodeURIComponent(volunteer.code)}`;
-  const portalUrl = `${baseUrl}/volunteer?code=${encodeURIComponent(volunteer.code)}&tab=login`;
+  const portalUrl = `${baseUrl}/volunteer/dashboard`;
 
-  const subject = `[${volunteer.code}] Your ${EVENT_CONFIG.name} Volunteer & Affiliate Link is Live`;
+  const subject = `[Approved: ${volunteer.code}] Your ${EVENT_CONFIG.name} Volunteer Dashboard & QR Code are Live`;
   const htmlBody = renderBrandedEmail({
     title: 'Welcome to the Volunteer Crew!',
     bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
-      Namaste <strong>${escapeHtml(volunteer.name)}</strong>, your role (<strong>${escapeHtml(volunteer.roleTitle)}</strong> — ${escapeHtml(volunteer.organization)}) is registered for ${escapeHtml(EVENT_CONFIG.name)}.
+      Namaste <strong>${escapeHtml(volunteer.name)}</strong>, your volunteer application (<strong>${escapeHtml(volunteer.roleTitle)}</strong> — ${escapeHtml(volunteer.organization)}) has been <strong>approved</strong> for ${escapeHtml(EVENT_CONFIG.name)}!
     </p>
     <div style="background:#FFF9F0;border:1px solid #E8D5B5;border-radius:12px;padding:14px;margin:14px 0;">
       <p style="margin:0 0 6px;font-size:13px;"><strong>Your Coupon / Referral Code:</strong> <code>${escapeHtml(volunteer.code)}</code></p>
-      <p style="margin:0;font-size:12px;word-break:break-all;"><strong>Short Affiliate Link:</strong> ${escapeHtml(affiliateUrl)}</p>
+      <p style="margin:0 0 6px;font-size:12px;word-break:break-all;"><strong>Short Affiliate Link:</strong> ${escapeHtml(affiliateUrl)}</p>
+      <p style="margin:0;font-size:12px;color:#524a40;"><strong>Event Timing:</strong> ${escapeHtml(cfg.eventDatesText)} • ${escapeHtml(cfg.venueText)}</p>
     </div>
     <p style="margin:0 0 16px;font-size:13px;color:#524a40;line-height:1.5;">
-      Share your link across your campus and WhatsApp groups to track link clicks, attributed teams, and hackers live on your portal.
+      Open your dedicated Volunteer Dashboard to download your personalized QR code, share your link, and track attributed teams and hackers live.
     </p>
     <a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
       Open Volunteer Dashboard
     </a>`,
   });
 
-  const textBody = `Welcome ${volunteer.name}! Code: ${volunteer.code}. Affiliate link: ${affiliateUrl}. Dashboard: ${portalUrl}`;
+  const textBody = `Approved! Welcome ${volunteer.name}! Code: ${volunteer.code}. Affiliate link: ${affiliateUrl}. Dashboard: ${portalUrl}`;
 
   return dispatchEmail({
     db,

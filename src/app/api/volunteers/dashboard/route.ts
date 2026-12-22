@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { EVENT_CONFIG } from '@/config/event';
 import { hashPasskeyPbkdf2, verifyPasskeyHash } from '@/lib/crypto-utils';
+import { generateQrCodeDataUrl } from '@/lib/email';
 import { getVerifiedVolunteerCode } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { getEffectiveIntegrations } from '@/lib/settings';
@@ -12,6 +13,7 @@ import {
 import {
   computeVolunteerPricing,
   describeDiscount,
+  getVolunteerApprovalStatus,
   getVolunteerStatsSummary,
 } from '@/lib/volunteers';
 import { VolunteerAvailability, VolunteerDoc } from '@/types/registration';
@@ -36,26 +38,44 @@ export async function GET(req: NextRequest) {
       ]);
       if (!volunteer) return null;
 
-      const stats = await getVolunteerStatsSummary(db, volunteer);
+      const approvalStatus = getVolunteerApprovalStatus(volunteer);
+      const isApprovedAndActive =
+        approvalStatus === 'approved' && volunteer.active === true;
+
       const pricing = computeVolunteerPricing({
         baseUnitPriceInr: cfg.ticketPriceInr,
         seats: 1,
         volunteer,
       });
 
-      const affiliateUrl = `${baseUrl}/r/${encodeURIComponent(volunteer.code)}`;
-      const directRegisterUrl = `${baseUrl}/register?ref=${encodeURIComponent(volunteer.code)}`;
+      const affiliateUrl = isApprovedAndActive
+        ? `${baseUrl}/r/${encodeURIComponent(volunteer.code)}`
+        : null;
+      const directRegisterUrl = isApprovedAndActive
+        ? `${baseUrl}/register?ref=${encodeURIComponent(volunteer.code)}`
+        : null;
       const waDiscountLine =
         pricing.discountPerSeatInr > 0
           ? `Use my code *${volunteer.code}* to get ₹${pricing.discountPerSeatInr} OFF per ticket (only ₹${pricing.finalUnitPriceInr}/person)!`
           : `Use my referral code *${volunteer.code}* while registering (₹${cfg.ticketPriceInr}/person)!`;
 
-      const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-        `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ₹15+ Lakhs! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
-      )}`;
+      const whatsappShareUrl = affiliateUrl
+        ? `https://wa.me/?text=${encodeURIComponent(
+            `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ₹15+ Lakhs! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
+          )}`
+        : null;
+
+      const [stats, qrCodeDataUrl] = isApprovedAndActive && affiliateUrl
+        ? await Promise.all([
+            getVolunteerStatsSummary(db, volunteer),
+            generateQrCodeDataUrl(affiliateUrl),
+          ])
+        : [null, null];
 
       return {
         ok: true,
+        eventDatesText: cfg.eventDatesText,
+        venueText: cfg.venueText,
         volunteer: {
           code: volunteer.code,
           name: volunteer.name,
@@ -67,6 +87,7 @@ export async function GET(req: NextRequest) {
           availability: volunteer.availability || 'both',
           motivation: volunteer.motivation || '',
           active: volunteer.active,
+          approvalStatus,
           discountType: volunteer.discountType,
           discountValue: volunteer.discountValue,
           discountLabel: describeDiscount(
@@ -80,6 +101,7 @@ export async function GET(req: NextRequest) {
         affiliateUrl,
         directRegisterUrl,
         whatsappShareUrl,
+        qrCodeDataUrl,
         stats,
       };
     });

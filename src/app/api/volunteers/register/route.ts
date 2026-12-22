@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
-import { sendVolunteerWelcomeEmail } from '@/lib/email';
+import { sendVolunteerApplicationReceivedEmail } from '@/lib/email';
 import { setSignedVolunteerCookie } from '@/lib/leader-auth';
 import {
   ensureRegistrationIndexes,
@@ -152,7 +152,9 @@ export async function POST(req: NextRequest) {
         pinHash,
         discountType: 'none',
         discountValue: 0,
-        active: true,
+        active: false,
+        approvalStatus: 'pending',
+        reviewedAt: null,
         linkClicks: 0,
         createdBy: 'self',
         createdAt: new Date(),
@@ -160,13 +162,15 @@ export async function POST(req: NextRequest) {
       };
 
       await db.collection<VolunteerDoc>('volunteers').insertOne(doc);
-      await sendVolunteerWelcomeEmail({
+      await sendVolunteerApplicationReceivedEmail({
         db,
         volunteer: doc,
         baseUrl,
-      }).catch((err) => console.error('Volunteer welcome email error:', err));
+      }).catch((err) =>
+        console.error('Volunteer application email error:', err)
+      );
 
-      return { kind: 'ok' as const, code };
+      return { kind: 'ok' as const, code, pending: true };
     });
 
     if (outcome.kind === 'rate_limited') {
@@ -180,7 +184,13 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json(
-      { ok: true, code: outcome.code },
+      {
+        ok: true,
+        pending: true,
+        code: outcome.code,
+        message:
+          'Application submitted! Once an admin approves your account, your referral link and personalized QR code will unlock.',
+      },
       { status: 201 }
     );
     await withMongoDb(getDatabaseName(), (db) =>

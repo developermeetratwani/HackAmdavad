@@ -10,11 +10,13 @@ import {
 import { getBaseUrl, normalizePhoneDigits } from '@/lib/validation';
 import {
   getAllVolunteersLeaderboard,
+  getVolunteerApprovalStatus,
   isValidVolunteerCode,
   normalizeVolunteerCode,
 } from '@/lib/volunteers';
 import {
   TeamDoc,
+  VolunteerApprovalStatus,
   VolunteerAvailability,
   VolunteerDiscountType,
   VolunteerDoc,
@@ -147,6 +149,8 @@ export async function POST(req: NextRequest) {
         discountType,
         discountValue,
         active: true,
+        approvalStatus: 'approved',
+        reviewedAt: new Date(),
         linkClicks: 0,
         createdBy: 'admin',
         createdAt: new Date(),
@@ -196,6 +200,7 @@ export async function PATCH(req: NextRequest) {
     const body = (await req.json()) as {
       code?: string;
       active?: boolean;
+      approvalStatus?: VolunteerApprovalStatus;
       discountType?: VolunteerDiscountType;
       discountValue?: number;
       newPin?: string;
@@ -206,13 +211,35 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid code.' }, { status: 400 });
     }
 
+    const baseUrl = getBaseUrl(req);
     const result = await withMongoDb(getDatabaseName(), async (db) => {
       if (!(await isAdminAuthenticated(req, db))) {
         return { ok: false, status: 401, error: 'Unauthorized.' };
       }
 
+      const existing = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOne({ code });
+      if (!existing) {
+        return { ok: false, status: 404, error: 'Volunteer not found.' };
+      }
+      const prevStatus = getVolunteerApprovalStatus(existing);
+
       const updates: Partial<VolunteerDoc> = { updatedAt: new Date() };
       if (typeof body.active === 'boolean') updates.active = body.active;
+      if (
+        body.approvalStatus === 'approved' ||
+        body.approvalStatus === 'rejected' ||
+        body.approvalStatus === 'pending'
+      ) {
+        updates.approvalStatus = body.approvalStatus;
+        updates.reviewedAt = new Date();
+        if (body.approvalStatus === 'approved') {
+          updates.active = true;
+        } else if (body.approvalStatus === 'rejected') {
+          updates.active = false;
+        }
+      }
       if (
         body.discountType === 'none' ||
         body.discountType === 'flat_per_seat' ||
@@ -236,9 +263,23 @@ export async function PATCH(req: NextRequest) {
 
       const updated = await db
         .collection<VolunteerDoc>('volunteers')
-        .findOneAndUpdate({ code }, { $set: updates });
+        .findOneAndUpdate(
+          { code },
+          { $set: updates },
+          { returnDocument: 'after' }
+        );
       if (!updated) {
         return { ok: false, status: 404, error: 'Volunteer not found.' };
+      }
+
+      if (body.approvalStatus === 'approved' && prevStatus !== 'approved') {
+        await sendVolunteerWelcomeEmail({
+          db,
+          volunteer: updated,
+          baseUrl,
+        }).catch((err) =>
+          console.error('Volunteer approval welcome email error:', err)
+        );
       }
 
       const leaderboard = await getAllVolunteersLeaderboard(db);

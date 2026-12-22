@@ -209,6 +209,7 @@ interface AdminVolunteerRow {
   discountValue: number;
   discountLabel: string;
   active: boolean;
+  approvalStatus?: 'pending' | 'approved' | 'rejected';
   linkClicks: number;
   createdBy: string;
   createdAt: string;
@@ -615,6 +616,33 @@ export function AdminClient() {
     };
     if (res.ok && json.volunteers) {
       setVolunteers(json.volunteers);
+    } else if (json.error) {
+      setVolMessage(json.error);
+    }
+  };
+
+  const handleReviewVolunteer = async (
+    v: AdminVolunteerRow,
+    approvalStatus: 'approved' | 'rejected'
+  ) => {
+    setVolMessage(null);
+    const res = await fetch('/api/admin/volunteers', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: v.code, approvalStatus }),
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      volunteers?: AdminVolunteerRow[];
+      error?: string;
+    };
+    if (res.ok && json.volunteers) {
+      setVolunteers(json.volunteers);
+      setVolMessage(
+        approvalStatus === 'approved'
+          ? `Approved ${v.name} (${v.code}) — their referral link & QR dashboard are now live and welcome email sent.`
+          : `Rejected application for ${v.name} (${v.code}).`
+      );
     } else if (json.error) {
       setVolMessage(json.error);
     }
@@ -1991,19 +2019,69 @@ export function AdminClient() {
                                 )}
                               </td>
                               <td className="p-3 space-x-1.5 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void handleToggleVolunteerActive(v)
-                                  }
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                                    v.active
-                                      ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
-                                      : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
-                                  }`}
-                                >
-                                  {v.active ? 'Active' : 'Paused'}
-                                </button>
+                                {v.approvalStatus === 'pending' ? (
+                                  <>
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                      Pending
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void handleReviewVolunteer(
+                                          v,
+                                          'approved'
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#16A34A] text-white border border-[#14532D] hover:bg-[#15803d]"
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void handleReviewVolunteer(
+                                          v,
+                                          'rejected'
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] hover:bg-[#fecaca]"
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                ) : v.approvalStatus === 'rejected' ? (
+                                  <>
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">
+                                      Rejected
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void handleReviewVolunteer(
+                                          v,
+                                          'approved'
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]"
+                                    >
+                                      Approve
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleToggleVolunteerActive(v)
+                                    }
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                                      v.active
+                                        ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
+                                        : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
+                                    }`}
+                                  >
+                                    {v.active ? 'Active' : 'Paused'}
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => openEditVolunteer(v)}

@@ -2,9 +2,23 @@ import { Db } from 'mongodb';
 import {
   ParticipantDoc,
   TeamDoc,
+  VolunteerApprovalStatus,
   VolunteerDiscountType,
   VolunteerDoc,
 } from '@/types/registration';
+
+export function getVolunteerApprovalStatus(
+  volunteer: Pick<VolunteerDoc, 'approvalStatus' | 'active'>
+): VolunteerApprovalStatus {
+  if (
+    volunteer.approvalStatus === 'pending' ||
+    volunteer.approvalStatus === 'approved' ||
+    volunteer.approvalStatus === 'rejected'
+  ) {
+    return volunteer.approvalStatus;
+  }
+  return volunteer.active ? 'approved' : 'pending';
+}
 
 export const VOLUNTEER_CODE_REGEX = /^[A-Z0-9_-]{3,20}$/;
 
@@ -96,9 +110,13 @@ export async function findActiveVolunteerByCode(
 ): Promise<VolunteerDoc | null> {
   const code = normalizeVolunteerCode(rawCode);
   if (!isValidVolunteerCode(code)) return null;
-  return db
+  const volunteer = await db
     .collection<VolunteerDoc>('volunteers')
     .findOne({ code, active: true });
+  if (!volunteer) return null;
+  return getVolunteerApprovalStatus(volunteer) === 'approved'
+    ? volunteer
+    : null;
 }
 
 export function describeDiscount(
@@ -227,6 +245,8 @@ export async function getAllVolunteersLeaderboard(db: Db) {
         discountValue: v.discountValue,
         discountLabel: describeDiscount(v.discountType, v.discountValue),
         active: v.active,
+        approvalStatus: getVolunteerApprovalStatus(v),
+        reviewedAt: v.reviewedAt || null,
         linkClicks: v.linkClicks || 0,
         createdBy: v.createdBy,
         createdAt: v.createdAt,
