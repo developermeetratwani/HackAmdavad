@@ -30,6 +30,8 @@ export interface EmailDispatchResult {
   error?: string | null;
 }
 
+const EMAIL_LOGO_URL = 'https://amdavadhacks.com/amdavad-logo.png';
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -37,6 +39,48 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function renderBrandedEmail(opts: {
+  title: string;
+  bodyHtml: string;
+  footerHtml?: string;
+}): string {
+  const footerBlock = opts.footerHtml
+    ? `          <tr>
+            <td style="background:#FFF9F0;padding:16px 28px;border-top:1px solid #E8D5B5;font-size:12px;color:#524a40;line-height:1.5;">
+              ${opts.footerHtml}
+            </td>
+          </tr>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFF9F0;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:2px solid #D4A853;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background:#171717;padding:22px 28px;border-bottom:4px solid #F97316;">
+              <img src="${EMAIL_LOGO_URL}" alt="${escapeHtml(EVENT_CONFIG.name)}" width="176" style="display:block;max-width:176px;width:100%;height:auto;margin:0 0 12px;border:0;" />
+              <p style="margin:0;color:#D4A853;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">${escapeHtml(EVENT_CONFIG.tagline)}</p>
+              <h1 style="margin:6px 0 0;color:#FFF9F0;font-size:22px;line-height:1.3;">${opts.title}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 28px;">
+              ${opts.bodyHtml}
+            </td>
+          </tr>
+${footerBlock}
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 }
 
 export function buildWhatsAppInviteUrl(opts: {
@@ -269,23 +313,9 @@ export async function sendConfirmationTicketEmail(
 
   const subject = `[Ticket ${participant.ticketId}] Confirmed for ${EVENT_CONFIG.name} — Team ${team.teamName}`;
 
-  const htmlBody = `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFF9F0;padding:24px 12px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:2px solid #D4A853;border-radius:16px;overflow:hidden;">
-          <tr>
-            <td style="background:#171717;padding:24px 28px;border-bottom:4px solid #F97316;">
-              <p style="margin:0;color:#D4A853;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">${escapeHtml(EVENT_CONFIG.tagline)}</p>
-              <h1 style="margin:6px 0 0;color:#FFF9F0;font-size:24px;">${escapeHtml(EVENT_CONFIG.name)} — Official E-Ticket</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 28px;">
-              <p style="margin:0 0 12px;font-size:15px;">Namaste <strong>${escapeHtml(participant.fullName)}</strong>,</p>
+  const htmlBody = renderBrandedEmail({
+    title: `${escapeHtml(EVENT_CONFIG.name)} — Official E-Ticket`,
+    bodyHtml: `<p style="margin:0 0 12px;font-size:15px;">Namaste <strong>${escapeHtml(participant.fullName)}</strong>,</p>
               <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#524a40;">
                 Your seat for <strong>${escapeHtml(EVENT_CONFIG.name)}</strong> is confirmed! Keep this email handy for check-in at Round 1 &amp; Round 2 in Ahmedabad.
               </p>
@@ -336,20 +366,9 @@ export async function sendConfirmationTicketEmail(
                         <a href="${escapeHtml(dashboardUrl)}" style="font-size:13px;font-weight:700;color:#C2410C;">Open Team Dashboard &rarr;</a>
                       </div>`
                     : ''
-              }
-
-              <p style="margin:0;font-size:12px;color:#73685a;line-height:1.5;">
-                Event Venue &amp; Dates: ${escapeHtml(cfg.venueText)} • ${escapeHtml(cfg.eventDatesText)}.<br />
-                Questions? Call ${escapeHtml(EVENT_CONFIG.contact.primaryName)} (${escapeHtml(EVENT_CONFIG.contact.phone)}).
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+              }`,
+    footerHtml: `Event Venue &amp; Dates: ${escapeHtml(cfg.venueText)} • ${escapeHtml(cfg.eventDatesText)}.<br />Questions? Call ${escapeHtml(EVENT_CONFIG.contact.primaryName)} (${escapeHtml(EVENT_CONFIG.contact.phone)}).`,
+  });
 
   const textBody = [
     `${EVENT_CONFIG.name} — Confirmation E-Ticket`,
@@ -408,23 +427,18 @@ export async function sendLeaderMemberJoinedEmail(opts: {
   const remaining = Math.max(0, team.maxTeamSize - team.claimedSeats);
 
   const subject = `[Team ${team.teamCode}] ${newMember.fullName} joined ${team.teamName}!`;
-  const htmlBody = `<!doctype html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #D4A853;border-radius:16px;padding:24px;">
-    <h2 style="margin:0 0 12px;color:#F97316;">New Teammate Joined!</h2>
-    <p style="font-size:14px;line-height:1.6;">
+  const htmlBody = renderBrandedEmail({
+    title: 'New Teammate Joined!',
+    bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
       Hi <strong>${escapeHtml(team.leader.name)}</strong>, <strong>${escapeHtml(newMember.fullName)}</strong> (${escapeHtml(newMember.organization)}) just joined team <strong>${escapeHtml(team.teamName)}</strong> (<code>${escapeHtml(team.teamCode)}</code>) for ${escapeHtml(EVENT_CONFIG.name)}.
     </p>
-    <p style="font-size:14px;">
+    <p style="margin:0 0 16px;font-size:14px;">
       <strong>Current Roster:</strong> ${team.claimedSeats} / ${team.maxTeamSize} members (${remaining} ${remaining === 1 ? 'slot' : 'slots'} open).
     </p>
-    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;margin-top:8px;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
       View Team Roster
-    </a>
-  </div>
-</body>
-</html>`;
+    </a>`,
+  });
 
   const textBody = `${newMember.fullName} joined ${team.teamName} (${team.teamCode}). Roster: ${team.claimedSeats}/${team.maxTeamSize}. Dashboard: ${dashboardUrl}`;
 
@@ -456,26 +470,21 @@ export async function sendSeatUpgradeEmail(opts: {
   const remainingUnclaimed = Math.max(0, team.paidSeats - team.claimedSeats);
 
   const subject = `[Team ${team.teamCode}] ${seatsAdded} Extra ${seatsAdded === 1 ? 'Seat' : 'Seats'} Added for ${team.teamName}`;
-  const htmlBody = `<!doctype html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #D4A853;border-radius:16px;padding:24px;">
-    <h2 style="margin:0 0 12px;color:#F97316;">Team Capacity Upgraded!</h2>
-    <p style="font-size:14px;line-height:1.6;">
+  const htmlBody = renderBrandedEmail({
+    title: 'Team Capacity Upgraded!',
+    bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
       Hi <strong>${escapeHtml(team.leader.name)}</strong>, your PhonePe payment of <strong>₹${amountPaidInr}</strong> (Ref: <code>${escapeHtml(paymentRef)}</code>) added <strong>${seatsAdded}</strong> extra pre-paid ${seatsAdded === 1 ? 'seat' : 'seats'} to team <strong>${escapeHtml(team.teamName)}</strong> (<code>${escapeHtml(team.teamCode)}</code>).
     </p>
-    <p style="font-size:14px;line-height:1.5;">
+    <p style="margin:0 0 12px;font-size:14px;line-height:1.5;">
       <strong>Updated Capacity:</strong> ${team.paidSeats} paid / ${team.maxTeamSize} max • ${remainingUnclaimed} open pre-paid ${remainingUnclaimed === 1 ? 'slot' : 'slots'} ready to claim.
     </p>
-    <p style="font-size:12px;background:#FFF9F0;border:1px solid #E8D5B5;padding:10px;border-radius:8px;word-break:break-all;">
+    <p style="margin:0 0 16px;font-size:12px;background:#FFF9F0;border:1px solid #E8D5B5;padding:10px;border-radius:8px;word-break:break-all;">
       Invite link: ${escapeHtml(joinUrl)}
     </p>
-    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;margin-top:8px;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
       Open Team Dashboard
-    </a>
-  </div>
-</body>
-</html>`;
+    </a>`,
+  });
 
   const textBody = `Team ${team.teamName} (${team.teamCode}) upgraded with ${seatsAdded} seat(s) for ₹${amountPaidInr} (Ref: ${paymentRef}). Invite link: ${joinUrl}. Dashboard: ${dashboardUrl}`;
 
@@ -502,27 +511,22 @@ export async function sendVolunteerWelcomeEmail(opts: {
   const portalUrl = `${baseUrl}/volunteer?code=${encodeURIComponent(volunteer.code)}&tab=login`;
 
   const subject = `[${volunteer.code}] Your ${EVENT_CONFIG.name} Volunteer & Affiliate Link is Live`;
-  const htmlBody = `<!doctype html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #D4A853;border-radius:16px;padding:24px;">
-    <h2 style="margin:0 0 10px;color:#F97316;">Welcome to the Volunteer Crew!</h2>
-    <p style="font-size:14px;line-height:1.6;">
+  const htmlBody = renderBrandedEmail({
+    title: 'Welcome to the Volunteer Crew!',
+    bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
       Namaste <strong>${escapeHtml(volunteer.name)}</strong>, your role (<strong>${escapeHtml(volunteer.roleTitle)}</strong> — ${escapeHtml(volunteer.organization)}) is registered for ${escapeHtml(EVENT_CONFIG.name)}.
     </p>
     <div style="background:#FFF9F0;border:1px solid #E8D5B5;border-radius:12px;padding:14px;margin:14px 0;">
       <p style="margin:0 0 6px;font-size:13px;"><strong>Your Coupon / Referral Code:</strong> <code>${escapeHtml(volunteer.code)}</code></p>
       <p style="margin:0;font-size:12px;word-break:break-all;"><strong>Short Affiliate Link:</strong> ${escapeHtml(affiliateUrl)}</p>
     </div>
-    <p style="font-size:13px;color:#524a40;line-height:1.5;">
+    <p style="margin:0 0 16px;font-size:13px;color:#524a40;line-height:1.5;">
       Share your link across your campus and WhatsApp groups to track link clicks, attributed teams, and hackers live on your portal.
     </p>
-    <a href="${escapeHtml(portalUrl)}" style="display:inline-block;margin-top:8px;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
+    <a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#F97316;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;border:2px solid #171717;">
       Open Volunteer Dashboard
-    </a>
-  </div>
-</body>
-</html>`;
+    </a>`,
+  });
 
   const textBody = `Welcome ${volunteer.name}! Code: ${volunteer.code}. Affiliate link: ${affiliateUrl}. Dashboard: ${portalUrl}`;
 
@@ -544,10 +548,10 @@ export async function sendAdminTestEmail(
 ): Promise<EmailDispatchResult> {
   const cfg = await getEffectiveIntegrations(db);
   const subject = `[Test] ${EVENT_CONFIG.name} Email Transport Check`;
-  const htmlBody = `<div style="font-family:Arial,sans-serif;padding:24px;background:#FFF9F0;border:2px solid #D4A853;border-radius:12px;">
-    <h2 style="color:#F97316;margin-top:0;">${escapeHtml(EVENT_CONFIG.name)} Email Connected!</h2>
-    <p>This test email confirms your confirmation-ticket mailer is working for <strong>${escapeHtml(baseUrl)}</strong>.</p>
-  </div>`;
+  const htmlBody = renderBrandedEmail({
+    title: `${escapeHtml(EVENT_CONFIG.name)} Email Connected!`,
+    bodyHtml: `<p style="margin:0;font-size:14px;line-height:1.6;">This test email confirms your confirmation-ticket mailer is working for <strong>${escapeHtml(baseUrl)}</strong>.</p>`,
+  });
   const textBody = `${EVENT_CONFIG.name} test email succeeded for ${baseUrl}.`;
 
   return dispatchEmail({
@@ -588,37 +592,11 @@ export async function sendCustomAdminEmail(opts: {
     )
     .join('\n              ');
 
-  const htmlBody = `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFF9F0;padding:24px 12px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:2px solid #D4A853;border-radius:16px;overflow:hidden;">
-          <tr>
-            <td style="background:#171717;padding:20px 28px;border-bottom:4px solid #F97316;">
-              <p style="margin:0;color:#D4A853;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">${escapeHtml(EVENT_CONFIG.tagline)}</p>
-              <h1 style="margin:6px 0 0;color:#FFF9F0;font-size:20px;">${escapeHtml(EVENT_CONFIG.name)}</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 28px;">
-              ${escapedParagraphs}
-            </td>
-          </tr>
-          <tr>
-            <td style="background:#FFF9F0;padding:16px 28px;border-top:1px solid #E8D5B5;font-size:12px;color:#524a40;line-height:1.5;">
-              Sent by <strong>${escapeHtml(safeDisplayName || EVENT_CONFIG.name)}</strong> (${escapeHtml(fromEmail)})<br />
-              Reply directly to this email to reach our organizing team.
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+  const htmlBody = renderBrandedEmail({
+    title: escapeHtml(EVENT_CONFIG.name),
+    bodyHtml: escapedParagraphs,
+    footerHtml: `Sent by <strong>${escapeHtml(safeDisplayName || EVENT_CONFIG.name)}</strong> (${escapeHtml(fromEmail)})<br />Reply directly to this email to reach our organizing team.`,
+  });
 
   const textBody = `${messageText}\n\n—\n${safeDisplayName || EVENT_CONFIG.name} (${fromEmail})`;
   const isBatch = recipients.length > 1;
