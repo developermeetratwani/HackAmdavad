@@ -19,10 +19,6 @@ export const metadata: Metadata = metaDataObject;
 
 const gaMeasurementId = process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID;
 
-// Minimal synchronous FOUC-prevention script: keeps <meta name="color-scheme">
-// and <html class="dark"> in sync before first paint.
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('color-scheme');if(!s){var l=localStorage.getItem('ah-theme');if(l==='dark'||l==='light'){s=l;localStorage.setItem('color-scheme',l);localStorage.removeItem('ah-theme');}}var m=document.querySelector('meta[name="color-scheme"]');if(m){m.setAttribute('content',s==='dark'||s==='light'?s:'light dark');}var sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=s==='dark'||(s!=='light'&&sysDark);document.documentElement.classList.toggle('dark',isDark);document.documentElement.classList.toggle('light',s==='light');}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -31,8 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="light dark" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <meta name="color-scheme" content="light" />
         <link
           rel="alternate"
           type="text/plain"

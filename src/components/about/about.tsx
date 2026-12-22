@@ -85,14 +85,14 @@ const About: React.FC = () => {
             <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#F97316] text-white border-2 border-[#9A3412] dark:border-[#FB923C]/55 shadow-[0px_3px_0px_0px_#9A3412] text-xs sm:text-sm font-bold hover:bg-[#EA580C] active:translate-y-0.5 active:shadow-none transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
               >
                 <Ticket className="size-4 shrink-0" aria-hidden="true" />
                 <span>Register Now (₹99)</span>
               </Link>
               <Link
                 href="/join"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
                 <UserPlus
                   className="size-4 text-[#F97316] shrink-0"
@@ -102,7 +102,7 @@ const About: React.FC = () => {
               </Link>
               <Link
                 href="/sponsor"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
                 <Handshake
                   className="size-4 text-[#F97316] shrink-0"
@@ -112,7 +112,7 @@ const About: React.FC = () => {
               </Link>
               <Link
                 href="/brochure"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
                 <BookOpen
                   className="size-4 text-[#F97316] shrink-0"

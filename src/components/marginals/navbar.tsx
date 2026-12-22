@@ -10,7 +10,6 @@ import { EVENT_CONFIG } from '@/config/event';
 import { logo, navItems } from '@/config/marginals';
 import Typography from '../Typography';
 import Button from '../ui/button';
-import ThemeToggle from '../ui/theme-toggle';
 
 const SCROLL_OFFSET = 80;
 
@@ -98,13 +97,12 @@ function DesktopNavbar({
         </Link>
       </div>
 
-      {/* Right: Theme Toggle + Primary Register CTA */}
+      {/* Right: Primary Register CTA */}
       <div className="flex items-center gap-2.5 shrink-0">
-        <ThemeToggle inverted={isBlackSection} />
         <Link href="/register" className="shrink-0">
           <Button
             variant="primary"
-            className="h-10 px-4 text-[13px] font-bold flex items-center justify-center gap-2 whitespace-nowrap rounded-xl shadow-[0px_3px_0px_0px_#9A3412]"
+            className="h-10 px-4 text-[13px] font-bold flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Ticket className="size-4 shrink-0 text-white" aria-hidden="true" />
             <span className="text-white">Register (₹99)</span>
@@ -145,7 +143,6 @@ function MobileNavbar({
         </Link>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle inverted={isBlackSection && !isOpen} />
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
@@ -201,7 +198,7 @@ function MobileNavbar({
                 onClick={() => setIsOpen(false)}
                 className={`px-4 py-3 rounded-xl border text-sm font-bold transition-colors ${
                   item.href === '/register'
-                    ? 'col-span-2 text-center bg-[#F97316] text-white border-[#9A3412]'
+                    ? 'col-span-2 text-center rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C]'
                     : 'bg-surface-tint text-ink-accent border-[#F97316]/35 hover:border-[#F97316]'
                 }`}
               >
