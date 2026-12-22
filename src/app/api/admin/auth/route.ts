@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(ADMIN_COOKIE_NAME, '', {
         httpOnly: true,
         sameSite: 'lax',
+        secure: isHttpsRequest(req),
         path: '/',
         maxAge: 0,
       });

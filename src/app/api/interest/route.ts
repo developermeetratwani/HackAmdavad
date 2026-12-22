@@ -25,13 +25,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const name = body.name?.trim();
-    const email = body.email?.trim().toLowerCase();
+    const name = body.name?.trim().slice(0, 120);
+    const email = body.email?.trim().toLowerCase().slice(0, 180);
     const profileType = body.profileType;
-    const organization = body.organization?.trim();
-    const professionRole = body.professionRole?.trim() || '';
+    const organization = body.organization?.trim().slice(0, 180);
+    const professionRole = body.professionRole?.trim().slice(0, 120) || '';
 
-    if (!name || !email || !profileType || !organization) {
+    if (
+      !name ||
+      !email ||
+      !profileType ||
+      !['college', 'school', 'professional'].includes(profileType) ||
+      !organization
+    ) {
       return NextResponse.json(
         { error: 'Please fill in all required fields.' },
         { status: 400 }

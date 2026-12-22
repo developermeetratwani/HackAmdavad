@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyPasskeyHash } from '@/lib/crypto-utils';
 import {
   getVerifiedVolunteerCode,
+  isHttpsRequest,
   setSignedVolunteerCookie,
   VOLUNTEER_COOKIE_NAME,
 } from '@/lib/leader-auth';
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(VOLUNTEER_COOKIE_NAME, '', {
         httpOnly: true,
         sameSite: 'lax',
+        secure: isHttpsRequest(req),
         path: '/',
         maxAge: 0,
       });

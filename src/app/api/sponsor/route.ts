@@ -26,12 +26,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const contactName = body.contactName?.trim();
-    const organization = body.organization?.trim();
-    const email = body.email?.trim().toLowerCase();
-    const phone = body.phone?.trim();
-    const tier = body.tier?.trim();
-    const howToHelp = body.howToHelp?.trim();
+    const contactName = body.contactName?.trim().slice(0, 120);
+    const organization = body.organization?.trim().slice(0, 180);
+    const email = body.email?.trim().toLowerCase().slice(0, 180);
+    const phone = body.phone?.trim().slice(0, 32);
+    const tier = body.tier?.trim().slice(0, 80);
+    const howToHelp = body.howToHelp?.trim().slice(0, 2000);
 
     if (
       !contactName ||
