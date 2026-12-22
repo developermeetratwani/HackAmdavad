@@ -74,6 +74,7 @@ export const museo = localFont({
   ],
   variable: '--font-museo',
   display: 'swap',
+  preload: false,
 });
 
 export const sketchBlock = localFont({
