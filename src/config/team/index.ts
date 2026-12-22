@@ -25,7 +25,7 @@ export const organizersData: Organizer[] = [
     stampRole: 'CO-FOUNDER & ORGANIZER',
     staffCode: 'STAFF : 27-02',
     stampColor: '#EA580C',
-    image: '/team/kavyaan-auditorium-polo.jpg',
+    image: '/team/kavyaan-auditorium-orange-mic.jpg',
     phone: '+91 97270 43255',
     bio: 'Co-Founder & Organizer shaping the vision, community partnerships, and participant experience for Amdavad Hacks 2027.\n\nDedicated to uniting campuses, developer communities, and innovation ecosystems across Gujarat and beyond — fostering a welcoming, ambitious builder culture where heritage meets frontier technology.',
   },
