@@ -28,6 +28,7 @@ export default defineConfig({
         '!/_next/static/*',
         '!/*/_next/static/*',
         '!/team/*',
+        '!/brochures/*',
         '!/lines/*',
         '!/ahmedabad-skyline.webp',
         '!/amdavad-logo.webp',

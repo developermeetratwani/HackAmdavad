@@ -10,17 +10,17 @@ export const brochures: Brochure[] = [
   {
     id: 1,
     title: 'Sponsorship Brochure',
-    pdfUrl: null,
+    pdfUrl: '/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf',
     description:
-      'Partnership tiers and sponsorship opportunities for Amdavad Hacks 2027.',
-    comingSoon: true,
+      'Partnership tiers, brand touchpoints, onboarding steps, and contact details for Amdavad Hacks 2027.',
+    comingSoon: false,
   },
   {
     id: 2,
     title: 'Event Brochure',
-    pdfUrl: null,
+    pdfUrl: '/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf',
     description:
-      'Complete information, tracks, and schedule for Amdavad Hacks 2027.',
-    comingSoon: true,
+      'Complete participant guide: hybrid format, 5-step roadmap, 8 proposed tracks, judging rubric, and ₹15+ Lakhs prizes.',
+    comingSoon: false,
   },
 ];
