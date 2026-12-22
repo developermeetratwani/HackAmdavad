@@ -107,23 +107,53 @@ function TeamStampCard({
 
   useEffect(() => {
     if (!organizer.image) return;
+    const target = photoRef.current;
+    if (!target) return;
+
     let cancelled = false;
-    const img = new window.Image();
-    img.src = organizer.image;
-    const generate = () => {
-      if (cancelled) return;
-      const boxW = photoRef.current?.getBoundingClientRect().width || 240;
-      const grid = Math.min(136, Math.max(96, Math.round(boxW * 0.48)));
-      const url = renderBayerDither(img, grid);
-      if (url && !cancelled) setDitherSrc(url);
+    let started = false;
+
+    const runDither = () => {
+      if (cancelled || started || !organizer.image) return;
+      started = true;
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = organizer.image;
+      const generate = () => {
+        if (cancelled) return;
+        const boxW = photoRef.current?.getBoundingClientRect().width || 240;
+        const grid = Math.min(136, Math.max(96, Math.round(boxW * 0.48)));
+        const url = renderBayerDither(img, grid);
+        if (url && !cancelled) setDitherSrc(url);
+      };
+      if (img.complete && img.naturalWidth) {
+        generate();
+      } else {
+        img.onload = generate;
+      }
     };
-    if (img.complete && img.naturalWidth) {
-      generate();
-    } else {
-      img.onload = generate;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      runDither();
+      return () => {
+        cancelled = true;
+      };
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          runDither();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(target);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [organizer.image]);
 
@@ -217,7 +247,8 @@ function TeamStampCard({
                       ? 'object-cover object-center'
                       : 'object-cover object-top'
                   }
-                  priority={index < 2}
+                  loading="lazy"
+                  decoding="async"
                 />
                 {ditherSrc && (
                   // eslint-disable-next-line @next/next/no-img-element

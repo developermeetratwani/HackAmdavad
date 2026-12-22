@@ -4,36 +4,6 @@ import localFont from 'next/font/local';
 export const avertaStd = localFont({
   src: [
     {
-      path: './averta-std/AvertaStd-Extrathin.ttf',
-      weight: '100',
-      style: 'normal',
-    },
-    {
-      path: './averta-std/AvertaStd-ExtrathinItalic.ttf',
-      weight: '100',
-      style: 'italic',
-    },
-    {
-      path: './averta-std/AvertaStd-Thin.ttf',
-      weight: '200',
-      style: 'normal',
-    },
-    {
-      path: './averta-std/AvertaStd-ThinItalic.ttf',
-      weight: '200',
-      style: 'italic',
-    },
-    {
-      path: './averta-std/AvertaStd-Light.ttf',
-      weight: '300',
-      style: 'normal',
-    },
-    {
-      path: './averta-std/AvertaStd-LightItalic.ttf',
-      weight: '300',
-      style: 'italic',
-    },
-    {
       path: './averta-std/AvertaStd-Regular.ttf',
       weight: '400',
       style: 'normal',
@@ -49,19 +19,9 @@ export const avertaStd = localFont({
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-SemiboldItalic.ttf',
-      weight: '600',
-      style: 'italic',
-    },
-    {
       path: './averta-std/AvertaStd-Bold.ttf',
       weight: '700',
       style: 'normal',
-    },
-    {
-      path: './averta-std/AvertaStd-BoldItalic.ttf',
-      weight: '700',
-      style: 'italic',
     },
     {
       path: './averta-std/AvertaStd-ExtraBold.ttf',
@@ -69,19 +29,9 @@ export const avertaStd = localFont({
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-ExtraBoldItalic.ttf',
-      weight: '800',
-      style: 'italic',
-    },
-    {
       path: './averta-std/AvertaStd-Black.ttf',
       weight: '900',
       style: 'normal',
-    },
-    {
-      path: './averta-std/AvertaStd-BlackItalic.ttf',
-      weight: '900',
-      style: 'italic',
     },
   ],
   variable: '--font-averta-std',
@@ -142,6 +92,7 @@ export const wcRoughTrad = localFont({
   ],
   variable: '--font-wc-rough-trad',
   display: 'swap',
+  preload: false,
 });
 
 export const cabinSketch = Cabin_Sketch({
@@ -149,6 +100,7 @@ export const cabinSketch = Cabin_Sketch({
   variable: '--font-cabin-sketch',
   display: 'swap',
   weight: ['400', '700'],
+  preload: false,
 });
 
 export const allura = Allura({
@@ -156,6 +108,7 @@ export const allura = Allura({
   variable: '--font-cursive-script',
   display: 'swap',
   weight: '400',
+  preload: false,
 });
 
 export const fonts = {

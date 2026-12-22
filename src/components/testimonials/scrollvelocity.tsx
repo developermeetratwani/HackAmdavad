@@ -1,5 +1,12 @@
 'use client';
-import React, { useLayoutEffect, useRef, useState, memo, useMemo } from 'react';
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  memo,
+  useMemo,
+} from 'react';
 
 import {
   motion,
@@ -110,8 +117,35 @@ const VelocityText = memo(
       { clamp: false }
     );
 
+    const containerRef = useRef<HTMLDivElement>(null);
     const copyRef = useRef<HTMLSpanElement>(null);
     const copyWidth = useElementWidth(copyRef);
+    const isVisibleRef = useRef(true);
+    const prefersReducedRef = useRef(false);
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      prefersReducedRef.current = mq.matches;
+      const onChange = (e: MediaQueryListEvent) => {
+        prefersReducedRef.current = e.matches;
+      };
+      mq.addEventListener?.('change', onChange);
+      return () => mq.removeEventListener?.('change', onChange);
+    }, []);
+
+    useEffect(() => {
+      const el = containerRef.current;
+      if (!el || typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisibleRef.current = entries.some((entry) => entry.isIntersecting);
+        },
+        { rootMargin: '150px' }
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
+    }, []);
 
     const x = useTransform(baseX, (v) => {
       if (copyWidth === 0) return '0px';
@@ -120,10 +154,7 @@ const VelocityText = memo(
 
     const directionFactor = useRef<number>(1);
     useAnimationFrame((t, delta) => {
-      if (
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
+      if (prefersReducedRef.current || !isVisibleRef.current) {
         return;
       }
       let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
@@ -156,11 +187,12 @@ const VelocityText = memo(
 
     return (
       <div
-        className={`${parallaxClassName} relative overflow-hidden`}
+        ref={containerRef}
+        className={`${parallaxClassName ?? ''} relative overflow-hidden`}
         style={parallaxStyle}
       >
         <motion.div
-          className={`${scrollerClassName ?? ''} flex whitespace-nowrap text-center font-bold tracking-[-0.02em]`}
+          className={`${scrollerClassName ?? ''} flex whitespace-nowrap text-center font-bold tracking-[-0.02em] will-change-transform`}
           style={{ x, ...scrollerStyle }}
         >
           {spans}

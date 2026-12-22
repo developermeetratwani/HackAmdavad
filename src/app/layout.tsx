@@ -8,9 +8,7 @@ import { metaDataObject } from '@/config/seo';
 import {
   allura,
   avertaStd,
-  cabinSketch,
   grutchShaded,
-  museo,
   sketchBlock,
   wcRoughTrad,
 } from '@/fonts';
@@ -54,7 +52,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={` ${avertaStd.variable} ${grutchShaded.variable} ${museo.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${cabinSketch.variable} ${allura.variable} antialiased`}
+        className={`${avertaStd.variable} ${grutchShaded.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${allura.variable} antialiased`}
       >
         <HOC>{children}</HOC>
       </body>

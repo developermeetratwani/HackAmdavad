@@ -19,13 +19,14 @@ export const AmdavadLogo: React.FC<AmdavadLogoProps> = ({
 }) => {
   return (
     <Image
-      src="/amdavad-logo.png"
+      src="/amdavad-logo.webp"
       alt="Amdavad Hacks 2027 Logo"
       width={width}
       height={height}
       className={className}
       priority={priority}
-      loading="eager"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
     />
   );
 };

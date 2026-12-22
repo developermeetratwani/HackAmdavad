@@ -104,12 +104,12 @@ export const TimelineEffect = ({
           />
           <foreignObject x="-32" y="-32" width="64" height="64">
             <Image
-              src="/logo.png"
+              src="/amdavad-logo.webp"
               alt="Amdavad Hacks Marker"
               width={64}
               height={64}
               className="rounded-full object-contain w-16 h-16"
-              loading="eager"
+              loading="lazy"
             />
           </foreignObject>
         </motion.g>

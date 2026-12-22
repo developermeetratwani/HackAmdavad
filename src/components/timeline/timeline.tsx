@@ -272,11 +272,12 @@ function MobileCurvyTimeline() {
             className="pointer-events-none absolute top-0 left-0 -ml-4 -mt-4 z-30 w-8 h-8 rounded-full bg-surface-card border-2 border-[#F97316] shadow-[0_0_16px_rgba(249,115,22,0.55)] flex items-center justify-center"
           >
             <Image
-              src="/logo.png"
+              src="/amdavad-logo.webp"
               alt=""
               width={20}
               height={20}
               className="w-5 h-5 object-contain rounded-full"
+              loading="lazy"
             />
           </motion.div>
         )}
