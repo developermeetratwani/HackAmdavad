@@ -3,16 +3,17 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { BookOpen, Handshake, Ticket, UserPlus } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { TextReveal } from '@/components/ui/text-reveal';
 import { aboutConfig } from '@/config/about';
 import { EVENT_CONFIG } from '@/config/event';
-import { tracksConfig } from '@/config/tracks';
 
 const About: React.FC = () => {
   return (
     <section
-      className="relative py-20 md:py-28 px-4 sm:px-8 bg-[#FFF9F0]"
+      className="relative pt-14 md:pt-16 pb-10 md:pb-12 px-4 sm:px-8"
       id="about"
     >
       <div className="max-w-5xl mx-auto">
@@ -21,7 +22,7 @@ const About: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5 }}
-          className="flex flex-col items-center text-center mb-10"
+          className="flex flex-col items-center text-center mb-8"
         >
           <AmdavadLogo
             className="h-20 sm:h-24 w-auto object-contain mb-4 drop-shadow-[0_6px_16px_rgba(249,115,22,0.25)]"
@@ -34,18 +35,18 @@ const About: React.FC = () => {
           </h2>
 
           {/* Blinking Orange Heritage Mark */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFEDD5] border border-[#F97316]/45">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-tint border border-[#F97316]/45">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F97316] opacity-80" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#F97316]" />
             </span>
-            <p className="font-averta-std text-xs sm:text-sm uppercase tracking-[0.22em] text-[#C2410C] font-bold mb-0">
+            <p className="font-averta-std text-xs sm:text-sm uppercase tracking-[0.22em] text-ink-accent font-bold mb-0">
               {aboutConfig.secondaryTagline}
             </p>
           </div>
         </motion.div>
 
-        <div className="w-full flex flex-col items-center justify-center rounded-2xl border-2 border-[#D4A853]/80 bg-white p-6 sm:p-10 shadow-[0_10px_30px_-15px_rgba(249,115,22,0.25)] mb-10">
+        <div className="w-full flex flex-col items-center justify-center rounded-2xl border-2 border-border-gold/80 bg-surface-card p-6 sm:p-9 shadow-[0_10px_30px_-15px_rgba(249,115,22,0.22)] dark:shadow-[0_14px_34px_-14px_rgba(0,0,0,0.65)] mb-8">
           <TextReveal>{aboutConfig.description}</TextReveal>
         </div>
 
@@ -57,87 +58,104 @@ const About: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: idx * 0.08 }}
-              className="rounded-xl border-2 border-[#E8D5B5] bg-white p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.45)] cursor-default"
+              className="rounded-xl border-2 border-border-subtle bg-surface-card p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.38)] cursor-default"
             >
-              <p className="text-xs font-bold uppercase tracking-widest text-[#D4A853] mb-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-ink-gold mb-1.5">
                 {item.label}
               </p>
-              <p className="font-averta-std font-bold text-[#171717] text-sm sm:text-base">
-                {item.value}
+              <p className="font-averta-std font-bold text-ink-primary text-sm sm:text-base">
+                <HighlightPrizeText text={item.value} />
               </p>
             </motion.div>
           ))}
         </div>
 
-        {/* AEO & GEO Quick-Reference Event Summary */}
-        <div className="mt-8 rounded-2xl border-2 border-[#E8D5B5] bg-white p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-4 border-b border-[#E8D5B5]">
+        {/* Quick-Reference Event Summary */}
+        <div className="mt-7 rounded-2xl border-2 border-border-subtle bg-surface-card p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col gap-4 mb-5 pb-5 border-b border-border-subtle">
             <div>
-              <h3 className="font-averta-std font-bold text-[#171717] text-lg sm:text-xl">
+              <h3 className="font-averta-std font-bold text-ink-primary text-lg sm:text-xl">
                 {EVENT_CONFIG.name} at a Glance
               </h3>
-              <p className="font-averta-std text-xs sm:text-sm text-[#524a40]">
+              <p className="font-averta-std text-xs sm:text-sm text-ink-secondary">
                 Key details for student innovators, partners, and organizers
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 text-xs sm:text-sm font-semibold">
+
+            <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/register"
-                className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#F97316] text-white border-2 border-[#9A3412] dark:border-[#FB923C]/55 shadow-[0px_3px_0px_0px_#9A3412] text-xs sm:text-sm font-bold hover:bg-[#EA580C] active:translate-y-0.5 active:shadow-none transition-all"
               >
-                Register Now (₹99)
+                <Ticket className="size-4 shrink-0" aria-hidden="true" />
+                <span>Register Now (₹99)</span>
               </Link>
               <Link
                 href="/join"
-                className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
               >
-                Join Team
+                <UserPlus
+                  className="size-4 text-[#F97316] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Join Team</span>
               </Link>
               <Link
                 href="/sponsor"
-                className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
               >
-                Partner With Us
+                <Handshake
+                  className="size-4 text-[#F97316] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Partner With Us</span>
               </Link>
               <Link
                 href="/brochure"
-                className="text-[#C2410C] hover:text-[#F97316] underline underline-offset-4"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface-elevated text-ink-primary border-2 border-border-gold shadow-[0px_3px_0px_0px_var(--border-gold)] text-xs sm:text-sm font-bold hover:bg-surface-tint hover:border-[#F97316] active:translate-y-0.5 active:shadow-none transition-all"
               >
-                Event Brochures
+                <BookOpen
+                  className="size-4 text-[#F97316] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Event Brochures</span>
               </Link>
             </div>
           </div>
 
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
             <div>
-              <dt className="font-bold text-[#171717]">
+              <dt className="font-bold text-ink-primary">
                 What is Amdavad Hacks 2027?
               </dt>
-              <dd className="text-[#524a40] mt-0.5 leading-relaxed">
+              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
                 An independent, student-led {EVENT_CONFIG.format.toLowerCase()}{' '}
                 in {EVENT_CONFIG.location} combining an Online Qualifier with an
                 Onsite Grand Finale.
               </dd>
             </div>
             <div>
-              <dt className="font-bold text-[#171717]">Innovation Tracks</dt>
-              <dd className="text-[#524a40] mt-0.5 leading-relaxed">
-                {tracksConfig.tracks.length} proposed domains:{' '}
-                {tracksConfig.tracks.map((track) => track.title).join(', ')}.
+              <dt className="font-bold text-ink-primary">
+                Tracks &amp; Problem Statements
+              </dt>
+              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
+                Curated tracks and real-world problem statements will be
+                announced once finalized — stay tuned for updates.
               </dd>
             </div>
             <div>
-              <dt className="font-bold text-[#171717]">Prizes &amp; Perks</dt>
-              <dd className="text-[#524a40] mt-0.5 leading-relaxed">
-                {EVENT_CONFIG.prizePoolHeadline} — curated gifts, tech products,
-                merchandise, software credits, and verified certificates.
+              <dt className="font-bold text-ink-primary">Prizes &amp; Perks</dt>
+              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
+                <HighlightPrizeText text={EVENT_CONFIG.prizePoolHeadline} /> —
+                curated gifts, tech products, merchandise, software credits, and
+                verified certificates.
               </dd>
             </div>
             <div>
-              <dt className="font-bold text-[#171717]">
+              <dt className="font-bold text-ink-primary">
                 Tickets &amp; Team Size
               </dt>
-              <dd className="text-[#524a40] mt-0.5 leading-relaxed">
+              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
                 {EVENT_CONFIG.registrationFeeStatus}. Venue:{' '}
                 {EVENT_CONFIG.venueStatus} ({EVENT_CONFIG.datesStatus}).
               </dd>

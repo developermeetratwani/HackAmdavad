@@ -120,6 +120,12 @@ const VelocityText = memo(
 
     const directionFactor = useRef<number>(1);
     useAnimationFrame((t, delta) => {
+      if (
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return;
+      }
       let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
       if (velocityFactor.get() < 0) {
@@ -154,7 +160,7 @@ const VelocityText = memo(
         style={parallaxStyle}
       >
         <motion.div
-          className={`${scrollerClassName} flex whitespace-nowrap text-center font-sans text-4xl font-bold tracking-[-0.02em] drop-shadow md:text-[5rem] md:leading-[5rem]`}
+          className={`${scrollerClassName ?? ''} flex whitespace-nowrap text-center font-bold tracking-[-0.02em]`}
           style={{ x, ...scrollerStyle }}
         >
           {spans}

@@ -1048,12 +1048,12 @@ export function AdminClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316]"
           >
             <ArrowLeft className="size-4" />
             <span>Back to {EVENT_CONFIG.name}</span>
@@ -1064,17 +1064,17 @@ export function AdminClient() {
               <button
                 type="button"
                 onClick={loadAllAdminData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-card border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
               >
                 <RefreshCw className="size-3.5" />
                 <span>Refresh</span>
               </button>
-              <div className="inline-flex items-center rounded-xl border border-[#171717] overflow-hidden bg-white">
+              <div className="inline-flex items-center rounded-xl border border-ink-primary/70 overflow-hidden bg-surface-card">
                 <select
                   aria-label="Choose CSV dataset to export"
                   value={exportDataset}
                   onChange={(e) => setExportDataset(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs font-bold bg-white text-[#171717] focus:outline-none cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-bold bg-surface-card text-ink-primary focus:outline-none cursor-pointer"
                 >
                   <option value="participants">Participants CSV</option>
                   <option value="teams">Teams CSV</option>
@@ -1094,7 +1094,7 @@ export function AdminClient() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-red-300 text-red-700 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-card border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 text-xs font-bold cursor-pointer"
               >
                 <LogOut className="size-3.5" />
                 <span>Sign Out</span>
@@ -1104,29 +1104,29 @@ export function AdminClient() {
         </div>
 
         {sessionLoading ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
             <div className="loader mx-auto" />
           </div>
         ) : !authenticated ? (
-          <div className="max-w-md mx-auto rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-xl">
+          <div className="max-w-md mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
             <div className="text-center mb-6">
               <AmdavadLogo
                 className="h-12 w-auto object-contain mx-auto mb-3"
                 width={180}
                 height={58}
               />
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-widest mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
                 <ShieldCheck className="size-3.5" />
                 Organizer Console &amp; Keys Interface
               </span>
-              <h1 className="font-sketch-block text-3xl text-[#171717]">
+              <h1 className="font-sketch-block text-3xl text-ink-primary">
                 {adminConfigured
                   ? 'Admin Sign In'
                   : setupAllowed
                     ? 'Setup Admin Passkey'
                     : 'Admin Key Required'}
               </h1>
-              <p className="text-xs sm:text-sm text-[#524a40] mt-2">
+              <p className="text-xs sm:text-sm text-ink-secondary mt-2">
                 {adminConfigured
                   ? 'Enter your ADMIN_ACCESS_KEY or saved organizer passkey to manage teams, check-ins, PhonePe keys, and emails.'
                   : setupAllowed
@@ -1136,7 +1136,7 @@ export function AdminClient() {
             </div>
 
             {!adminConfigured && !setupAllowed ? (
-              <div className="rounded-xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-900 space-y-2">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-2">
                 <p className="font-bold">Setup locked in production mode</p>
                 <p>
                   Add <code>ADMIN_ACCESS_KEY=your-strong-secret</code> to your
@@ -1149,7 +1149,7 @@ export function AdminClient() {
                 <div>
                   <label
                     htmlFor="admin-passkey"
-                    className="block text-sm font-bold text-[#171717] mb-1.5"
+                    className="block text-sm font-bold text-ink-primary mb-1.5"
                   >
                     {adminConfigured ? 'Admin Passkey' : 'New Admin Passkey'}
                   </label>
@@ -1161,14 +1161,14 @@ export function AdminClient() {
                     value={passkey}
                     onChange={(e) => setPasskey(e.target.value)}
                     placeholder="Enter passkey..."
-                    className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   />
                 </div>
 
                 {authError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                    className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                   >
                     {authError}
                   </div>
@@ -1195,14 +1195,14 @@ export function AdminClient() {
         ) : (
           <div className="space-y-6">
             {/* Header + Tabs */}
-            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-7 shadow-sm space-y-5">
+            <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-7 shadow-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="font-sketch-block text-3xl text-[#171717]">
+                  <h1 className="font-sketch-block text-3xl text-ink-primary">
                     Organizer{' '}
                     <span className="text-[#F97316]">Command Center</span>
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#524a40]">
+                  <p className="text-xs sm:text-sm text-ink-secondary">
                     PhonePe Mode:{' '}
                     <strong className="uppercase">
                       {settings?.phonepeMode}
@@ -1213,7 +1213,7 @@ export function AdminClient() {
                     </strong>
                   </p>
                   {settings?.phonepeMode === 'simulator' && (
-                    <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                    <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/55 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs font-bold">
                       Simulator Mode Active — Switch to PhonePe v2 or v1 before
                       taking real public payments
                     </p>
@@ -1221,19 +1221,19 @@ export function AdminClient() {
                 </div>
 
                 <div className="relative w-full sm:w-72">
-                  <Search className="size-4 text-[#73685a] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="size-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     aria-label="Search teams, participants, or tickets"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search team, name, ticket..."
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2 border-t border-[#E8D5B5] pt-4">
+              <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-4">
                 {[
                   {
                     id: 'overview' as TabId,
@@ -1282,8 +1282,8 @@ export function AdminClient() {
                     onClick={() => setTab(item.id)}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer transition-all ${
                       tab === item.id
-                        ? 'bg-[#F97316] text-white border-[#171717] shadow-[0_3px_0_0_#171717]'
-                        : 'bg-[#FFF9F0] text-[#524a40] border-[#E8D5B5] hover:border-[#D4A853]'
+                        ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
+                        : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-[#D4A853]'
                     }`}
                   >
                     {item.icon}
@@ -1321,15 +1321,15 @@ export function AdminClient() {
                   ].map((kpi) => (
                     <div
                       key={kpi.label}
-                      className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5 shadow-sm"
+                      className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm"
                     >
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#73685a]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                         {kpi.label}
                       </p>
-                      <p className="text-3xl font-extrabold text-[#171717] mt-1">
+                      <p className="text-3xl font-extrabold text-ink-primary mt-1">
                         {kpi.value}
                       </p>
-                      <p className="text-xs text-[#C2410C] font-semibold mt-1">
+                      <p className="text-xs text-ink-accent font-semibold mt-1">
                         {kpi.sub}
                       </p>
                     </div>
@@ -1337,69 +1337,69 @@ export function AdminClient() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
                       Tracks Breakdown
                     </h2>
                     <ul className="space-y-2 text-sm">
                       {Object.entries(stats.trackCounts).map(
                         ([track, count]) => (
                           <li key={track} className="flex justify-between">
-                            <span className="text-[#524a40]">{track}</span>
-                            <span className="font-bold text-[#171717]">
+                            <span className="text-ink-secondary">{track}</span>
+                            <span className="font-bold text-ink-primary">
                               {count}
                             </span>
                           </li>
                         )
                       )}
                       {Object.keys(stats.trackCounts).length === 0 && (
-                        <li className="text-xs text-[#73685a]">
+                        <li className="text-xs text-ink-muted">
                           No teams registered yet.
                         </li>
                       )}
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
                       T-Shirt Inventory
                     </h2>
                     <ul className="space-y-2 text-sm">
                       {Object.entries(stats.tshirtCounts).map(([sz, count]) => (
                         <li key={sz} className="flex justify-between">
-                          <span className="text-[#524a40]">Size {sz}</span>
-                          <span className="font-bold text-[#171717]">
+                          <span className="text-ink-secondary">Size {sz}</span>
+                          <span className="font-bold text-ink-primary">
                             {count}
                           </span>
                         </li>
                       ))}
                       {Object.keys(stats.tshirtCounts).length === 0 && (
-                        <li className="text-xs text-[#73685a]">
+                        <li className="text-xs text-ink-muted">
                           No tickets issued yet.
                         </li>
                       )}
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-[#C2410C] mb-3">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
                       Dietary Counts
                     </h2>
                     <ul className="space-y-2 text-sm">
                       {Object.entries(stats.dietaryCounts).map(
                         ([diet, count]) => (
                           <li key={diet} className="flex justify-between">
-                            <span className="text-[#524a40] uppercase">
+                            <span className="text-ink-secondary uppercase">
                               {diet}
                             </span>
-                            <span className="font-bold text-[#171717]">
+                            <span className="font-bold text-ink-primary">
                               {count}
                             </span>
                           </li>
                         )
                       )}
                       {Object.keys(stats.dietaryCounts).length === 0 && (
-                        <li className="text-xs text-[#73685a]">
+                        <li className="text-xs text-ink-muted">
                           No participants yet.
                         </li>
                       )}
@@ -1411,11 +1411,11 @@ export function AdminClient() {
 
             {/* Tab 2: Teams */}
             {tab === 'teams' && (
-              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6 space-y-4">
+              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
                 {teamActionMsg && (
                   <div
                     role="status"
-                    className="rounded-xl border border-[#D4A853] bg-[#FFF9F0] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171717]"
+                    className="rounded-xl border border-border-gold bg-surface-page px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink-primary"
                   >
                     {teamActionMsg}
                   </div>
@@ -1429,11 +1429,11 @@ export function AdminClient() {
                   <table className="text-left text-xs sm:text-sm">
                     <caption
                       id="teams-table-caption"
-                      className="text-left font-bold text-lg text-[#171717] mb-3"
+                      className="text-left font-bold text-lg text-ink-primary mb-3"
                     >
                       Registered Teams &amp; Leaders
                     </caption>
-                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                    <thead className="bg-surface-page border-b-2 border-border-subtle">
                       <tr>
                         <th scope="col" className="p-3 font-bold">
                           Team
@@ -1460,17 +1460,20 @@ export function AdminClient() {
                     </thead>
                     <tbody className="divide-y divide-[#E8D5B5]">
                       {filteredTeams.map((t) => (
-                        <tr key={t.teamCode} className="hover:bg-[#FFF9F0]/50">
+                        <tr
+                          key={t.teamCode}
+                          className="hover:bg-surface-elevated"
+                        >
                           <th
                             scope="row"
-                            className="p-3 font-bold text-[#171717]"
+                            className="p-3 font-bold text-ink-primary"
                           >
                             <div>{t.teamName}</div>
-                            <div className="font-mono text-xs text-[#C2410C]">
+                            <div className="font-mono text-xs text-ink-accent">
                               {t.teamCode} ({t.participationType})
                             </div>
                             {t.referralCode && (
-                              <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF3DF] border border-[#D4A853] font-mono text-[10px] text-[#9A3412]">
+                              <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-tint border border-border-gold font-mono text-[10px] text-ink-accent">
                                 Ref: {t.referralCode}
                                 {t.volunteerName ? ` (${t.volunteerName})` : ''}
                               </div>
@@ -1478,16 +1481,16 @@ export function AdminClient() {
                           </th>
                           <td className="p-3">
                             <div className="font-semibold">{t.leader.name}</div>
-                            <div className="text-xs text-[#524a40]">
+                            <div className="text-xs text-ink-secondary">
                               {t.leader.email}
                             </div>
-                            <div className="text-xs text-[#524a40]">
+                            <div className="text-xs text-ink-secondary">
                               {t.leader.phone} (WA: {t.leader.whatsappNumber})
                             </div>
                           </td>
                           <td className="p-3 text-xs">
                             <div>{t.leader.organization}</div>
-                            <div className="text-[#73685a]">
+                            <div className="text-ink-muted">
                               {t.leader.city}, {t.leader.state}
                             </div>
                           </td>
@@ -1499,7 +1502,7 @@ export function AdminClient() {
                           <td className="p-3 font-bold text-[#16A34A]">
                             <div>₹{t.totalPaidAmountInr}</div>
                             {(t.totalDiscountInr ?? 0) > 0 && (
-                              <div className="text-[11px] font-medium text-[#9A3412]">
+                              <div className="text-[11px] font-medium text-ink-accent">
                                 -₹{t.totalDiscountInr} off
                               </div>
                             )}
@@ -1508,7 +1511,7 @@ export function AdminClient() {
                             <button
                               type="button"
                               onClick={() => openEditTeam(t)}
-                              className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                              className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
                             >
                               Manage
                             </button>
@@ -1523,7 +1526,7 @@ export function AdminClient() {
 
             {/* Tab 3: Participants & Check-in */}
             {tab === 'participants' && (
-              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                 <div
                   tabIndex={0}
                   role="region"
@@ -1533,11 +1536,11 @@ export function AdminClient() {
                   <table className="text-left text-xs sm:text-sm">
                     <caption
                       id="participants-table-caption"
-                      className="text-left font-bold text-lg text-[#171717] mb-3"
+                      className="text-left font-bold text-lg text-ink-primary mb-3"
                     >
                       All Confirmed Tickets &amp; Onsite Check-In
                     </caption>
-                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                    <thead className="bg-surface-page border-b-2 border-border-subtle">
                       <tr>
                         <th scope="col" className="p-3 font-bold">
                           Ticket ID
@@ -1561,36 +1564,39 @@ export function AdminClient() {
                     </thead>
                     <tbody className="divide-y divide-[#E8D5B5]">
                       {filteredParticipants.map((p) => (
-                        <tr key={p.ticketId} className="hover:bg-[#FFF9F0]/50">
+                        <tr
+                          key={p.ticketId}
+                          className="hover:bg-surface-elevated"
+                        >
                           <th scope="row" className="p-3 font-mono text-xs">
                             <Link
                               href={`/ticket/${encodeURIComponent(p.ticketId)}`}
-                              className="text-[#C2410C] font-bold hover:underline"
+                              className="text-ink-accent font-bold hover:underline"
                             >
                               {p.ticketId}
                             </Link>
                           </th>
                           <td className="p-3">
-                            <div className="font-bold text-[#171717]">
+                            <div className="font-bold text-ink-primary">
                               {p.fullName}{' '}
-                              <span className="text-[11px] text-[#73685a] uppercase">
+                              <span className="text-[11px] text-ink-muted uppercase">
                                 ({p.role})
                               </span>
                             </div>
-                            <div className="text-xs text-[#524a40]">
+                            <div className="text-xs text-ink-secondary">
                               {p.email}
                             </div>
-                            <div className="text-xs text-[#524a40]">
+                            <div className="text-xs text-ink-secondary">
                               {p.phone} • {p.organization}
                             </div>
                           </td>
                           <td className="p-3">
                             <div className="font-semibold">{p.teamName}</div>
-                            <div className="font-mono text-xs text-[#73685a]">
+                            <div className="font-mono text-xs text-ink-muted">
                               {p.teamCode}
                             </div>
                             {p.referralCode && (
-                              <div className="mt-0.5 font-mono text-[10px] font-bold text-[#9A3412]">
+                              <div className="mt-0.5 font-mono text-[10px] font-bold text-ink-accent">
                                 Ref: {p.referralCode}
                               </div>
                             )}
@@ -1605,7 +1611,7 @@ export function AdminClient() {
                               onClick={() =>
                                 handleResendParticipantEmail(p.ticketId)
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
                             >
                               <Mail className="size-3" />
                               <span>
@@ -1622,7 +1628,7 @@ export function AdminClient() {
                               className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
                                 p.checkedIn
                                   ? 'bg-[#16A34A] text-white'
-                                  : 'bg-[#FFF9F0] border border-[#171717] text-[#171717]'
+                                  : 'bg-surface-page border border-ink-primary/70 text-ink-primary'
                               }`}
                             >
                               <CheckCircle2 className="size-3.5" />
@@ -1643,42 +1649,42 @@ export function AdminClient() {
             {tab === 'volunteers' && (
               <div className="space-y-6">
                 {volMessage && (
-                  <div className="rounded-2xl border-2 border-[#D4A853] bg-white px-5 py-3.5 text-sm font-semibold text-[#171717]">
+                  <div className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3.5 text-sm font-semibold text-ink-primary">
                     {volMessage}
                   </div>
                 )}
 
                 {/* Volunteer Summary Row */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Total Volunteers
                     </p>
-                    <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                    <p className="text-2xl font-extrabold text-ink-primary mt-1">
                       {volunteers.length}
                     </p>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Total Link Clicks
                     </p>
-                    <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                    <p className="text-2xl font-extrabold text-ink-primary mt-1">
                       {volunteers.reduce((acc, v) => acc + v.linkClicks, 0)}
                     </p>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Referred Teams
                     </p>
-                    <p className="text-2xl font-extrabold text-[#C2410C] mt-1">
+                    <p className="text-2xl font-extrabold text-ink-accent mt-1">
                       {volunteers.reduce(
                         (acc, v) => acc + v.referredTeamsCount,
                         0
                       )}
                     </p>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Referred Hackers
                     </p>
                     <p className="text-2xl font-extrabold text-[#16A34A] mt-1">
@@ -1693,17 +1699,17 @@ export function AdminClient() {
                 {/* Create Volunteer Form */}
                 <form
                   onSubmit={handleCreateVolunteer}
-                  className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 space-y-4"
+                  className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 space-y-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-bold text-lg text-[#171717] flex items-center gap-2">
+                      <h2 className="font-bold text-lg text-ink-primary flex items-center gap-2">
                         <UserPlus className="size-5 text-[#F97316]" />
                         <span>
                           Create Volunteer Coupon Code &amp; Affiliate Link
                         </span>
                       </h2>
-                      <p className="text-xs text-[#524a40] mt-0.5">
+                      <p className="text-xs text-ink-secondary mt-0.5">
                         Organizers can create coupon codes with optional
                         per-ticket discounts (enforced server-side above
                         ₹1/ticket for PhonePe). Volunteers sign in at{' '}
@@ -1728,7 +1734,7 @@ export function AdminClient() {
                         value={volName}
                         onChange={(e) => setVolName(e.target.value)}
                         placeholder="Aarav Mehta"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -1745,7 +1751,7 @@ export function AdminClient() {
                         value={volEmail}
                         onChange={(e) => setVolEmail(e.target.value)}
                         placeholder="aarav@college.edu"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -1762,7 +1768,7 @@ export function AdminClient() {
                         value={volPhone}
                         onChange={(e) => setVolPhone(e.target.value)}
                         placeholder="+91 9876543210"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -1778,7 +1784,7 @@ export function AdminClient() {
                         value={volOrg}
                         onChange={(e) => setVolOrg(e.target.value)}
                         placeholder="Nirma University"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -1794,7 +1800,7 @@ export function AdminClient() {
                         value={volRole}
                         onChange={(e) => setVolRole(e.target.value)}
                         placeholder="Campus Ambassador"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -1816,7 +1822,7 @@ export function AdminClient() {
                           setVolCode(e.target.value.toUpperCase())
                         }
                         placeholder="NIRMA20"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm uppercase"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm uppercase"
                       />
                     </div>
                     <div>
@@ -1834,7 +1840,7 @@ export function AdminClient() {
                         value={volPin}
                         onChange={(e) => setVolPin(e.target.value)}
                         placeholder="Create dashboard PIN"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm"
                       />
                     </div>
                     <div>
@@ -1852,7 +1858,7 @@ export function AdminClient() {
                             e.target.value as VolunteerDiscountType
                           )
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
                       >
                         <option value="none">Tracking Only (₹0 off)</option>
                         <option value="flat_per_seat">
@@ -1879,7 +1885,7 @@ export function AdminClient() {
                           volDiscountType === 'none' ? '0' : volDiscountValue
                         }
                         onChange={(e) => setVolDiscountValue(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm disabled:bg-[#FFF9F0]"
+                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm disabled:bg-surface-subtle"
                       />
                     </div>
                   </div>
@@ -1902,7 +1908,7 @@ export function AdminClient() {
                 </form>
 
                 {/* Volunteers Leaderboard Table */}
-                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                   <div
                     tabIndex={0}
                     role="region"
@@ -1912,11 +1918,11 @@ export function AdminClient() {
                     <table className="text-left text-xs sm:text-sm">
                       <caption
                         id="volunteers-leaderboard-caption"
-                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                        className="text-left font-bold text-lg text-ink-primary mb-3"
                       >
                         Volunteer Leaderboard &amp; Affiliate Attribution
                       </caption>
-                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
                             Volunteer
@@ -1952,29 +1958,32 @@ export function AdminClient() {
                               v.organization.toLowerCase().includes(q)
                           )
                           .map((v) => (
-                            <tr key={v.code} className="hover:bg-[#FFF9F0]/50">
+                            <tr
+                              key={v.code}
+                              className="hover:bg-surface-elevated"
+                            >
                               <th scope="row" className="p-3">
-                                <div className="font-bold text-[#171717]">
+                                <div className="font-bold text-ink-primary">
                                   {v.name}
                                 </div>
-                                <div className="text-xs text-[#524a40]">
+                                <div className="text-xs text-ink-secondary">
                                   {v.roleTitle} • {v.organization}
                                   {v.city ? ` (${v.city})` : ''}
                                 </div>
-                                <div className="text-[11px] text-[#73685a]">
+                                <div className="text-[11px] text-ink-muted">
                                   {v.email} • {v.phone}
                                   {v.availability
                                     ? ` • ${v.availability.replace('_', ' ')}`
                                     : ''}
                                 </div>
                                 {v.motivation && (
-                                  <div className="text-[11px] italic text-[#9A3412] mt-0.5 max-w-xs truncate">
+                                  <div className="text-[11px] italic text-ink-accent mt-0.5 max-w-xs truncate">
                                     “{v.motivation}”
                                   </div>
                                 )}
                               </th>
                               <td className="p-3">
-                                <div className="font-mono font-bold text-[#C2410C]">
+                                <div className="font-mono font-bold text-ink-accent">
                                   {v.code}
                                 </div>
                                 <button
@@ -1982,7 +1991,7 @@ export function AdminClient() {
                                   onClick={() =>
                                     void handleCopyVolunteerLink(v.code)
                                   }
-                                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#171717] hover:text-[#F97316] cursor-pointer"
+                                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-ink-primary hover:text-[#F97316] cursor-pointer"
                                 >
                                   {copiedVolCode === v.code ? (
                                     <Check className="size-3 text-[#16A34A]" />
@@ -1996,15 +2005,15 @@ export function AdminClient() {
                                   </span>
                                 </button>
                               </td>
-                              <td className="p-3 text-xs font-semibold text-[#9A3412]">
+                              <td className="p-3 text-xs font-semibold text-ink-accent">
                                 {v.discountLabel}
                               </td>
                               <td className="p-3 font-bold">{v.linkClicks}</td>
                               <td className="p-3">
-                                <div className="font-bold text-[#171717]">
+                                <div className="font-bold text-ink-primary">
                                   {v.referredTeamsCount} teams
                                 </div>
-                                <div className="text-xs text-[#524a40]">
+                                <div className="text-xs text-ink-secondary">
                                   {v.referredParticipantsCount} hackers
                                 </div>
                               </td>
@@ -2013,7 +2022,7 @@ export function AdminClient() {
                                   ₹{v.referredRevenueInr}
                                 </div>
                                 {v.totalDiscountGivenInr > 0 && (
-                                  <div className="text-[11px] text-[#9A3412]">
+                                  <div className="text-[11px] text-ink-accent">
                                     -₹{v.totalDiscountGivenInr} saved
                                   </div>
                                 )}
@@ -2021,7 +2030,7 @@ export function AdminClient() {
                               <td className="p-3 space-x-1.5 whitespace-nowrap">
                                 {v.approvalStatus === 'pending' ? (
                                   <>
-                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/55 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/70">
                                       Pending
                                     </span>
                                     <button
@@ -2051,7 +2060,7 @@ export function AdminClient() {
                                   </>
                                 ) : v.approvalStatus === 'rejected' ? (
                                   <>
-                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 dark:bg-red-900/55 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700/70">
                                       Rejected
                                     </span>
                                     <button
@@ -2085,7 +2094,7 @@ export function AdminClient() {
                                 <button
                                   type="button"
                                   onClick={() => openEditVolunteer(v)}
-                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
                                 >
                                   Edit
                                 </button>
@@ -2096,7 +2105,7 @@ export function AdminClient() {
                                       void handleDeleteVolunteer(v)
                                     }
                                     aria-label={`Delete volunteer ${v.code}`}
-                                    className="inline-flex items-center px-2 py-1 rounded-lg border border-red-300 bg-red-50 text-xs font-bold text-red-700 cursor-pointer hover:bg-red-100"
+                                    className="inline-flex items-center px-2 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
                                   >
                                     <Trash2 className="size-3.5" />
                                   </button>
@@ -2108,7 +2117,7 @@ export function AdminClient() {
                           <tr>
                             <td
                               colSpan={7}
-                              className="p-6 text-center text-xs text-[#73685a]"
+                              className="p-6 text-center text-xs text-ink-muted"
                             >
                               No volunteer codes created yet. Use the form above
                               or share{' '}
@@ -2129,16 +2138,16 @@ export function AdminClient() {
                 {leadsMessage && (
                   <div
                     role="status"
-                    className="rounded-2xl border-2 border-[#D4A853] bg-white px-5 py-3 text-sm font-semibold text-[#171717]"
+                    className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3 text-sm font-semibold text-ink-primary"
                   >
                     {leadsMessage}
                   </div>
                 )}
 
                 {/* Sponsor Enquiries */}
-                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 className="font-bold text-lg text-[#171717]">
+                    <h2 className="font-bold text-lg text-ink-primary">
                       Sponsor &amp; Partner Enquiries ({sponsorEnquiries.length}
                       )
                     </h2>
@@ -2160,7 +2169,7 @@ export function AdminClient() {
                       <caption id="sponsor-leads-caption" className="sr-only">
                         Sponsorship and partnership enquiries
                       </caption>
-                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
                             Contact
@@ -2187,23 +2196,26 @@ export function AdminClient() {
                               s.tier.toLowerCase().includes(q)
                           )
                           .map((s) => (
-                            <tr key={s.id} className="hover:bg-[#FFF9F0]/50">
+                            <tr
+                              key={s.id}
+                              className="hover:bg-surface-elevated"
+                            >
                               <th scope="row" className="p-3">
-                                <div className="font-bold text-[#171717]">
+                                <div className="font-bold text-ink-primary">
                                   {s.organization}
                                 </div>
-                                <div className="text-xs text-[#524a40]">
+                                <div className="text-xs text-ink-secondary">
                                   {s.contactName}
                                 </div>
-                                <div className="text-[11px] text-[#73685a]">
+                                <div className="text-[11px] text-ink-muted">
                                   {s.email} • {s.phone}
                                 </div>
                               </th>
                               <td className="p-3">
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FFEDD5] text-[#C2410C] text-[11px] font-bold mb-1">
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-surface-tint text-ink-accent text-[11px] font-bold mb-1">
                                   {s.tier}
                                 </span>
-                                <div className="text-xs text-[#524a40] max-w-xs">
+                                <div className="text-xs text-ink-secondary max-w-xs">
                                   {s.howToHelp}
                                 </div>
                               </td>
@@ -2216,7 +2228,7 @@ export function AdminClient() {
                                       status: e.target.value as LeadStatus,
                                     })
                                   }
-                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-white text-xs font-bold"
+                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
                                 >
                                   <option value="new">New</option>
                                   <option value="contacted">Contacted</option>
@@ -2224,7 +2236,7 @@ export function AdminClient() {
                                   <option value="archived">Archived</option>
                                 </select>
                                 {s.adminNotes && (
-                                  <div className="text-[11px] text-[#524a40]">
+                                  <div className="text-[11px] text-ink-secondary">
                                     Note: {s.adminNotes}
                                   </div>
                                 )}
@@ -2236,7 +2248,7 @@ export function AdminClient() {
                                   onClick={() =>
                                     void handleDeleteLead('sponsor', s.id)
                                   }
-                                  className="p-1.5 rounded-lg border border-red-300 bg-red-50 text-red-700 cursor-pointer hover:bg-red-100"
+                                  className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
                                 >
                                   <Trash2 className="size-3.5" />
                                 </button>
@@ -2247,7 +2259,7 @@ export function AdminClient() {
                           <tr>
                             <td
                               colSpan={4}
-                              className="p-6 text-center text-xs text-[#73685a]"
+                              className="p-6 text-center text-xs text-ink-muted"
                             >
                               No sponsorship enquiries submitted yet.
                             </td>
@@ -2259,9 +2271,9 @@ export function AdminClient() {
                 </div>
 
                 {/* Early Bird Interest Leads */}
-                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 className="font-bold text-lg text-[#171717]">
+                    <h2 className="font-bold text-lg text-ink-primary">
                       Early-Bird Interest Leads ({interestLeads.length})
                     </h2>
                     <a
@@ -2282,7 +2294,7 @@ export function AdminClient() {
                       <caption id="interest-leads-caption" className="sr-only">
                         Early-bird hacker interest leads
                       </caption>
-                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
                             Person
@@ -2308,17 +2320,20 @@ export function AdminClient() {
                               l.organization.toLowerCase().includes(q)
                           )
                           .map((l) => (
-                            <tr key={l.id} className="hover:bg-[#FFF9F0]/50">
+                            <tr
+                              key={l.id}
+                              className="hover:bg-surface-elevated"
+                            >
                               <th scope="row" className="p-3">
-                                <div className="font-bold text-[#171717]">
+                                <div className="font-bold text-ink-primary">
                                   {l.name}
                                 </div>
-                                <div className="text-xs text-[#524a40]">
+                                <div className="text-xs text-ink-secondary">
                                   {l.email}
                                 </div>
                               </th>
                               <td className="p-3 text-xs">
-                                <span className="uppercase font-bold text-[#C2410C]">
+                                <span className="uppercase font-bold text-ink-accent">
                                   {l.profileType}
                                 </span>{' '}
                                 • {l.organization}
@@ -2335,7 +2350,7 @@ export function AdminClient() {
                                       status: e.target.value as LeadStatus,
                                     })
                                   }
-                                  className="px-2.5 py-1 rounded-lg border border-[#D4A853] bg-white text-xs font-bold"
+                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
                                 >
                                   <option value="new">New</option>
                                   <option value="contacted">Contacted</option>
@@ -2350,7 +2365,7 @@ export function AdminClient() {
                                   onClick={() =>
                                     void handleDeleteLead('interest', l.id)
                                   }
-                                  className="p-1.5 rounded-lg border border-red-300 bg-red-50 text-red-700 cursor-pointer hover:bg-red-100"
+                                  className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
                                 >
                                   <Trash2 className="size-3.5" />
                                 </button>
@@ -2361,7 +2376,7 @@ export function AdminClient() {
                           <tr>
                             <td
                               colSpan={4}
-                              className="p-6 text-center text-xs text-[#73685a]"
+                              className="p-6 text-center text-xs text-ink-muted"
                             >
                               No early-bird leads submitted yet.
                             </td>
@@ -2382,17 +2397,17 @@ export function AdminClient() {
                 noValidate
                 aria-labelledby="compose-email-heading"
                 onSubmit={handleSendCustomEmail}
-                className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-7 space-y-5 max-w-3xl"
+                className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-7 space-y-5 max-w-3xl"
               >
                 <div>
                   <h2
                     id="compose-email-heading"
-                    className="font-bold text-xl text-[#171717] flex items-center gap-2"
+                    className="font-bold text-xl text-ink-primary flex items-center gap-2"
                   >
                     <Mail className="size-5 text-[#F97316]" />
                     <span>Compose &amp; Send Email</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#524a40] mt-1">
+                  <p className="text-xs sm:text-sm text-ink-secondary mt-1">
                     Send directly from your verified{' '}
                     <strong>@amdavadhacks.com</strong> addresses through Resend
                     (active transport:{' '}
@@ -2407,8 +2422,8 @@ export function AdminClient() {
                     aria-live="polite"
                     className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold flex items-start gap-2 ${
                       composeStatus.kind === 'ok'
-                        ? 'bg-green-50 border-green-600 text-green-900'
-                        : 'bg-red-50 border-red-600 text-red-900'
+                        ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
+                        : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
                     }`}
                   >
                     {composeStatus.kind === 'ok' ? (
@@ -2424,7 +2439,7 @@ export function AdminClient() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="compose-from"
-                      className="text-xs sm:text-sm font-bold text-[#171717]"
+                      className="text-xs sm:text-sm font-bold text-ink-primary"
                     >
                       From Address <span aria-hidden="true">*</span>
                     </label>
@@ -2434,7 +2449,7 @@ export function AdminClient() {
                       required
                       value={composeFrom}
                       onChange={(e) => handleComposeFromChange(e.target.value)}
-                      className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                      className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                     >
                       {ADMIN_EMAIL_SENDERS.map((sender) => (
                         <option key={sender.email} value={sender.email}>
@@ -2447,7 +2462,7 @@ export function AdminClient() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="compose-from-name"
-                      className="text-xs sm:text-sm font-bold text-[#171717]"
+                      className="text-xs sm:text-sm font-bold text-ink-primary"
                     >
                       Sender Display Name
                     </label>
@@ -2459,7 +2474,7 @@ export function AdminClient() {
                       value={composeFromName}
                       onChange={(e) => setComposeFromName(e.target.value)}
                       placeholder="Meet Ratwani — Amdavad Hacks"
-                      className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                      className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                     />
                   </div>
                 </div>
@@ -2467,13 +2482,13 @@ export function AdminClient() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="compose-reply-to"
-                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                    className="text-xs sm:text-sm font-bold text-ink-primary"
                   >
                     Reply-To (Optional)
                   </label>
                   <span
                     id="compose-reply-to-hint"
-                    className="text-xs text-[#524a40]"
+                    className="text-xs text-ink-secondary"
                   >
                     Leave blank to receive replies at {composeFrom}.
                   </span>
@@ -2489,18 +2504,21 @@ export function AdminClient() {
                     value={composeReplyTo}
                     onChange={(e) => setComposeReplyTo(e.target.value)}
                     placeholder={composeFrom}
-                    className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                    className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="compose-to"
-                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                    className="text-xs sm:text-sm font-bold text-ink-primary"
                   >
                     To (Recipients) <span aria-hidden="true">*</span>
                   </label>
-                  <span id="compose-to-hint" className="text-xs text-[#524a40]">
+                  <span
+                    id="compose-to-hint"
+                    className="text-xs text-ink-secondary"
+                  >
                     Separate multiple emails with commas (max 50). Multiple
                     recipients are sent privately via BCC.
                   </span>
@@ -2508,7 +2526,7 @@ export function AdminClient() {
                     <button
                       type="button"
                       onClick={handleFillParticipants}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
                     >
                       <Users className="size-3.5" />
                       <span>All Participants ({participants.length})</span>
@@ -2516,7 +2534,7 @@ export function AdminClient() {
                     <button
                       type="button"
                       onClick={handleFillTeamLeaders}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
                     >
                       <ShieldCheck className="size-3.5" />
                       <span>Team Leaders ({teams.length})</span>
@@ -2527,7 +2545,7 @@ export function AdminClient() {
                         setComposeTo('');
                         setComposeToError(null);
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-[#E8D5B5] text-xs font-semibold text-[#524a40] cursor-pointer hover:border-[#171717]"
+                      className="px-3 py-1.5 rounded-lg border border-border-subtle text-xs font-semibold text-ink-secondary cursor-pointer hover:border-ink-primary"
                     >
                       Clear
                     </button>
@@ -2560,21 +2578,21 @@ export function AdminClient() {
                       }
                     }}
                     placeholder="participant@example.com, teammate@example.com"
-                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
                       composeToError
-                        ? 'border-red-600 bg-red-50'
-                        : 'border-[#767676] bg-[#FFF9F0]'
+                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                        : 'border-border-subtle bg-surface-page'
                     }`}
                   />
                   {composeToError ? (
                     <p
                       id="compose-to-error"
-                      className="text-xs font-semibold text-red-700"
+                      className="text-xs font-semibold text-red-700 dark:text-red-300"
                     >
                       Error: {composeToError}
                     </p>
                   ) : composeRecipientList.length > 0 ? (
-                    <p className="text-xs text-[#524a40]">
+                    <p className="text-xs text-ink-secondary">
                       {composeRecipientList.length} unique recipient
                       {composeRecipientList.length === 1 ? '' : 's'} queued
                     </p>
@@ -2584,7 +2602,7 @@ export function AdminClient() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="compose-subject"
-                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                    className="text-xs sm:text-sm font-bold text-ink-primary"
                   >
                     Subject <span aria-hidden="true">*</span>
                   </label>
@@ -2610,16 +2628,16 @@ export function AdminClient() {
                       setComposeSubjectError(null);
                     }}
                     placeholder="Important update for Amdavad Hacks 2027"
-                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
                       composeSubjectError
-                        ? 'border-red-600 bg-red-50'
-                        : 'border-[#767676] bg-[#FFF9F0]'
+                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                        : 'border-border-subtle bg-surface-page'
                     }`}
                   />
                   {composeSubjectError && (
                     <p
                       id="compose-subject-error"
-                      className="text-xs font-semibold text-red-700"
+                      className="text-xs font-semibold text-red-700 dark:text-red-300"
                     >
                       Error: {composeSubjectError}
                     </p>
@@ -2629,13 +2647,13 @@ export function AdminClient() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="compose-message"
-                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                    className="text-xs sm:text-sm font-bold text-ink-primary"
                   >
                     Message <span aria-hidden="true">*</span>
                   </label>
                   <span
                     id="compose-message-hint"
-                    className="text-xs text-[#524a40]"
+                    className="text-xs text-ink-secondary"
                   >
                     Automatically wrapped in the Amdavad Hacks 2027 email
                     template and saved to the Email Preview Vault.
@@ -2659,16 +2677,16 @@ export function AdminClient() {
                       if (composeMessageError) setComposeMessageError(null);
                     }}
                     placeholder="Namaste builders,&#10;&#10;Here is your update regarding Amdavad Hacks 2027..."
-                    className={`w-full resize-y rounded-xl border-2 px-3 py-3 text-base leading-relaxed text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                    className={`w-full resize-y rounded-xl border-2 px-3 py-3 text-base leading-relaxed text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
                       composeMessageError
-                        ? 'border-red-600 bg-red-50'
-                        : 'border-[#767676] bg-[#FFF9F0]'
+                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                        : 'border-border-subtle bg-surface-page'
                     }`}
                   />
                   {composeMessageError && (
                     <p
                       id="compose-message-error"
-                      className="text-xs font-semibold text-red-700"
+                      className="text-xs font-semibold text-red-700 dark:text-red-300"
                     >
                       Error: {composeMessageError}
                     </p>
@@ -2679,19 +2697,17 @@ export function AdminClient() {
                   <button
                     type="button"
                     onClick={() => setTab('payments')}
-                    className="text-xs sm:text-sm font-bold text-[#524a40] underline cursor-pointer hover:text-[#F97316]"
+                    className="text-xs sm:text-sm font-bold text-ink-secondary underline cursor-pointer hover:text-[#F97316]"
                   >
                     View sent emails in Preview Vault
                   </button>
                   <button
                     type="submit"
                     disabled={composeSending}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-2.5 rounded-xl border-2 border-[#171717] bg-[#F97316] text-white text-sm sm:text-base font-bold shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c] disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#F97316] text-white text-sm sm:text-base font-bold shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c] disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <Send className="size-4" />
-                    <span>
-                      {composeSending ? 'Sending...' : 'Send Email'}
-                    </span>
+                    <span>{composeSending ? 'Sending...' : 'Send Email'}</span>
                   </button>
                 </div>
               </form>
@@ -2700,7 +2716,7 @@ export function AdminClient() {
             {/* Tab 4: Payments & Email Preview Vault */}
             {tab === 'payments' && (
               <div className="space-y-6">
-                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                   <div
                     tabIndex={0}
                     role="region"
@@ -2710,11 +2726,11 @@ export function AdminClient() {
                     <table className="text-left text-xs sm:text-sm">
                       <caption
                         id="payments-table-caption"
-                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                        className="text-left font-bold text-lg text-ink-primary mb-3"
                       >
                         PhonePe Transactions Ledger
                       </caption>
-                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
                             Order ID
@@ -2739,14 +2755,14 @@ export function AdminClient() {
                             <th scope="row" className="p-3 font-mono text-xs">
                               <div>{pay.merchantOrderId}</div>
                               {pay.phonepeTransactionId && (
-                                <div className="text-[11px] text-[#73685a]">
+                                <div className="text-[11px] text-ink-muted">
                                   PP: {pay.phonepeTransactionId}
                                 </div>
                               )}
                             </th>
                             <td className="p-3">
                               <div className="font-bold">{pay.payerName}</div>
-                              <div className="text-xs text-[#524a40]">
+                              <div className="text-xs text-ink-secondary">
                                 {pay.teamCode} • {pay.purpose}
                               </div>
                             </td>
@@ -2760,10 +2776,10 @@ export function AdminClient() {
                               <span
                                 className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                   pay.status === 'COMPLETED'
-                                    ? 'bg-green-100 text-green-800'
+                                    ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
                                     : pay.status === 'FAILED'
-                                      ? 'bg-red-100 text-red-700'
-                                      : 'bg-amber-100 text-amber-800'
+                                      ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                      : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
                                 }`}
                               >
                                 {pay.status}
@@ -2777,7 +2793,7 @@ export function AdminClient() {
                 </div>
 
                 {/* Email Preview Vault */}
-                <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                   <div
                     tabIndex={0}
                     role="region"
@@ -2787,11 +2803,11 @@ export function AdminClient() {
                     <table className="text-left text-xs sm:text-sm">
                       <caption
                         id="emails-table-caption"
-                        className="text-left font-bold text-lg text-[#171717] mb-3"
+                        className="text-left font-bold text-lg text-ink-primary mb-3"
                       >
                         Confirmation Emails &amp; Preview Vault
                       </caption>
-                      <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
                             Recipient
@@ -2817,7 +2833,7 @@ export function AdminClient() {
                             <td className="p-3">
                               <div>{log.subject}</div>
                               {log.from && (
-                                <div className="text-[11px] text-[#524a40]">
+                                <div className="text-[11px] text-ink-secondary">
                                   From: {log.from}
                                 </div>
                               )}
@@ -2827,10 +2843,10 @@ export function AdminClient() {
                               <span
                                 className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                                   log.status === 'sent'
-                                    ? 'bg-green-100 text-green-800'
+                                    ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
                                     : log.status === 'failed'
-                                      ? 'bg-red-100 text-red-700'
-                                      : 'bg-amber-100 text-amber-800'
+                                      ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                      : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
                                 }`}
                               >
                                 {log.status}
@@ -2840,7 +2856,7 @@ export function AdminClient() {
                               <button
                                 type="button"
                                 onClick={() => openEmailPreview(log)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
                               >
                                 <Eye className="size-3.5" />
                                 <span>Preview HTML</span>
@@ -2861,20 +2877,20 @@ export function AdminClient() {
                 {keysStatus && (
                   <div
                     role="status"
-                    className="rounded-2xl bg-[#FFEDD5] border-2 border-[#F97316] px-5 py-3.5 text-sm font-bold text-[#171717]"
+                    className="rounded-2xl bg-surface-tint border-2 border-[#F97316] px-5 py-3.5 text-sm font-bold text-ink-primary"
                   >
                     {keysStatus}
                   </div>
                 )}
 
                 {/* PhonePe Keys Card */}
-                <section className="rounded-3xl border-2 border-[#5F259F]/40 bg-white p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D5B5] pb-4">
+                <section className="rounded-3xl border-2 border-[#5F259F]/40 bg-surface-card p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                     <div>
-                      <h2 className="font-bold text-xl text-[#171717]">
+                      <h2 className="font-bold text-xl text-ink-primary">
                         PhonePe Payment Gateway Keys
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#524a40]">
+                      <p className="text-xs sm:text-sm text-ink-secondary">
                         Provide your PhonePe Standard Checkout v2 (OAuth) OR PG
                         v1 (Salt Key) credentials whenever ready. Leave on
                         Simulator to test end-to-end without keys.
@@ -2905,7 +2921,7 @@ export function AdminClient() {
                         onChange={(e) =>
                           setPhonepeMode(e.target.value as PhonePeMode)
                         }
-                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                       >
                         <option value="simulator">
                           Built-in PhonePe Sandbox Simulator (No Keys Needed)
@@ -2932,7 +2948,7 @@ export function AdminClient() {
                         onChange={(e) =>
                           setPhonepeEnv(e.target.value as PhonePeEnv)
                         }
-                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                       >
                         <option value="sandbox">
                           Sandbox / UAT (api-preprod.phonepe.com)
@@ -2945,8 +2961,8 @@ export function AdminClient() {
                   </div>
 
                   {/* v2 Keys */}
-                  <div className="rounded-2xl bg-[#faf7ff] border border-[#e5daf2] p-5 space-y-4">
-                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#5F259F]">
+                  <div className="rounded-2xl bg-[#faf7ff] border border-[#e5daf2] dark:border-[#5F259F]/40 p-5 space-y-4">
+                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#5F259F] dark:text-[#C4A1FF]">
                       PhonePe Standard Checkout v2 Credentials
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2963,7 +2979,7 @@ export function AdminClient() {
                           value={phonepeClientId}
                           onChange={(e) => setPhonepeClientId(e.target.value)}
                           placeholder="SU25..."
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -2973,7 +2989,7 @@ export function AdminClient() {
                         >
                           Client Secret{' '}
                           {settings?.hasPhonepeClientSecret && (
-                            <span className="text-green-700">
+                            <span className="text-green-700 dark:text-green-300">
                               (Saved: {settings.phonepeClientSecretMasked})
                             </span>
                           )}
@@ -2990,7 +3006,7 @@ export function AdminClient() {
                               ? 'Leave blank to keep existing'
                               : 'Enter client secret'
                           }
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -3008,7 +3024,7 @@ export function AdminClient() {
                             setPhonepeClientVersion(e.target.value)
                           }
                           placeholder="1"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -3025,7 +3041,7 @@ export function AdminClient() {
                           onChange={(e) =>
                             setPhonepeWebhookUsername(e.target.value)
                           }
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -3035,7 +3051,9 @@ export function AdminClient() {
                         >
                           Webhook Password{' '}
                           {settings?.hasPhonepeWebhookPassword && (
-                            <span className="text-green-700">(Saved)</span>
+                            <span className="text-green-700 dark:text-green-300">
+                              (Saved)
+                            </span>
                           )}
                         </label>
                         <input
@@ -3046,15 +3064,15 @@ export function AdminClient() {
                             setPhonepeWebhookPassword(e.target.value)
                           }
                           placeholder="Leave blank to keep existing"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* v1 Keys */}
-                  <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] p-5 space-y-4">
-                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#C2410C]">
+                  <div className="rounded-2xl bg-surface-page border border-border-subtle p-5 space-y-4">
+                    <h3 className="font-bold text-sm uppercase tracking-wider text-ink-accent">
                       PhonePe PG v1 Credentials (Salt Key / X-VERIFY)
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -3071,7 +3089,7 @@ export function AdminClient() {
                           value={phonepeMerchantId}
                           onChange={(e) => setPhonepeMerchantId(e.target.value)}
                           placeholder="M1234567890"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -3081,7 +3099,7 @@ export function AdminClient() {
                         >
                           Salt Key{' '}
                           {settings?.hasPhonepeSaltKey && (
-                            <span className="text-green-700">
+                            <span className="text-green-700 dark:text-green-300">
                               (Saved: {settings.phonepeSaltKeyMasked})
                             </span>
                           )}
@@ -3096,7 +3114,7 @@ export function AdminClient() {
                               ? 'Leave blank to keep existing'
                               : 'Enter salt key'
                           }
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
                         />
                       </div>
                       <div>
@@ -3112,7 +3130,7 @@ export function AdminClient() {
                           value={phonepeSaltIndex}
                           onChange={(e) => setPhonepeSaltIndex(e.target.value)}
                           placeholder="1"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
                         />
                       </div>
                     </div>
@@ -3120,13 +3138,13 @@ export function AdminClient() {
                 </section>
 
                 {/* Email Keys Card */}
-                <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8D5B5] pb-4">
+                <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                     <div>
-                      <h2 className="font-bold text-xl text-[#171717]">
+                      <h2 className="font-bold text-xl text-ink-primary">
                         Confirmation Ticket Email Keys
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#524a40]">
+                      <p className="text-xs sm:text-sm text-ink-secondary">
                         Configure Resend API (recommended for Cloudflare Workers
                         &amp; Node.js) or Nodemailer SMTP (Gmail App Password,
                         Zoho, AWS SES).
@@ -3139,7 +3157,7 @@ export function AdminClient() {
                         value={testEmailInput}
                         onChange={(e) => setTestEmailInput(e.target.value)}
                         placeholder="test@example.com"
-                        className="px-3 py-2 rounded-xl border border-[#E8D5B5] text-xs"
+                        className="px-3 py-2 rounded-xl border border-border-subtle text-xs"
                       />
                       <Button
                         variant="secondary"
@@ -3168,7 +3186,7 @@ export function AdminClient() {
                         onChange={(e) =>
                           setEmailProvider(e.target.value as EmailProviderMode)
                         }
-                        className="w-full px-3 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                       >
                         <option value="auto">
                           Auto (Resend → SMTP → Preview Vault)
@@ -3193,7 +3211,7 @@ export function AdminClient() {
                         value={emailFrom}
                         onChange={(e) => setEmailFrom(e.target.value)}
                         placeholder="Amdavad Hacks 2027 <tickets@hacksamdavad.in>"
-                        className="w-full px-3 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                       />
                     </div>
                     <div>
@@ -3203,7 +3221,7 @@ export function AdminClient() {
                       >
                         Resend API Key{' '}
                         {settings?.hasResendApiKey && (
-                          <span className="text-green-700">
+                          <span className="text-green-700 dark:text-green-300">
                             (Saved: {settings.resendApiKeyMasked})
                           </span>
                         )}
@@ -3218,7 +3236,7 @@ export function AdminClient() {
                             ? 'Leave blank to keep existing'
                             : 're_...'
                         }
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -3234,7 +3252,7 @@ export function AdminClient() {
                         value={smtpHost}
                         onChange={(e) => setSmtpHost(e.target.value)}
                         placeholder="smtp.gmail.com"
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -3250,7 +3268,7 @@ export function AdminClient() {
                         value={smtpPort}
                         onChange={(e) => setSmtpPort(e.target.value)}
                         placeholder="587"
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -3266,7 +3284,7 @@ export function AdminClient() {
                         value={smtpUser}
                         onChange={(e) => setSmtpUser(e.target.value)}
                         placeholder="tickets@yourdomain.com"
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -3276,7 +3294,7 @@ export function AdminClient() {
                       >
                         SMTP App Password{' '}
                         {settings?.hasSmtpPass && (
-                          <span className="text-green-700">
+                          <span className="text-green-700 dark:text-green-300">
                             (Saved: {settings.smtpPassMasked})
                           </span>
                         )}
@@ -3291,7 +3309,7 @@ export function AdminClient() {
                             ? 'Leave blank to keep existing'
                             : 'App password'
                         }
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <label className="flex items-center gap-2 text-xs font-bold pt-5 cursor-pointer">
@@ -3307,8 +3325,8 @@ export function AdminClient() {
                 </section>
 
                 {/* Event Controls + .env Generator */}
-                <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-5">
-                  <h2 className="font-bold text-xl text-[#171717]">
+                <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
+                  <h2 className="font-bold text-xl text-ink-primary">
                     Hackathon Pricing &amp; Registration Controls
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -3327,7 +3345,7 @@ export function AdminClient() {
                         onChange={(e) =>
                           setTicketPriceInr(Number(e.target.value))
                         }
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
                       />
                     </div>
                     <div>
@@ -3344,7 +3362,7 @@ export function AdminClient() {
                         max={4}
                         value={maxTeamSize}
                         onChange={(e) => setMaxTeamSize(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
                       />
                     </div>
                     <div>
@@ -3359,7 +3377,7 @@ export function AdminClient() {
                         type="text"
                         value={eventDatesText}
                         onChange={(e) => setEventDatesText(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                     <div>
@@ -3374,7 +3392,7 @@ export function AdminClient() {
                         type="text"
                         value={venueText}
                         onChange={(e) => setVenueText(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8D5B5] text-sm"
+                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
                       />
                     </div>
                   </div>
@@ -3419,7 +3437,7 @@ export function AdminClient() {
                     <button
                       type="button"
                       onClick={handleCopyEnv}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#171717] text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-ink-primary/70 text-xs font-bold cursor-pointer"
                     >
                       {copiedEnv ? (
                         <Check className="size-4 text-[#16A34A]" />
@@ -3450,17 +3468,17 @@ export function AdminClient() {
             previewDialogRef.current?.close();
           }
         }}
-        className="m-auto w-full max-w-3xl rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+        className="m-auto w-full max-w-3xl rounded-3xl border-2 border-border-gold bg-surface-card p-0 shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-page">
           <div>
             <h1
               id="email-preview-title"
-              className="font-bold text-base text-[#171717]"
+              className="font-bold text-base text-ink-primary"
             >
               {previewEmail?.subject || 'Email Preview'}
             </h1>
-            <p className="text-xs text-[#524a40]">
+            <p className="text-xs text-ink-secondary">
               To: {previewEmail?.to} • Provider: {previewEmail?.provider}
             </p>
           </div>
@@ -3479,7 +3497,7 @@ export function AdminClient() {
             title="Confirmation Email Preview"
             srcDoc={previewEmail.htmlBody}
             sandbox=""
-            className="w-full h-[520px] border-0 bg-white"
+            className="w-full h-[520px] border-0 bg-surface-card"
           />
         )}
       </dialog>
@@ -3494,17 +3512,17 @@ export function AdminClient() {
             volEditDialogRef.current?.close();
           }
         }}
-        className="m-auto w-full max-w-md rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-3xl border-2 border-border-gold bg-surface-card p-0 shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-page">
           <div>
             <h1
               id="vol-edit-title"
-              className="font-bold text-base text-[#171717]"
+              className="font-bold text-base text-ink-primary"
             >
               Edit Volunteer {editingVol?.code}
             </h1>
-            <p className="text-xs text-[#524a40]">{editingVol?.name}</p>
+            <p className="text-xs text-ink-secondary">{editingVol?.name}</p>
           </div>
           <form method="dialog">
             <button
@@ -3530,7 +3548,7 @@ export function AdminClient() {
                 onChange={(e) =>
                   setEditDiscountType(e.target.value as VolunteerDiscountType)
                 }
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               >
                 <option value="none">Tracking Only (₹0 off)</option>
                 <option value="flat_per_seat">Flat ₹ Off Per Ticket</option>
@@ -3552,7 +3570,7 @@ export function AdminClient() {
                 disabled={editDiscountType === 'none'}
                 value={editDiscountType === 'none' ? '0' : editDiscountValue}
                 onChange={(e) => setEditDiscountValue(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm disabled:bg-[#FFF9F0]"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm disabled:bg-surface-subtle"
               />
             </div>
             <div>
@@ -3569,7 +3587,7 @@ export function AdminClient() {
                 value={editNewPin}
                 onChange={(e) => setEditNewPin(e.target.value)}
                 placeholder="Leave blank to keep existing PIN"
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] font-mono text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm"
               />
             </div>
             <Button
@@ -3594,17 +3612,19 @@ export function AdminClient() {
             teamEditDialogRef.current?.close();
           }
         }}
-        className="m-auto w-full max-w-md rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-3xl border-2 border-border-gold bg-surface-card p-0 shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-page">
           <div>
             <h1
               id="team-edit-title"
-              className="font-bold text-base text-[#171717]"
+              className="font-bold text-base text-ink-primary"
             >
               Manage Team {editingTeam?.teamCode}
             </h1>
-            <p className="text-xs text-[#524a40]">{editingTeam?.teamName}</p>
+            <p className="text-xs text-ink-secondary">
+              {editingTeam?.teamName}
+            </p>
           </div>
           <form method="dialog">
             <button
@@ -3631,7 +3651,7 @@ export function AdminClient() {
                 id="adm-team-track"
                 value={editTeamTrackId}
                 onChange={(e) => setEditTeamTrackId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-card text-sm"
               >
                 {tracksConfig.tracks.map((tr) => (
                   <option key={tr.id} value={tr.id}>
@@ -3653,7 +3673,7 @@ export function AdminClient() {
                 maxLength={120}
                 value={editTeamProjectTitle}
                 onChange={(e) => setEditTeamProjectTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
             <div>
@@ -3671,7 +3691,7 @@ export function AdminClient() {
                 max={maxTeamSize}
                 value={editTeamMaxSize}
                 onChange={(e) => setEditTeamMaxSize(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm font-bold"
               />
             </div>
             <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
@@ -3698,7 +3718,7 @@ export function AdminClient() {
                 type="button"
                 disabled={editTeamSaving}
                 onClick={(e) => void handleSaveAdminTeam(e, true)}
-                className="w-full py-2 rounded-xl border border-[#C2410C] text-[#C2410C] text-xs font-bold cursor-pointer hover:bg-[#FFF9F0]"
+                className="w-full py-2 rounded-xl border border-[#C2410C] text-ink-accent text-xs font-bold cursor-pointer hover:bg-surface-tint"
               >
                 Save &amp; Rotate Invite Link Token
               </button>

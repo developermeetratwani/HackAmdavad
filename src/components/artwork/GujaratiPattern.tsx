@@ -6,6 +6,7 @@ interface GujaratiPatternProps {
 
 /**
  * Traditional Gujarati stepwell & toran-inspired geometric divider.
+ * Uses CSS variables so diamonds blend seamlessly on light and dark surfaces.
  */
 export const GujaratiPattern: React.FC<GujaratiPatternProps> = ({
   className = 'w-full h-10',
@@ -21,7 +22,7 @@ export const GujaratiPattern: React.FC<GujaratiPatternProps> = ({
     >
       <path
         d="M0 20 H1200"
-        stroke="#D4A853"
+        stroke="var(--border-gold)"
         strokeWidth="1"
         strokeOpacity="0.45"
       />
@@ -31,8 +32,8 @@ export const GujaratiPattern: React.FC<GujaratiPatternProps> = ({
           <g key={idx}>
             <polygon
               points={`${cx},6 ${cx + 12},20 ${cx},34 ${cx - 12},20`}
-              fill="#FFF9F0"
-              stroke="#D4A853"
+              fill="var(--surface-page)"
+              stroke="var(--border-gold)"
               strokeWidth="1.2"
             />
             <circle cx={cx} cy="20" r="3.5" fill="#F97316" />

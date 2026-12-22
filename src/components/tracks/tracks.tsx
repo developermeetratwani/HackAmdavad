@@ -29,10 +29,10 @@ const iconMap: Record<InnovationTrack['iconName'], React.ReactNode> = {
 
 export default function Tracks() {
   return (
-    <section id="tracks" className="py-24 px-4 sm:px-8 text-[#FFF9F0]">
+    <section id="tracks" className="py-24 px-4 sm:px-8 text-[#F7F0E4]">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+          <h2 className="font-wc-rough-trad font-normal text-[#F7F0E4] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
             {tracksConfig.heading}
           </h2>
           <p className="text-[#E8D5B5] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
@@ -48,29 +48,29 @@ export default function Tracks() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: idx * 0.05 }}
-              className="group relative rounded-2xl border border-[#D4A853]/45 bg-[#24211E]/95 p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#F97316] hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_rgba(249,115,22,0.35)] overflow-hidden"
+              className="group relative h-full rounded-2xl border border-[#D4A853]/40 bg-[#1F1B18] p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#F97316] hover:-translate-y-1 hover:shadow-[0_14px_32px_-12px_rgba(249,115,22,0.38)] overflow-hidden"
             >
               <div>
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 border border-[#D4A853]/50 bg-[#171717] text-[#F97316] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 border border-[#D4A853]/50 bg-[#13110F] text-[#FB923C] group-hover:bg-[#F97316] group-hover:text-white group-hover:border-[#F97316] transition-colors">
                   {iconMap[track.iconName]}
                 </div>
 
-                <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl leading-snug mb-1">
+                <h3 className="font-averta-std font-bold text-[#F7F0E4] text-lg sm:text-xl leading-snug mb-1">
                   {track.title}
                 </h3>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#D4A853] mb-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#E5BC66] mb-3">
                   {track.subtitle}
                 </p>
-                <p className="font-averta-std text-[#E8D5B5]/85 text-sm leading-relaxed">
+                <p className="font-averta-std text-[#D9CBB6] text-sm leading-relaxed">
                   {track.description}
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-[#D4A853]/25 flex items-center justify-between text-xs text-[#D4A853] font-medium">
+              <div className="mt-5 pt-3 border-t border-[#D4A853]/25 flex items-center justify-between text-xs text-[#E5BC66] font-medium">
                 <span>Track 0{idx + 1}</span>
                 <Link
                   href={`/register?track=${encodeURIComponent(track.id)}`}
-                  className="font-bold text-[#F97316] hover:underline"
+                  className="font-bold text-[#FB923C] hover:text-[#F97316] hover:underline"
                 >
                   Build in Track →
                 </Link>

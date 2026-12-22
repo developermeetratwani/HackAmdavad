@@ -33,13 +33,13 @@ export function BrochureClient() {
   };
 
   return (
-    <main className="min-h-screen w-full flex flex-col bg-[#FFF9F0] pt-20">
+    <main className="min-h-screen w-full flex flex-col bg-surface-page pt-20">
       <div className="container mx-auto px-4 py-16 max-w-6xl">
         <div className="text-center mb-12">
           <Typography.H1 className="font-sketch-block font-normal text-[#F97316] mb-4">
             Brochures
           </Typography.H1>
-          <Typography.P className="text-[#524a40] max-w-2xl mx-auto">
+          <Typography.P className="text-ink-secondary max-w-2xl mx-auto">
             Download our brochures to learn more about Amdavad Hacks 2027 and
             partnership opportunities.
           </Typography.P>
@@ -49,19 +49,19 @@ export function BrochureClient() {
           {brochures.map((brochure) => (
             <div
               key={brochure.id}
-              className="bg-white rounded-2xl border border-[#D4A853] shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+              className="bg-surface-card rounded-2xl border border-border-gold shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
             >
               <div className="p-6">
-                <Typography.H2 className="font-semibold text-xl md:text-2xl mb-2 text-[#171717]">
+                <Typography.H2 className="font-semibold text-xl md:text-2xl mb-2 text-ink-primary">
                   {brochure.title}
                 </Typography.H2>
-                <Typography.P className="text-[#524a40] mb-6">
+                <Typography.P className="text-ink-secondary mb-6">
                   {brochure.description}
                 </Typography.P>
 
                 <div className="flex gap-4">
                   {brochure.comingSoon ? (
-                    <div className="flex-1 flex items-center justify-center bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/30 px-4 py-3 rounded-lg">
+                    <div className="flex-1 flex items-center justify-center bg-surface-tint text-ink-accent border border-[#F97316]/30 px-4 py-3 rounded-lg">
                       <span className="font-semibold">Coming Soon</span>
                     </div>
                   ) : (
@@ -88,8 +88,8 @@ export function BrochureClient() {
                 </div>
               </div>
 
-              <div className="bg-[#FFF9F0] p-6 border-t border-[#E8D5B5]">
-                <div className="aspect-[8.5/11] bg-white rounded-lg border border-[#E8D5B5] flex items-center justify-center">
+              <div className="bg-surface-page p-6 border-t border-border-subtle">
+                <div className="aspect-[8.5/11] bg-surface-card rounded-lg border border-border-subtle flex items-center justify-center">
                   {brochure.comingSoon ? (
                     <div className="text-center p-8">
                       <Typography.H3 className="text-[#D4A853] font-sketch-block font-normal">

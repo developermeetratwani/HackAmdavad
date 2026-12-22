@@ -3,7 +3,6 @@ import { ReactLenis } from 'lenis/react';
 
 import Footer from '../marginals/footer';
 import Navbar from '../marginals/navbar';
-import ThemeToggle from '../ui/theme-toggle';
 
 function HOC({ children }: { children: React.ReactNode }) {
   return (
@@ -22,7 +21,6 @@ function HOC({ children }: { children: React.ReactNode }) {
         {children}
       </ReactLenis>
       <Footer />
-      <ThemeToggle />
     </>
   );
 }

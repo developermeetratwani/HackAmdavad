@@ -135,16 +135,16 @@ export function VolunteerDashboardClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <AmdavadLogo className="h-10 w-auto" />
             <div>
-              <h1 className="font-averta-std font-extrabold text-xl sm:text-2xl text-[#171717]">
+              <h1 className="font-averta-std font-extrabold text-xl sm:text-2xl text-ink-primary">
                 Volunteer Dashboard
               </h1>
-              <p className="text-xs sm:text-sm text-[#524a40]">
+              <p className="text-xs sm:text-sm text-ink-secondary">
                 {EVENT_CONFIG.name} • Dedicated Crew Portal
               </p>
             </div>
@@ -153,7 +153,7 @@ export function VolunteerDashboardClient() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/volunteer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-[#E8D5B5] bg-white text-xs sm:text-sm font-bold text-[#171717] hover:border-[#D4A853]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-border-subtle bg-surface-card text-xs sm:text-sm font-bold text-ink-primary hover:border-[#D4A853]"
             >
               <ArrowLeft className="size-4" />
               <span>Volunteer Page</span>
@@ -164,7 +164,7 @@ export function VolunteerDashboardClient() {
                   type="button"
                   onClick={() => void loadDashboard(true)}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-[#D4A853] bg-white text-xs sm:text-sm font-bold text-[#171717] cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-border-gold bg-surface-card text-xs sm:text-sm font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
                 >
                   <RefreshCw
                     className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
@@ -174,7 +174,7 @@ export function VolunteerDashboardClient() {
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-[#171717] bg-[#171717] text-xs sm:text-sm font-bold text-[#FFF9F0] cursor-pointer hover:bg-[#333]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink-primary/70 bg-[#171717] text-xs sm:text-sm font-bold text-[#FFF9F0] cursor-pointer hover:bg-[#333]"
                 >
                   <LogOut className="size-4" />
                   <span>Sign Out</span>
@@ -187,7 +187,7 @@ export function VolunteerDashboardClient() {
         {/* Event Timings & Status Banner */}
         <section
           aria-label="Event timing and status"
-          className="rounded-3xl border-2 border-[#D4A853] bg-[#171717] text-[#FFF9F0] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+          className="rounded-3xl border-2 border-border-gold bg-[#171717] text-[#FFF9F0] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
         >
           <div className="flex items-start gap-3">
             <CalendarClock className="size-6 text-[#F97316] shrink-0 mt-0.5" />
@@ -196,7 +196,8 @@ export function VolunteerDashboardClient() {
                 Event Schedule &amp; Timing
               </p>
               <p className="text-base sm:text-lg font-extrabold mt-0.5">
-                {data?.eventDatesText || 'Coming Soon (2-Stage Hybrid Hackathon)'}
+                {data?.eventDatesText ||
+                  'Coming Soon (2-Stage Hybrid Hackathon)'}
               </p>
               <p className="text-xs sm:text-sm text-[#E8D5B5] flex items-center gap-1.5 mt-1">
                 <MapPin className="size-3.5 text-[#F97316]" />
@@ -215,7 +216,7 @@ export function VolunteerDashboardClient() {
         </section>
 
         {loading && (
-          <div className="rounded-3xl border-2 border-[#E8D5B5] bg-white p-10 text-center text-sm font-semibold text-[#524a40]">
+          <div className="rounded-3xl border-2 border-border-subtle bg-surface-card p-10 text-center text-sm font-semibold text-ink-secondary">
             Loading your volunteer dashboard…
           </div>
         )}
@@ -223,18 +224,18 @@ export function VolunteerDashboardClient() {
         {!loading && error && (
           <div
             role="alert"
-            className="rounded-3xl border-2 border-red-300 bg-red-50 p-6 text-sm font-semibold text-red-800"
+            className="rounded-3xl border-2 border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 p-6 text-sm font-semibold text-red-800 dark:text-red-200"
           >
             {error}
           </div>
         )}
 
         {!loading && unauthorized && (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-8 text-center space-y-4">
-            <h2 className="font-bold text-xl text-[#171717]">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center space-y-4">
+            <h2 className="font-bold text-xl text-ink-primary">
               Sign In Required
             </h2>
-            <p className="text-sm text-[#524a40] max-w-md mx-auto">
+            <p className="text-sm text-ink-secondary max-w-md mx-auto">
               Only registered volunteers and applicants can open this dashboard.
               Sign in with your volunteer code and passcode to check your
               approval status or download your QR code.
@@ -242,13 +243,13 @@ export function VolunteerDashboardClient() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/volunteer?tab=login"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[#171717] bg-[#F97316] text-white text-sm font-bold shadow-[0_3px_0_0_#171717]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#F97316] text-white text-sm font-bold shadow-[0_3px_0_0_#171717]"
               >
                 Sign In to Dashboard
               </Link>
               <Link
                 href="/volunteer?tab=signup"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[#D4A853] bg-[#FFF9F0] text-[#171717] text-sm font-bold"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-border-gold bg-surface-page text-ink-primary text-sm font-bold"
               >
                 Apply as Volunteer
               </Link>
@@ -257,17 +258,17 @@ export function VolunteerDashboardClient() {
         )}
 
         {!loading && data && data.volunteer.approvalStatus === 'pending' && (
-          <section className="rounded-3xl border-2 border-amber-400 bg-amber-50 p-6 sm:p-8 space-y-4">
+          <section className="rounded-3xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/50 p-6 sm:p-8 space-y-4">
             <div className="flex items-start gap-3">
               <Clock className="size-7 text-amber-700 shrink-0 mt-0.5" />
               <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold uppercase tracking-wider mb-1">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 dark:text-amber-200 text-[11px] font-bold uppercase tracking-wider mb-1">
                   Pending Admin Approval
                 </span>
-                <h2 className="font-extrabold text-xl sm:text-2xl text-[#171717]">
+                <h2 className="font-extrabold text-xl sm:text-2xl text-ink-primary">
                   Application Received, {data.volunteer.name}!
                 </h2>
-                <p className="text-sm text-[#524a40] mt-1 leading-relaxed">
+                <p className="text-sm text-ink-secondary mt-1 leading-relaxed">
                   Organizers must approve volunteer applications before your
                   personalized referral link and downloadable QR code go live.
                   We&apos;ll email <strong>{data.volunteer.email}</strong> once
@@ -276,27 +277,27 @@ export function VolunteerDashboardClient() {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="rounded-2xl border border-amber-300 bg-white p-4">
-                <p className="text-[11px] font-bold text-[#73685a] uppercase">
+              <div className="rounded-2xl border border-amber-300 dark:border-amber-700/70 bg-surface-card p-4">
+                <p className="text-[11px] font-bold text-ink-muted uppercase">
                   Requested Code
                 </p>
-                <p className="font-mono font-bold text-base text-[#171717] mt-0.5">
+                <p className="font-mono font-bold text-base text-ink-primary mt-0.5">
                   {data.volunteer.code}
                 </p>
               </div>
-              <div className="rounded-2xl border border-amber-300 bg-white p-4">
-                <p className="text-[11px] font-bold text-[#73685a] uppercase">
+              <div className="rounded-2xl border border-amber-300 dark:border-amber-700/70 bg-surface-card p-4">
+                <p className="text-[11px] font-bold text-ink-muted uppercase">
                   Role Wing
                 </p>
-                <p className="font-bold text-sm text-[#171717] mt-0.5">
+                <p className="font-bold text-sm text-ink-primary mt-0.5">
                   {data.volunteer.roleTitle}
                 </p>
               </div>
-              <div className="rounded-2xl border border-amber-300 bg-white p-4">
-                <p className="text-[11px] font-bold text-[#73685a] uppercase">
+              <div className="rounded-2xl border border-amber-300 dark:border-amber-700/70 bg-surface-card p-4">
+                <p className="text-[11px] font-bold text-ink-muted uppercase">
                   Campus / Org
                 </p>
-                <p className="font-bold text-sm text-[#171717] mt-0.5">
+                <p className="font-bold text-sm text-ink-primary mt-0.5">
                   {data.volunteer.organization}
                 </p>
               </div>
@@ -305,13 +306,13 @@ export function VolunteerDashboardClient() {
         )}
 
         {!loading && data && data.volunteer.approvalStatus === 'rejected' && (
-          <section className="rounded-3xl border-2 border-red-300 bg-red-50 p-6 sm:p-8 flex items-start gap-3">
-            <ShieldAlert className="size-7 text-red-700 shrink-0 mt-0.5" />
+          <section className="rounded-3xl border-2 border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 p-6 sm:p-8 flex items-start gap-3">
+            <ShieldAlert className="size-7 text-red-700 dark:text-red-300 shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-extrabold text-xl text-red-900">
+              <h2 className="font-extrabold text-xl text-red-900 dark:text-red-200">
                 Application Not Approved
               </h2>
-              <p className="text-sm text-red-800 mt-1 leading-relaxed">
+              <p className="text-sm text-red-800 dark:text-red-200 mt-1 leading-relaxed">
                 Your volunteer request for code{' '}
                 <code className="font-mono font-bold">
                   {data.volunteer.code}
@@ -333,13 +334,13 @@ export function VolunteerDashboardClient() {
           data &&
           data.volunteer.approvalStatus === 'approved' &&
           !data.volunteer.active && (
-            <section className="rounded-3xl border-2 border-amber-300 bg-amber-50 p-6 sm:p-8 flex items-start gap-3">
+            <section className="rounded-3xl border-2 border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 p-6 sm:p-8 flex items-start gap-3">
               <ShieldAlert className="size-7 text-amber-700 shrink-0 mt-0.5" />
               <div>
                 <h2 className="font-extrabold text-xl text-amber-950">
                   Account Temporarily Paused
                 </h2>
-                <p className="text-sm text-amber-900 mt-1">
+                <p className="text-sm text-amber-900 dark:text-amber-200 mt-1">
                   An organizer has temporarily paused your referral code{' '}
                   <code className="font-mono font-bold">
                     {data.volunteer.code}
@@ -364,10 +365,10 @@ export function VolunteerDashboardClient() {
           data.stats && (
             <div className="space-y-6">
               {/* Personalized QR & Referral Link */}
-              <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-7 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 items-center">
+              <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-7 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 items-center">
                 <div className="flex flex-col items-center gap-3">
                   {data.qrCodeDataUrl ? (
-                    <div className="rounded-2xl border-2 border-[#171717] bg-[#FFF9F0] p-3">
+                    <div className="rounded-2xl border-2 border-border-gold bg-white p-3 shadow-xs">
                       <img
                         src={data.qrCodeDataUrl}
                         alt={`Personalized registration QR code for ${data.volunteer.code}`}
@@ -377,14 +378,14 @@ export function VolunteerDashboardClient() {
                       />
                     </div>
                   ) : (
-                    <div className="w-44 h-44 rounded-2xl border-2 border-[#E8D5B5] flex items-center justify-center">
-                      <QrCode className="size-10 text-[#73685a]" />
+                    <div className="w-44 h-44 rounded-2xl border-2 border-border-subtle flex items-center justify-center">
+                      <QrCode className="size-10 text-ink-muted" />
                     </div>
                   )}
                   <button
                     type="button"
                     onClick={handleDownloadQr}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-[#171717] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:bg-[#FFEDD5]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-ink-primary/70 bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:bg-surface-tint"
                   >
                     <Download className="size-3.5" />
                     <span>Download QR PNG</span>
@@ -396,13 +397,13 @@ export function VolunteerDashboardClient() {
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] border border-[#86EFAC] text-[11px] font-bold uppercase tracking-wider mb-1">
                       Approved Volunteer • {data.volunteer.roleTitle}
                     </span>
-                    <h2 className="font-extrabold text-xl sm:text-2xl text-[#171717]">
+                    <h2 className="font-extrabold text-xl sm:text-2xl text-ink-primary">
                       Welcome, {data.volunteer.name}!
                     </h2>
-                    <p className="text-sm text-[#524a40] mt-1">
+                    <p className="text-sm text-ink-secondary mt-1">
                       Share your personalized link or QR code — every team that
                       registers through it is credited to{' '}
-                      <code className="font-mono font-bold text-[#171717]">
+                      <code className="font-mono font-bold text-ink-primary">
                         {data.volunteer.code}
                       </code>
                       . ({data.volunteer.discountLabel})
@@ -410,17 +411,17 @@ export function VolunteerDashboardClient() {
                   </div>
 
                   {data.affiliateUrl && (
-                    <div className="rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0] p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="rounded-2xl border-2 border-border-subtle bg-surface-page p-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Link2 className="size-4 text-[#F97316] shrink-0" />
-                        <span className="font-mono text-xs sm:text-sm text-[#171717] truncate">
+                        <span className="font-mono text-xs sm:text-sm text-ink-primary truncate">
                           {data.affiliateUrl}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleCopyAffiliate()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#171717] bg-[#F97316] text-white text-xs font-bold cursor-pointer hover:bg-[#ea580c]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-ink-primary/70 bg-[#F97316] text-white text-xs font-bold cursor-pointer hover:bg-[#ea580c]"
                       >
                         {copiedLink ? (
                           <>
@@ -456,48 +457,48 @@ export function VolunteerDashboardClient() {
                 aria-label="Referral performance metrics"
                 className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
               >
-                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                  <p className="text-xs font-bold text-[#73685a] flex items-center gap-1.5">
+                <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                  <p className="text-xs font-bold text-ink-muted flex items-center gap-1.5">
                     <MousePointerClick className="size-4 text-[#F97316]" />
                     Link Clicks
                   </p>
-                  <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                  <p className="text-2xl font-extrabold text-ink-primary mt-1">
                     {data.stats.linkClicks}
                   </p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                  <p className="text-xs font-bold text-[#73685a] flex items-center gap-1.5">
+                <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                  <p className="text-xs font-bold text-ink-muted flex items-center gap-1.5">
                     <Users className="size-4 text-[#F97316]" />
                     Referred Teams
                   </p>
-                  <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                  <p className="text-2xl font-extrabold text-ink-primary mt-1">
                     {data.stats.referredTeamsCount}
                   </p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                  <p className="text-xs font-bold text-[#73685a] flex items-center gap-1.5">
+                <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                  <p className="text-xs font-bold text-ink-muted flex items-center gap-1.5">
                     <TrendingUp className="size-4 text-[#16A34A]" />
                     Participants
                   </p>
-                  <p className="text-2xl font-extrabold text-[#171717] mt-1">
+                  <p className="text-2xl font-extrabold text-ink-primary mt-1">
                     {data.stats.referredParticipantsCount}
                   </p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-4">
-                  <p className="text-xs font-bold text-[#73685a]">
+                <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                  <p className="text-xs font-bold text-ink-muted">
                     Conversion / Revenue
                   </p>
                   <p className="text-xl font-extrabold text-[#16A34A] mt-1">
                     ₹{data.stats.referredRevenueInr}
                   </p>
-                  <p className="text-[11px] text-[#73685a]">
+                  <p className="text-[11px] text-ink-muted">
                     {data.stats.conversionRatePercent}% click-to-team
                   </p>
                 </div>
               </section>
 
               {/* Attributed Teams Table */}
-              <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+              <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
                 <div
                   tabIndex={0}
                   role="region"
@@ -507,11 +508,11 @@ export function VolunteerDashboardClient() {
                   <table className="text-left text-xs sm:text-sm">
                     <caption
                       id="vol-teams-caption"
-                      className="text-left font-bold text-lg text-[#171717] mb-3"
+                      className="text-left font-bold text-lg text-ink-primary mb-3"
                     >
                       Teams Registered Through Your Link
                     </caption>
-                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                    <thead className="bg-surface-page border-b-2 border-border-subtle">
                       <tr>
                         <th scope="col" className="p-3 font-bold">
                           Team
@@ -534,10 +535,10 @@ export function VolunteerDashboardClient() {
                       {data.stats.referredTeams.map((t) => (
                         <tr key={t.teamCode}>
                           <td className="p-3">
-                            <div className="font-bold text-[#171717]">
+                            <div className="font-bold text-ink-primary">
                               {t.teamName}
                             </div>
-                            <div className="font-mono text-[11px] text-[#73685a]">
+                            <div className="font-mono text-[11px] text-ink-muted">
                               {t.teamCode}
                             </div>
                           </td>
@@ -555,7 +556,7 @@ export function VolunteerDashboardClient() {
                         <tr>
                           <td
                             colSpan={5}
-                            className="p-6 text-center text-xs text-[#73685a]"
+                            className="p-6 text-center text-xs text-ink-muted"
                           >
                             No teams registered yet. Share your QR code or
                             affiliate link above to get started!

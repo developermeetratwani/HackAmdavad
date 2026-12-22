@@ -122,12 +122,12 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
 
   if (!orderId) {
     return (
-      <main className="min-h-screen bg-[#FFF9F0] pt-28 pb-16 px-4 text-center">
-        <div className="max-w-md mx-auto rounded-3xl border-2 border-[#D4A853] bg-white p-8">
-          <h1 className="font-bold text-xl text-[#171717] mb-2">
+      <main className="min-h-screen bg-surface-page pt-28 pb-16 px-4 text-center">
+        <div className="max-w-md mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-8">
+          <h1 className="font-bold text-xl text-ink-primary mb-2">
             Missing Payment Order ID
           </h1>
-          <p className="text-sm text-[#524a40] mb-5">
+          <p className="text-sm text-ink-secondary mb-5">
             No transaction reference was provided in the URL.
           </p>
           <Link href="/register">
@@ -139,9 +139,9 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-2xl mx-auto">
-        <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.28)]">
+        <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.28)]">
           <div className="text-center mb-6">
             <AmdavadLogo
               className="h-12 w-auto object-contain mx-auto mb-4"
@@ -153,7 +153,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
           {loading ? (
             <div className="py-12 text-center space-y-3">
               <div className="loader mx-auto" />
-              <p className="text-sm font-semibold text-[#524a40]">
+              <p className="text-sm font-semibold text-ink-secondary">
                 Verifying payment with PhonePe...
               </p>
             </div>
@@ -163,62 +163,62 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                 <div className="w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center mx-auto mb-3 shadow-md">
                   <CheckCircle2 className="size-9" />
                 </div>
-                <span className="inline-block px-3 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider">
+                <span className="inline-block px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200 text-xs font-bold uppercase tracking-wider">
                   Payment Confirmed • Ticket Issued
                 </span>
-                <h1 className="font-sketch-block text-3xl text-[#171717]">
+                <h1 className="font-sketch-block text-3xl text-ink-primary">
                   You’re In,{' '}
                   <span className="text-[#F97316]">
                     {data.payerName.split(' ')[0]}!
                   </span>
                 </h1>
-                <p className="text-sm text-[#524a40]">
+                <p className="text-sm text-ink-secondary">
                   Thank you! Your registration for {EVENT_CONFIG.name} is
                   confirmed.
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#FFF9F0] border-2 border-[#E8D5B5] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="rounded-2xl bg-surface-page border-2 border-border-subtle p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 {data.ticketId && (
                   <div>
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Your Ticket ID
                     </p>
-                    <p className="font-mono font-extrabold text-lg text-[#C2410C]">
+                    <p className="font-mono font-extrabold text-lg text-ink-accent">
                       {data.ticketId}
                     </p>
                   </div>
                 )}
                 {data.teamCode && (
                   <div>
-                    <p className="text-xs font-bold uppercase text-[#73685a]">
+                    <p className="text-xs font-bold uppercase text-ink-muted">
                       Team Code
                     </p>
-                    <p className="font-mono font-extrabold text-lg text-[#171717]">
+                    <p className="font-mono font-extrabold text-lg text-ink-primary">
                       {data.teamCode}
                     </p>
                   </div>
                 )}
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <p className="text-xs font-bold uppercase text-ink-muted">
                     Amount Paid
                   </p>
-                  <p className="font-bold text-[#171717]">
+                  <p className="font-bold text-ink-primary">
                     ₹{data.amountInr} ({data.seatsPurchased}{' '}
                     {data.seatsPurchased === 1 ? 'seat' : 'seats'})
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#73685a]">
+                  <p className="text-xs font-bold uppercase text-ink-muted">
                     PhonePe Ref
                   </p>
-                  <p className="font-mono text-xs text-[#524a40] break-all">
+                  <p className="font-mono text-xs text-ink-secondary break-all">
                     {data.phonepeTransactionId || data.merchantOrderId}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#FFEDD5]/60 border border-[#F97316]/30 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-[#38332d]">
+              <div className="rounded-xl bg-surface-tint border border-[#F97316]/30 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-ink-primary">
                 <MailCheck className="size-5 text-[#F97316] shrink-0" />
                 <span>
                   {data.payerEmail ? (
@@ -241,25 +241,25 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
               {teamMeta?.team &&
                 teamMeta.team.maxTeamSize > 1 &&
                 teamMeta.joinUrl && (
-                  <div className="rounded-2xl border-2 border-[#16A34A]/40 bg-green-50/70 p-5 space-y-3">
+                  <div className="rounded-2xl border-2 border-[#16A34A]/40 bg-green-50/70 dark:bg-green-950/45 p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="font-averta-std font-extrabold text-base text-[#171717] flex items-center gap-2">
+                      <h2 className="font-averta-std font-extrabold text-base text-ink-primary flex items-center gap-2">
                         <MessageCircle className="size-5 text-[#16A34A]" />
                         <span>Add Teammates via WhatsApp or Link</span>
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-green-300 text-xs font-bold text-green-800">
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface-card border border-green-300 dark:border-green-700/70 text-xs font-bold text-green-800 dark:text-green-200">
                         {teamMeta.team.claimedSeats} /{' '}
                         {teamMeta.team.maxTeamSize} Joined
                       </span>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-[#38332d]">
+                    <p className="text-xs sm:text-sm text-ink-primary">
                       {teamMeta.team.paidSeats > teamMeta.team.claimedSeats
                         ? `You already pre-paid for ${teamMeta.team.paidSeats - teamMeta.team.claimedSeats} more teammate seat(s)! Share this link so they can fill their details and claim their ticket at ₹0.`
                         : `Share this link so teammates can join "${teamMeta.team.teamName}" and pay their ₹99 ticket.`}
                     </p>
 
-                    <div className="rounded-xl bg-white border border-green-200 px-3 py-2.5 text-xs font-mono text-[#171717] break-all">
+                    <div className="rounded-xl bg-surface-card border border-green-200 px-3 py-2.5 text-xs font-mono text-ink-primary break-all">
                       {teamMeta.joinUrl}
                     </div>
 
@@ -279,7 +279,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                       <button
                         type="button"
                         onClick={handleCopyInvite}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-[#171717] text-[#171717] text-sm font-bold hover:bg-[#FFF9F0] cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border-2 border-ink-primary/70 text-ink-primary text-sm font-bold hover:bg-surface-elevated cursor-pointer"
                       >
                         {copied ? (
                           <>
@@ -299,7 +299,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                           <button
                             type="button"
                             onClick={handleNativeShare}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#D4A853] text-[#171717] text-sm font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border border-border-gold text-ink-primary text-sm font-semibold cursor-pointer"
                           >
                             <Share2 className="size-4" />
                             <span>Share</span>
@@ -351,13 +351,13 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
             </div>
           ) : data?.status === 'PENDING' || data?.status === 'INITIATED' ? (
             <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/55 text-amber-700 flex items-center justify-center mx-auto">
                 <Clock className="size-9" />
               </div>
-              <h1 className="font-bold text-2xl text-[#171717]">
+              <h1 className="font-bold text-2xl text-ink-primary">
                 Payment Pending Verification
               </h1>
-              <p className="text-sm text-[#524a40] max-w-md mx-auto">
+              <p className="text-sm text-ink-secondary max-w-md mx-auto">
                 We are waiting for confirmation from PhonePe for order{' '}
                 <code className="font-mono font-bold">{orderId}</code>. This
                 page checks automatically every few seconds.
@@ -382,13 +382,13 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
             </div>
           ) : (
             <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300 flex items-center justify-center mx-auto">
                 <XCircle className="size-9" />
               </div>
-              <h1 className="font-bold text-2xl text-[#171717]">
+              <h1 className="font-bold text-2xl text-ink-primary">
                 Payment Not Completed
               </h1>
-              <p className="text-sm text-[#524a40] max-w-md mx-auto">
+              <p className="text-sm text-ink-secondary max-w-md mx-auto">
                 {data?.error ||
                   'Your PhonePe transaction was cancelled or declined. No ticket was issued.'}
               </p>

@@ -152,12 +152,12 @@ export function TicketClient({
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8 print-ticket-shell">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 print-ticket-shell">
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="text-sm font-semibold text-[#524a40] hover:text-[#F97316]"
+            className="text-sm font-semibold text-ink-secondary hover:text-[#F97316]"
           >
             ← Back to {EVENT_CONFIG.name}
           </Link>
@@ -186,23 +186,25 @@ export function TicketClient({
         </div>
 
         {resendMsg && (
-          <div className="no-print rounded-xl bg-[#FFEDD5] border border-[#F97316]/40 px-4 py-3 text-sm font-semibold text-[#171717] flex items-center gap-2">
+          <div className="no-print rounded-xl bg-surface-tint border border-[#F97316]/40 px-4 py-3 text-sm font-semibold text-ink-primary flex items-center gap-2">
             <Mail className="size-4 text-[#F97316]" />
             <span>{resendMsg}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
             <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-[#524a40]">Loading your E-Ticket...</p>
+            <p className="text-sm text-ink-secondary">
+              Loading your E-Ticket...
+            </p>
           </div>
         ) : error || !data ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-8 text-center">
-            <h1 className="font-bold text-2xl text-[#171717] mb-2">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center">
+            <h1 className="font-bold text-2xl text-ink-primary mb-2">
               Ticket Unavailable
             </h1>
-            <p className="text-sm text-[#524a40] mb-5">{error}</p>
+            <p className="text-sm text-ink-secondary mb-5">{error}</p>
             <Link href="/dashboard">
               <Button variant="primary">Find Team in Dashboard</Button>
             </Link>
@@ -210,7 +212,7 @@ export function TicketClient({
         ) : (
           <>
             {/* Official Boarding Pass Card */}
-            <article className="rounded-3xl border-2 border-[#171717] bg-white overflow-hidden shadow-[0_14px_0_0_#D4A853]">
+            <article className="rounded-3xl border-2 border-ink-primary/70 bg-surface-card overflow-hidden shadow-[0_14px_0_0_#D4A853]">
               {/* Top Black & Saffron Strip */}
               <div className="bg-[#171717] text-[#FFF9F0] px-6 sm:px-8 py-5 border-b-4 border-[#F97316] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -241,13 +243,13 @@ export function TicketClient({
               <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-8 space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200 text-xs font-bold">
                       <CheckCircle2 className="size-3.5" />
                       {data.participant.paymentStatus === 'covered_by_leader'
                         ? 'CONFIRMED (PRE-PAID BY LEADER)'
                         : `PAID ₹${data.participant.ticketAmountInr}`}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase">
+                    <span className="px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase">
                       {data.participant.role === 'leader' &&
                       data.team.maxTeamSize === 1
                         ? 'Solo Hacker'
@@ -261,41 +263,41 @@ export function TicketClient({
                   </div>
 
                   <div>
-                    <h2 className="font-averta-std font-extrabold text-2xl sm:text-3xl text-[#171717]">
+                    <h2 className="font-averta-std font-extrabold text-2xl sm:text-3xl text-ink-primary">
                       {data.participant.fullName}
                     </h2>
-                    <p className="text-sm text-[#524a40] mt-0.5">
+                    <p className="text-sm text-ink-secondary mt-0.5">
                       {data.participant.organization} •{' '}
                       {data.participant.degreeOrRole}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-2 text-sm">
-                    <div className="rounded-xl bg-[#FFF9F0] border border-[#E8D5B5] p-3">
-                      <p className="text-[11px] uppercase font-bold text-[#73685a]">
+                    <div className="rounded-xl bg-surface-page border border-border-subtle p-3">
+                      <p className="text-[11px] uppercase font-bold text-ink-muted">
                         Team
                       </p>
-                      <p className="font-bold text-[#171717]">
+                      <p className="font-bold text-ink-primary">
                         {data.team.teamName}
                       </p>
-                      <p className="font-mono text-xs text-[#C2410C] font-bold">
+                      <p className="font-mono text-xs text-ink-accent font-bold">
                         {data.team.teamCode}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-[#FFF9F0] border border-[#E8D5B5] p-3">
-                      <p className="text-[11px] uppercase font-bold text-[#73685a]">
+                    <div className="rounded-xl bg-surface-page border border-border-subtle p-3">
+                      <p className="text-[11px] uppercase font-bold text-ink-muted">
                         Track
                       </p>
-                      <p className="font-bold text-[#171717]">
+                      <p className="font-bold text-ink-primary">
                         {data.team.trackTitle}
                       </p>
-                      <p className="text-xs text-[#524a40]">
+                      <p className="text-xs text-ink-secondary">
                         {data.participant.city}, {data.participant.state}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-4 text-xs text-[#524a40] pt-1">
+                  <div className="flex flex-wrap gap-4 text-xs text-ink-secondary pt-1">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                       <Shirt className="size-3.5 text-[#F97316]" />
                       T-Shirt: {data.participant.tshirtSize}
@@ -312,20 +314,22 @@ export function TicketClient({
                 </div>
 
                 {/* QR Code Panel */}
-                <div className="md:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-[#FFF9F0] border-2 border-dashed border-[#D4A853] p-5 text-center">
-                  <Image
-                    src={data.qrDataUrl}
-                    alt={`Check-in QR Code for ${data.participant.ticketId}`}
-                    width={190}
-                    height={190}
-                    unoptimized
-                    className="rounded-xl border border-[#E8D5B5]"
-                  />
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#171717] mt-2.5 flex items-center gap-1">
+                <div className="md:col-span-4 flex flex-col items-center justify-center rounded-2xl bg-surface-page border-2 border-dashed border-border-gold p-5 text-center">
+                  <div className="bg-white p-2 rounded-xl border border-border-subtle shadow-xs">
+                    <Image
+                      src={data.qrDataUrl}
+                      alt={`Check-in QR Code for ${data.participant.ticketId}`}
+                      width={190}
+                      height={190}
+                      unoptimized
+                      className="rounded-lg block"
+                    />
+                  </div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-primary mt-2.5 flex items-center gap-1">
                     <Ticket className="size-3.5 text-[#F97316]" />
                     <span>Scan at Onsite Desk</span>
                   </p>
-                  <p className="text-[10px] font-mono text-[#73685a] mt-0.5">
+                  <p className="text-[10px] font-mono text-ink-muted mt-0.5">
                     Ref: {data.participant.paymentOrderId}
                   </p>
                 </div>
@@ -334,8 +338,8 @@ export function TicketClient({
               <GujaratiPattern className="w-full h-4 opacity-70 px-6" />
 
               {/* Team Roster Strip */}
-              <div className="px-6 sm:px-8 py-5 bg-[#FFF9F0]/60 border-t border-[#E8D5B5]">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#73685a] mb-2.5">
+              <div className="px-6 sm:px-8 py-5 bg-surface-input border-t border-border-subtle">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted mb-2.5">
                   Team Roster ({data.team.claimedSeats} /{' '}
                   {data.team.maxTeamSize})
                 </p>
@@ -343,12 +347,12 @@ export function TicketClient({
                   {data.members.map((m) => (
                     <div
                       key={m.ticketId}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#E8D5B5] text-xs"
+                      className="px-3 py-1.5 rounded-xl bg-surface-card border border-border-subtle text-xs"
                     >
-                      <span className="font-bold text-[#171717]">
+                      <span className="font-bold text-ink-primary">
                         {m.fullName}
                       </span>{' '}
-                      <span className="text-[#73685a]">({m.role})</span>
+                      <span className="text-ink-muted">({m.role})</span>
                     </div>
                   ))}
                 </div>
@@ -359,8 +363,8 @@ export function TicketClient({
             {data.participant.role === 'leader' &&
               data.team.maxTeamSize > 1 &&
               data.team.claimedSeats < data.team.maxTeamSize && (
-                <div className="no-print rounded-3xl border-2 border-[#16A34A]/40 bg-white p-6 space-y-3 shadow-sm">
-                  <h3 className="font-bold text-base text-[#171717] flex items-center gap-2">
+                <div className="no-print rounded-3xl border-2 border-[#16A34A]/40 bg-surface-card p-6 space-y-3 shadow-sm">
+                  <h3 className="font-bold text-base text-ink-primary flex items-center gap-2">
                     <MessageCircle className="size-5 text-[#16A34A]" />
                     <span>
                       Invite Remaining Teammates (
@@ -381,7 +385,7 @@ export function TicketClient({
                     <button
                       type="button"
                       onClick={handleCopyInvite}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF9F0] border-2 border-[#171717] text-sm font-bold cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-page border-2 border-ink-primary/70 text-sm font-bold cursor-pointer"
                     >
                       {copied ? (
                         <Check className="size-4 text-[#16A34A]" />

@@ -368,7 +368,7 @@ export function VolunteerClient({
   ];
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       {/* Subtle Heritage Jali Watermark */}
       <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
         <SidiSaiyyedJali
@@ -383,7 +383,7 @@ export function VolunteerClient({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] transition-colors"
           >
             <ArrowLeft className="size-4" />
             <span>Back to {EVENT_CONFIG.name}</span>
@@ -393,7 +393,7 @@ export function VolunteerClient({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border-2 border-[#171717] bg-white text-xs font-bold text-[#171717] cursor-pointer hover:bg-[#FEF3C7]"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border-2 border-ink-primary/70 bg-surface-card text-xs font-bold text-ink-primary cursor-pointer hover:bg-[#FEF3C7]"
             >
               <LogOut className="size-3.5" />
               <span>Sign Out ({dashboard.volunteer.code})</span>
@@ -408,19 +408,19 @@ export function VolunteerClient({
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             <Sparkles className="size-3.5 text-[#F97316]" />
             Volunteers &amp; Campus Ambassadors
           </span>
-          <h1 className="font-sketch-block text-3xl sm:text-5xl text-[#171717] mb-3">
+          <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-3">
             Volunteer Crew &amp;{' '}
             <span className="text-[#F97316]">Affiliates</span>
           </h1>
-          <p className="font-averta-std text-sm sm:text-base text-[#524a40] leading-relaxed">
+          <p className="font-averta-std text-sm sm:text-base text-ink-secondary leading-relaxed">
             Help run Ahmedabad’s flagship student-led hybrid hackathon. Join an
             on-site operations wing, represent {EVENT_CONFIG.shortName} on your
             campus, and unlock your instant{' '}
-            <code className="font-mono text-xs bg-[#FFEDD5] px-1.5 py-0.5 rounded font-bold text-[#9A3412]">
+            <code className="font-mono text-xs bg-surface-tint px-1.5 py-0.5 rounded font-bold text-ink-accent">
               /r/CODE
             </code>{' '}
             affiliate link to track registrations live.
@@ -438,15 +438,15 @@ export function VolunteerClient({
             {VOLUNTEER_PERKS.map((perk, idx) => (
               <div
                 key={perk.id}
-                className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5 shadow-sm hover:border-[#D4A853] transition-colors"
+                className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm hover:border-[#D4A853] transition-colors"
               >
-                <div className="size-10 rounded-xl bg-[#FFF3DF] border border-[#F97316]/30 flex items-center justify-center mb-3">
+                <div className="size-10 rounded-xl bg-surface-tint border border-[#F97316]/30 flex items-center justify-center mb-3">
                   {perkIcons[idx]}
                 </div>
-                <h3 className="font-bold text-sm text-[#171717] mb-1">
+                <h3 className="font-bold text-sm text-ink-primary mb-1">
                   {perk.title}
                 </h3>
-                <p className="text-xs text-[#524a40] leading-relaxed">
+                <p className="text-xs text-ink-secondary leading-relaxed">
                   {perk.description}
                 </p>
               </div>
@@ -456,8 +456,8 @@ export function VolunteerClient({
 
         {/* Main Content: Loading / Authenticated Command Dashboard / Two-Column Volunteer Application */}
         {sessionLoading ? (
-          <div className="max-w-md mx-auto rounded-3xl border-2 border-[#E8D5B5] bg-white p-8 text-center shadow-sm">
-            <p className="text-sm font-semibold text-[#524a40]">
+          <div className="max-w-md mx-auto rounded-3xl border-2 border-border-subtle bg-surface-card p-8 text-center shadow-sm">
+            <p className="text-sm font-semibold text-ink-secondary">
               Loading your volunteer &amp; affiliate portal...
             </p>
           </div>
@@ -473,7 +473,7 @@ export function VolunteerClient({
             )}
 
             {/* Authenticated Header & Share Kit Card */}
-            <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-md">
+            <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-md">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -492,7 +492,7 @@ export function VolunteerClient({
                         ? 'Active Volunteer Code'
                         : 'Paused by Organizer'}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3DF] border border-[#D4A853] text-xs font-bold text-[#9A3412]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-tint border border-border-gold text-xs font-bold text-ink-accent">
                       <Gift className="size-3.5" />
                       <span>
                         {dashboard.volunteer.discountLabel} • ₹
@@ -501,11 +501,11 @@ export function VolunteerClient({
                     </span>
                   </div>
 
-                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717]">
+                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-ink-primary">
                     Welcome, {dashboard.volunteer.name}
                   </h2>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#524a40]">
-                    <span className="font-semibold text-[#171717]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-ink-secondary">
+                    <span className="font-semibold text-ink-primary">
                       {dashboard.volunteer.roleTitle}
                     </span>
                     <span>• {dashboard.volunteer.organization}</span>
@@ -513,7 +513,7 @@ export function VolunteerClient({
                       <MapPin className="size-3.5 text-[#F97316]" />
                       {dashboard.volunteer.city || 'Ahmedabad'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#FFF9F0] border border-[#E8D5B5] text-xs font-semibold text-[#9A3412]">
+                    <span className="px-2 py-0.5 rounded-md bg-surface-page border border-border-subtle text-xs font-semibold text-ink-accent">
                       {AVAILABILITY_LABELS[dashboard.volunteer.availability] ||
                         'Campus Outreach + On-Site Finale'}
                     </span>
@@ -524,7 +524,7 @@ export function VolunteerClient({
                   <button
                     type="button"
                     onClick={openProfileEditor}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-xs sm:text-sm font-bold text-[#171717] hover:border-[#F97316] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-card text-xs sm:text-sm font-bold text-ink-primary hover:border-[#F97316] cursor-pointer"
                   >
                     <Settings className="size-4 text-[#F97316]" />
                     <span>Edit Profile &amp; PIN</span>
@@ -533,7 +533,7 @@ export function VolunteerClient({
                     type="button"
                     onClick={() => void loadDashboard()}
                     disabled={refreshing}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0] text-xs sm:text-sm font-bold text-[#171717] hover:border-[#D4A853] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-page text-xs sm:text-sm font-bold text-ink-primary hover:border-[#D4A853] cursor-pointer"
                   >
                     <RefreshCw
                       className={`size-4 ${refreshing ? 'animate-spin' : ''}`}
@@ -546,7 +546,7 @@ export function VolunteerClient({
                     href={dashboard.whatsappShareUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[#171717] bg-[#16A34A] text-white text-xs sm:text-sm font-bold shadow-[0_3px_0_0_#171717] hover:brightness-105"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#16A34A] text-white text-xs sm:text-sm font-bold shadow-[0_3px_0_0_#171717] hover:brightness-105"
                   >
                     <Share2 className="size-4" />
                     <span>Share on WhatsApp</span>
@@ -555,17 +555,17 @@ export function VolunteerClient({
               </div>
 
               {/* Affiliate URL & Coupon Code Copy Boxes */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-[#E8D5B5]">
-                <div className="md:col-span-2 rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border-subtle">
+                <div className="md:col-span-2 rounded-2xl border-2 border-border-subtle bg-surface-page p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412] flex items-center gap-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-ink-accent flex items-center gap-1">
                       <Link2 className="size-3.5" />
                       <span>
                         Your Short Affiliate Link (Auto-Applies Code + Counts
                         Clicks)
                       </span>
                     </p>
-                    <p className="font-mono text-xs sm:text-sm font-bold text-[#171717] truncate mt-1">
+                    <p className="font-mono text-xs sm:text-sm font-bold text-ink-primary truncate mt-1">
                       {dashboard.affiliateUrl}
                     </p>
                   </div>
@@ -574,7 +574,7 @@ export function VolunteerClient({
                     onClick={() =>
                       void handleCopy(dashboard.affiliateUrl, 'link')
                     }
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#F97316] text-white border-2 border-[#171717] text-xs font-bold cursor-pointer"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#F97316] text-white border-2 border-ink-primary/70 text-xs font-bold cursor-pointer"
                   >
                     {copiedKey === 'link' ? (
                       <Check className="size-4" />
@@ -587,12 +587,12 @@ export function VolunteerClient({
                   </button>
                 </div>
 
-                <div className="rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0] p-4 flex items-center justify-between gap-3">
+                <div className="rounded-2xl border-2 border-border-subtle bg-surface-page p-4 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-ink-accent">
                       Manual Coupon Code
                     </p>
-                    <p className="font-mono text-lg font-extrabold text-[#171717] mt-0.5">
+                    <p className="font-mono text-lg font-extrabold text-ink-primary mt-0.5">
                       {dashboard.volunteer.code}
                     </p>
                   </div>
@@ -601,7 +601,7 @@ export function VolunteerClient({
                     onClick={() =>
                       void handleCopy(dashboard.volunteer.code, 'code')
                     }
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-[#171717] bg-white text-xs font-bold cursor-pointer hover:bg-[#FEF9F2]"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-ink-primary/70 bg-surface-card text-xs font-bold cursor-pointer hover:bg-[#FEF9F2]"
                   >
                     {copiedKey === 'code' ? (
                       <Check className="size-4 text-[#16A34A]" />
@@ -616,54 +616,54 @@ export function VolunteerClient({
 
             {/* KPI Cards */}
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+              <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
                   <MousePointerClick className="size-4 text-[#F97316]" />
                   <span>Affiliate Clicks</span>
                 </p>
-                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                <p className="text-3xl font-extrabold text-ink-primary mt-2">
                   {dashboard.stats.linkClicks}
                 </p>
-                <p className="text-xs text-[#524a40] mt-1">
+                <p className="text-xs text-ink-secondary mt-1">
                   Unique link visits
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+              <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
                   <Users className="size-4 text-[#F97316]" />
                   <span>Teams Referred</span>
                 </p>
-                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                <p className="text-3xl font-extrabold text-ink-primary mt-2">
                   {dashboard.stats.referredTeamsCount}
                 </p>
-                <p className="text-xs text-[#C2410C] font-semibold mt-1">
+                <p className="text-xs text-ink-accent font-semibold mt-1">
                   Confirmed PhonePe registrations
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+              <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
                   <Ticket className="size-4 text-[#16A34A]" />
                   <span>Hackers Registered</span>
                 </p>
-                <p className="text-3xl font-extrabold text-[#171717] mt-2">
+                <p className="text-3xl font-extrabold text-ink-primary mt-2">
                   {dashboard.stats.referredParticipantsCount}
                 </p>
-                <p className="text-xs text-[#524a40] mt-1">
+                <p className="text-xs text-ink-secondary mt-1">
                   Confirmed ticket holders
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#73685a] flex items-center gap-1.5">
+              <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
                   <TrendingUp className="size-4 text-[#F97316]" />
                   <span>Ticket Revenue</span>
                 </p>
                 <p className="text-3xl font-extrabold text-[#16A34A] mt-2">
                   ₹{dashboard.stats.referredRevenueInr}
                 </p>
-                <p className="text-xs text-[#524a40] mt-1">
+                <p className="text-xs text-ink-secondary mt-1">
                   {dashboard.stats.conversionRatePercent}% click-to-team conv.
                   {dashboard.stats.totalDiscountGivenInr > 0 &&
                     ` • ₹${dashboard.stats.totalDiscountGivenInr} saved`}
@@ -672,13 +672,13 @@ export function VolunteerClient({
             </section>
 
             {/* Privacy-Safe Referred Teams Table */}
-            <section className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-6">
+            <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="font-heading text-xl font-bold text-[#171717]">
+                  <h3 className="font-heading text-xl font-bold text-ink-primary">
                     Confirmed Teams from Your Link / Code
                   </h3>
-                  <p className="text-xs text-[#524a40] mt-0.5">
+                  <p className="text-xs text-ink-secondary mt-0.5">
                     Only verified team summaries are displayed; participant
                     phone numbers and email addresses remain private with
                     organizers.
@@ -687,14 +687,14 @@ export function VolunteerClient({
               </div>
 
               {dashboard.stats.referredTeams.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#D4A853] bg-[#FFF9F0]/60 p-8 text-center">
-                  <p className="font-bold text-[#171717] text-sm">
+                <div className="rounded-2xl border border-dashed border-border-gold bg-surface-input p-8 text-center">
+                  <p className="font-bold text-ink-primary text-sm">
                     No confirmed teams yet under{' '}
                     <span className="font-mono">
                       {dashboard.volunteer.code}
                     </span>
                   </p>
-                  <p className="text-xs text-[#524a40] mt-1.5 max-w-md mx-auto">
+                  <p className="text-xs text-ink-secondary mt-1.5 max-w-md mx-auto">
                     Share your affiliate link in college WhatsApp groups,
                     Discord servers, or posters. Teams appear here right after
                     their PhonePe payment completes.
@@ -715,7 +715,7 @@ export function VolunteerClient({
                       Confirmed teams attributed to volunteer code{' '}
                       {dashboard.volunteer.code}
                     </caption>
-                    <thead className="bg-[#FFF9F0] border-b-2 border-[#E8D5B5]">
+                    <thead className="bg-surface-page border-b-2 border-border-subtle">
                       <tr>
                         <th scope="col" className="p-3 font-bold">
                           Team
@@ -739,17 +739,20 @@ export function VolunteerClient({
                     </thead>
                     <tbody className="divide-y divide-[#E8D5B5]">
                       {dashboard.stats.referredTeams.map((t) => (
-                        <tr key={t.teamCode} className="hover:bg-[#FFF9F0]/50">
+                        <tr
+                          key={t.teamCode}
+                          className="hover:bg-surface-elevated"
+                        >
                           <th
                             scope="row"
-                            className="p-3 font-bold text-[#171717]"
+                            className="p-3 font-bold text-ink-primary"
                           >
                             <div>{t.teamName}</div>
-                            <div className="font-mono text-xs text-[#C2410C]">
+                            <div className="font-mono text-xs text-ink-accent">
                               {t.teamCode} ({t.participationType})
                             </div>
                           </th>
-                          <td className="p-3 text-xs text-[#524a40]">
+                          <td className="p-3 text-xs text-ink-secondary">
                             {t.organization}
                           </td>
                           <td className="p-3">{t.trackTitle}</td>
@@ -759,7 +762,7 @@ export function VolunteerClient({
                           <td className="p-3 font-bold text-[#16A34A]">
                             ₹{t.totalPaidAmountInr}
                           </td>
-                          <td className="p-3 text-xs text-[#73685a]">
+                          <td className="p-3 text-xs text-ink-muted">
                             {new Date(t.createdAt).toLocaleDateString('en-IN', {
                               day: 'numeric',
                               month: 'short',
@@ -779,7 +782,7 @@ export function VolunteerClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Organizer Contact Card + Interactive Volunteer Wings */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="rounded-2xl border-2 border-[#D4A853] bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
+              <div className="rounded-2xl border-2 border-border-gold bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
                 <div className="flex items-center gap-2.5 text-[#F97316] mb-2">
                   <Users className="size-5" />
                   <span className="text-xs font-bold uppercase tracking-widest">
@@ -812,7 +815,7 @@ export function VolunteerClient({
                   {EVENT_CONFIG.contact.secondaryPhone && (
                     <a
                       href={EVENT_CONFIG.contact.secondaryPhoneHref}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-[#D4A853] text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
                     >
                       <PhoneCall className="size-4 text-[#D4A853]" />
                       <span>
@@ -825,7 +828,7 @@ export function VolunteerClient({
               </div>
 
               <div className="space-y-3">
-                <h2 className="font-bold text-xs uppercase tracking-widest text-[#9A3412] px-1">
+                <h2 className="font-bold text-xs uppercase tracking-widest text-ink-accent px-1">
                   Select a Volunteer Wing ({VOLUNTEER_WINGS.length} Roles)
                 </h2>
                 {VOLUNTEER_WINGS.map((wing) => {
@@ -837,28 +840,28 @@ export function VolunteerClient({
                       onClick={() => handleSelectWing(wing.title)}
                       className={`w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#FFF3DF] border-[#F97316] shadow-sm'
-                          : 'bg-white border-[#E8D5B5] hover:border-[#D4A853]'
+                          ? 'bg-surface-tint border-[#F97316] shadow-sm'
+                          : 'bg-surface-card border-border-subtle hover:border-[#D4A853]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-1">
-                        <span className="font-bold text-sm text-[#171717]">
+                        <span className="font-bold text-sm text-ink-primary">
                           {wing.title}
                         </span>
                         <span
                           className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
                             isSelected
                               ? 'bg-[#F97316] text-white'
-                              : 'bg-[#FFF9F0] text-[#9A3412] border border-[#E8D5B5]'
+                              : 'bg-surface-page text-ink-accent border border-border-subtle'
                           }`}
                         >
                           {isSelected ? 'Selected' : wing.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#524a40] leading-relaxed mb-1.5">
+                      <p className="text-xs text-ink-secondary leading-relaxed mb-1.5">
                         {wing.description}
                       </p>
-                      <p className="text-[11px] font-semibold text-[#C2410C]">
+                      <p className="text-[11px] font-semibold text-ink-accent">
                         {wing.commitment}
                       </p>
                     </button>
@@ -869,9 +872,9 @@ export function VolunteerClient({
 
             {/* Right: Application + Affiliate Code Creation / Login Card */}
             <div id="volunteer-portal-card" className="lg:col-span-7">
-              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-lg">
+              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-lg">
                 {/* Mode Switcher */}
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] mb-6">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-page border border-border-subtle mb-6">
                   <button
                     type="button"
                     disabled={!selfSignupAllowed}
@@ -884,7 +887,7 @@ export function VolunteerClient({
                         ? 'text-[#A89F91] cursor-not-allowed'
                         : authMode === 'signup'
                           ? 'bg-[#F97316] text-white shadow-sm cursor-pointer'
-                          : 'text-[#524a40] hover:text-[#171717] cursor-pointer'
+                          : 'text-ink-secondary hover:text-ink-primary cursor-pointer'
                     }`}
                   >
                     Join Crew &amp; Get Code
@@ -898,7 +901,7 @@ export function VolunteerClient({
                     className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       authMode === 'login'
                         ? 'bg-[#F97316] text-white shadow-sm'
-                        : 'text-[#524a40] hover:text-[#171717]'
+                        : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
                     Sign In (Existing Code)
@@ -924,7 +927,7 @@ export function VolunteerClient({
 
                 {authMode === 'signup' && selfSignupAllowed ? (
                   <form onSubmit={handleSignupSubmit} className="space-y-4">
-                    <div className="rounded-2xl border border-[#E8D5B5] bg-[#FFF9F0] p-3.5 text-xs text-[#524a40] flex items-start gap-2.5">
+                    <div className="rounded-2xl border border-border-subtle bg-surface-page p-3.5 text-xs text-ink-secondary flex items-start gap-2.5">
                       <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
                       <span>
                         Submitting creates your Volunteer Crew profile and
@@ -939,7 +942,7 @@ export function VolunteerClient({
                       <div>
                         <label
                           htmlFor="vol-reg-name"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           Full Name *
                         </label>
@@ -951,14 +954,14 @@ export function VolunteerClient({
                           value={signupName}
                           onChange={(e) => setSignupName(e.target.value)}
                           placeholder="Priya Patel"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="vol-reg-email"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           Email Address *
                         </label>
@@ -969,14 +972,14 @@ export function VolunteerClient({
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
                           placeholder="priya@college.edu"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="vol-reg-phone"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           WhatsApp / Phone Number *
                         </label>
@@ -987,14 +990,14 @@ export function VolunteerClient({
                           value={signupPhone}
                           onChange={(e) => setSignupPhone(e.target.value)}
                           placeholder="+91 9876543210"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="vol-reg-org"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           College / Tech Community *
                         </label>
@@ -1006,14 +1009,14 @@ export function VolunteerClient({
                           value={signupOrg}
                           onChange={(e) => setSignupOrg(e.target.value)}
                           placeholder="LDCE / DAIICT / Nirma"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="vol-reg-city"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           City *
                         </label>
@@ -1024,14 +1027,14 @@ export function VolunteerClient({
                           value={signupCity}
                           onChange={(e) => setSignupCity(e.target.value)}
                           placeholder="Ahmedabad"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="vol-reg-role"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           Preferred Volunteer Wing *
                         </label>
@@ -1039,7 +1042,7 @@ export function VolunteerClient({
                           id="vol-reg-role"
                           value={signupRole}
                           onChange={(e) => setSignupRole(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-sm font-medium focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-card text-sm font-medium focus:border-[#F97316] focus:outline-none"
                         >
                           {VOLUNTEER_WINGS.map((w) => (
                             <option key={w.id} value={w.title}>
@@ -1053,7 +1056,7 @@ export function VolunteerClient({
                     <div>
                       <label
                         htmlFor="vol-reg-availability"
-                        className="block text-xs font-bold text-[#171717] mb-1"
+                        className="block text-xs font-bold text-ink-primary mb-1"
                       >
                         Availability &amp; Mode *
                       </label>
@@ -1065,7 +1068,7 @@ export function VolunteerClient({
                             e.target.value as VolunteerAvailability
                           )
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-white text-sm font-medium focus:border-[#F97316] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-card text-sm font-medium focus:border-[#F97316] focus:outline-none"
                       >
                         {VOLUNTEER_AVAILABILITY_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1079,11 +1082,11 @@ export function VolunteerClient({
                       <div>
                         <label
                           htmlFor="vol-reg-code"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           Choose Coupon / Link Code *
                         </label>
-                        <p className="text-[11px] text-[#73685a] mb-1">
+                        <p className="text-[11px] text-ink-muted mb-1">
                           3–20 chars: A-Z, 0-9, _ or -
                         </p>
                         <input
@@ -1098,7 +1101,7 @@ export function VolunteerClient({
                             setSignupCode(e.target.value.toUpperCase())
                           }
                           placeholder="PRIYA27"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
                         />
                         {normalizedPreviewCode.length >= 3 && (
                           <p className="text-[11px] text-[#16A34A] font-semibold mt-1">
@@ -1110,11 +1113,11 @@ export function VolunteerClient({
                       <div>
                         <label
                           htmlFor="vol-reg-pin"
-                          className="block text-xs font-bold text-[#171717] mb-1"
+                          className="block text-xs font-bold text-ink-primary mb-1"
                         >
                           Create Dashboard Passcode / PIN *
                         </label>
-                        <p className="text-[11px] text-[#73685a] mb-1">
+                        <p className="text-[11px] text-ink-muted mb-1">
                           At least 6 characters to lock your portal
                         </p>
                         <input
@@ -1125,7 +1128,7 @@ export function VolunteerClient({
                           value={signupPin}
                           onChange={(e) => setSignupPin(e.target.value)}
                           placeholder="••••••"
-                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1133,7 +1136,7 @@ export function VolunteerClient({
                     <div>
                       <label
                         htmlFor="vol-reg-motivation"
-                        className="block text-xs font-bold text-[#171717] mb-1"
+                        className="block text-xs font-bold text-ink-primary mb-1"
                       >
                         Prior Event / Community Experience (Optional)
                       </label>
@@ -1144,7 +1147,7 @@ export function VolunteerClient({
                         value={signupMotivation}
                         onChange={(e) => setSignupMotivation(e.target.value)}
                         placeholder="e.g., GDG on-campus lead, fest organizer, or why you want to join the crew..."
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] text-sm focus:border-[#F97316] focus:outline-none resize-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none resize-none"
                       />
                     </div>
 
@@ -1164,7 +1167,7 @@ export function VolunteerClient({
                   </form>
                 ) : (
                   <form onSubmit={handleLoginSubmit} className="space-y-4">
-                    <div className="rounded-2xl border border-[#E8D5B5] bg-[#FFF9F0] p-3.5 text-xs text-[#524a40]">
+                    <div className="rounded-2xl border border-border-subtle bg-surface-page p-3.5 text-xs text-ink-secondary">
                       Already registered or received a code from organizers?
                       Sign in below to copy your{' '}
                       <code className="font-mono">/r/CODE</code> link and view
@@ -1174,11 +1177,11 @@ export function VolunteerClient({
                     <div>
                       <label
                         htmlFor="vol-login-code"
-                        className="block text-xs font-bold text-[#171717] mb-1"
+                        className="block text-xs font-bold text-ink-primary mb-1"
                       >
                         Your Referral / Coupon Code
                       </label>
-                      <p className="text-[11px] text-[#73685a] mb-1.5">
+                      <p className="text-[11px] text-ink-muted mb-1.5">
                         Letters, numbers, underscores, or hyphens (for example,
                         LDCE27 or MEET_AMB).
                       </p>
@@ -1194,14 +1197,14 @@ export function VolunteerClient({
                           setLoginCode(e.target.value.toUpperCase())
                         }
                         placeholder="E.g. LDCE2027"
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/50 font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="vol-login-pin"
-                        className="block text-xs font-bold text-[#171717] mb-1"
+                        className="block text-xs font-bold text-ink-primary mb-1"
                       >
                         Volunteer Passcode / PIN
                       </label>
@@ -1213,7 +1216,7 @@ export function VolunteerClient({
                         value={loginPin}
                         onChange={(e) => setLoginPin(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/50 text-sm focus:border-[#F97316] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
                       />
                     </div>
 
@@ -1240,7 +1243,7 @@ export function VolunteerClient({
             <HelpCircle className="size-5 text-[#F97316]" />
             <h2
               id="volunteer-faq-heading"
-              className="font-heading text-2xl font-extrabold text-[#171717]"
+              className="font-heading text-2xl font-extrabold text-ink-primary"
             >
               Volunteer &amp; Affiliate FAQs
             </h2>
@@ -1250,12 +1253,12 @@ export function VolunteerClient({
             {VOLUNTEER_FAQS.map((faq) => (
               <article
                 key={faq.question}
-                className="rounded-2xl border-2 border-[#E8D5B5] bg-white p-5"
+                className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5"
               >
-                <h3 className="font-bold text-sm text-[#171717] mb-1.5">
+                <h3 className="font-bold text-sm text-ink-primary mb-1.5">
                   {faq.question}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#524a40] leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                   {faq.answer}
                 </p>
               </article>
@@ -1264,12 +1267,12 @@ export function VolunteerClient({
         </section>
 
         {/* Quick Cross-Navigation Strip */}
-        <section className="mt-10 rounded-2xl border-2 border-[#E8D5B5] bg-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <section className="mt-10 rounded-2xl border-2 border-border-subtle bg-surface-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="font-bold text-base text-[#171717]">
+            <h2 className="font-bold text-base text-ink-primary">
               Looking to compete or sponsor instead?
             </h2>
-            <p className="text-xs sm:text-sm text-[#524a40] mt-0.5">
+            <p className="text-xs sm:text-sm text-ink-secondary mt-0.5">
               Tickets are ₹99/person via PhonePe for Solo &amp; Teams (1–4
               members).
             </p>
@@ -1277,13 +1280,13 @@ export function VolunteerClient({
           <div className="flex flex-wrap gap-2.5">
             <Link
               href="/register"
-              className="px-4 py-2 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-[#171717]"
+              className="px-4 py-2 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-ink-primary/70"
             >
               Register a Team (₹99)
             </Link>
             <Link
               href="/sponsor"
-              className="px-4 py-2 rounded-xl bg-[#FFF9F0] text-[#171717] text-xs sm:text-sm font-bold border-2 border-[#D4A853]"
+              className="px-4 py-2 rounded-xl bg-surface-page text-ink-primary text-xs sm:text-sm font-bold border-2 border-border-gold"
             >
               Become a Sponsor
             </Link>
@@ -1301,17 +1304,17 @@ export function VolunteerClient({
             profileDialogRef.current?.close();
           }
         }}
-        className="m-auto w-full max-w-lg rounded-3xl border-2 border-[#D4A853] bg-white p-0 shadow-2xl"
+        className="m-auto w-full max-w-lg rounded-3xl border-2 border-border-gold bg-surface-card p-0 shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8D5B5] bg-[#FFF9F0]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-page">
           <div>
             <h2
               id="vol-profile-dialog-title"
-              className="font-bold text-base text-[#171717]"
+              className="font-bold text-base text-ink-primary"
             >
               Edit Volunteer Profile &amp; Passcode
             </h2>
-            <p className="text-xs text-[#524a40]">
+            <p className="text-xs text-ink-secondary">
               Code:{' '}
               <span className="font-mono font-bold">
                 {dashboard?.volunteer.code}
@@ -1353,7 +1356,7 @@ export function VolunteerClient({
                 minLength={2}
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
             <div>
@@ -1369,7 +1372,7 @@ export function VolunteerClient({
                 required
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
             <div>
@@ -1386,7 +1389,7 @@ export function VolunteerClient({
                 minLength={2}
                 value={editOrg}
                 onChange={(e) => setEditOrg(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
             <div>
@@ -1401,7 +1404,7 @@ export function VolunteerClient({
                 type="text"
                 value={editCity}
                 onChange={(e) => setEditCity(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
           </div>
@@ -1418,7 +1421,7 @@ export function VolunteerClient({
                 id="prof-role"
                 value={editRole}
                 onChange={(e) => setEditRole(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-card text-sm"
               >
                 {VOLUNTEER_WINGS.map((w) => (
                   <option key={w.id} value={w.title}>
@@ -1440,7 +1443,7 @@ export function VolunteerClient({
                 onChange={(e) =>
                   setEditAvailability(e.target.value as VolunteerAvailability)
                 }
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] bg-white text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-card text-sm"
               >
                 {VOLUNTEER_AVAILABILITY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1464,11 +1467,11 @@ export function VolunteerClient({
               maxLength={320}
               value={editMotivation}
               onChange={(e) => setEditMotivation(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm resize-none"
+              className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm resize-none"
             />
           </div>
 
-          <div className="border-t border-[#E8D5B5] pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="border-t border-border-subtle pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label
                 htmlFor="prof-cur-pin"
@@ -1482,7 +1485,7 @@ export function VolunteerClient({
                 value={currentPin}
                 onChange={(e) => setCurrentPin(e.target.value)}
                 placeholder="Required if setting new PIN"
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
             <div>
@@ -1499,7 +1502,7 @@ export function VolunteerClient({
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
                 placeholder="Leave blank to keep current"
-                className="w-full px-3 py-2 rounded-xl border border-[#E8D5B5] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
               />
             </div>
           </div>

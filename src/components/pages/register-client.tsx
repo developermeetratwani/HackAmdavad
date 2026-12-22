@@ -257,7 +257,7 @@ export function RegisterClient({
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
         <SidiSaiyyedJali
           className="w-[540px] h-auto"
@@ -271,7 +271,7 @@ export function RegisterClient({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] transition-colors"
           >
             <ArrowLeft className="size-4" />
             <span>Back to {EVENT_CONFIG.name}</span>
@@ -280,14 +280,14 @@ export function RegisterClient({
           <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold">
             <Link
               href="/join"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D4A853] text-[#171717] hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
             >
               <UserPlus className="size-3.5 text-[#F97316]" />
               <span>Join via Invite Code</span>
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D4A853] text-[#171717] hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
             >
               <LayoutDashboard className="size-3.5 text-[#F97316]" />
               <span>Team Dashboard</span>
@@ -302,14 +302,14 @@ export function RegisterClient({
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             <Ticket className="size-3.5 text-[#F97316]" />
             Official Hackathon Registration • ₹{ticketPriceInr} / Person
           </span>
-          <h1 className="font-sketch-block text-3xl sm:text-5xl text-[#171717] mb-2">
+          <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-2">
             Register Your <span className="text-[#F97316]">Squad</span>
           </h1>
-          <p className="font-averta-std text-sm sm:text-base text-[#524a40] max-w-2xl mx-auto">
+          <p className="font-averta-std text-sm sm:text-base text-ink-secondary max-w-2xl mx-auto">
             Solo participation &amp; teams of up to {globalMaxSize} builders
             allowed. Pay securely via <strong>PhonePe</strong>, invite teammates
             in 1 tap via <strong>WhatsApp or link</strong>, and get instant QR
@@ -336,10 +336,10 @@ export function RegisterClient({
                   aria-current={isCurrent ? 'step' : undefined}
                   className={`rounded-xl border-2 px-3 py-2.5 text-center text-xs sm:text-sm font-bold transition-all ${
                     isCurrent
-                      ? 'bg-[#F97316] text-white border-[#171717] shadow-[0_3px_0_0_#171717]'
+                      ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
                       : isDone
-                        ? 'bg-[#FFEDD5] text-[#C2410C] border-[#F97316]'
-                        : 'bg-white text-[#73685a] border-[#E8D5B5]'
+                        ? 'bg-surface-tint text-ink-accent border-[#F97316]'
+                        : 'bg-surface-card text-ink-muted border-border-subtle'
                   }`}
                 >
                   {isDone ? '✓ ' : ''}
@@ -351,11 +351,11 @@ export function RegisterClient({
         </nav>
 
         {!registrationOpen ? (
-          <div className="max-w-xl mx-auto rounded-3xl border-2 border-[#D4A853] bg-white p-8 text-center shadow-lg">
-            <h2 className="font-averta-std font-bold text-2xl text-[#171717] mb-2">
+          <div className="max-w-xl mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center shadow-lg">
+            <h2 className="font-averta-std font-bold text-2xl text-ink-primary mb-2">
               Registrations Currently Paused
             </h2>
-            <p className="text-sm text-[#524a40] mb-5">
+            <p className="text-sm text-ink-secondary mb-5">
               Organizers have temporarily paused new registrations. You can
               still join an existing team via invite link or reach out to{' '}
               {EVENT_CONFIG.contact.primaryName}.
@@ -367,7 +367,7 @@ export function RegisterClient({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Main Form Column */}
-            <div className="lg:col-span-8 rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.22)]">
+            <div className="lg:col-span-8 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.22)]">
               <GujaratiPattern className="w-full h-4 mb-6 opacity-75" />
 
               {step === 1 && (
@@ -375,14 +375,14 @@ export function RegisterClient({
                   <h2
                     ref={stepHeadingRef}
                     tabIndex={-1}
-                    className="font-averta-std font-extrabold text-2xl text-[#171717] focus:outline-none"
+                    className="font-averta-std font-extrabold text-2xl text-ink-primary focus:outline-none"
                   >
                     Step 1: Participation Type, Team &amp; Track
                   </h2>
 
                   {/* Solo vs Team */}
                   <fieldset>
-                    <legend className="block font-averta-std text-sm font-bold text-[#171717] mb-2.5">
+                    <legend className="block font-averta-std text-sm font-bold text-ink-primary mb-2.5">
                       Choose Participation Mode{' '}
                       <span className="text-[#F97316]">*</span>
                     </legend>
@@ -390,8 +390,8 @@ export function RegisterClient({
                       <label
                         className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                           participationType === 'solo'
-                            ? 'bg-[#FFF9F0] border-[#F97316] shadow-[0_4px_0_0_#F97316]'
-                            : 'bg-white border-[#E8D5B5] hover:border-[#D4A853]'
+                            ? 'bg-surface-page border-[#F97316] shadow-[0_4px_0_0_#F97316]'
+                            : 'bg-surface-card border-border-subtle hover:border-[#D4A853]'
                         }`}
                       >
                         <input
@@ -403,11 +403,11 @@ export function RegisterClient({
                           className="mt-1 accent-[#F97316]"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 font-bold text-[#171717]">
+                          <div className="flex items-center gap-1.5 font-bold text-ink-primary">
                             <User className="size-4 text-[#F97316]" />
                             <span>Solo Hacker (1 Person)</span>
                           </div>
-                          <p className="text-xs text-[#524a40] mt-1">
+                          <p className="text-xs text-ink-secondary mt-1">
                             Compete independently. Single ticket of ₹
                             {ticketPriceInr}.
                           </p>
@@ -417,8 +417,8 @@ export function RegisterClient({
                       <label
                         className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                           participationType === 'team'
-                            ? 'bg-[#FFF9F0] border-[#F97316] shadow-[0_4px_0_0_#F97316]'
-                            : 'bg-white border-[#E8D5B5] hover:border-[#D4A853]'
+                            ? 'bg-surface-page border-[#F97316] shadow-[0_4px_0_0_#F97316]'
+                            : 'bg-surface-card border-border-subtle hover:border-[#D4A853]'
                         }`}
                       >
                         <input
@@ -430,11 +430,11 @@ export function RegisterClient({
                           className="mt-1 accent-[#F97316]"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 font-bold text-[#171717]">
+                          <div className="flex items-center gap-1.5 font-bold text-ink-primary">
                             <Users className="size-4 text-[#F97316]" />
                             <span>Team (2–{globalMaxSize} Builders)</span>
                           </div>
-                          <p className="text-xs text-[#524a40] mt-1">
+                          <p className="text-xs text-ink-secondary mt-1">
                             Add members via WhatsApp or shareable invite link.
                           </p>
                         </div>
@@ -444,9 +444,9 @@ export function RegisterClient({
 
                   {/* Team Size & Payment Model */}
                   {participationType === 'team' && (
-                    <div className="rounded-2xl bg-[#FFF9F0] border-2 border-[#E8D5B5] p-5 space-y-5">
+                    <div className="rounded-2xl bg-surface-page border-2 border-border-subtle p-5 space-y-5">
                       <div>
-                        <span className="block font-averta-std text-sm font-bold text-[#171717] mb-2">
+                        <span className="block font-averta-std text-sm font-bold text-ink-primary mb-2">
                           Target Team Size (including Team Leader)
                         </span>
                         <div className="grid grid-cols-3 gap-2.5">
@@ -459,8 +459,8 @@ export function RegisterClient({
                                 onClick={() => setMaxTeamSize(n)}
                                 className={`py-2.5 px-3 rounded-xl border-2 text-sm font-bold transition-all cursor-pointer ${
                                   maxTeamSize === n
-                                    ? 'bg-[#171717] text-[#FFF9F0] border-[#171717]'
-                                    : 'bg-white text-[#524a40] border-[#E8D5B5] hover:border-[#F97316]'
+                                    ? 'bg-[#171717] text-[#FFF9F0] border-ink-primary/70'
+                                    : 'bg-surface-card text-ink-secondary border-border-subtle hover:border-[#F97316]'
                                 }`}
                               >
                                 {n} Members
@@ -470,15 +470,15 @@ export function RegisterClient({
                       </div>
 
                       <fieldset className="space-y-2.5">
-                        <legend className="block font-averta-std text-sm font-bold text-[#171717] mb-1">
+                        <legend className="block font-averta-std text-sm font-bold text-ink-primary mb-1">
                           How do you want to pay for your team tickets?
                         </legend>
 
                         <label
                           className={`flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer ${
                             paymentModel === 'leader_pays_all'
-                              ? 'bg-white border-[#F97316]'
-                              : 'bg-white/60 border-[#E8D5B5]'
+                              ? 'bg-surface-card border-[#F97316]'
+                              : 'bg-surface-card/70 border-border-subtle'
                           }`}
                         >
                           <input
@@ -489,11 +489,11 @@ export function RegisterClient({
                             className="mt-1 accent-[#F97316]"
                           />
                           <div>
-                            <p className="text-sm font-bold text-[#171717]">
+                            <p className="text-sm font-bold text-ink-primary">
                               Pay for Full Team Now (₹
                               {effectiveTeamSize * unitPriceAfterDiscount})
                             </p>
-                            <p className="text-xs text-[#524a40]">
+                            <p className="text-xs text-ink-secondary">
                               Unlock {effectiveTeamSize} pre-paid seats. Share
                               your WhatsApp/Invite link so teammates fill their
                               details and claim their QR tickets at ₹0.
@@ -504,8 +504,8 @@ export function RegisterClient({
                         <label
                           className={`flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer ${
                             paymentModel === 'split_per_member'
-                              ? 'bg-white border-[#F97316]'
-                              : 'bg-white/60 border-[#E8D5B5]'
+                              ? 'bg-surface-card border-[#F97316]'
+                              : 'bg-surface-card/70 border-border-subtle'
                           }`}
                         >
                           <input
@@ -516,11 +516,11 @@ export function RegisterClient({
                             className="mt-1 accent-[#F97316]"
                           />
                           <div>
-                            <p className="text-sm font-bold text-[#171717]">
+                            <p className="text-sm font-bold text-ink-primary">
                               Pay My ₹{unitPriceAfterDiscount} Now &amp;
                               Teammates Pay Their Own ₹{unitPriceAfterDiscount}
                             </p>
-                            <p className="text-xs text-[#524a40]">
+                            <p className="text-xs text-ink-secondary">
                               Lock your team name and Seat #1 for ₹
                               {ticketPriceInr}. Each teammate pays ₹
                               {ticketPriceInr} via PhonePe when joining from
@@ -537,14 +537,14 @@ export function RegisterClient({
                     <div>
                       <label
                         htmlFor="teamName"
-                        className="block font-averta-std text-sm font-bold text-[#171717] mb-1"
+                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
                       >
                         {participationType === 'solo'
                           ? 'Solo Hacker / Handle Name'
                           : 'Team Name'}{' '}
                         <span className="text-[#F97316]">*</span>
                       </label>
-                      <p className="text-xs text-[#73685a] mb-1.5">
+                      <p className="text-xs text-ink-muted mb-1.5">
                         Unique identifier shown on leaderboards &amp; tickets
                       </p>
                       <input
@@ -561,19 +561,19 @@ export function RegisterClient({
                             ? 'e.g., AmdavadBuilder'
                             : 'e.g., Stepwell Innovators'
                         }
-                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="trackId"
-                        className="block font-averta-std text-sm font-bold text-[#171717] mb-1"
+                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
                       >
                         Innovation Track{' '}
                         <span className="text-[#F97316]">*</span>
                       </label>
-                      <p className="text-xs text-[#73685a] mb-1.5">
+                      <p className="text-xs text-ink-muted mb-1.5">
                         You can refine your track later in Team Dashboard
                       </p>
                       <select
@@ -581,7 +581,7 @@ export function RegisterClient({
                         name="trackId"
                         value={trackId}
                         onChange={(e) => setTrackId(e.target.value)}
-                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
                       >
                         {tracksConfig.tracks.map((track) => (
                           <option key={track.id} value={track.id}>
@@ -593,18 +593,18 @@ export function RegisterClient({
                   </div>
 
                   {/* Volunteer Referral / Coupon Code */}
-                  <div className="rounded-2xl bg-[#FFF9F0] border-2 border-[#E8D5B5] p-4 sm:p-5 space-y-3">
+                  <div className="rounded-2xl bg-surface-page border-2 border-border-subtle p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="referralCode"
-                        className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-[#171717]"
+                        className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary"
                       >
                         <Tag className="size-4 text-[#F97316]" />
                         <span>Volunteer Referral / Coupon Code (Optional)</span>
                       </label>
                       <Link
                         href="/volunteer"
-                        className="text-xs font-semibold text-[#C2410C] hover:underline"
+                        className="text-xs font-semibold text-ink-accent hover:underline"
                       >
                         Are you a Volunteer? Get your link →
                       </Link>
@@ -621,7 +621,7 @@ export function RegisterClient({
                           setReferralInput(e.target.value.toUpperCase())
                         }
                         placeholder="e.g., MEET27"
-                        className="flex-1 min-w-[160px] px-3.5 py-2.5 min-h-[44px] rounded-xl border-2 border-[#E8D5B5] bg-white text-sm font-mono uppercase"
+                        className="flex-1 min-w-[160px] px-3.5 py-2.5 min-h-[44px] rounded-xl border-2 border-border-subtle bg-surface-card text-sm font-mono uppercase"
                       />
                       <Button
                         type="button"
@@ -640,14 +640,14 @@ export function RegisterClient({
                             setReferralInput('');
                             setReferralMessage(null);
                           }}
-                          className="px-3 py-2 text-xs font-bold text-red-700 hover:underline cursor-pointer"
+                          className="px-3 py-2 text-xs font-bold text-red-700 dark:text-red-300 hover:underline cursor-pointer"
                         >
                           Remove
                         </button>
                       )}
                     </div>
                     {appliedReferral && (
-                      <p className="text-xs font-semibold text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                      <p className="text-xs font-semibold text-green-800 dark:text-green-200 bg-green-50 dark:bg-green-950/50 border border-green-200 rounded-lg px-3 py-2">
                         ✓ Code <strong>{appliedReferral.code}</strong> applied —
                         Referred by{' '}
                         <strong>{appliedReferral.volunteerName}</strong>
@@ -661,15 +661,15 @@ export function RegisterClient({
                       </p>
                     )}
                     {referralMessage && (
-                      <p className="text-xs font-semibold text-red-700">
+                      <p className="text-xs font-semibold text-red-700 dark:text-red-300">
                         {referralMessage}
                       </p>
                     )}
                   </div>
 
                   {/* Optional Project Idea */}
-                  <div className="space-y-4 pt-2 border-t border-[#E8D5B5]">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#73685a]">
+                  <div className="space-y-4 pt-2 border-t border-border-subtle">
+                    <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                       Optional Project Pitch (Can be updated anytime before
                       Round 1)
                     </p>
@@ -677,7 +677,7 @@ export function RegisterClient({
                       <div>
                         <label
                           htmlFor="projectTitle"
-                          className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                          className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                         >
                           Project Idea Title
                         </label>
@@ -688,13 +688,13 @@ export function RegisterClient({
                           value={projectTitle}
                           onChange={(e) => setProjectTitle(e.target.value)}
                           placeholder="e.g., Vernacular AI Citizen Assistant"
-                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="techStack"
-                          className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                          className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                         >
                           Planned Tech Stack
                         </label>
@@ -705,14 +705,14 @@ export function RegisterClient({
                           value={techStack}
                           onChange={(e) => setTechStack(e.target.value)}
                           placeholder="e.g., Next.js, Python, MongoDB, TensorFlow"
-                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
                         />
                       </div>
                     </div>
                     <div>
                       <label
                         htmlFor="projectAbstract"
-                        className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                       >
                         Short Problem Statement / Idea Summary
                       </label>
@@ -723,7 +723,7 @@ export function RegisterClient({
                         value={projectAbstract}
                         onChange={(e) => setProjectAbstract(e.target.value)}
                         placeholder="Briefly describe what problem you want to tackle..."
-                        className="w-full px-3.5 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                        className="w-full px-3.5 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
                       />
                     </div>
                   </div>
@@ -731,7 +731,7 @@ export function RegisterClient({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                     >
                       {error}
                     </div>
@@ -760,7 +760,7 @@ export function RegisterClient({
                     <h2
                       ref={stepHeadingRef}
                       tabIndex={-1}
-                      className="font-averta-std font-extrabold text-2xl text-[#171717] focus:outline-none"
+                      className="font-averta-std font-extrabold text-2xl text-ink-primary focus:outline-none"
                     >
                       Step 2:{' '}
                       {participationType === 'solo'
@@ -770,7 +770,7 @@ export function RegisterClient({
                     <button
                       type="button"
                       onClick={() => goToStep(1)}
-                      className="text-sm font-semibold text-[#C2410C] hover:underline cursor-pointer"
+                      className="text-sm font-semibold text-ink-accent hover:underline cursor-pointer"
                     >
                       ← Edit Team &amp; Track
                     </button>
@@ -789,7 +789,7 @@ export function RegisterClient({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                     >
                       {error}
                     </div>
@@ -822,65 +822,69 @@ export function RegisterClient({
                     <h2
                       ref={stepHeadingRef}
                       tabIndex={-1}
-                      className="font-averta-std font-extrabold text-2xl text-[#171717] focus:outline-none"
+                      className="font-averta-std font-extrabold text-2xl text-ink-primary focus:outline-none"
                     >
                       Step 3: Review &amp; PhonePe Checkout
                     </h2>
                     <button
                       type="button"
                       onClick={() => goToStep(2)}
-                      className="text-sm font-semibold text-[#C2410C] hover:underline cursor-pointer"
+                      className="text-sm font-semibold text-ink-accent hover:underline cursor-pointer"
                     >
                       ← Edit Profile
                     </button>
                   </div>
 
-                  <div className="rounded-2xl bg-[#FFF9F0] border-2 border-[#E8D5B5] p-5 space-y-4 text-sm">
+                  <div className="rounded-2xl bg-surface-page border-2 border-border-subtle p-5 space-y-4 text-sm">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-xs uppercase font-bold text-[#73685a]">
+                        <p className="text-xs uppercase font-bold text-ink-muted">
                           Team / Handle
                         </p>
-                        <p className="font-bold text-[#171717] text-base">
+                        <p className="font-bold text-ink-primary text-base">
                           {teamName}
                         </p>
-                        <p className="text-xs text-[#524a40]">
+                        <p className="text-xs text-ink-secondary">
                           {participationType === 'solo'
                             ? 'Solo Participation (1 Ticket)'
                             : `Team up to ${effectiveTeamSize} members`}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase font-bold text-[#73685a]">
+                        <p className="text-xs uppercase font-bold text-ink-muted">
                           Track
                         </p>
-                        <p className="font-bold text-[#171717] text-base">
+                        <p className="font-bold text-ink-primary text-base">
                           {selectedTrack?.title}
                         </p>
                         {projectTitle && (
-                          <p className="text-xs text-[#524a40] truncate">
+                          <p className="text-xs text-ink-secondary truncate">
                             Idea: {projectTitle}
                           </p>
                         )}
                       </div>
                       <div>
-                        <p className="text-xs uppercase font-bold text-[#73685a]">
+                        <p className="text-xs uppercase font-bold text-ink-muted">
                           Team Leader
                         </p>
-                        <p className="font-bold text-[#171717]">
+                        <p className="font-bold text-ink-primary">
                           {leader.fullName}
                         </p>
-                        <p className="text-xs text-[#524a40]">{leader.email}</p>
-                        <p className="text-xs text-[#524a40]">{leader.phone}</p>
+                        <p className="text-xs text-ink-secondary">
+                          {leader.email}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          {leader.phone}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase font-bold text-[#73685a]">
+                        <p className="text-xs uppercase font-bold text-ink-muted">
                           Organization &amp; Logistics
                         </p>
-                        <p className="font-bold text-[#171717]">
+                        <p className="font-bold text-ink-primary">
                           {leader.organization}
                         </p>
-                        <p className="text-xs text-[#524a40]">
+                        <p className="text-xs text-ink-secondary">
                           {leader.city}, {leader.state} • T-Shirt{' '}
                           {leader.tshirtSize} •{' '}
                           {leader.dietaryPreference.toUpperCase()}
@@ -889,7 +893,7 @@ export function RegisterClient({
                     </div>
 
                     {participationType === 'team' && (
-                      <div className="rounded-xl bg-[#FFEDD5] border border-[#F97316]/40 p-3.5 flex items-start gap-2.5 text-xs text-[#38332d]">
+                      <div className="rounded-xl bg-surface-tint border border-[#F97316]/40 p-3.5 flex items-start gap-2.5 text-xs text-ink-primary">
                         <MessageCircle className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
                         <div>
                           <strong>Adding Teammates after Payment:</strong>{' '}
@@ -912,14 +916,14 @@ export function RegisterClient({
                         पे
                       </div>
                       <div>
-                        <p className="font-bold text-[#171717] text-base">
+                        <p className="font-bold text-ink-primary text-base">
                           PhonePe Secure Checkout
                         </p>
-                        <p className="text-xs text-[#524a40]">
+                        <p className="text-xs text-ink-secondary">
                           Pay via UPI QR, PhonePe Wallet, Debit/Credit Card, or
                           NetBanking.{' '}
                           {phonepeMode === 'simulator' && (
-                            <span className="font-semibold text-[#5F259F]">
+                            <span className="font-semibold text-[#5F259F] dark:text-[#C4A1FF]">
                               (Sandbox Simulator Mode active until live keys are
                               added)
                             </span>
@@ -928,10 +932,10 @@ export function RegisterClient({
                       </div>
                     </div>
                     <div className="text-left sm:text-right shrink-0">
-                      <p className="text-xs uppercase font-bold text-[#73685a]">
+                      <p className="text-xs uppercase font-bold text-ink-muted">
                         Payable Total
                       </p>
-                      <p className="text-2xl font-extrabold text-[#171717] flex items-center sm:justify-end">
+                      <p className="text-2xl font-extrabold text-ink-primary flex items-center sm:justify-end">
                         <IndianRupee className="size-5" />
                         {totalAmountInr}
                       </p>
@@ -941,7 +945,7 @@ export function RegisterClient({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                     >
                       {error}
                     </div>
@@ -978,33 +982,33 @@ export function RegisterClient({
 
             {/* Sticky Summary Sidebar */}
             <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-              <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 shadow-sm space-y-4">
-                <div className="flex items-center justify-between border-b border-[#E8D5B5] pb-3">
-                  <span className="font-averta-std font-extrabold text-base text-[#171717]">
+              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                  <span className="font-averta-std font-extrabold text-base text-ink-primary">
                     Ticket Summary
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-surface-tint text-ink-accent text-xs font-bold">
                     ₹{ticketPriceInr} / person
                   </span>
                 </div>
 
                 <div className="space-y-2.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-[#524a40]">Mode</span>
-                    <span className="font-bold text-[#171717]">
+                    <span className="text-ink-secondary">Mode</span>
+                    <span className="font-bold text-ink-primary">
                       {participationType === 'solo'
                         ? 'Solo (1 Seat)'
                         : `Team (up to ${effectiveTeamSize})`}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#524a40]">Seats Paying Now</span>
-                    <span className="font-bold text-[#171717]">
+                    <span className="text-ink-secondary">Seats Paying Now</span>
+                    <span className="font-bold text-ink-primary">
                       {seatsToPayNow} × ₹{unitPriceAfterDiscount}
                     </span>
                   </div>
                   {appliedReferral && (
-                    <div className="flex justify-between text-green-800">
+                    <div className="flex justify-between text-green-800 dark:text-green-200">
                       <span>Referral ({appliedReferral.code})</span>
                       <span className="font-bold">
                         {totalDiscountInr > 0
@@ -1015,14 +1019,16 @@ export function RegisterClient({
                   )}
                   {participationType === 'team' && (
                     <div className="flex justify-between">
-                      <span className="text-[#524a40]">Teammate Invite</span>
+                      <span className="text-ink-secondary">
+                        Teammate Invite
+                      </span>
                       <span className="font-semibold text-[#16A34A]">
                         WhatsApp + Link
                       </span>
                     </div>
                   )}
-                  <div className="pt-3 border-t border-[#E8D5B5] flex justify-between items-baseline">
-                    <span className="font-bold text-[#171717]">
+                  <div className="pt-3 border-t border-border-subtle flex justify-between items-baseline">
+                    <span className="font-bold text-ink-primary">
                       Total Due Now
                     </span>
                     <span className="text-2xl font-extrabold text-[#F97316]">
@@ -1031,7 +1037,7 @@ export function RegisterClient({
                   </div>
                 </div>
 
-                <ul className="space-y-2 pt-2 border-t border-[#E8D5B5] text-xs text-[#524a40]">
+                <ul className="space-y-2 pt-2 border-t border-border-subtle text-xs text-ink-secondary">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="size-4 text-[#F97316] shrink-0" />
                     <span>Instant E-Ticket with unique QR code</span>
@@ -1051,7 +1057,7 @@ export function RegisterClient({
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-[#E8D5B5] bg-[#171717] text-[#FFF9F0] p-5 text-xs space-y-2">
+              <div className="rounded-2xl border border-border-subtle bg-[#171717] text-[#FFF9F0] p-5 text-xs space-y-2">
                 <p className="font-bold text-[#D4A853] uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="size-3.5" />
                   Organizers &amp; Support

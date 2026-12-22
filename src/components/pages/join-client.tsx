@@ -72,31 +72,31 @@ export function JoinLookupClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-xl mx-auto">
         <Link
           href="/register"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] mb-6"
         >
           <ArrowLeft className="size-4" />
           <span>Back to Registration</span>
         </Link>
 
-        <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-xl">
+        <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
           <div className="text-center mb-6">
             <AmdavadLogo
               className="h-12 w-auto object-contain mx-auto mb-3"
               width={180}
               height={58}
             />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-widest mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
               <UserPlus className="size-3.5" />
               Join Existing Team
             </span>
-            <h1 className="font-sketch-block text-3xl text-[#171717]">
+            <h1 className="font-sketch-block text-3xl text-ink-primary">
               Join a <span className="text-[#F97316]">Hackathon Squad</span>
             </h1>
-            <p className="text-sm text-[#524a40] mt-2">
+            <p className="text-sm text-ink-secondary mt-2">
               Paste the WhatsApp invite link or Invite Token shared by your Team
               Leader.
             </p>
@@ -106,7 +106,7 @@ export function JoinLookupClient() {
             <div>
               <label
                 htmlFor="invite-code-input"
-                className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
               >
                 Invite Link or Invite Token
               </label>
@@ -120,12 +120,12 @@ export function JoinLookupClient() {
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
                 placeholder="https://.../join/... or invite token"
-                className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold">
+              <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold">
                 {error}
               </div>
             )}
@@ -257,27 +257,29 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-4xl mx-auto">
         <Link
           href="/join"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] mb-6"
         >
           <ArrowLeft className="size-4" />
           <span>Try Another Code</span>
         </Link>
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
             <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-[#524a40]">Loading team invitation...</p>
+            <p className="text-sm text-ink-secondary">
+              Loading team invitation...
+            </p>
           </div>
         ) : loadError || !team ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-8 text-center">
-            <h1 className="font-bold text-2xl text-[#171717] mb-2">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center">
+            <h1 className="font-bold text-2xl text-ink-primary mb-2">
               Team Invite Unavailable
             </h1>
-            <p className="text-sm text-[#524a40] mb-5">
+            <p className="text-sm text-ink-secondary mb-5">
               {loadError ||
                 'This invite link may have been rotated or expired.'}
             </p>
@@ -286,17 +288,17 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
             </Link>
           </div>
         ) : claimedTicket ? (
-          <div className="rounded-3xl border-2 border-[#16A34A] bg-white p-8 sm:p-10 text-center space-y-5 shadow-xl">
+          <div className="rounded-3xl border-2 border-[#16A34A] bg-surface-card p-8 sm:p-10 text-center space-y-5 shadow-xl">
             <div className="w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center mx-auto">
               <CheckCircle2 className="size-9" />
             </div>
-            <h1 className="font-sketch-block text-3xl text-[#171717]">
+            <h1 className="font-sketch-block text-3xl text-ink-primary">
               Welcome to{' '}
               <span className="text-[#F97316]">{team.teamName}!</span>
             </h1>
-            <p className="text-sm text-[#524a40] max-w-md mx-auto">
+            <p className="text-sm text-ink-secondary max-w-md mx-auto">
               Your pre-paid seat has been claimed! Confirmation ticket{' '}
-              <strong className="font-mono text-[#C2410C]">
+              <strong className="font-mono text-ink-accent">
                 {claimedTicket.ticketId}
               </strong>{' '}
               has been emailed to <strong>{member.email}</strong>.
@@ -323,28 +325,28 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
         ) : (
           <div className="space-y-6">
             {/* Team Summary Banner */}
-            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-md space-y-5">
+            <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-md space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-wider mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-wider mb-2">
                     <Users className="size-3.5" />
                     Team Invitation • {team.teamCode}
                   </span>
-                  <h1 className="font-sketch-block text-3xl text-[#171717]">
+                  <h1 className="font-sketch-block text-3xl text-ink-primary">
                     {team.teamName}
                   </h1>
-                  <p className="text-sm text-[#524a40] mt-1">
+                  <p className="text-sm text-ink-secondary mt-1">
                     Led by <strong>{team.leaderName}</strong> (
                     {team.leaderOrganization}) • Track:{' '}
                     <strong>{team.trackTitle}</strong>
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] px-4 py-3 text-right">
-                  <p className="text-xs font-bold uppercase text-[#73685a]">
+                <div className="rounded-2xl bg-surface-page border border-border-subtle px-4 py-3 text-right">
+                  <p className="text-xs font-bold uppercase text-ink-muted">
                     Roster Spots
                   </p>
-                  <p className="text-xl font-extrabold text-[#171717]">
+                  <p className="text-xl font-extrabold text-ink-primary">
                     {team.claimedSeats} / {team.maxTeamSize} Filled
                   </p>
                 </div>
@@ -355,12 +357,12 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                 {team.members.map((m) => (
                   <div
                     key={m.seatNumber}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFF9F0] border border-[#E8D5B5] text-xs"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-page border border-border-subtle text-xs"
                   >
-                    <span className="font-bold text-[#171717]">
+                    <span className="font-bold text-ink-primary">
                       {m.fullName}
                     </span>
-                    <span className="text-[#C2410C] font-semibold uppercase">
+                    <span className="text-ink-accent font-semibold uppercase">
                       {m.role}
                     </span>
                   </div>
@@ -369,12 +371,12 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
 
               {/* Seat Fee Indicator */}
               {team.remainingSlots <= 0 ? (
-                <div className="rounded-2xl bg-red-50 border border-red-300 p-4 text-sm text-red-800 font-semibold">
+                <div className="rounded-2xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 p-4 text-sm text-red-800 dark:text-red-200 font-semibold">
                   This team is already full ({team.maxTeamSize}/
                   {team.maxTeamSize} members).
                 </div>
               ) : team.prepaidSlotsAvailable > 0 ? (
-                <div className="rounded-2xl bg-green-50 border border-green-300 p-4 flex items-center gap-3 text-sm text-green-900">
+                <div className="rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-300 dark:border-green-700/70 p-4 flex items-center gap-3 text-sm text-green-900 dark:text-green-200">
                   <Sparkles className="size-5 text-[#16A34A] shrink-0" />
                   <div>
                     <strong>Pre-Paid Seat Ready (₹0 Due):</strong> Your Team
@@ -384,8 +386,8 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   </div>
                 </div>
               ) : team.allowSelfPayJoin ? (
-                <div className="rounded-2xl bg-[#5F259F]/[0.06] border border-[#5F259F]/30 p-4 flex items-center gap-3 text-sm text-[#171717]">
-                  <ShieldCheck className="size-5 text-[#5F259F] shrink-0" />
+                <div className="rounded-2xl bg-[#5F259F]/[0.06] border border-[#5F259F]/30 p-4 flex items-center gap-3 text-sm text-ink-primary">
+                  <ShieldCheck className="size-5 text-[#5F259F] dark:text-[#C4A1FF] shrink-0" />
                   <div>
                     <strong>
                       Self-Pay Teammate Seat (₹{team.ticketPriceInr}):
@@ -404,7 +406,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900">
+                <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 p-4 text-sm text-amber-900 dark:text-amber-200">
                   This team currently has no open pre-paid seats and self-pay
                   joining is paused. Ask <strong>{team.leaderName}</strong> to
                   enable open seats or add a seat in their Team Dashboard.
@@ -417,10 +419,10 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                 <form
                   ref={formRef}
                   onSubmit={handleJoinSubmit}
-                  className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-9 shadow-xl space-y-6"
+                  className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-xl space-y-6"
                 >
                   <GujaratiPattern className="w-full h-4 opacity-75" />
-                  <h2 className="font-averta-std font-extrabold text-2xl text-[#171717]">
+                  <h2 className="font-averta-std font-extrabold text-2xl text-ink-primary">
                     Complete Your {EVENT_CONFIG.shortName} Member Profile
                   </h2>
 
@@ -433,7 +435,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   {submitError && (
                     <div
                       role="alert"
-                      className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                     >
                       {submitError}
                     </div>

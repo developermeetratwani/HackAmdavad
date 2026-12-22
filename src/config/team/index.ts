@@ -32,12 +32,12 @@ export const organizersData: Organizer[] = [
   {
     id: 'poonam-sahijwani',
     name: 'Poonam Sahijwani',
-    role: 'Co-Founder & Adult Coordinator',
-    stampRole: 'CO-FOUNDER & ADULT COORDINATOR',
+    role: 'Co-Founder & Executive Director',
+    stampRole: 'CO-FOUNDER & EXECUTIVE DIRECTOR',
     staffCode: 'STAFF : 27-03',
     stampColor: '#C2410C',
     image: '/team/poonam.png',
-    bio: 'Co-Founder & Adult Coordinator providing trusted guidance, operational oversight, and institutional coordination for Amdavad Hacks 2027.\n\nEnsuring a safe, well-structured, and professionally managed hackathon environment for every student innovator, mentor, sponsor, and venue partner across both rounds.',
+    bio: 'Co-Founder & Executive Director providing trusted guidance, operational oversight, and institutional coordination for Amdavad Hacks 2027.\n\nEnsuring a safe, well-structured, and professionally managed hackathon environment for every student innovator, mentor, sponsor, and venue partner across both rounds.',
   },
   {
     id: 'jayesh-rajpalani',

@@ -4,7 +4,6 @@ export const navItems = [
   { name: 'About', href: '/#about' },
   { name: 'Format', href: '/#format' },
   { name: 'Rules', href: '/#rules' },
-  { name: 'Tracks', href: '/#tracks' },
   { name: 'Prizes', href: '/#prizes' },
   { name: 'Timeline', href: '/#timeline' },
   { name: 'Sponsors', href: '/#sponsors' },

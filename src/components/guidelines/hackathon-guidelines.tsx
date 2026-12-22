@@ -8,6 +8,7 @@ import {
   guidelinesHeader,
   judgingCriteria,
 } from '@/config/guidelines';
+import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 
 const cardIconMap: Record<string, React.ReactNode> = {
   eligibility: <Users className="size-5" />,
@@ -19,13 +20,13 @@ export default function HackathonGuidelines() {
   return (
     <section
       id="rules"
-      className="py-20 md:py-24 px-4 sm:px-8 max-w-6xl mx-auto"
+      className="pt-8 md:pt-10 pb-14 md:pb-16 px-4 sm:px-8 max-w-6xl mx-auto"
     >
       <div className="text-center mb-12">
         <h2 className="font-wc-rough-trad font-normal text-[#F97316] text-[clamp(2.4rem,4.8vw,4.5rem)] leading-none mb-4">
           {guidelinesHeader.heading}
         </h2>
-        <p className="text-[#524a40] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
+        <p className="text-ink-secondary font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
           {guidelinesHeader.subheading}
         </p>
       </div>
@@ -39,19 +40,19 @@ export default function HackathonGuidelines() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.4, delay: idx * 0.08 }}
-            className="group rounded-2xl border-2 border-[#E8D5B5] bg-gradient-to-b from-white to-[#FFF9F0] p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-10px_rgba(249,115,22,0.35)]"
+            className="group rounded-2xl border-2 border-border-subtle bg-gradient-to-b from-surface-card to-surface-elevated p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-10px_rgba(249,115,22,0.3)]"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-5">
-                <div className="w-11 h-11 rounded-xl bg-[#FFEDD5] text-[#F97316] border border-[#D4A853]/60 flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300">
+                <div className="w-11 h-11 rounded-xl bg-surface-tint text-[#F97316] border border-border-gold/60 flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300">
                   {cardIconMap[card.id]}
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#FFF9F0] border border-[#D4A853]/70 text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
+                <span className="px-3 py-1 rounded-full bg-surface-elevated border border-border-gold/70 text-[11px] font-bold uppercase tracking-wider text-ink-accent">
                   {card.badge}
                 </span>
               </div>
 
-              <h3 className="font-averta-std font-extrabold text-lg sm:text-xl text-[#171717] mb-4">
+              <h3 className="font-averta-std font-extrabold text-lg sm:text-xl text-ink-primary mb-4">
                 {card.title}
               </h3>
 
@@ -59,10 +60,12 @@ export default function HackathonGuidelines() {
                 {card.points.map((point) => (
                   <li
                     key={point}
-                    className="flex items-start gap-2.5 text-sm text-[#524a40] leading-relaxed"
+                    className="flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed"
                   >
-                    <CheckCircle2 className="size-4 text-[#F97316] shrink-0 mt-1" />
-                    <span>{point}</span>
+                    <CheckCircle2 className="size-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span>
+                      <HighlightPrizeText text={point} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -71,20 +74,20 @@ export default function HackathonGuidelines() {
         ))}
       </div>
 
-      {/* Judging Rubric Card (Register Team button removed as requested) */}
+      {/* Judging Rubric Card */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45 }}
-        className="rounded-3xl border-2 border-[#D4A853] bg-white overflow-hidden shadow-[0_12px_36px_-14px_rgba(249,115,22,0.22)]"
+        className="rounded-3xl border-2 border-border-gold bg-surface-card overflow-hidden shadow-[0_12px_36px_-14px_rgba(249,115,22,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)]"
       >
         <div className="bg-gradient-to-r from-[#171717] via-[#24211E] to-[#171717] border-b-2 border-[#D4A853] px-6 sm:px-9 py-6 flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#F97316]/15 border border-[#D4A853]/60 text-[#F97316] flex items-center justify-center shrink-0">
-            <Scale className="size-5.5" />
+          <div className="w-12 h-12 rounded-xl bg-[#F97316]/15 border border-[#D4A853]/60 text-[#FB923C] flex items-center justify-center shrink-0">
+            <Scale className="size-5" />
           </div>
           <div>
-            <h3 className="font-averta-std font-extrabold text-xl text-[#FFF9F0]">
+            <h3 className="font-averta-std font-extrabold text-xl text-[#F7F0E4]">
               Jury Evaluation &amp; Judging Criteria
             </h3>
             <p className="text-xs sm:text-sm text-[#E8D5B5]">
@@ -98,18 +101,18 @@ export default function HackathonGuidelines() {
           {judgingCriteria.map((item, idx) => (
             <div
               key={item.id}
-              className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] p-5 space-y-2.5 hover:border-[#D4A853] transition-colors"
+              className="rounded-2xl bg-surface-elevated border border-border-subtle p-5 space-y-2.5 hover:border-border-gold transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <h4 className="font-averta-std font-bold text-[#171717] text-base">
+                <h4 className="font-averta-std font-bold text-ink-primary text-base">
                   {item.title}
                 </h4>
-                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white text-xs font-extrabold tabular-nums shadow-sm">
+                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316] text-white text-xs font-extrabold tabular-nums shadow-sm">
                   {item.weight}
                 </span>
               </div>
               <div
-                className="w-full h-2.5 rounded-full bg-[#E8D5B5]/70 overflow-hidden"
+                className="w-full h-2.5 rounded-full bg-border-subtle overflow-hidden"
                 aria-hidden="true"
               >
                 <motion.div
@@ -125,10 +128,10 @@ export default function HackathonGuidelines() {
                     width: `${item.percentage}%`,
                     transformOrigin: 'left center',
                   }}
-                  className="h-full rounded-full bg-gradient-to-r from-[#C2410C] via-[#F97316] to-[#D4A853]"
+                  className="h-full rounded-full bg-[#F97316]"
                 />
               </div>
-              <p className="text-xs sm:text-sm text-[#524a40] leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                 {item.description}
               </p>
             </div>

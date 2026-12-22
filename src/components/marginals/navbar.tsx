@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Handshake, Menu, PhoneCall, X } from 'lucide-react';
+import { Handshake, Menu, PhoneCall, Ticket, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -10,6 +10,7 @@ import { EVENT_CONFIG } from '@/config/event';
 import { logo, navItems } from '@/config/marginals';
 import Typography from '../Typography';
 import Button from '../ui/button';
+import ThemeToggle from '../ui/theme-toggle';
 
 const SCROLL_OFFSET = 80;
 
@@ -17,15 +18,15 @@ const scrollToId = (targetId: string) => {
   const element = document.getElementById(targetId);
   if (element) {
     const elementPosition =
-      element.getBoundingClientRect().top + window.pageYOffset;
-    const offsetPosition = elementPosition - SCROLL_OFFSET;
-
+      element.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({
-      top: offsetPosition,
+      top: Math.max(0, elementPosition - SCROLL_OFFSET),
       behavior: 'smooth',
     });
   }
 };
+
+const primaryAnchors = navItems.filter((item) => item.href.startsWith('/#'));
 
 function DesktopNavbar({
   isBlackSection,
@@ -34,64 +35,79 @@ function DesktopNavbar({
   isBlackSection: boolean;
   onNavigate: (href: string) => void;
 }) {
+  const linkColorClass = isBlackSection
+    ? 'text-[#F7F0E4] hover:text-[#FB923C]'
+    : 'text-ink-primary hover:text-ink-accent';
+
   return (
-    <div className="hidden lg:flex w-full items-center justify-between gap-4 h-16 flex-nowrap">
+    <div className="hidden xl:flex w-full items-center justify-between gap-4 h-16 flex-nowrap">
       {/* Left: Brand Logo */}
-      <div className="flex items-center shrink-0">
-        <Link href={logo.href} className="flex items-center">
-          <Image
-            src={logo.src}
-            alt={logo.alt}
-            width={logo.width}
-            height={logo.height}
-            className="h-10 w-auto object-contain"
-          />
+      <Link href={logo.href} className="flex items-center shrink-0">
+        <Image
+          src={logo.src}
+          alt={logo.alt}
+          width={logo.width}
+          height={logo.height}
+          className="h-10 w-auto object-contain"
+          priority
+        />
+      </Link>
+
+      {/* Center: Clean Single-Line Section & Portal Links */}
+      <div className="flex items-center justify-center gap-2 2xl:gap-4 flex-nowrap min-w-0">
+        {primaryAnchors.map((item) => (
+          <button
+            key={item.name}
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(item.href);
+            }}
+            className={`px-2 py-1.5 rounded-lg font-averta-std text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${linkColorClass}`}
+          >
+            {item.name}
+          </button>
+        ))}
+
+        <span
+          aria-hidden="true"
+          className={`h-4 w-px mx-1 shrink-0 ${
+            isBlackSection ? 'bg-[#D4A853]/35' : 'bg-border-subtle'
+          }`}
+        />
+
+        <Link
+          href="/volunteer"
+          className={`px-2 py-1.5 rounded-lg font-averta-std text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 ${linkColorClass}`}
+        >
+          Volunteers
+        </Link>
+
+        <Link
+          href="/join"
+          className={`px-2 py-1.5 rounded-lg font-averta-std text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 ${linkColorClass}`}
+        >
+          Join
+        </Link>
+
+        <Link
+          href="/sponsor"
+          className={`px-2 py-1.5 rounded-lg font-averta-std text-[13px] 2xl:text-sm font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 ${linkColorClass}`}
+        >
+          Sponsor
         </Link>
       </div>
 
-      {/* Center: Clean Single-Line Navigation Links */}
-      <div className="flex items-center justify-center gap-3 xl:gap-5 flex-nowrap min-w-0">
-        {navItems.map((item: { name: string; href: string }) =>
-          item.href.startsWith('/#') ? (
-            <button
-              key={item.name}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(item.href);
-              }}
-              className="px-1.5 py-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <span
-                className={`font-averta-std text-[13px] xl:text-sm font-semibold transition-colors duration-200 hover:text-[#F97316] ${
-                  isBlackSection
-                    ? 'text-[#FFF9F0]'
-                    : 'text-[#171717] dark:text-[#FFF9F0]'
-                }`}
-              >
-                {item.name}
-              </span>
-            </button>
-          ) : (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="px-2.5 py-1 rounded-full bg-[#FFEDD5] dark:bg-[#F97316]/20 border border-[#F97316]/40 font-averta-std text-[13px] xl:text-sm font-bold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#F97316] hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              {item.name}
-            </Link>
-          )
-        )}
-      </div>
-
-      {/* Right: Structured Become a Sponsor CTA */}
-      <div className="flex items-center shrink-0">
-        <Link href="/sponsor">
+      {/* Right: Theme Toggle + Primary Register CTA */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        <ThemeToggle inverted={isBlackSection} />
+        <Link href="/register" className="shrink-0">
           <Button
             variant="primary"
-            className="h-10 px-4 xl:px-5 text-[13px] xl:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap rounded-lg"
+            className="h-10 px-4 text-[13px] font-bold flex items-center justify-center gap-2 whitespace-nowrap rounded-xl shadow-[0px_3px_0px_0px_#9A3412]"
           >
-            <Handshake className="size-4 shrink-0 text-white" />
-            <span className="text-white">Become a Sponsor</span>
+            <Ticket className="size-4 shrink-0 text-white" aria-hidden="true" />
+            <span className="text-white">Register (₹99)</span>
           </Button>
         </Link>
       </div>
@@ -112,86 +128,111 @@ function MobileNavbar({
 }) {
   return (
     <>
-      <div className="flex lg:hidden w-full items-center justify-between h-14">
-        <Link href={logo.href} className="flex items-center">
+      <div className="flex xl:hidden w-full items-center justify-between h-14">
+        <Link
+          href={logo.href}
+          className="flex items-center shrink-0"
+          onClick={() => setIsOpen(false)}
+        >
           <Image
             src={logo.src}
             alt={logo.alt}
-            width={110}
-            height={38}
+            width={116}
+            height={40}
             className="h-9 w-auto object-contain"
-            loading="eager"
+            priority
           />
         </Link>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle navigation menu"
-          className={`z-50 p-1.5 rounded-md transition-colors duration-300 cursor-pointer ${
-            isOpen
-              ? 'text-[#171717] dark:text-[#FFF9F0]'
-              : isBlackSection
-                ? 'text-[#FFF9F0]'
-                : 'text-[#171717] dark:text-[#FFF9F0]'
-          }`}
-        >
-          {isOpen ? <X size={26} /> : <Menu size={26} />}
-        </button>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle inverted={isBlackSection && !isOpen} />
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={
+              isOpen ? 'Close navigation menu' : 'Open navigation menu'
+            }
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-drawer"
+            className={`z-50 p-2 rounded-lg transition-colors duration-200 cursor-pointer ${
+              isOpen
+                ? 'text-ink-primary'
+                : isBlackSection
+                  ? 'text-[#F7F0E4]'
+                  : 'text-ink-primary'
+            }`}
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
+      {/* Mobile & Tablet Drawer */}
       <div
-        className={`fixed inset-0 bg-[#FFF9F0] dark:bg-[#141210] z-40 flex flex-col justify-center items-center space-y-5 px-6 transition-opacity duration-300 ease-in-out lg:hidden ${
+        id="mobile-nav-drawer"
+        aria-hidden={!isOpen}
+        className={`fixed inset-x-0 top-14 bottom-0 bg-surface-page z-40 overflow-y-auto flex flex-col justify-between px-6 py-8 transition-all duration-250 ease-out xl:hidden border-t border-border-subtle ${
           isOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 -translate-y-3 pointer-events-none'
         }`}
       >
-        {navItems.map((item: { name: string; href: string }) =>
-          item.href.startsWith('/#') ? (
-            <button
-              key={item.name}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(item.href);
-                setIsOpen(false);
-              }}
-              className="transition-colors cursor-pointer"
-            >
-              <Typography.P className="text-[#171717] dark:text-[#FFF9F0] text-xl font-semibold text-center hover:text-[#F97316] mb-0">
+        <div className="grid grid-cols-2 gap-3 max-w-md w-full mx-auto">
+          {navItems.map((item) =>
+            item.href.startsWith('/#') ? (
+              <button
+                key={item.name}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.href);
+                  setIsOpen(false);
+                }}
+                className="px-4 py-3 rounded-xl bg-surface-card border border-border-subtle text-left hover:border-[#F97316] transition-colors cursor-pointer"
+              >
+                <Typography.P className="text-ink-primary text-sm font-semibold mb-0">
+                  {item.name}
+                </Typography.P>
+              </button>
+            ) : (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className={`px-4 py-3 rounded-xl border text-sm font-bold transition-colors ${
+                  item.href === '/register'
+                    ? 'col-span-2 text-center bg-[#F97316] text-white border-[#9A3412]'
+                    : 'bg-surface-tint text-ink-accent border-[#F97316]/35 hover:border-[#F97316]'
+                }`}
+              >
                 {item.name}
-              </Typography.P>
-            </button>
-          ) : (
-            <Link
-              key={item.name}
-              href={item.href}
-              onClick={() => setIsOpen(false)}
-              className="text-[#F97316] text-xl font-bold text-center hover:underline"
-            >
-              {item.name}
-            </Link>
-          )
-        )}
+              </Link>
+            )
+          )}
+        </div>
 
-        <div className="pt-4 flex flex-col items-center gap-3 w-full max-w-xs">
+        <div className="pt-8 mt-6 border-t border-border-subtle flex flex-col items-center gap-3 w-full max-w-md mx-auto">
           <Link
             href="/sponsor"
             className="w-full"
             onClick={() => setIsOpen(false)}
           >
             <Button
-              variant="primary"
+              variant="secondary"
               className="w-full h-12 flex flex-row items-center justify-center gap-2"
             >
-              <Handshake className="size-5 text-white" />
-              <span className="text-white font-semibold">Become a Sponsor</span>
+              <Handshake className="size-4 text-[#F97316]" aria-hidden="true" />
+              <span className="text-ink-primary font-semibold text-sm">
+                Become a Sponsor
+              </span>
             </Button>
           </Link>
 
           <a
             href={EVENT_CONFIG.contact.phoneHref}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] dark:text-[#E8D5B5] hover:text-[#F97316]"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-accent mt-1"
           >
-            <PhoneCall className="size-4 text-[#F97316]" />
+            <PhoneCall className="size-4 text-[#F97316]" aria-hidden="true" />
             <span>
               {EVENT_CONFIG.contact.primaryName}: {EVENT_CONFIG.contact.phone}
             </span>
@@ -222,48 +263,43 @@ export default function Navbar() {
   };
 
   useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
     const handleScroll = () => {
       if (pathname !== '/') {
         setIsBlackSection(false);
         return;
       }
-      const blackSections = ['tracks', 'sponsors', 'team', 'faqs'];
-      const whiteSections = [
-        'hero',
-        'about',
-        'format',
-        'rules',
-        'prizes',
-        'timeline',
-        'footer',
-      ];
+      const blackSections = ['sponsors', 'team', 'faqs'];
+      const probeY = 72; // Under fixed navbar center
 
-      const viewportHeight = window.innerHeight;
-      const scrollPosition = window.scrollY + viewportHeight / 5;
-
-      let currentSection = '';
-      let minDistance = Infinity;
-
-      [...blackSections, ...whiteSections].forEach((sectionId) => {
+      let overBlack = false;
+      for (const sectionId of blackSections) {
         const element = document.getElementById(sectionId);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          const elementTop = rect.top + window.scrollY;
-          const elementBottom = elementTop + rect.height;
-
-          if (scrollPosition >= elementTop && scrollPosition <= elementBottom) {
-            const distance = Math.abs(
-              scrollPosition - (elementTop + rect.height / 2)
-            );
-            if (distance < minDistance) {
-              minDistance = distance;
-              currentSection = sectionId;
-            }
-          }
+        if (!element) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          overBlack = true;
+          break;
         }
-      });
-
-      setIsBlackSection(blackSections.includes(currentSection));
+      }
+      setIsBlackSection(overBlack);
     };
 
     let ticking = false;
@@ -285,13 +321,16 @@ export default function Navbar() {
 
   return (
     <nav
+      aria-label="Main navigation"
       className={`fixed top-0 left-0 w-full z-50 border-b backdrop-blur-md transition-colors duration-300 ${
-        isBlackSection
-          ? 'bg-[#171717]/95 border-[#D4A853]/25'
-          : 'bg-[#FFF9F0]/95 dark:bg-[#171717]/95 border-[#E8D5B5]/80 dark:border-[#D4A853]/25'
+        isOpen
+          ? 'bg-surface-page border-border-subtle'
+          : isBlackSection
+            ? 'bg-[#0C0B0A]/92 border-[#D4A853]/30'
+            : 'bg-surface-nav border-border-subtle/85'
       }`}
     >
-      <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
+      <div className="px-4 sm:px-6 xl:px-8 max-w-[1440px] mx-auto">
         <DesktopNavbar
           isBlackSection={isBlackSection}
           onNavigate={handleNavigate}

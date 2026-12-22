@@ -317,12 +317,12 @@ export function DashboardClient({
     : 0;
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-24 pb-16 px-4 sm:px-8">
+    <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316]"
           >
             <ArrowLeft className="size-4" />
             <span>Back to {EVENT_CONFIG.name}</span>
@@ -333,40 +333,40 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="text-red-700 hover:underline cursor-pointer"
+                className="text-red-700 dark:text-red-300 hover:underline cursor-pointer"
               >
                 Lock / Sign Out
               </button>
             )}
-            <Link href="/register" className="text-[#C2410C] hover:underline">
+            <Link href="/register" className="text-ink-accent hover:underline">
               Register New Team →
             </Link>
           </div>
         </div>
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-12 text-center">
+          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
             <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-[#524a40]">
+            <p className="text-sm text-ink-secondary">
               Loading your Team Dashboard...
             </p>
           </div>
         ) : !data ? (
-          <div className="max-w-lg mx-auto rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-xl">
+          <div className="max-w-lg mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
             <div className="text-center mb-6">
               <AmdavadLogo
                 className="h-12 w-auto object-contain mx-auto mb-3"
                 width={180}
                 height={58}
               />
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-widest mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
                 <LayoutDashboard className="size-3.5" />
                 Team Leader Portal
               </span>
-              <h1 className="font-sketch-block text-3xl text-[#171717]">
+              <h1 className="font-sketch-block text-3xl text-ink-primary">
                 Access Team <span className="text-[#F97316]">Dashboard</span>
               </h1>
-              <p className="text-sm text-[#524a40] mt-2">
+              <p className="text-sm text-ink-secondary mt-2">
                 Manage teammates, share your WhatsApp invite link, add paid
                 seats, or download QR tickets.
               </p>
@@ -376,7 +376,7 @@ export function DashboardClient({
               <div>
                 <label
                   htmlFor="dash-team-code"
-                  className="block text-sm font-bold text-[#171717] mb-1"
+                  className="block text-sm font-bold text-ink-primary mb-1"
                 >
                   Team Code
                 </label>
@@ -390,14 +390,14 @@ export function DashboardClient({
                   value={lookupTeamCode}
                   onChange={(e) => setLookupTeamCode(e.target.value)}
                   placeholder="AH27-XXXXX"
-                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="dash-leader-email"
-                  className="block text-sm font-bold text-[#171717] mb-1"
+                  className="block text-sm font-bold text-ink-primary mb-1"
                 >
                   Team Leader Email
                 </label>
@@ -409,14 +409,14 @@ export function DashboardClient({
                   value={lookupEmail}
                   onChange={(e) => setLookupEmail(e.target.value)}
                   placeholder="leader@example.com"
-                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="dash-phone-last4"
-                  className="block text-sm font-bold text-[#171717] mb-1"
+                  className="block text-sm font-bold text-ink-primary mb-1"
                 >
                   Last 4 Digits of Leader Mobile
                 </label>
@@ -430,14 +430,14 @@ export function DashboardClient({
                   value={lookupLast4}
                   onChange={(e) => setLookupLast4(e.target.value)}
                   placeholder="4104"
-                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
               </div>
 
               {lookupError && (
                 <div
                   role="alert"
-                  className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-semibold"
+                  className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                 >
                   {lookupError}
                 </div>
@@ -459,33 +459,33 @@ export function DashboardClient({
         ) : (
           <div className="space-y-6">
             {/* Team Header Card */}
-            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 shadow-md">
+            <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-md">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] text-xs font-bold uppercase tracking-wider mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-wider mb-2">
                     <Users className="size-3.5" />
                     Team Code: {data.team.teamCode}
                   </span>
-                  <h1 className="font-sketch-block text-3xl sm:text-4xl text-[#171717]">
+                  <h1 className="font-sketch-block text-3xl sm:text-4xl text-ink-primary">
                     {data.team.teamName}
                   </h1>
-                  <p className="text-sm text-[#524a40] mt-1">
+                  <p className="text-sm text-ink-secondary mt-1">
                     Track: <strong>{data.team.trackTitle}</strong> • Total Paid:{' '}
                     <strong>₹{data.team.totalPaidAmountInr}</strong>
                   </p>
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] px-4 py-2.5 text-center">
-                    <p className="text-[11px] uppercase font-bold text-[#73685a]">
+                  <div className="rounded-2xl bg-surface-page border border-border-subtle px-4 py-2.5 text-center">
+                    <p className="text-[11px] uppercase font-bold text-ink-muted">
                       Joined
                     </p>
-                    <p className="text-xl font-extrabold text-[#171717]">
+                    <p className="text-xl font-extrabold text-ink-primary">
                       {data.team.claimedSeats} / {data.team.maxTeamSize}
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] px-4 py-2.5 text-center">
-                    <p className="text-[11px] uppercase font-bold text-[#73685a]">
+                  <div className="rounded-2xl bg-surface-page border border-border-subtle px-4 py-2.5 text-center">
+                    <p className="text-[11px] uppercase font-bold text-ink-muted">
                       Pre-Paid Seats
                     </p>
                     <p className="text-xl font-extrabold text-[#16A34A]">
@@ -498,7 +498,7 @@ export function DashboardClient({
               {actionMessage && (
                 <div
                   role="status"
-                  className="mt-4 rounded-xl bg-[#FFEDD5] border border-[#F97316]/40 px-4 py-3 text-sm font-semibold text-[#171717]"
+                  className="mt-4 rounded-xl bg-surface-tint border border-[#F97316]/40 px-4 py-3 text-sm font-semibold text-ink-primary"
                 >
                   {actionMessage}
                 </div>
@@ -507,9 +507,9 @@ export function DashboardClient({
 
             {/* Invite Teammates + Add Paid Seats */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 rounded-3xl border-2 border-[#16A34A]/40 bg-white p-6 space-y-4">
+              <div className="lg:col-span-7 rounded-3xl border-2 border-[#16A34A]/40 bg-surface-card p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-bold text-lg text-[#171717] flex items-center gap-2">
+                  <h2 className="font-bold text-lg text-ink-primary flex items-center gap-2">
                     <MessageCircle className="size-5 text-[#16A34A]" />
                     <span>Add Teammates via WhatsApp or Link</span>
                   </h2>
@@ -517,14 +517,14 @@ export function DashboardClient({
                     type="button"
                     disabled={saving}
                     onClick={() => handleSaveSettings(true)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#C2410C] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-ink-accent hover:underline cursor-pointer"
                   >
                     <RefreshCw className="size-3.5" />
                     <span>Rotate Link</span>
                   </button>
                 </div>
 
-                <p className="text-sm text-[#524a40]">
+                <p className="text-sm text-ink-secondary">
                   {data.team.paidSeats > data.team.claimedSeats
                     ? `You have ${data.team.paidSeats - data.team.claimedSeats} pre-paid seat(s) waiting! Share this link so teammates claim their ticket at ₹0.`
                     : data.team.claimedSeats < data.team.maxTeamSize
@@ -532,7 +532,7 @@ export function DashboardClient({
                       : `All ${data.team.maxTeamSize} seats are filled!`}
                 </p>
 
-                <div className="rounded-xl bg-[#FFF9F0] border border-[#E8D5B5] px-3.5 py-2.5 text-xs font-mono break-all">
+                <div className="rounded-xl bg-surface-page border border-border-subtle px-3.5 py-2.5 text-xs font-mono break-all">
                   {data.joinUrl}
                 </div>
 
@@ -549,7 +549,7 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={handleCopyInvite}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-[#171717] text-sm font-bold cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border-2 border-ink-primary/70 text-sm font-bold cursor-pointer"
                   >
                     {copied ? (
                       <Check className="size-4 text-[#16A34A]" />
@@ -561,14 +561,14 @@ export function DashboardClient({
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-3xl border-2 border-[#D4A853] bg-white p-6 space-y-4">
-                <h2 className="font-bold text-lg text-[#171717] flex items-center gap-2">
+              <div className="lg:col-span-5 rounded-3xl border-2 border-border-gold bg-surface-card p-6 space-y-4">
+                <h2 className="font-bold text-lg text-ink-primary flex items-center gap-2">
                   <PlusCircle className="size-5 text-[#F97316]" />
                   <span>Add Pre-Paid Team Seats</span>
                 </h2>
                 {maxBuyableSeats > 0 ? (
                   <>
-                    <p className="text-xs sm:text-sm text-[#524a40]">
+                    <p className="text-xs sm:text-sm text-ink-secondary">
                       Upgrade your team size or pre-pay tickets (₹
                       {data.ticketPriceInr} each) via PhonePe so teammates join
                       at ₹0.
@@ -591,7 +591,7 @@ export function DashboardClient({
                         id="extra-seats"
                         value={extraSeats}
                         onChange={(e) => setExtraSeats(Number(e.target.value))}
-                        className="px-3 py-2 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0] text-sm font-bold"
+                        className="px-3 py-2 rounded-xl border-2 border-border-subtle bg-surface-page text-sm font-bold"
                       >
                         {Array.from(
                           { length: maxBuyableSeats },
@@ -619,7 +619,7 @@ export function DashboardClient({
                     </Button>
                   </>
                 ) : (
-                  <p className="text-sm text-[#524a40]">
+                  <p className="text-sm text-ink-secondary">
                     Your team already has the maximum {data.globalMaxTeamSize}{' '}
                     paid seats!
                   </p>
@@ -628,34 +628,34 @@ export function DashboardClient({
             </div>
 
             {/* Roster */}
-            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-4">
-              <h2 className="font-bold text-xl text-[#171717]">
+            <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-4">
+              <h2 className="font-bold text-xl text-ink-primary">
                 Team Members &amp; Tickets
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {data.members.map((m) => (
                   <div
                     key={m.ticketId}
-                    className="rounded-2xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 p-4 space-y-2.5"
+                    className="rounded-2xl border-2 border-border-subtle bg-surface-input p-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-ink-accent">
                           {m.role} • Seat #{m.seatNumber}
                         </span>
-                        <h3 className="font-bold text-base text-[#171717]">
+                        <h3 className="font-bold text-base text-ink-primary">
                           {m.fullName}
                         </h3>
-                        <p className="text-xs text-[#524a40]">
+                        <p className="text-xs text-ink-secondary">
                           {m.organization} • {m.degreeOrRole}
                         </p>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-white border border-[#D4A853] font-mono text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-full bg-surface-card border border-border-gold font-mono text-xs font-bold">
                         {m.ticketId}
                       </span>
                     </div>
 
-                    <div className="text-xs text-[#524a40] space-y-0.5">
+                    <div className="text-xs text-ink-secondary space-y-0.5">
                       <p>Email: {m.email}</p>
                       <p>
                         Phone: {m.phone} • T-Shirt: {m.tshirtSize}
@@ -685,7 +685,7 @@ export function DashboardClient({
                         type="button"
                         disabled={resendingTicket === m.ticketId}
                         onClick={() => handleResendEmail(m.ticketId)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D4A853] text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-card border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
                       >
                         <Mail className="size-3.5 text-[#F97316]" />
                         <span>
@@ -701,9 +701,9 @@ export function DashboardClient({
             </div>
 
             {/* Project & Team Settings */}
-            <div className="rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-8 space-y-5">
+            <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
               <GujaratiPattern className="w-full h-4 opacity-70" />
-              <h2 className="font-bold text-xl text-[#171717]">
+              <h2 className="font-bold text-xl text-ink-primary">
                 Project Idea &amp; Team Settings
               </h2>
 
@@ -719,7 +719,7 @@ export function DashboardClient({
                     id="dash-track"
                     value={trackId}
                     onChange={(e) => setTrackId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   >
                     {tracksConfig.tracks.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -740,7 +740,7 @@ export function DashboardClient({
                     id="dash-size"
                     value={maxTeamSize}
                     onChange={(e) => setMaxTeamSize(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   >
                     {Array.from(
                       { length: data.globalMaxTeamSize },
@@ -771,7 +771,7 @@ export function DashboardClient({
                     type="text"
                     value={projectTitle}
                     onChange={(e) => setProjectTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   />
                 </div>
 
@@ -787,7 +787,7 @@ export function DashboardClient({
                     type="text"
                     value={techStack}
                     onChange={(e) => setTechStack(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   />
                 </div>
 
@@ -803,7 +803,7 @@ export function DashboardClient({
                     rows={3}
                     value={projectAbstract}
                     onChange={(e) => setProjectAbstract(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                   />
                 </div>
               </div>

@@ -36,10 +36,10 @@ interface ParticipantFieldsProps {
 }
 
 const INPUT_CLASS =
-  'w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
+  'w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
 
 const INPUT_WITH_ICON_CLASS =
-  'w-full pl-10 pr-3.5 py-3 min-h-[48px] rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
+  'w-full pl-10 pr-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
 
 export function createEmptyParticipant(): ParticipantFormInput {
   return {
@@ -110,7 +110,7 @@ export function ParticipantFields({
     <div className="space-y-7">
       {/* Personal & Contact */}
       <fieldset className="space-y-4">
-        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-[#C2410C] pb-2 border-b border-[#E8D5B5] w-full">
+        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-ink-accent pb-2 border-b border-border-subtle w-full">
           {roleLabel} Contact Details
         </legend>
 
@@ -118,14 +118,14 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-fullName`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
             >
               Full Name{' '}
               <span className="text-[#F97316]" aria-hidden="true">
                 *
               </span>
             </label>
-            <p className="text-xs text-[#73685a] mb-1.5">
+            <p className="text-xs text-ink-muted mb-1.5">
               Printed on your official E-Ticket &amp; certificate
             </p>
             <div className="relative">
@@ -152,14 +152,14 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-email`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
             >
               Email Address{' '}
               <span className="text-[#F97316]" aria-hidden="true">
                 *
               </span>
             </label>
-            <p className="text-xs text-[#73685a] mb-1.5">
+            <p className="text-xs text-ink-muted mb-1.5">
               Confirmation ticket &amp; QR pass sent here
             </p>
             <div className="relative">
@@ -188,14 +188,14 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-phone`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
             >
               Mobile Number{' '}
               <span className="text-[#F97316]" aria-hidden="true">
                 *
               </span>
             </label>
-            <p className="text-xs text-[#73685a] mb-1.5">
+            <p className="text-xs text-ink-muted mb-1.5">
               10-digit Indian mobile (used for PhonePe &amp; check-in)
             </p>
             <div className="relative">
@@ -234,7 +234,7 @@ export function ParticipantFields({
             <div className="flex items-center justify-between gap-2 mb-1">
               <label
                 htmlFor={`${uid}-whatsapp`}
-                className="block font-averta-std text-sm font-bold text-[#171717]"
+                className="block font-averta-std text-sm font-bold text-ink-primary"
               >
                 WhatsApp Number{' '}
                 <span className="text-[#F97316]" aria-hidden="true">
@@ -244,12 +244,12 @@ export function ParticipantFields({
               <button
                 type="button"
                 onClick={() => update('whatsappNumber', value.phone)}
-                className="text-xs font-semibold text-[#C2410C] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-ink-accent hover:underline cursor-pointer"
               >
                 Same as mobile
               </button>
             </div>
-            <p className="text-xs text-[#73685a] mb-1.5">
+            <p className="text-xs text-ink-muted mb-1.5">
               For team updates &amp; hackathon announcements
             </p>
             <div className="relative">
@@ -277,7 +277,7 @@ export function ParticipantFields({
         <div>
           <label
             htmlFor={`${uid}-gender`}
-            className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+            className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
           >
             Gender
           </label>
@@ -298,12 +298,12 @@ export function ParticipantFields({
 
       {/* Academic / Professional */}
       <fieldset className="space-y-4">
-        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-[#C2410C] pb-2 border-b border-[#E8D5B5] w-full">
+        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-ink-accent pb-2 border-b border-border-subtle w-full">
           Academic &amp; Location
         </legend>
 
         <div>
-          <span className="block font-averta-std text-sm font-bold text-[#171717] mb-2">
+          <span className="block font-averta-std text-sm font-bold text-ink-primary mb-2">
             Current Background{' '}
             <span className="text-[#F97316]" aria-hidden="true">
               *
@@ -333,8 +333,8 @@ export function ParticipantFields({
                   key={option.id}
                   className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#F97316] text-white border-[#171717] shadow-[0_3px_0_0_#171717]'
-                      : 'bg-[#FFF9F0] text-[#524a40] border-[#E8D5B5] hover:border-[#D4A853]'
+                      ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
+                      : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-[#D4A853]'
                   }`}
                 >
                   <input
@@ -357,7 +357,7 @@ export function ParticipantFields({
           <div className="md:col-span-2">
             <label
               htmlFor={`${uid}-organization`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               {orgLabel}{' '}
               <span className="text-[#F97316]" aria-hidden="true">
@@ -386,7 +386,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-degreeOrRole`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               {value.profileType === 'professional'
                 ? 'Job Title / Role'
@@ -418,7 +418,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-graduationYear`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               {value.profileType === 'professional'
                 ? 'Years of Experience'
@@ -442,7 +442,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-city`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               City{' '}
               <span className="text-[#F97316]" aria-hidden="true">
@@ -471,7 +471,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-state`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               State{' '}
               <span className="text-[#F97316]" aria-hidden="true">
@@ -495,15 +495,15 @@ export function ParticipantFields({
 
       {/* Builder Profile & Skills */}
       <fieldset className="space-y-4">
-        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-[#C2410C] pb-2 border-b border-[#E8D5B5] w-full">
+        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-ink-accent pb-2 border-b border-border-subtle w-full">
           Hacker Profile &amp; Links
         </legend>
 
         <div>
-          <span className="block font-averta-std text-sm font-bold text-[#171717] mb-1">
+          <span className="block font-averta-std text-sm font-bold text-ink-primary mb-1">
             Primary Skills (select up to 8)
           </span>
-          <p className="text-xs text-[#73685a] mb-2.5">
+          <p className="text-xs text-ink-muted mb-2.5">
             Helps mentors &amp; sponsors understand your strengths
           </p>
           <div className="flex flex-wrap gap-2">
@@ -517,8 +517,8 @@ export function ParticipantFields({
                   onClick={() => toggleSkill(skill)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     selected
-                      ? 'bg-[#171717] text-[#FFF9F0] border-[#171717]'
-                      : 'bg-[#FFF9F0] text-[#524a40] border-[#E8D5B5] hover:border-[#F97316]'
+                      ? 'bg-[#171717] text-[#FFF9F0] border-ink-primary/70'
+                      : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-[#F97316]'
                   }`}
                 >
                   {selected ? '✓ ' : '+ '}
@@ -530,7 +530,7 @@ export function ParticipantFields({
         </div>
 
         <div>
-          <span className="block font-averta-std text-sm font-bold text-[#171717] mb-2">
+          <span className="block font-averta-std text-sm font-bold text-ink-primary mb-2">
             Hackathon Experience
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -551,8 +551,8 @@ export function ParticipantFields({
                   key={lvl.id}
                   className={`text-center py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                     active
-                      ? 'bg-[#FFEDD5] text-[#C2410C] border-[#F97316]'
-                      : 'bg-[#FFF9F0]/60 text-[#524a40] border-[#E8D5B5] hover:border-[#D4A853]'
+                      ? 'bg-surface-tint text-ink-accent border-[#F97316]'
+                      : 'bg-surface-input text-ink-secondary border-border-subtle hover:border-[#D4A853]'
                   }`}
                 >
                   <input
@@ -574,7 +574,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-github`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               GitHub Profile
             </label>
@@ -602,7 +602,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-linkedin`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               LinkedIn Profile
             </label>
@@ -630,7 +630,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-portfolio`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               Portfolio / Resume Link
             </label>
@@ -659,7 +659,7 @@ export function ParticipantFields({
 
       {/* Event Logistics & Safety */}
       <fieldset className="space-y-4">
-        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-[#C2410C] pb-2 border-b border-[#E8D5B5] w-full">
+        <legend className="font-averta-std text-sm font-extrabold uppercase tracking-wider text-ink-accent pb-2 border-b border-border-subtle w-full">
           Onsite Logistics &amp; Emergency Contact
         </legend>
 
@@ -667,7 +667,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-tshirt`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               <Shirt className="size-4 text-[#F97316]" aria-hidden="true" />
               <span>
@@ -698,7 +698,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-dietary`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               <Utensils className="size-4 text-[#F97316]" aria-hidden="true" />
               <span>
@@ -732,7 +732,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-emergencyName`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               <ShieldAlert
                 className="size-4 text-[#F97316]"
@@ -760,7 +760,7 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-emergencyPhone`}
-              className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
               Emergency Contact Phone{' '}
               <span className="text-[#F97316]" aria-hidden="true">
@@ -783,9 +783,9 @@ export function ParticipantFields({
       </fieldset>
 
       {/* Agreements */}
-      <fieldset className="space-y-3 rounded-2xl bg-[#FFF9F0] border border-[#E8D5B5] p-4">
+      <fieldset className="space-y-3 rounded-2xl bg-surface-page border border-border-subtle p-4">
         <legend className="sr-only">Code of Conduct and Rules Consent</legend>
-        <label className="flex items-start gap-3 cursor-pointer text-sm text-[#38332d]">
+        <label className="flex items-start gap-3 cursor-pointer text-sm text-ink-primary">
           <input
             type="checkbox"
             required
@@ -801,7 +801,7 @@ export function ParticipantFields({
           </span>
         </label>
 
-        <label className="flex items-start gap-3 cursor-pointer text-sm text-[#38332d]">
+        <label className="flex items-start gap-3 cursor-pointer text-sm text-ink-primary">
           <input
             type="checkbox"
             required

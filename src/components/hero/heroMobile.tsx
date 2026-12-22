@@ -12,9 +12,9 @@ import HeroButtons from './hero-buttons';
 
 export const HeroMobile = React.memo(() => {
   return (
-    <div className="relative w-full overflow-hidden px-4 pt-4 pb-8">
+    <div className="relative w-full overflow-hidden px-4 pt-6 pb-6">
       {/* Subtle Sidi Saiyyed Jali Backdrop */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-20">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-20 dark:opacity-15">
         <SidiSaiyyedJali
           className="w-[88vw] max-w-[380px] h-auto"
           strokeColor="#D4A853"
@@ -27,7 +27,7 @@ export const HeroMobile = React.memo(() => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-[#C2410C] text-xs font-bold font-averta-std tracking-[0.22em] uppercase mb-3"
+          className="text-ink-accent text-xs font-bold font-averta-std tracking-[0.2em] uppercase mb-3"
         >
           {EVENT_CONFIG.format} • {EVENT_CONFIG.location}
         </motion.div>
@@ -35,7 +35,7 @@ export const HeroMobile = React.memo(() => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
+          transition={{ duration: 0.55, delay: 0.08 }}
           className="mb-4"
         >
           <AmdavadLogo
@@ -49,53 +49,47 @@ export const HeroMobile = React.memo(() => {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full max-w-md rounded-2xl border-2 border-[#D4A853] bg-gradient-to-b from-[#FFF9F0]/95 to-[#FFEDD5]/60 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)]"
+          transition={{ duration: 0.55, delay: 0.16 }}
+          className="w-full max-w-md rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]"
         >
-          <Typography.H2 className="font-sketch-block font-normal text-[#171717] !text-[clamp(2rem,8.5vw,3rem)] leading-tight mb-2">
+          <Typography.H2 className="font-sketch-block font-normal text-ink-primary !text-[clamp(2rem,8.5vw,3rem)] leading-tight mb-2">
             <span className="text-[#F97316] font-grutch-shaded">AMDAVAD</span>{' '}
-            HACKS <span className="text-[#D4A853]">2027</span>
+            HACKS <span className="text-ink-gold">2027</span>
           </Typography.H2>
 
-          <p className="font-averta-std text-base sm:text-lg font-semibold text-[#524a40] mb-4">
+          <p className="font-averta-std text-base sm:text-lg font-semibold text-ink-secondary mb-4">
             {EVENT_CONFIG.tagline}
           </p>
 
           <div className="flex flex-col items-center gap-2.5">
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white border border-[#D4A853] font-bold text-xs sm:text-sm tracking-wide"
-            >
-              <Trophy className="size-4" />
-              PRIZES WORTH UP TO ₹15+ LAKHS
-            </motion.span>
+            <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_10px_24px_-8px_rgba(249,115,22,0.55)]">
+              <span className="w-8 h-8 rounded-lg bg-[#F97316] flex items-center justify-center shrink-0">
+                <Trophy className="size-4 text-white" aria-hidden="true" />
+              </span>
+              <div className="text-left leading-none">
+                <span className="block font-averta-std text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5BC66] mb-0.5">
+                  Prizes Worth Up To
+                </span>
+                <span className="block font-sketch-block text-xl sm:text-2xl text-[#FB923C] tracking-wide">
+                  ₹15+ LAKHS
+                </span>
+              </div>
+            </div>
 
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.35 }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-[#D4A853] text-[#171717] font-medium text-xs"
-            >
-              <MapPin className="size-3.5 text-[#F97316]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card border-2 border-border-gold text-ink-primary font-medium text-xs">
+              <MapPin className="size-3.5 text-[#F97316] shrink-0" />
               {EVENT_CONFIG.location}
-            </motion.span>
+            </span>
 
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] border border-[#F97316]/35 text-[#C2410C] font-bold text-xs"
-            >
-              <Ticket className="size-3.5 text-[#F97316]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint border border-[#F97316]/40 text-ink-accent font-bold text-xs">
+              <Ticket className="size-3.5 text-ink-brand shrink-0" />
               ₹99 / Person (Online Round) • Teams 1–4
-            </motion.span>
+            </span>
 
-            <p className="font-averta-std text-[11px] text-[#524a40] mt-1 leading-relaxed">
-              <strong className="text-[#C2410C]">Note:</strong> ₹99 is for the
+            <p className="font-averta-std text-[11px] text-ink-secondary mt-1 leading-relaxed">
+              <strong className="text-ink-accent">Note:</strong> ₹99 is for the
               Online Round. If shortlisted for the Offline Finale, an additional{' '}
-              <strong className="text-[#171717]">₹300–₹500 (approx.)</strong>{' '}
+              <strong className="text-ink-primary">₹300–₹500 (approx.)</strong>{' '}
               applies depending on final costs.
             </p>
           </div>
@@ -104,7 +98,7 @@ export const HeroMobile = React.memo(() => {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.45 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
           className="w-full"
         >
           <HeroButtons />

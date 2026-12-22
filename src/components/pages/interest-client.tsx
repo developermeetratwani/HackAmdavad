@@ -79,7 +79,7 @@ export function InterestClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-20 pb-14 px-4 sm:px-8 relative overflow-hidden">
+    <main className="min-h-screen bg-surface-page pt-20 pb-14 px-4 sm:px-8 relative overflow-hidden">
       {/* Subtle Heritage Jali Watermark */}
       <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
         <SidiSaiyyedJali
@@ -93,7 +93,7 @@ export function InterestClient() {
       <div className="relative z-10 max-w-2xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] transition-colors mb-6"
         >
           <ArrowLeft className="size-4" />
           <span>Back to {EVENT_CONFIG.name}</span>
@@ -103,7 +103,7 @@ export function InterestClient() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="rounded-3xl border-2 border-[#D4A853] bg-white p-7 sm:p-10 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.28)]"
+          className="rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.28)]"
         >
           <div className="text-center mb-8">
             <AmdavadLogo
@@ -111,16 +111,16 @@ export function InterestClient() {
               width={200}
               height={68}
             />
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
               <Sparkles className="size-3.5 text-[#F97316]" />
               Early Bird Interest
             </span>
-            <h1 className="font-sketch-block text-3xl sm:text-4xl text-[#171717] mb-2">
+            <h1 className="font-sketch-block text-3xl sm:text-4xl text-ink-primary mb-2">
               Show Your <span className="text-[#F97316]">Interest</span>
             </h1>
-            <p className="font-averta-std text-sm sm:text-base text-[#524a40] max-w-lg mx-auto">
+            <p className="font-averta-std text-sm sm:text-base text-ink-secondary max-w-lg mx-auto">
               Be the first to hear when registrations open for{' '}
-              <span className="font-semibold text-[#171717]">
+              <span className="font-semibold text-ink-primary">
                 {EVENT_CONFIG.name}
               </span>{' '}
               — {EVENT_CONFIG.tagline}
@@ -130,14 +130,14 @@ export function InterestClient() {
           <GujaratiPattern className="w-full h-5 mb-7 opacity-75" />
 
           {submitted ? (
-            <div className="text-center py-8 px-4 rounded-2xl bg-[#FFF9F0] border-2 border-[#D4A853]">
+            <div className="text-center py-8 px-4 rounded-2xl bg-surface-page border-2 border-border-gold">
               <div className="w-14 h-14 rounded-full bg-[#F97316] text-white flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="size-8" />
               </div>
-              <h2 className="font-averta-std font-bold text-2xl text-[#171717] mb-2">
+              <h2 className="font-averta-std font-bold text-2xl text-ink-primary mb-2">
                 Interest Recorded!
               </h2>
-              <p className="font-averta-std text-sm sm:text-base text-[#524a40] max-w-md mx-auto mb-6">
+              <p className="font-averta-std text-sm sm:text-base text-ink-secondary max-w-md mx-auto mb-6">
                 Thank you, <span className="font-semibold">{name}</span>. We
                 have saved your early-bird interest for {EVENT_CONFIG.name} and
                 will notify <span className="font-semibold">{email}</span> as
@@ -157,7 +157,7 @@ export function InterestClient() {
               <div>
                 <label
                   htmlFor="name"
-                  className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                  className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                 >
                   Full Name <span className="text-[#F97316]">*</span>
                 </label>
@@ -170,7 +170,7 @@ export function InterestClient() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
                   />
                 </div>
               </div>
@@ -179,7 +179,7 @@ export function InterestClient() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                  className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                 >
                   Email Address <span className="text-[#F97316]">*</span>
                 </label>
@@ -192,14 +192,14 @@ export function InterestClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
                   />
                 </div>
               </div>
 
               {/* Profile Type Selector: College / School / Professional */}
               <div>
-                <span className="block font-averta-std text-sm font-bold text-[#171717] mb-2">
+                <span className="block font-averta-std text-sm font-bold text-ink-primary mb-2">
                   Current Background <span className="text-[#F97316]">*</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -228,8 +228,8 @@ export function InterestClient() {
                         onClick={() => setProfileType(option.id)}
                         className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#F97316] text-white border-[#171717] shadow-[0_3px_0_0_#171717]'
-                            : 'bg-[#FFF9F0] text-[#524a40] border-[#E8D5B5] hover:border-[#D4A853]'
+                            ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
+                            : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-[#D4A853]'
                         }`}
                       >
                         {option.icon}
@@ -244,7 +244,7 @@ export function InterestClient() {
               <div>
                 <label
                   htmlFor="organization"
-                  className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                  className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                 >
                   {organizationLabel} <span className="text-[#F97316]">*</span>
                 </label>
@@ -257,7 +257,7 @@ export function InterestClient() {
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
                     placeholder={organizationPlaceholder}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
                   />
                 </div>
               </div>
@@ -266,7 +266,7 @@ export function InterestClient() {
               <div>
                 <label
                   htmlFor="professionRole"
-                  className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                  className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                 >
                   {profileType === 'professional'
                     ? 'Role / Specialization'
@@ -282,12 +282,12 @@ export function InterestClient() {
                       ? 'e.g., Full-Stack Engineer, AI Researcher'
                       : 'e.g., B.Tech CSE, AI/ML, FinTech'
                   }
-                  className="w-full px-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] transition-colors font-averta-std text-sm"
                 />
               </div>
 
               {error && (
-                <div className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-medium">
+                <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-medium">
                   {error}
                 </div>
               )}

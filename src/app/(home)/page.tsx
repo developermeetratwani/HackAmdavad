@@ -11,7 +11,6 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { Sponsors } from '@/components/sponsors/sponsors';
 import OrganizingTeam from '@/components/team/team';
 import { Timeline } from '@/components/timeline/timeline';
-import Tracks from '@/components/tracks/tracks';
 import ScrollMarquee from '@/components/ui/marquee';
 import { buildHomeJsonLd } from '@/lib/schema';
 
@@ -24,10 +23,6 @@ export default function Home() {
         <About />
         <HackathonFormat />
         <HackathonGuidelines />
-
-        <div className="bg-on-black">
-          <Tracks />
-        </div>
 
         <ScrollMarquee />
 

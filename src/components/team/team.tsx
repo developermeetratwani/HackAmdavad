@@ -176,7 +176,7 @@ function TeamStampCard({
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
         aria-label={`View full profile for ${organizer.name}`}
-        className="team-card group h-full cursor-pointer rounded-2xl border border-[#D4A853]/30 bg-[#1E1C1A] p-4 sm:p-5 flex flex-col shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] hover:border-[#F97316]/80 hover:shadow-[0_22px_48px_-12px_rgba(249,115,22,0.3)] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+        className="team-card group h-full cursor-pointer rounded-2xl border border-[#D4A853]/35 bg-[#1F1B18] p-4 sm:p-5 flex flex-col shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] hover:border-[#F97316]/85 hover:shadow-[0_22px_48px_-12px_rgba(249,115,22,0.3)] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
       >
         {/* Perforated Postage-Stamp Frame */}
         <div
@@ -185,14 +185,14 @@ function TeamStampCard({
         >
           {/* Top Stamp Header with Punch Holes */}
           <div className="relative z-10 flex items-center justify-between px-1 mb-2.5">
-            <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#1F1B18] inline-block shrink-0" />
             <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
               {organizer.staffCode || `STAFF : 27-0${index + 1}`}
             </span>
-            <span className="w-3.5 h-3.5 rounded-full bg-[#1E1C1A] inline-block shrink-0" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#1F1B18] inline-block shrink-0" />
           </div>
 
-          {/* Inner Rectangular Portrait with Bayer Pixel Dither + Hover Spotlight Reveal */}
+          {/* Inner Square Portrait with Bayer Pixel Dither + Hover Spotlight Reveal */}
           <div
             ref={photoRef}
             onPointerMove={handlePhotoPointerMove}
@@ -246,13 +246,13 @@ function TeamStampCard({
         {/* Clean Card Footer */}
         <div className="px-1 pb-1 text-left flex-1 flex flex-col justify-between">
           <div>
-            <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl leading-snug">
+            <h3 className="font-averta-std font-bold text-[#F7F0E4] text-lg sm:text-xl leading-snug">
               <StyledName
                 name={organizer.name}
                 nicknameClassName="font-cursive-script text-[1.45em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
               />
             </h3>
-            <p className="font-averta-std text-xs sm:text-sm font-medium text-[#D4BE98] mt-1">
+            <p className="font-averta-std text-xs sm:text-sm font-medium text-[#D9CBB6] mt-1">
               {organizer.role} · Amdavad Hacks
             </p>
           </div>
@@ -271,11 +271,16 @@ function MemberProfileModal({
 }) {
   useEffect(() => {
     if (!member) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [member, onClose]);
 
   const stampColor = member?.stampColor || '#F97316';
@@ -292,42 +297,42 @@ function MemberProfileModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto overscroll-contain"
           style={{ perspective: '1200px' }}
         >
           <motion.div
             key={member.id}
-            initial={{ opacity: 0, rotateY: -22, scale: 0.92 }}
+            initial={{ opacity: 0, rotateY: -18, scale: 0.94 }}
             animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-            exit={{ opacity: 0, rotateY: 16, scale: 0.94 }}
+            exit={{ opacity: 0, rotateY: 14, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label={`${member.name} Details`}
-            className="relative w-full max-w-2xl rounded-3xl bg-white text-[#171717] p-6 sm:p-8 shadow-2xl border border-[#E8D5B5] my-auto"
+            className="relative w-full max-w-2xl rounded-3xl bg-surface-card text-ink-primary p-6 sm:p-8 shadow-2xl border-2 border-border-gold/70 my-auto"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full border border-[#E8D5B5] bg-[#FFF9F0] text-[#171717] flex items-center justify-center hover:bg-[#F97316] hover:text-white hover:border-[#F97316] transition-colors cursor-pointer"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full border border-border-subtle bg-surface-elevated text-ink-primary flex items-center justify-center hover:bg-[#F97316] hover:text-white hover:border-[#F97316] transition-colors cursor-pointer"
             >
               <X className="size-4" />
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-[210px_1fr] gap-6 items-start">
-              {/* Left: Crisp Un-pixelated Stamp Rectangular Portrait */}
+              {/* Left: Crisp Stamp Portrait */}
               <div
                 className="team-stamp-frame relative px-3.5 pt-3 pb-3 mx-auto w-full max-w-[220px]"
                 style={{ backgroundColor: stampColor }}
               >
                 <div className="relative z-10 flex items-center justify-between px-0.5 mb-2">
-                  <span className="w-3 h-3 rounded-full bg-white inline-block shrink-0" />
+                  <span className="w-3 h-3 rounded-full bg-surface-card inline-block shrink-0" />
                   <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-white uppercase">
                     {member.staffCode || 'STAFF'}
                   </span>
-                  <span className="w-3 h-3 rounded-full bg-white inline-block shrink-0" />
+                  <span className="w-3 h-3 rounded-full bg-surface-card inline-block shrink-0" />
                 </div>
 
                 <div className="relative z-10 aspect-square w-full rounded-[4px] overflow-hidden bg-white">
@@ -359,24 +364,24 @@ function MemberProfileModal({
 
               {/* Right: Full Bio & Details */}
               <div className="flex flex-col text-left pr-2 sm:pr-6">
-                <h3 className="font-averta-std font-bold text-[#171717] text-2xl sm:text-3xl leading-tight mb-1">
+                <h3 className="font-averta-std font-bold text-ink-primary text-2xl sm:text-3xl leading-tight mb-1">
                   <StyledName
                     name={member.name}
                     nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#F97316] ml-1.5 inline-block leading-none tracking-normal"
                   />
                 </h3>
-                <p className="font-averta-std text-sm sm:text-base font-medium text-[#524a40] mb-4">
+                <p className="font-averta-std text-sm sm:text-base font-medium text-ink-secondary mb-4">
                   {member.role} · Amdavad Hacks 2027
                 </p>
 
-                <div className="rounded-2xl border border-[#E8D5B5]/80 bg-[#FFF9F0] p-4 sm:p-5 space-y-3">
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#C2410C]">
+                <div className="rounded-2xl border border-border-subtle bg-surface-elevated p-4 sm:p-5 space-y-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-ink-accent">
                     ROLE &amp; VISION
                   </p>
                   {paragraphs.map((para, i) => (
                     <p
                       key={i}
-                      className="font-averta-std text-sm text-[#3d3730] leading-relaxed"
+                      className="font-averta-std text-sm text-ink-secondary leading-relaxed"
                     >
                       {para}
                     </p>
@@ -387,7 +392,7 @@ function MemberProfileModal({
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
                       href={`tel:${member.phone.replace(/\s+/g, '')}`}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] text-xs sm:text-sm font-semibold hover:bg-[#F97316] transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white text-xs sm:text-sm font-semibold hover:bg-[#EA580C] transition-colors"
                     >
                       <PhoneCall className="size-3.5" />
                       <span>{member.phone}</span>
@@ -407,9 +412,12 @@ export default function OrganizingTeam() {
   const [selectedMember, setSelectedMember] = useState<Organizer | null>(null);
 
   return (
-    <section id="team" className="py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section
+      id="team"
+      className="py-20 md:py-28 px-4 sm:px-8 max-w-7xl mx-auto"
+    >
       <div className="text-center mb-14">
-        <h2 className="font-wc-rough-trad font-normal text-[#FFF9F0] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
+        <h2 className="font-wc-rough-trad font-normal text-[#F7F0E4] text-[clamp(2.6rem,5vw,4.8rem)] leading-none mb-4">
           {teamConfig.heading}
         </h2>
         <p className="text-[#E8D5B5] font-averta-std max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed">
@@ -429,15 +437,15 @@ export default function OrganizingTeam() {
       </div>
 
       {/* Volunteer & Campus Ambassador Crew CTA */}
-      <div className="mt-14 max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853]/70 bg-[#211E1A] px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-lg">
+      <div className="mt-14 max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853]/70 bg-[#1F1B18] px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-lg">
         <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#F97316] mb-1">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#FB923C] mb-1">
             Volunteers &amp; Campus Ambassadors
           </p>
-          <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg sm:text-xl">
+          <h3 className="font-averta-std font-bold text-[#F7F0E4] text-lg sm:text-xl">
             Want to join the Amdavad Hacks 2027 crew or get your affiliate link?
           </h3>
-          <p className="font-averta-std text-xs sm:text-sm text-[#E8D5B5] mt-1">
+          <p className="font-averta-std text-xs sm:text-sm text-[#D9CBB6] mt-1">
             Apply for Campus Outreach, Tech Ops, Registration Desk, or Media
             Crew and track referred teams live via your personal{' '}
             <code className="font-mono text-[#FDE68A]">/r/CODE</code> link.
@@ -445,7 +453,7 @@ export default function OrganizingTeam() {
         </div>
         <Link
           href="/volunteer"
-          className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F97316] text-white font-bold text-sm border-2 border-[#FFF9F0]/20 hover:brightness-105 transition-all whitespace-nowrap"
+          className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F97316] text-white font-bold text-sm border-2 border-[#FFF9F0]/20 hover:bg-[#EA580C] transition-colors whitespace-nowrap"
         >
           <span>Join as Volunteer</span>
         </Link>

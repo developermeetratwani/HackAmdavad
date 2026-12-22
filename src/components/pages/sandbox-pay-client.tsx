@@ -91,25 +91,28 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
   return (
     <main className="min-h-screen bg-[#f5f1fa] pt-24 pb-16 px-4 sm:px-6">
       <div className="max-w-xl mx-auto">
-        <div className="mb-4 rounded-2xl border border-[#5F259F]/30 bg-white px-4 py-3 text-xs text-[#38332d] flex items-start gap-2.5 shadow-sm">
-          <AlertTriangle className="size-4 text-[#5F259F] shrink-0 mt-0.5" />
+        <div className="mb-4 rounded-2xl border border-[#5F259F]/30 bg-surface-card px-4 py-3 text-xs text-ink-primary flex items-start gap-2.5 shadow-sm">
+          <AlertTriangle className="size-4 text-[#5F259F] dark:text-[#C4A1FF] shrink-0 mt-0.5" />
           <div>
             <strong>PhonePe Sandbox Simulator Active:</strong> Real PhonePe keys
             are not active yet. Use this test checkout to verify ticket
             generation, WhatsApp team invites, MongoDB storage, and confirmation
             emails. Add live PhonePe keys anytime in{' '}
-            <Link href="/admin" className="text-[#5F259F] font-bold underline">
+            <Link
+              href="/admin"
+              className="text-[#5F259F] dark:text-[#C4A1FF] font-bold underline"
+            >
               /admin
             </Link>
             .
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#e5daf2] shadow-xl overflow-hidden">
+        <div className="rounded-3xl bg-surface-card border border-[#e5daf2] dark:border-[#5F259F]/40 shadow-xl overflow-hidden">
           {/* PhonePe Header */}
           <div className="bg-[#5F259F] text-white px-6 py-5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-white text-[#5F259F] flex items-center justify-center font-extrabold text-xl">
+              <div className="w-11 h-11 rounded-full bg-surface-card text-[#5F259F] dark:text-[#C4A1FF] flex items-center justify-center font-extrabold text-xl">
                 पे
               </div>
               <div>
@@ -134,31 +137,31 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
             {loading ? (
               <div className="py-12 flex flex-col items-center gap-3">
                 <div className="loader" />
-                <p className="text-sm text-[#524a40]">
+                <p className="text-sm text-ink-secondary">
                   Loading PhonePe checkout...
                 </p>
               </div>
             ) : error && !order ? (
-              <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+              <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-200 p-4 text-sm text-red-700 dark:text-red-300">
                 {error}
               </div>
             ) : order ? (
               <>
-                <div className="rounded-xl bg-[#faf7ff] border border-[#e5daf2] p-3.5 text-xs text-[#38332d] grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-[#faf7ff] border border-[#e5daf2] dark:border-[#5F259F]/40 p-3.5 text-xs text-ink-primary grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-[#73685a]">Order ID:</span>{' '}
+                    <span className="text-ink-muted">Order ID:</span>{' '}
                     <strong className="font-mono">{orderId}</strong>
                   </div>
                   <div>
-                    <span className="text-[#73685a]">Team Code:</span>{' '}
+                    <span className="text-ink-muted">Team Code:</span>{' '}
                     <strong>{order.teamCode}</strong>
                   </div>
                   <div>
-                    <span className="text-[#73685a]">Payer:</span>{' '}
+                    <span className="text-ink-muted">Payer:</span>{' '}
                     <strong>{order.payerName}</strong>
                   </div>
                   <div>
-                    <span className="text-[#73685a]">Tickets:</span>{' '}
+                    <span className="text-ink-muted">Tickets:</span>{' '}
                     <strong>
                       {order.seatsPurchased} × ₹
                       {Math.round(
@@ -171,7 +174,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
 
                 {/* Method Tabs */}
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#524a40] mb-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                     Select Payment Method
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -204,7 +207,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                         className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                           method === tab.id
                             ? 'bg-[#5F259F] text-white border-[#5F259F]'
-                            : 'bg-white text-[#38332d] border-[#e5daf2] hover:border-[#5F259F]'
+                            : 'bg-surface-card text-ink-primary border-[#e5daf2] dark:border-[#5F259F]/40 hover:border-[#5F259F]'
                         }`}
                       >
                         {tab.icon}
@@ -216,10 +219,10 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
 
                 {method === 'UPI_QR' && (
                   <div className="rounded-2xl border border-dashed border-[#5F259F]/40 bg-[#faf7ff] p-5 text-center space-y-2">
-                    <div className="w-28 h-28 mx-auto rounded-xl bg-white border border-[#e5daf2] flex items-center justify-center">
-                      <QrCode className="size-20 text-[#5F259F]" />
+                    <div className="w-28 h-28 mx-auto rounded-xl bg-surface-card border border-[#e5daf2] dark:border-[#5F259F]/40 flex items-center justify-center">
+                      <QrCode className="size-20 text-[#5F259F] dark:text-[#C4A1FF]" />
                     </div>
-                    <p className="text-xs text-[#524a40]">
+                    <p className="text-xs text-ink-secondary">
                       Simulated PhonePe Dynamic UPI QR for ₹{order.amountInr}
                     </p>
                   </div>
@@ -229,7 +232,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                   <div>
                     <label
                       htmlFor="sim-upi"
-                      className="block text-xs font-bold text-[#171717] mb-1.5"
+                      className="block text-xs font-bold text-ink-primary mb-1.5"
                     >
                       Enter Test UPI ID
                     </label>
@@ -238,13 +241,13 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                       type="text"
                       value={upiId}
                       onChange={(e) => setUpiId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#d6c8eb] text-sm"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 text-sm"
                     />
                   </div>
                 )}
 
                 {error && (
-                  <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-semibold">
+                  <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-200 p-3 text-xs text-red-700 dark:text-red-300 font-semibold">
                     {error}
                   </div>
                 )}
@@ -269,7 +272,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                       type="button"
                       disabled={processing}
                       onClick={() => handleAction('PENDING')}
-                      className="py-2.5 px-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-amber-100"
+                      className="py-2.5 px-3 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-amber-100"
                     >
                       <Clock className="size-3.5" />
                       <span>Simulate Pending</span>
@@ -278,7 +281,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                       type="button"
                       disabled={processing}
                       onClick={() => handleAction('FAILED')}
-                      className="py-2.5 px-3 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-red-100"
+                      className="py-2.5 px-3 rounded-xl border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-red-100"
                     >
                       <XCircle className="size-3.5" />
                       <span>Simulate Failure</span>
@@ -286,8 +289,8 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-center text-[#73685a] flex items-center justify-center gap-1.5 pt-1">
-                  <ShieldCheck className="size-3.5 text-[#5F259F]" />
+                <p className="text-[11px] text-center text-ink-muted flex items-center justify-center gap-1.5 pt-1">
+                  <ShieldCheck className="size-3.5 text-[#5F259F] dark:text-[#C4A1FF]" />
                   <span>Encrypted PhonePe Sandbox Verification Flow</span>
                 </p>
               </>

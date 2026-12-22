@@ -12,9 +12,9 @@ import Typography from '../Typography';
 
 export const AmdavadHero = () => {
   return (
-    <div className="relative w-full overflow-hidden pt-20 pb-8 px-[5vw]">
+    <div className="relative w-full overflow-hidden pt-10 pb-6 px-[5vw]">
       {/* Sidi Saiyyed Ni Jali Architectural Backdrop */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25 dark:opacity-20">
         <SidiSaiyyedJali
           className="w-[56vw] max-w-[680px] h-auto"
           strokeColor="#D4A853"
@@ -23,72 +23,100 @@ export const AmdavadHero = () => {
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
-        {/* Center Hero Composition */}
         <div className="w-full flex flex-col items-center text-center mx-auto max-w-4xl">
-          {/* Uploaded Brand Logo */}
+          {/* Brand Logo */}
           <motion.div
-            initial={{ opacity: 0, y: -16 }}
+            initial={{ opacity: 0, y: -14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="mb-3"
+            transition={{ duration: 0.65 }}
+            className="mb-4"
           >
             <AmdavadLogo
-              className="h-20 xl:h-24 w-auto object-contain mx-auto drop-shadow-[0_6px_16px_rgba(212,168,83,0.35)]"
+              className="h-20 xl:h-24 w-auto object-contain mx-auto drop-shadow-[0_6px_18px_rgba(212,168,83,0.35)]"
               width={320}
               height={110}
               priority
             />
           </motion.div>
 
-          {/* Architectural Blueprint Frame with Orange & Gold Trim */}
-          <div className="relative w-full py-6 px-6 border-2 border-[#D4A853] rounded-2xl bg-gradient-to-b from-[#FFF9F0]/95 via-[#FFF9F0]/90 to-[#FFEDD5]/55 shadow-[0_14px_45px_-14px_rgba(249,115,22,0.28)]">
+          {/* Architectural Blueprint Frame with Adaptive Light/Dark Surfaces */}
+          <div className="relative w-full py-7 px-7 xl:px-10 border-2 border-border-gold rounded-2xl bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/75 backdrop-blur-xs shadow-[0_18px_48px_-16px_rgba(249,115,22,0.28)] dark:shadow-[0_22px_58px_-18px_rgba(0,0,0,0.75)]">
             {/* Corner Sandstone & Orange Diamond Accents */}
-            <span className="absolute -top-2 -left-2 w-3.5 h-3.5 bg-[#F97316] border border-[#171717] rotate-45" />
-            <span className="absolute -top-2 -right-2 w-3.5 h-3.5 bg-[#F97316] border border-[#171717] rotate-45" />
-            <span className="absolute -bottom-2 -left-2 w-3.5 h-3.5 bg-[#D4A853] border border-[#171717] rotate-45" />
-            <span className="absolute -bottom-2 -right-2 w-3.5 h-3.5 bg-[#D4A853] border border-[#171717] rotate-45" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-2 -left-2 w-3.5 h-3.5 bg-[#F97316] border border-surface-page rotate-45"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -top-2 -right-2 w-3.5 h-3.5 bg-[#F97316] border border-surface-page rotate-45"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-2 -left-2 w-3.5 h-3.5 bg-[#D4A853] border border-surface-page rotate-45"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-2 -right-2 w-3.5 h-3.5 bg-[#D4A853] border border-surface-page rotate-45"
+            />
 
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
             >
-              <Typography.Display className="font-sketch-block font-normal tracking-tight text-[#171717] !text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.05] mb-2">
+              <Typography.Display className="font-sketch-block font-normal tracking-tight text-ink-primary !text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.06] mb-2">
                 <span className="text-[#F97316] font-grutch-shaded">
                   AMDAVAD
                 </span>{' '}
-                HACKS <span className="text-[#D4A853]">2027</span>
+                HACKS <span className="text-ink-gold">2027</span>
               </Typography.Display>
             </motion.div>
 
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="font-averta-std text-lg xl:text-2xl font-semibold text-[#524a40] tracking-wide mb-4"
+              transition={{ duration: 0.65, delay: 0.2 }}
+              className="font-averta-std text-lg xl:text-2xl font-semibold text-ink-secondary tracking-wide mb-5"
             >
               {EVENT_CONFIG.tagline}
             </motion.p>
 
-            {/* Key Badges: Prize Pool & Location */}
+            {/* Prominent ₹15+ Lakhs Prize Pool Spotlight */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.28 }}
+              className="flex justify-center mb-4"
+            >
+              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_12px_32px_-8px_rgba(249,115,22,0.55)]">
+                <span className="w-10 h-10 rounded-xl bg-[#F97316] flex items-center justify-center shrink-0">
+                  <Trophy className="size-5 text-white" aria-hidden="true" />
+                </span>
+                <div className="text-left leading-none">
+                  <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-1">
+                    Grand Prizes Worth Up To
+                  </span>
+                  <span className="block font-sketch-block text-2xl xl:text-3xl text-[#FB923C] tracking-wide">
+                    ₹15+ LAKHS
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Secondary Badges: Location & Entry Fee */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
+              transition={{ duration: 0.55, delay: 0.34 }}
               className="flex flex-wrap items-center justify-center gap-3 mb-2"
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white border border-[#D4A853] font-averta-std font-bold text-sm xl:text-base tracking-wide shadow-sm">
-                <Trophy className="size-4 text-[#FFF9F0]" />
-                PRIZES WORTH UP TO ₹15+ LAKHS
-              </span>
-
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] font-averta-std font-semibold text-sm xl:text-base">
-                <MapPin className="size-4 text-[#F97316]" />
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card text-ink-primary border-2 border-border-gold font-averta-std font-semibold text-sm xl:text-base">
+                <MapPin className="size-4 text-[#F97316] shrink-0" />
                 {EVENT_CONFIG.location}
               </span>
 
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/40 font-averta-std font-bold text-xs xl:text-sm">
-                <Ticket className="size-4 text-[#F97316]" />
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/45 font-averta-std font-bold text-xs xl:text-sm">
+                <Ticket className="size-4 text-ink-brand shrink-0" />
                 ₹99 / Person (Online Round) • Solo &amp; Teams (1–4)
               </span>
             </motion.div>
@@ -96,13 +124,13 @@ export const AmdavadHero = () => {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.42 }}
-              className="font-averta-std text-xs xl:text-[13px] text-[#524a40] mt-2.5 max-w-2xl mx-auto leading-relaxed"
+              transition={{ duration: 0.55, delay: 0.38 }}
+              className="font-averta-std text-xs xl:text-[13px] text-ink-secondary mt-3 max-w-2xl mx-auto leading-relaxed"
             >
-              <strong className="text-[#C2410C]">Fee Note:</strong> ₹99 covers
+              <strong className="text-ink-accent">Fee Note:</strong> ₹99 covers
               the Online Qualifier round. Teams shortlisted for the Offline
               Grand Finale pay an additional{' '}
-              <strong className="text-[#171717]">₹300–₹500 (approx.)</strong>{' '}
+              <strong className="text-ink-primary">₹300–₹500 (approx.)</strong>{' '}
               depending on final event costs.
             </motion.p>
           </div>

@@ -11,41 +11,41 @@ import { SPONSOR_TIERS, sponsorshipConfig } from '@/config/sponsors';
 
 export const Sponsors = () => {
   return (
-    <div
+    <section
       id="sponsors"
-      className="min-h-screen pb-24 pt-24 relative overflow-x-clip text-[#FFF9F0]"
+      className="py-20 md:py-28 relative overflow-x-clip text-[#F7F0E4]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        {/* Heading with Updated Amdavad Hacks Logo */}
+        {/* Heading with Amdavad Hacks Logo */}
         <div className="flex flex-col items-center justify-center mb-12 text-center">
           <AmdavadLogo
             className="h-20 sm:h-24 w-auto object-contain mb-4 drop-shadow-[0_6px_18px_rgba(249,115,22,0.35)]"
             width={280}
             height={96}
           />
-          <h2 className="font-normal font-wc-rough-trad text-[#FFF9F0] text-[clamp(2.8rem,5vw,5rem)] leading-none mb-4">
+          <h2 className="font-normal font-wc-rough-trad text-[#F7F0E4] text-[clamp(2.8rem,5vw,5rem)] leading-none mb-2">
             {sponsorshipConfig.heading}
           </h2>
         </div>
 
-        {/* Elegant Sponsorship Invitation Banner */}
+        {/* Sponsorship Invitation Banner */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853] bg-[#24211E]/95 p-7 sm:p-10 text-center shadow-[0_12px_40px_-15px_rgba(249,115,22,0.3)] mb-14"
+          className="max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853] bg-[#1F1B18] p-7 sm:p-10 text-center shadow-[0_14px_42px_-16px_rgba(249,115,22,0.32)] mb-14"
         >
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest mb-4">
             <Sparkles className="size-3.5" />
             Sponsorships Open • Lineup Coming Soon
           </span>
 
-          <h3 className="font-averta-std font-bold text-[#FFF9F0] text-2xl sm:text-3xl mb-3">
+          <h3 className="font-averta-std font-bold text-[#F7F0E4] text-2xl sm:text-3xl mb-3">
             {sponsorshipConfig.invitationTitle}
           </h3>
 
-          <p className="font-averta-std text-[#E8D5B5] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-7">
+          <p className="font-averta-std text-[#D9CBB6] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-7">
             {sponsorshipConfig.invitationDescription}
           </p>
 
@@ -53,35 +53,41 @@ export const Sponsors = () => {
             <Link href="/sponsor">
               <Button
                 variant="primary"
-                className="h-13 px-9 flex items-center justify-center gap-2.5 shadow-[0_10px_28px_-8px_rgba(249,115,22,0.55)]"
+                className="h-12 px-8 flex items-center justify-center gap-2.5 shadow-[0_10px_28px_-8px_rgba(249,115,22,0.55)]"
               >
-                <Handshake className="size-5 text-white" />
+                <Handshake className="size-5 text-white shrink-0" />
                 <span className="font-semibold text-white text-base">
                   {sponsorshipConfig.ctaLabel}
                 </span>
               </Button>
             </Link>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
               <a
                 href={sponsorshipConfig.contactHref}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#171717]/80 border border-[#D4A853]/50 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-sm font-semibold whitespace-nowrap"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
               >
-                <PhoneCall className="size-4 text-[#D4A853] shrink-0" />
-                <span>
-                  <StyledName name={sponsorshipConfig.contactName} />:{' '}
-                  {sponsorshipConfig.contactPhone}
+                <PhoneCall className="size-4 text-[#E5BC66] shrink-0" />
+                <span className="leading-snug">
+                  <StyledName
+                    name={sponsorshipConfig.contactName}
+                    nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
+                  />
+                  : {sponsorshipConfig.contactPhone}
                 </span>
               </a>
 
               {sponsorshipConfig.secondaryContactPhone && (
                 <a
                   href={sponsorshipConfig.secondaryContactHref}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#171717]/80 border border-[#D4A853]/50 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-sm font-semibold whitespace-nowrap"
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
                 >
-                  <PhoneCall className="size-4 text-[#D4A853] shrink-0" />
-                  <span>
-                    <StyledName name={sponsorshipConfig.secondaryContactName} />
+                  <PhoneCall className="size-4 text-[#E5BC66] shrink-0" />
+                  <span className="leading-snug">
+                    <StyledName
+                      name={sponsorshipConfig.secondaryContactName}
+                      nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
+                    />
                     : {sponsorshipConfig.secondaryContactPhone}
                   </span>
                 </a>
@@ -92,7 +98,7 @@ export const Sponsors = () => {
           <div className="mt-5">
             <Link
               href="/brochure"
-              className="text-xs sm:text-sm font-semibold text-[#D4A853] hover:text-[#F97316] underline underline-offset-4 transition-colors"
+              className="text-xs sm:text-sm font-semibold text-[#E5BC66] hover:text-[#FB923C] underline underline-offset-4 transition-colors"
             >
               View Sponsorship &amp; Event Brochures →
             </Link>
@@ -108,22 +114,22 @@ export const Sponsors = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: idx * 0.05 }}
-              className="rounded-xl border border-[#D4A853]/35 bg-[#1C1917] p-6 flex flex-col justify-between hover:border-[#F97316] transition-colors"
+              className="rounded-xl border border-[#D4A853]/35 bg-[#1B1815] p-6 flex flex-col justify-between hover:border-[#F97316] transition-colors"
             >
               <div>
-                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#D4A853] mb-2">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#E5BC66] mb-2">
                   {tier.status}
                 </span>
-                <h3 className="font-averta-std font-bold text-[#FFF9F0] text-lg mb-2 leading-snug">
+                <h3 className="font-averta-std font-bold text-[#F7F0E4] text-lg mb-2 leading-snug">
                   {tier.title}
                 </h3>
-                <p className="font-averta-std text-[#E8D5B5]/80 text-sm leading-relaxed">
+                <p className="font-averta-std text-[#D9CBB6] text-sm leading-relaxed">
                   {tier.description}
                 </p>
               </div>
               <Link
                 href="/sponsor"
-                className="mt-5 text-left text-xs font-semibold text-[#F97316] hover:underline"
+                className="mt-5 text-left text-xs font-semibold text-[#FB923C] hover:underline"
               >
                 Enquire for {tier.title} →
               </Link>
@@ -131,6 +137,6 @@ export const Sponsors = () => {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };

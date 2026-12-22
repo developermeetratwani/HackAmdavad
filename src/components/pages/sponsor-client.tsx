@@ -67,7 +67,7 @@ export function SponsorClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] pt-20 pb-16 px-4 sm:px-8 relative overflow-hidden">
+    <main className="min-h-screen bg-surface-page pt-20 pb-16 px-4 sm:px-8 relative overflow-hidden">
       <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
         <SidiSaiyyedJali
           className="w-[540px] h-auto"
@@ -80,7 +80,7 @@ export function SponsorClient() {
       <div className="relative z-10 max-w-6xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316] transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] transition-colors mb-6"
         >
           <ArrowLeft className="size-4" />
           <span>Back to {EVENT_CONFIG.name}</span>
@@ -93,14 +93,14 @@ export function SponsorClient() {
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             <Sparkles className="size-3.5 text-[#F97316]" />
             Partnerships &amp; Sponsorships
           </span>
-          <h1 className="font-sketch-block text-3xl sm:text-5xl text-[#171717] mb-3">
+          <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-3">
             Sponsor <span className="text-[#F97316]">Amdavad Hacks 2027</span>
           </h1>
-          <p className="font-averta-std text-sm sm:text-base text-[#524a40] leading-relaxed">
+          <p className="font-averta-std text-sm sm:text-base text-ink-secondary leading-relaxed">
             Partner with Ahmedabad’s student-led hybrid hackathon. Choose a
             sponsorship tier or tell us how your organization would like to
             empower student builders — from tech credits and mentorship to
@@ -113,7 +113,7 @@ export function SponsorClient() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Tiers & How Sponsors Help */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border-2 border-[#D4A853] bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
+            <div className="rounded-2xl border-2 border-border-gold bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
               <div className="flex items-center gap-2.5 text-[#F97316] mb-2">
                 <Handshake className="size-5" />
                 <span className="text-xs font-bold uppercase tracking-widest">
@@ -147,7 +147,7 @@ export function SponsorClient() {
                 {EVENT_CONFIG.contact.secondaryPhone && (
                   <a
                     href={EVENT_CONFIG.contact.secondaryPhoneHref}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-[#D4A853] text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
                   >
                     <PhoneCall className="size-4 text-[#D4A853]" />
                     <span>
@@ -169,25 +169,25 @@ export function SponsorClient() {
                     onClick={() => setTier(item.title)}
                     className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#FFEDD5]/70 border-[#F97316] shadow-sm'
-                        : 'bg-white border-[#E8D5B5] hover:border-[#D4A853]'
+                        ? 'bg-surface-tint border-[#F97316] shadow-sm'
+                        : 'bg-surface-card border-border-subtle hover:border-[#D4A853]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-averta-std font-bold text-[#171717] text-sm sm:text-base">
+                      <span className="font-averta-std font-bold text-ink-primary text-sm sm:text-base">
                         {item.title}
                       </span>
                       <span
                         className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                           isSelected
                             ? 'bg-[#F97316] text-white'
-                            : 'bg-[#FFF9F0] text-[#D4A853] border border-[#D4A853]/50'
+                            : 'bg-surface-page text-[#D4A853] border border-[#D4A853]/50'
                         }`}
                       >
                         {isSelected ? 'Selected' : 'Select'}
                       </span>
                     </div>
-                    <p className="font-averta-std text-xs text-[#524a40] leading-relaxed">
+                    <p className="font-averta-std text-xs text-ink-secondary leading-relaxed">
                       {item.description}
                     </p>
                   </button>
@@ -201,17 +201,17 @@ export function SponsorClient() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-7 rounded-3xl border-2 border-[#D4A853] bg-white p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.25)]"
+            className="lg:col-span-7 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.25)]"
           >
             {submitted ? (
-              <div className="text-center py-10 px-4 rounded-2xl bg-[#FFF9F0] border-2 border-[#D4A853]">
+              <div className="text-center py-10 px-4 rounded-2xl bg-surface-page border-2 border-border-gold">
                 <div className="w-14 h-14 rounded-full bg-[#F97316] text-white flex items-center justify-center mx-auto mb-4">
                   <CheckCircle2 className="size-8" />
                 </div>
-                <h2 className="font-averta-std font-bold text-2xl text-[#171717] mb-2">
+                <h2 className="font-averta-std font-bold text-2xl text-ink-primary mb-2">
                   Sponsorship Enquiry Received!
                 </h2>
-                <p className="font-averta-std text-sm sm:text-base text-[#524a40] max-w-md mx-auto mb-6">
+                <p className="font-averta-std text-sm sm:text-base text-ink-secondary max-w-md mx-auto mb-6">
                   Thank you,{' '}
                   <span className="font-semibold">{contactName}</span> (
                   {organization}). Our team has recorded your interest in{' '}
@@ -229,10 +229,10 @@ export function SponsorClient() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <h2 className="font-averta-std font-bold text-2xl text-[#171717] mb-1">
+                  <h2 className="font-averta-std font-bold text-2xl text-ink-primary mb-1">
                     Tell Us How You’d Like to Partner
                   </h2>
-                  <p className="font-averta-std text-sm text-[#524a40]">
+                  <p className="font-averta-std text-sm text-ink-secondary">
                     Submit your organization’s details and partnership goals.
                   </p>
                 </div>
@@ -241,7 +241,7 @@ export function SponsorClient() {
                   <div>
                     <label
                       htmlFor="contactName"
-                      className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                      className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                     >
                       Your Name <span className="text-[#F97316]">*</span>
                     </label>
@@ -254,7 +254,7 @@ export function SponsorClient() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Full name"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
                       />
                     </div>
                   </div>
@@ -262,7 +262,7 @@ export function SponsorClient() {
                   <div>
                     <label
                       htmlFor="organization"
-                      className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                      className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                     >
                       Company / Organization{' '}
                       <span className="text-[#F97316]">*</span>
@@ -276,7 +276,7 @@ export function SponsorClient() {
                         value={organization}
                         onChange={(e) => setOrganization(e.target.value)}
                         placeholder="Organization or brand name"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
                       />
                     </div>
                   </div>
@@ -286,7 +286,7 @@ export function SponsorClient() {
                   <div>
                     <label
                       htmlFor="email"
-                      className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                      className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                     >
                       Work Email <span className="text-[#F97316]">*</span>
                     </label>
@@ -299,7 +299,7 @@ export function SponsorClient() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@company.com"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
                       />
                     </div>
                   </div>
@@ -307,7 +307,7 @@ export function SponsorClient() {
                   <div>
                     <label
                       htmlFor="phone"
-                      className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                      className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                     >
                       Phone / WhatsApp <span className="text-[#F97316]">*</span>
                     </label>
@@ -320,7 +320,7 @@ export function SponsorClient() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 XXXXX XXXXX"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
                       />
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export function SponsorClient() {
                 <div>
                   <label
                     htmlFor="tier"
-                    className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                    className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                   >
                     Partnership Tier <span className="text-[#F97316]">*</span>
                   </label>
@@ -337,7 +337,7 @@ export function SponsorClient() {
                     id="tier"
                     value={tier}
                     onChange={(e) => setTier(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] focus:outline-none focus:border-[#F97316] text-sm font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-sm font-semibold"
                   >
                     {SPONSOR_TIERS.map((t) => (
                       <option key={t.id} value={t.title}>
@@ -353,7 +353,7 @@ export function SponsorClient() {
                 <div>
                   <label
                     htmlFor="howToHelp"
-                    className="block font-averta-std text-sm font-bold text-[#171717] mb-1.5"
+                    className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
                   >
                     How Would You Like to Support Us?{' '}
                     <span className="text-[#F97316]">*</span>
@@ -367,13 +367,13 @@ export function SponsorClient() {
                       value={howToHelp}
                       onChange={(e) => setHowToHelp(e.target.value)}
                       placeholder="Share how your team would like to help — e.g. sponsorship tier, prize gifts, developer credits, refreshments, merchandise, workshops, or mentorship."
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-[#E8D5B5] bg-[#FFF9F0]/60 text-[#171717] placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
                     />
                   </div>
                 </div>
 
                 {error && (
-                  <div className="rounded-xl bg-red-50 border border-red-300 text-red-700 px-4 py-3 text-sm font-medium">
+                  <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-medium">
                     {error}
                   </div>
                 )}
