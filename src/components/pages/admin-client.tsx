@@ -33,6 +33,7 @@ import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
 import {
+  ADMIN_EMAIL_SENDERS,
   EmailProviderMode,
   LeadStatus,
   PhonePeEnv,
@@ -149,6 +150,8 @@ interface AdminPayment {
 interface AdminEmailLog {
   _id: string;
   to: string;
+  from?: string;
+  replyTo?: string;
   subject: string;
   type: string;
   teamCode?: string;
@@ -221,6 +224,7 @@ type TabId =
   | 'participants'
   | 'volunteers'
   | 'leads'
+  | 'compose'
   | 'payments'
   | 'keys';
 
@@ -322,6 +326,33 @@ export function AdminClient() {
   // Native <dialog> for HTML email preview
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
   const [previewEmail, setPreviewEmail] = useState<AdminEmailLog | null>(null);
+
+  // Compose Email state
+  const [composeFrom, setComposeFrom] = useState(
+    ADMIN_EMAIL_SENDERS[0]?.email || 'meet@amdavadhacks.com'
+  );
+  const [composeFromName, setComposeFromName] = useState(
+    ADMIN_EMAIL_SENDERS[0]?.defaultName || 'Meet Ratwani — Amdavad Hacks'
+  );
+  const [composeReplyTo, setComposeReplyTo] = useState('');
+  const [composeTo, setComposeTo] = useState('');
+  const [composeSubject, setComposeSubject] = useState('');
+  const [composeMessage, setComposeMessage] = useState('');
+  const [composeSending, setComposeSending] = useState(false);
+  const [composeStatus, setComposeStatus] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
+  const [composeToError, setComposeToError] = useState<string | null>(null);
+  const [composeSubjectError, setComposeSubjectError] = useState<string | null>(
+    null
+  );
+  const [composeMessageError, setComposeMessageError] = useState<string | null>(
+    null
+  );
+  const composeToRef = useRef<HTMLInputElement | null>(null);
+  const composeSubjectRef = useRef<HTMLInputElement | null>(null);
+  const composeMessageRef = useRef<HTMLTextAreaElement | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
     const [overviewRes, settingsRes, volunteersRes, leadsRes] =
@@ -796,6 +827,150 @@ export function AdminClient() {
     previewDialogRef.current?.showModal();
   };
 
+  const parseComposeRecipients = (raw: string) =>
+    Array.from(
+      new Set(
+        raw
+          .split(/[,;\n]+/)
+          .map((item) => item.trim().toLowerCase())
+          .filter(Boolean)
+      )
+    );
+
+  const composeRecipientList = parseComposeRecipients(composeTo);
+
+  const handleComposeFromChange = (nextEmail: string) => {
+    setComposeFrom(nextEmail);
+    const preset = ADMIN_EMAIL_SENDERS.find((s) => s.email === nextEmail);
+    if (preset) {
+      setComposeFromName(preset.defaultName);
+    }
+  };
+
+  const handleFillParticipants = () => {
+    const emails = Array.from(
+      new Set(
+        participants.map((p) => p.email.trim().toLowerCase()).filter(Boolean)
+      )
+    ).slice(0, 50);
+    setComposeTo(emails.join(', '));
+    setComposeToError(null);
+    setComposeStatus(
+      emails.length > 0
+        ? {
+            kind: 'ok',
+            text: `Loaded ${emails.length} unique participant email${emails.length === 1 ? '' : 's'} (max 50 per send).`,
+          }
+        : { kind: 'error', text: 'No participant emails found yet.' }
+    );
+  };
+
+  const handleFillTeamLeaders = () => {
+    const emails = Array.from(
+      new Set(
+        teams.map((t) => t.leader.email.trim().toLowerCase()).filter(Boolean)
+      )
+    ).slice(0, 50);
+    setComposeTo(emails.join(', '));
+    setComposeToError(null);
+    setComposeStatus(
+      emails.length > 0
+        ? {
+            kind: 'ok',
+            text: `Loaded ${emails.length} unique team leader email${emails.length === 1 ? '' : 's'} (max 50 per send).`,
+          }
+        : { kind: 'error', text: 'No team leader emails found yet.' }
+    );
+  };
+
+  const validateComposeTo = (raw: string): string | null => {
+    const list = parseComposeRecipients(raw);
+    if (list.length === 0) {
+      return 'Enter at least one recipient email address (e.g. you@example.com).';
+    }
+    if (list.length > 50) {
+      return 'Limit is 50 recipients per email to stay inside daily sending limits.';
+    }
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const bad = list.filter((addr) => !emailRe.test(addr));
+    if (bad.length > 0) {
+      return `Invalid email format: ${bad.slice(0, 3).join(', ')}`;
+    }
+    return null;
+  };
+
+  const handleSendCustomEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setComposeStatus(null);
+
+    const toErr = validateComposeTo(composeTo);
+    const subjErr = !composeSubject.trim()
+      ? 'Enter an email subject line.'
+      : null;
+    const msgErr = !composeMessage.trim()
+      ? 'Enter the message body you want to send.'
+      : null;
+
+    setComposeToError(toErr);
+    setComposeSubjectError(subjErr);
+    setComposeMessageError(msgErr);
+
+    if (toErr) {
+      composeToRef.current?.focus();
+      return;
+    }
+    if (subjErr) {
+      composeSubjectRef.current?.focus();
+      return;
+    }
+    if (msgErr) {
+      composeMessageRef.current?.focus();
+      return;
+    }
+
+    setComposeSending(true);
+    try {
+      const res = await fetch('/api/admin/emails/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fromEmail: composeFrom,
+          fromName: composeFromName.trim(),
+          replyTo: composeReplyTo.trim() || undefined,
+          to: composeTo,
+          subject: composeSubject.trim(),
+          message: composeMessage.trim(),
+        }),
+      });
+      const json = (await res.json()) as {
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setComposeStatus({
+          kind: 'error',
+          text: json.error || 'Failed to send email.',
+        });
+        return;
+      }
+
+      setComposeStatus({
+        kind: 'ok',
+        text: json.message || 'Email sent successfully!',
+      });
+      setComposeSubject('');
+      setComposeMessage('');
+      await loadAllAdminData();
+    } catch {
+      setComposeStatus({
+        kind: 'error',
+        text: 'Network error sending email. Please try again.',
+      });
+    } finally {
+      setComposeSending(false);
+    }
+  };
+
   const q = searchQuery.trim().toLowerCase();
   const filteredTeams = teams.filter(
     (t) =>
@@ -1056,6 +1231,11 @@ export function AdminClient() {
                     id: 'leads' as TabId,
                     label: `Leads (${sponsorEnquiries.length + interestLeads.length})`,
                     icon: <MessageSquareHeart className="size-4" />,
+                  },
+                  {
+                    id: 'compose' as TabId,
+                    label: 'Compose Email',
+                    icon: <Send className="size-4" />,
                   },
                   {
                     id: 'payments' as TabId,
@@ -2116,6 +2296,329 @@ export function AdminClient() {
               </div>
             )}
 
+            {/* Tab: Compose Email via Resend */}
+            {tab === 'compose' && (
+              <form
+                action="/api/admin/emails/send"
+                method="POST"
+                noValidate
+                aria-labelledby="compose-email-heading"
+                onSubmit={handleSendCustomEmail}
+                className="rounded-3xl border-2 border-[#D4A853] bg-white p-5 sm:p-7 space-y-5 max-w-3xl"
+              >
+                <div>
+                  <h2
+                    id="compose-email-heading"
+                    className="font-bold text-xl text-[#171717] flex items-center gap-2"
+                  >
+                    <Mail className="size-5 text-[#F97316]" />
+                    <span>Compose &amp; Send Email</span>
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#524a40] mt-1">
+                    Send directly from your verified{' '}
+                    <strong>@amdavadhacks.com</strong> addresses through Resend
+                    (active transport:{' '}
+                    <strong>{settings?.resolvedEmailProvider || 'auto'}</strong>
+                    ). No Gmail or Outlook setup required.
+                  </p>
+                </div>
+
+                {composeStatus && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold flex items-start gap-2 ${
+                      composeStatus.kind === 'ok'
+                        ? 'bg-green-50 border-green-600 text-green-900'
+                        : 'bg-red-50 border-red-600 text-red-900'
+                    }`}
+                  >
+                    {composeStatus.kind === 'ok' ? (
+                      <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+                    ) : (
+                      <span aria-hidden="true">✕</span>
+                    )}
+                    <span>{composeStatus.text}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="compose-from"
+                      className="text-xs sm:text-sm font-bold text-[#171717]"
+                    >
+                      From Address <span aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="compose-from"
+                      name="fromEmail"
+                      required
+                      value={composeFrom}
+                      onChange={(e) => handleComposeFromChange(e.target.value)}
+                      className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                    >
+                      {ADMIN_EMAIL_SENDERS.map((sender) => (
+                        <option key={sender.email} value={sender.email}>
+                          {sender.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="compose-from-name"
+                      className="text-xs sm:text-sm font-bold text-[#171717]"
+                    >
+                      Sender Display Name
+                    </label>
+                    <input
+                      id="compose-from-name"
+                      name="fromName"
+                      type="text"
+                      maxLength={80}
+                      value={composeFromName}
+                      onChange={(e) => setComposeFromName(e.target.value)}
+                      placeholder="Meet Ratwani — Amdavad Hacks"
+                      className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="compose-reply-to"
+                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                  >
+                    Reply-To (Optional)
+                  </label>
+                  <span
+                    id="compose-reply-to-hint"
+                    className="text-xs text-[#524a40]"
+                  >
+                    Leave blank to receive replies at {composeFrom}.
+                  </span>
+                  <input
+                    id="compose-reply-to"
+                    name="replyTo"
+                    type="email"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    aria-describedby="compose-reply-to-hint"
+                    value={composeReplyTo}
+                    onChange={(e) => setComposeReplyTo(e.target.value)}
+                    placeholder={composeFrom}
+                    className="min-h-12 w-full rounded-xl border-2 border-[#767676] bg-[#FFF9F0] px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="compose-to"
+                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                  >
+                    To (Recipients) <span aria-hidden="true">*</span>
+                  </label>
+                  <span id="compose-to-hint" className="text-xs text-[#524a40]">
+                    Separate multiple emails with commas (max 50). Multiple
+                    recipients are sent privately via BCC.
+                  </span>
+                  <div className="flex flex-wrap gap-2 py-1">
+                    <button
+                      type="button"
+                      onClick={handleFillParticipants}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                    >
+                      <Users className="size-3.5" />
+                      <span>All Participants ({participants.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleFillTeamLeaders}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#D4A853] bg-[#FFF9F0] text-xs font-bold text-[#171717] cursor-pointer hover:border-[#F97316]"
+                    >
+                      <ShieldCheck className="size-3.5" />
+                      <span>Team Leaders ({teams.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setComposeTo('');
+                        setComposeToError(null);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-[#E8D5B5] text-xs font-semibold text-[#524a40] cursor-pointer hover:border-[#171717]"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <input
+                    ref={composeToRef}
+                    id="compose-to"
+                    name="to"
+                    type="text"
+                    required
+                    inputMode="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    aria-invalid={composeToError ? 'true' : 'false'}
+                    aria-describedby={
+                      composeToError
+                        ? 'compose-to-hint compose-to-error'
+                        : 'compose-to-hint'
+                    }
+                    value={composeTo}
+                    onChange={(e) => {
+                      setComposeTo(e.target.value);
+                      if (composeToError) setComposeToError(null);
+                    }}
+                    onBlur={() => {
+                      if (composeTo.trim()) {
+                        setComposeToError(validateComposeTo(composeTo));
+                      }
+                    }}
+                    placeholder="participant@example.com, teammate@example.com"
+                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                      composeToError
+                        ? 'border-red-600 bg-red-50'
+                        : 'border-[#767676] bg-[#FFF9F0]'
+                    }`}
+                  />
+                  {composeToError ? (
+                    <p
+                      id="compose-to-error"
+                      className="text-xs font-semibold text-red-700"
+                    >
+                      Error: {composeToError}
+                    </p>
+                  ) : composeRecipientList.length > 0 ? (
+                    <p className="text-xs text-[#524a40]">
+                      {composeRecipientList.length} unique recipient
+                      {composeRecipientList.length === 1 ? '' : 's'} queued
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="compose-subject"
+                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                  >
+                    Subject <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    ref={composeSubjectRef}
+                    id="compose-subject"
+                    name="subject"
+                    type="text"
+                    required
+                    maxLength={200}
+                    enterKeyHint="next"
+                    aria-invalid={composeSubjectError ? 'true' : 'false'}
+                    aria-describedby={
+                      composeSubjectError ? 'compose-subject-error' : undefined
+                    }
+                    value={composeSubject}
+                    onChange={(e) => {
+                      setComposeSubject(e.target.value);
+                      if (composeSubjectError) setComposeSubjectError(null);
+                    }}
+                    onBlur={() => {
+                      if (!composeSubject.trim()) return;
+                      setComposeSubjectError(null);
+                    }}
+                    placeholder="Important update for Amdavad Hacks 2027"
+                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                      composeSubjectError
+                        ? 'border-red-600 bg-red-50'
+                        : 'border-[#767676] bg-[#FFF9F0]'
+                    }`}
+                  />
+                  {composeSubjectError && (
+                    <p
+                      id="compose-subject-error"
+                      className="text-xs font-semibold text-red-700"
+                    >
+                      Error: {composeSubjectError}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="compose-message"
+                    className="text-xs sm:text-sm font-bold text-[#171717]"
+                  >
+                    Message <span aria-hidden="true">*</span>
+                  </label>
+                  <span
+                    id="compose-message-hint"
+                    className="text-xs text-[#524a40]"
+                  >
+                    Automatically wrapped in the Amdavad Hacks 2027 email
+                    template and saved to the Email Preview Vault.
+                  </span>
+                  <textarea
+                    ref={composeMessageRef}
+                    id="compose-message"
+                    name="message"
+                    required
+                    rows={7}
+                    maxLength={10000}
+                    aria-invalid={composeMessageError ? 'true' : 'false'}
+                    aria-describedby={
+                      composeMessageError
+                        ? 'compose-message-hint compose-message-error'
+                        : 'compose-message-hint'
+                    }
+                    value={composeMessage}
+                    onChange={(e) => {
+                      setComposeMessage(e.target.value);
+                      if (composeMessageError) setComposeMessageError(null);
+                    }}
+                    placeholder="Namaste builders,&#10;&#10;Here is your update regarding Amdavad Hacks 2027..."
+                    className={`w-full resize-y rounded-xl border-2 px-3 py-3 text-base leading-relaxed text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                      composeMessageError
+                        ? 'border-red-600 bg-red-50'
+                        : 'border-[#767676] bg-[#FFF9F0]'
+                    }`}
+                  />
+                  {composeMessageError && (
+                    <p
+                      id="compose-message-error"
+                      className="text-xs font-semibold text-red-700"
+                    >
+                      Error: {composeMessageError}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setTab('payments')}
+                    className="text-xs sm:text-sm font-bold text-[#524a40] underline cursor-pointer hover:text-[#F97316]"
+                  >
+                    View sent emails in Preview Vault
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={composeSending}
+                    className="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-2.5 rounded-xl border-2 border-[#171717] bg-[#F97316] text-white text-sm sm:text-base font-bold shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c] disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    <Send className="size-4" />
+                    <span>
+                      {composeSending ? 'Sending...' : 'Send Email'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+
             {/* Tab 4: Payments & Email Preview Vault */}
             {tab === 'payments' && (
               <div className="space-y-6">
@@ -2233,7 +2736,14 @@ export function AdminClient() {
                         {emailLogs.map((log) => (
                           <tr key={log._id}>
                             <td className="p-3 font-semibold">{log.to}</td>
-                            <td className="p-3">{log.subject}</td>
+                            <td className="p-3">
+                              <div>{log.subject}</div>
+                              {log.from && (
+                                <div className="text-[11px] text-[#524a40]">
+                                  From: {log.from}
+                                </div>
+                              )}
+                            </td>
                             <td className="p-3 text-xs">{log.provider}</td>
                             <td className="p-3">
                               <span

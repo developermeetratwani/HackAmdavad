@@ -96,6 +96,9 @@ async function dispatchEmail(opts: {
   db: Db;
   cfg: EffectiveIntegrationsConfig;
   to: string;
+  bcc?: string[];
+  from?: string;
+  replyTo?: string;
   subject: string;
   htmlBody: string;
   textBody: string;
@@ -105,6 +108,7 @@ async function dispatchEmail(opts: {
   qrBase64Png?: string;
 }): Promise<EmailDispatchResult> {
   const transport = resolveEmailTransport(opts.cfg);
+  const fromAddress = opts.from || opts.cfg.emailFrom;
   let status: EmailDispatchResult['status'] = 'logged_preview';
   let provider: EmailDispatchResult['provider'] = 'preview_vault';
   let messageId: string | null = null;
@@ -114,12 +118,18 @@ async function dispatchEmail(opts: {
     provider = 'resend';
     try {
       const resendPayload: Record<string, unknown> = {
-        from: opts.cfg.emailFrom,
+        from: fromAddress,
         to: [opts.to],
         subject: opts.subject,
         html: opts.htmlBody,
         text: opts.textBody,
       };
+      if (opts.bcc && opts.bcc.length > 0) {
+        resendPayload.bcc = opts.bcc;
+      }
+      if (opts.replyTo) {
+        resendPayload.reply_to = opts.replyTo;
+      }
       if (opts.qrBase64Png) {
         resendPayload.attachments = [
           {
@@ -188,8 +198,10 @@ async function dispatchEmail(opts: {
           : [];
 
         const info = await transporter.sendMail({
-          from: opts.cfg.emailFrom,
+          from: fromAddress,
           to: opts.to,
+          bcc: opts.bcc && opts.bcc.length > 0 ? opts.bcc : undefined,
+          replyTo: opts.replyTo || undefined,
           subject: opts.subject,
           text: opts.textBody,
           html: opts.htmlBody,
@@ -205,8 +217,15 @@ async function dispatchEmail(opts: {
     }
   }
 
+  const loggedTo =
+    opts.bcc && opts.bcc.length > 0
+      ? `${opts.bcc.length} recipients (BCC via ${opts.to})`
+      : opts.to;
+
   await opts.db.collection<EmailLogDoc>('email_logs').insertOne({
-    to: opts.to,
+    to: loggedTo,
+    from: fromAddress,
+    replyTo: opts.replyTo,
     subject: opts.subject,
     type: opts.type,
     teamCode: opts.teamCode,
@@ -539,5 +558,81 @@ export async function sendAdminTestEmail(
     htmlBody,
     textBody,
     type: 'test_email',
+  });
+}
+
+export async function sendCustomAdminEmail(opts: {
+  db: Db;
+  fromEmail: string;
+  fromName: string;
+  replyTo?: string;
+  recipients: string[];
+  subject: string;
+  messageText: string;
+}): Promise<EmailDispatchResult> {
+  const { db, fromEmail, fromName, replyTo, recipients, subject, messageText } =
+    opts;
+  const cfg = await getEffectiveIntegrations(db);
+  const safeDisplayName = fromName.replace(/[\r\n<>"]/g, '').trim();
+  const formattedFrom = safeDisplayName
+    ? `${safeDisplayName} <${fromEmail}>`
+    : fromEmail;
+
+  const escapedParagraphs = messageText
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map(
+      (block) =>
+        `<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#171717;">${escapeHtml(block).replace(/\n/g, '<br />')}</p>`
+    )
+    .join('\n              ');
+
+  const htmlBody = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#FFF9F0;font-family:Arial,Helvetica,sans-serif;color:#171717;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFF9F0;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:2px solid #D4A853;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background:#171717;padding:20px 28px;border-bottom:4px solid #F97316;">
+              <p style="margin:0;color:#D4A853;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">${escapeHtml(EVENT_CONFIG.tagline)}</p>
+              <h1 style="margin:6px 0 0;color:#FFF9F0;font-size:20px;">${escapeHtml(EVENT_CONFIG.name)}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 28px;">
+              ${escapedParagraphs}
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#FFF9F0;padding:16px 28px;border-top:1px solid #E8D5B5;font-size:12px;color:#524a40;line-height:1.5;">
+              Sent by <strong>${escapeHtml(safeDisplayName || EVENT_CONFIG.name)}</strong> (${escapeHtml(fromEmail)})<br />
+              Reply directly to this email to reach our organizing team.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const textBody = `${messageText}\n\n—\n${safeDisplayName || EVENT_CONFIG.name} (${fromEmail})`;
+  const isBatch = recipients.length > 1;
+
+  return dispatchEmail({
+    db,
+    cfg,
+    from: formattedFrom,
+    replyTo: replyTo || fromEmail,
+    to: isBatch ? fromEmail : recipients[0],
+    bcc: isBatch ? recipients : undefined,
+    subject,
+    htmlBody,
+    textBody,
+    type: 'custom_email',
   });
 }

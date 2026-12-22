@@ -211,16 +211,58 @@ export interface PaymentDoc {
   completedAt?: Date | null;
 }
 
+export interface AdminEmailSender {
+  email: string;
+  defaultName: string;
+  label: string;
+}
+
+export const ADMIN_EMAIL_SENDERS: AdminEmailSender[] = [
+  {
+    email: 'meet@amdavadhacks.com',
+    defaultName: 'Meet Ratwani — Amdavad Hacks',
+    label: 'meet@amdavadhacks.com (Forwards to Meet)',
+  },
+  {
+    email: 'hello@amdavadhacks.com',
+    defaultName: 'Amdavad Hacks 2027',
+    label: 'hello@amdavadhacks.com (General / Team Inbox)',
+  },
+  {
+    email: 'tickets@amdavadhacks.com',
+    defaultName: 'Amdavad Hacks 2027 Tickets',
+    label: 'tickets@amdavadhacks.com (Tickets & Registrations)',
+  },
+  {
+    email: 'contact@amdavadhacks.com',
+    defaultName: 'Amdavad Hacks 2027',
+    label: 'contact@amdavadhacks.com (Support / Contact)',
+  },
+  {
+    email: 'sponsors@amdavadhacks.com',
+    defaultName: 'Amdavad Hacks 2027 Sponsors',
+    label: 'sponsors@amdavadhacks.com (Sponsorships)',
+  },
+  {
+    email: 'team@amdavadhacks.com',
+    defaultName: 'Amdavad Hacks 2027 Team',
+    label: 'team@amdavadhacks.com (Organizing Team)',
+  },
+];
+
 export interface EmailLogDoc {
   _id?: string;
   to: string;
+  from?: string;
+  replyTo?: string;
   subject: string;
   type:
     | 'confirmation_ticket'
     | 'leader_member_joined'
     | 'seat_upgrade'
     | 'volunteer_welcome'
-    | 'test_email';
+    | 'test_email'
+    | 'custom_email';
   teamCode?: string;
   ticketId?: string;
   provider: 'resend' | 'nodemailer_smtp' | 'preview_vault';
