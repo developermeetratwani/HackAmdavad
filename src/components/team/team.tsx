@@ -98,6 +98,11 @@ function TeamStampCard({
   const [ditherSrc, setDitherSrc] = useState<string | null>(null);
 
   const stampColor = organizer.stampColor || '#F97316';
+  const isLightStamp =
+    stampColor.toUpperCase() === '#FBBC05' ||
+    stampColor.toUpperCase() === '#FACC15' ||
+    stampColor.toUpperCase() === '#D4A853';
+  const stampTextClass = isLightStamp ? 'text-[#171717]' : 'text-white';
   const isKavyaan = organizer.id === 'kavyaan-peswani';
 
   useEffect(() => {
@@ -186,7 +191,9 @@ function TeamStampCard({
           {/* Top Stamp Header with Punch Holes */}
           <div className="relative z-10 flex items-center justify-between px-1 mb-2.5">
             <span className="w-3.5 h-3.5 rounded-full bg-[#1F1B18] inline-block shrink-0" />
-            <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
+            <span
+              className={`font-mono text-[11px] font-bold tracking-[0.2em] uppercase ${stampTextClass}`}
+            >
               {organizer.staffCode || `STAFF : 27-0${index + 1}`}
             </span>
             <span className="w-3.5 h-3.5 rounded-full bg-[#1F1B18] inline-block shrink-0" />
@@ -237,7 +244,9 @@ function TeamStampCard({
 
           {/* Bottom Stamp Role Label */}
           <div className="relative z-10 text-center mt-2.5">
-            <span className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-white/95 uppercase line-clamp-1">
+            <span
+              className={`font-mono text-[10.5px] font-bold tracking-[0.18em] uppercase line-clamp-1 ${stampTextClass}`}
+            >
               {organizer.stampRole || organizer.role}
             </span>
           </div>
