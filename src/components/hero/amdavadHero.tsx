@@ -13,15 +13,6 @@ import Typography from '../Typography';
 export const AmdavadHero = () => {
   return (
     <div className="relative w-full overflow-hidden pt-20 pb-8 px-[5vw]">
-      {/* Warm Orange & Heritage Gold Ambient Glow (GPU-friendly radial gradient) */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full opacity-45"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(249,115,22,0.18) 0%, rgba(212,168,83,0.14) 45%, rgba(255,249,240,0) 72%)',
-        }}
-      />
-
       {/* Sidi Saiyyed Ni Jali Architectural Backdrop */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25">
         <SidiSaiyyedJali
@@ -31,22 +22,9 @@ export const AmdavadHero = () => {
         />
       </div>
 
-      <div className="relative z-10 flex flex-row items-center justify-between gap-6 max-w-7xl mx-auto">
-        {/* Left Architectural Column */}
-        <div className="hidden lg:flex flex-col h-[34dvh] justify-between flex-shrink-0">
-          <div className="text-[#C2410C] text-center text-xs font-bold font-averta-std leading-5 tracking-[0.25em] uppercase">
-            HYBRID
-            <br />
-            HACKATHON
-          </div>
-          <div className="relative w-16 h-16 mx-auto">
-            <div className="absolute top-0 left-[40%] w-8 h-8 border-2 border-[#D4A853] bg-[#F97316]/20" />
-            <div className="absolute bottom-0 right-[60%] w-8 h-8 border-2 border-[#F97316] bg-[#D4A853]/30" />
-          </div>
-        </div>
-
+      <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
         {/* Center Hero Composition */}
-        <div className="flex-1 flex flex-col items-center text-center mx-auto max-w-4xl">
+        <div className="w-full flex flex-col items-center text-center mx-auto max-w-4xl">
           {/* Uploaded Brand Logo */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
@@ -111,39 +89,25 @@ export const AmdavadHero = () => {
 
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFEDD5] text-[#C2410C] border border-[#F97316]/40 font-averta-std font-bold text-xs xl:text-sm">
                 <Ticket className="size-4 text-[#F97316]" />
-                ₹99 / Person • Solo &amp; Teams (1–4)
+                ₹99 / Person (Online Round) • Solo &amp; Teams (1–4)
               </span>
             </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.42 }}
+              className="font-averta-std text-xs xl:text-[13px] text-[#524a40] mt-2.5 max-w-2xl mx-auto leading-relaxed"
+            >
+              <strong className="text-[#C2410C]">Fee Note:</strong> ₹99 covers
+              the Online Qualifier round. Teams shortlisted for the Offline
+              Grand Finale pay an additional{' '}
+              <strong className="text-[#171717]">₹300–₹500 (approx.)</strong>{' '}
+              depending on final event costs.
+            </motion.p>
           </div>
 
           <HeroButtons />
-        </div>
-
-        {/* Right Vertical Text Column */}
-        <div className="hidden lg:flex items-center justify-center font-averta-std px-2 flex-shrink-0">
-          <div className="flex flex-col items-center gap-4">
-            {[
-              { text: 'THINK', isBold: false },
-              { text: 'BUILD', isBold: true },
-              { text: 'INNOVATE', isBold: false },
-            ].map((item, index) => (
-              <div key={index} className="flex flex-col items-center">
-                {item.text.split('').map((char, charIndex) => (
-                  <div
-                    key={charIndex}
-                    className={`text-center text-xs leading-snug ${
-                      item.isBold
-                        ? 'font-bold text-[#F97316]'
-                        : 'font-semibold text-[#D4A853]'
-                    }`}
-                  >
-                    {char}
-                  </div>
-                ))}
-              </div>
-            ))}
-            <div className="w-8 h-8 border-2 border-[#D4A853] bg-[#F97316]/20 mt-2" />
-          </div>
         </div>
       </div>
     </div>

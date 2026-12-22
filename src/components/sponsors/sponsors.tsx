@@ -49,11 +49,11 @@ export const Sponsors = () => {
             {sponsorshipConfig.invitationDescription}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col items-center gap-5">
             <Link href="/sponsor">
               <Button
                 variant="primary"
-                className="h-13 px-8 flex items-center justify-center gap-2.5"
+                className="h-13 px-9 flex items-center justify-center gap-2.5 shadow-[0_10px_28px_-8px_rgba(249,115,22,0.55)]"
               >
                 <Handshake className="size-5 text-white" />
                 <span className="font-semibold text-white text-base">
@@ -62,29 +62,31 @@ export const Sponsors = () => {
               </Button>
             </Link>
 
-            <a
-              href={sponsorshipConfig.contactHref}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded border border-[#D4A853]/60 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#F97316] transition-colors text-sm font-semibold"
-            >
-              <PhoneCall className="size-4 text-[#D4A853]" />
-              <span>
-                <StyledName name={sponsorshipConfig.contactName} />:{' '}
-                {sponsorshipConfig.contactPhone}
-              </span>
-            </a>
-
-            {sponsorshipConfig.secondaryContactPhone && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
               <a
-                href={sponsorshipConfig.secondaryContactHref}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded border border-[#D4A853]/60 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#F97316] transition-colors text-sm font-semibold"
+                href={sponsorshipConfig.contactHref}
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#171717]/80 border border-[#D4A853]/50 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-sm font-semibold whitespace-nowrap"
               >
-                <PhoneCall className="size-4 text-[#D4A853]" />
+                <PhoneCall className="size-4 text-[#D4A853] shrink-0" />
                 <span>
-                  <StyledName name={sponsorshipConfig.secondaryContactName} />:{' '}
-                  {sponsorshipConfig.secondaryContactPhone}
+                  <StyledName name={sponsorshipConfig.contactName} />:{' '}
+                  {sponsorshipConfig.contactPhone}
                 </span>
               </a>
-            )}
+
+              {sponsorshipConfig.secondaryContactPhone && (
+                <a
+                  href={sponsorshipConfig.secondaryContactHref}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#171717]/80 border border-[#D4A853]/50 text-[#FFF9F0] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-sm font-semibold whitespace-nowrap"
+                >
+                  <PhoneCall className="size-4 text-[#D4A853] shrink-0" />
+                  <span>
+                    <StyledName name={sponsorshipConfig.secondaryContactName} />
+                    : {sponsorshipConfig.secondaryContactPhone}
+                  </span>
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="mt-5">

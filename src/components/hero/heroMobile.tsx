@@ -89,8 +89,15 @@ export const HeroMobile = React.memo(() => {
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEDD5] border border-[#F97316]/35 text-[#C2410C] font-bold text-xs"
             >
               <Ticket className="size-3.5 text-[#F97316]" />
-              ₹99 / Person • Solo &amp; Teams (1–4)
+              ₹99 / Person (Online Round) • Teams 1–4
             </motion.span>
+
+            <p className="font-averta-std text-[11px] text-[#524a40] mt-1 leading-relaxed">
+              <strong className="text-[#C2410C]">Note:</strong> ₹99 is for the
+              Online Round. If shortlisted for the Offline Finale, an additional{' '}
+              <strong className="text-[#171717]">₹300–₹500 (approx.)</strong>{' '}
+              applies depending on final costs.
+            </p>
           </div>
         </motion.div>
 

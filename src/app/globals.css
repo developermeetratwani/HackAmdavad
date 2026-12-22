@@ -402,6 +402,50 @@ dialog::backdrop {
   z-index: 2;
 }
 
+@keyframes ah-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Global Dark Mode overrides matching Warm Charcoal / Gold / Saffron theme */
+html.dark body {
+  background-color: #141210;
+  color: #fff9f0;
+  background-image:
+    linear-gradient(rgba(20, 18, 16, 0.9), rgba(20, 18, 16, 0.9)),
+    var(--bg-img);
+}
+
+html.dark #hero,
+html.dark #about,
+html.dark #footer {
+  background-color: #141210 !important;
+  background-image: none !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/75 {
+  background-color: #1e1c1a !important;
+  color: #fff9f0 !important;
+}
+
+html.dark .text-\[\#171717\] {
+  color: #fff9f0 !important;
+}
+
+html.dark .text-\[\#524a40\] {
+  color: #e8d5b5 !important;
+}
+
+html.dark .border-\[\#E8D5B5\] {
+  border-color: rgba(212, 168, 83, 0.3) !important;
+}
+
 @media print {
   nav,
   footer,

@@ -35,7 +35,8 @@ function DesktopNavbar({
   onNavigate: (href: string) => void;
 }) {
   return (
-    <div className="hidden relative lg:flex w-full items-center justify-between py-2 gap-4">
+    <div className="hidden lg:flex w-full items-center justify-between gap-4 h-16 flex-nowrap">
+      {/* Left: Brand Logo */}
       <div className="flex items-center shrink-0">
         <Link href={logo.href} className="flex items-center">
           <Image
@@ -43,12 +44,13 @@ function DesktopNavbar({
             alt={logo.alt}
             width={logo.width}
             height={logo.height}
-            className="h-11 w-auto object-contain"
+            className="h-10 w-auto object-contain"
           />
         </Link>
       </div>
 
-      <div className="flex gap-[1.8vw] justify-center items-center flex-wrap">
+      {/* Center: Clean Single-Line Navigation Links */}
+      <div className="flex items-center justify-center gap-3 xl:gap-5 flex-nowrap min-w-0">
         {navItems.map((item: { name: string; href: string }) =>
           item.href.startsWith('/#') ? (
             <button
@@ -57,13 +59,14 @@ function DesktopNavbar({
                 e.preventDefault();
                 onNavigate(item.href);
               }}
-              className="transition-colors cursor-pointer hover:text-[#F97316]"
+              className="px-1.5 py-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span
-                className="font-averta-std text-sm xl:text-base text-center font-semibold transition-colors duration-300 hover:text-[#F97316] whitespace-nowrap"
-                style={{
-                  color: isBlackSection ? '#FFF9F0' : '#171717',
-                }}
+                className={`font-averta-std text-[13px] xl:text-sm font-semibold transition-colors duration-200 hover:text-[#F97316] ${
+                  isBlackSection
+                    ? 'text-[#FFF9F0]'
+                    : 'text-[#171717] dark:text-[#FFF9F0]'
+                }`}
               >
                 {item.name}
               </span>
@@ -72,7 +75,7 @@ function DesktopNavbar({
             <Link
               key={item.name}
               href={item.href}
-              className="font-averta-std text-sm xl:text-base text-center font-bold text-[#F97316] hover:underline whitespace-nowrap"
+              className="px-2.5 py-1 rounded-full bg-[#FFEDD5] dark:bg-[#F97316]/20 border border-[#F97316]/40 font-averta-std text-[13px] xl:text-sm font-bold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#F97316] hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               {item.name}
             </Link>
@@ -80,13 +83,14 @@ function DesktopNavbar({
         )}
       </div>
 
-      <div className="shrink-0">
+      {/* Right: Structured Become a Sponsor CTA */}
+      <div className="flex items-center shrink-0">
         <Link href="/sponsor">
           <Button
             variant="primary"
-            className="px-4 py-1.5 text-xs xl:text-sm font-semibold flex items-center gap-2 whitespace-nowrap"
+            className="h-10 px-4 xl:px-5 text-[13px] xl:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap rounded-lg"
           >
-            <Handshake className="size-4 text-white" />
+            <Handshake className="size-4 shrink-0 text-white" />
             <span className="text-white">Become a Sponsor</span>
           </Button>
         </Link>
@@ -108,7 +112,7 @@ function MobileNavbar({
 }) {
   return (
     <>
-      <div className="flex lg:hidden w-full items-center justify-between h-full py-1">
+      <div className="flex lg:hidden w-full items-center justify-between h-14">
         <Link href={logo.href} className="flex items-center">
           <Image
             src={logo.src}
@@ -122,17 +126,20 @@ function MobileNavbar({
         <button
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle navigation menu"
-          className="z-50 p-1.5 rounded-md transition-colors duration-300 cursor-pointer"
-          style={{
-            color: isOpen ? '#171717' : isBlackSection ? '#FFF9F0' : '#171717',
-          }}
+          className={`z-50 p-1.5 rounded-md transition-colors duration-300 cursor-pointer ${
+            isOpen
+              ? 'text-[#171717] dark:text-[#FFF9F0]'
+              : isBlackSection
+                ? 'text-[#FFF9F0]'
+                : 'text-[#171717] dark:text-[#FFF9F0]'
+          }`}
         >
           {isOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
       <div
-        className={`fixed inset-0 bg-[#FFF9F0] z-40 flex flex-col justify-center items-center space-y-5 px-6 transition-opacity duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-0 bg-[#FFF9F0] dark:bg-[#141210] z-40 flex flex-col justify-center items-center space-y-5 px-6 transition-opacity duration-300 ease-in-out lg:hidden ${
           isOpen
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -149,7 +156,7 @@ function MobileNavbar({
               }}
               className="transition-colors cursor-pointer"
             >
-              <Typography.P className="text-[#171717] text-xl font-semibold text-center hover:text-[#F97316] mb-0">
+              <Typography.P className="text-[#171717] dark:text-[#FFF9F0] text-xl font-semibold text-center hover:text-[#F97316] mb-0">
                 {item.name}
               </Typography.P>
             </button>
@@ -182,7 +189,7 @@ function MobileNavbar({
 
           <a
             href={EVENT_CONFIG.contact.phoneHref}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] hover:text-[#F97316]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#524a40] dark:text-[#E8D5B5] hover:text-[#F97316]"
           >
             <PhoneCall className="size-4 text-[#F97316]" />
             <span>
@@ -278,15 +285,13 @@ export default function Navbar() {
 
   return (
     <nav
-      className="fixed top-0 left-0 w-full z-50 py-1.5 border-b transition-all duration-500 ease-out"
-      style={{
-        backgroundColor: isBlackSection ? '#171717' : '#FFF9F0',
-        borderColor: isBlackSection
-          ? 'rgba(212, 168, 83, 0.25)'
-          : 'rgba(232, 213, 181, 0.8)',
-      }}
+      className={`fixed top-0 left-0 w-full z-50 border-b backdrop-blur-md transition-colors duration-300 ${
+        isBlackSection
+          ? 'bg-[#171717]/95 border-[#D4A853]/25'
+          : 'bg-[#FFF9F0]/95 dark:bg-[#171717]/95 border-[#E8D5B5]/80 dark:border-[#D4A853]/25'
+      }`}
     >
-      <div className="px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+      <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
         <DesktopNavbar
           isBlackSection={isBlackSection}
           onNavigate={handleNavigate}

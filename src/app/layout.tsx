@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link
           rel="alternate"
@@ -52,6 +52,7 @@ export default function RootLayout({
         )}
       </head>
       <body
+        suppressHydrationWarning
         className={` ${avertaStd.variable} ${grutchShaded.variable} ${museo.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${cabinSketch.variable} ${allura.variable} antialiased`}
       >
         <HOC>{children}</HOC>

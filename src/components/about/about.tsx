@@ -57,7 +57,7 @@ const About: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: idx * 0.08 }}
-              className="rounded-xl border-2 border-[#E8D5B5] bg-white p-5 text-center shadow-sm hover:border-[#F97316] transition-colors"
+              className="rounded-xl border-2 border-[#E8D5B5] bg-white p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.45)] cursor-default"
             >
               <p className="text-xs font-bold uppercase tracking-widest text-[#D4A853] mb-1.5">
                 {item.label}
