@@ -224,6 +224,16 @@ export const ADMIN_EMAIL_SENDERS: AdminEmailSender[] = [
     label: 'meet@amdavadhacks.com (Forwards to Meet)',
   },
   {
+    email: 'kavyaan@amdavadhacks.com',
+    defaultName: 'Kavyaan Peswani — Amdavad Hacks',
+    label: 'kavyaan@amdavadhacks.com (Forwards to Kavyaan)',
+  },
+  {
+    email: 'poonam@amdavadhacks.com',
+    defaultName: 'Poonam Sahijwani — Amdavad Hacks',
+    label: 'poonam@amdavadhacks.com (Forwards to Poonam)',
+  },
+  {
     email: 'hello@amdavadhacks.com',
     defaultName: 'Amdavad Hacks 2027',
     label: 'hello@amdavadhacks.com (General / Team Inbox)',
