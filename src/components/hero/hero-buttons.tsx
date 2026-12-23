@@ -89,12 +89,12 @@ export default function HeroButtons() {
           Registrations Open
         </span>
 
-        <h1
+        <h2
           id="hero-team-modal-title"
           className="font-averta-std text-2xl sm:text-3xl text-[#171717] font-bold leading-tight mb-2"
         >
           {EVENT_CONFIG.name} Portal
-        </h1>
+        </h2>
 
         <p className="font-averta-std text-[#524a40] text-sm sm:text-base leading-relaxed mb-4">
           Solo participation &amp; teams of up to 4 builders allowed. Register

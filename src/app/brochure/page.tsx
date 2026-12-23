@@ -6,7 +6,7 @@ import { buildBrochureCatalogNode, buildSubpageJsonLd } from '@/lib/schema';
 
 const pageTitle = 'Event & Sponsorship Brochures';
 const pageDescription =
-  'Preview and download the official Amdavad Hacks 2027 Event Brochure and Sponsorship Brochure PDFs covering the hybrid format, 8 proposed innovation tracks, judging rubric, and partnership tiers in Ahmedabad, Gujarat.';
+  'Download the Amdavad Hacks 2027 Event & Sponsorship Brochure PDFs — hybrid format, 8 tracks, judging rubric, and partnership tiers in Ahmedabad.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,

@@ -13,7 +13,7 @@ export function canonicalUrl(path = '/'): string {
   return `${SITE_URL}${normalized}`;
 }
 
-const description = `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} An independent, student-led hybrid hackathon in ${EVENT_CONFIG.location} featuring an Online Qualifier and Onsite Grand Finale across 8 innovation tracks, with ${EVENT_CONFIG.prizePoolHeadline}. ${EVENT_CONFIG.secondaryTagline}`;
+const description = `${EVENT_CONFIG.name}: student-led hybrid hackathon in Ahmedabad, Gujarat. 8 tracks, ₹99 online qualifier, prizes up to ₹15+ Lakhs. Register now.`;
 
 const title = {
   default: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
