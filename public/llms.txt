@@ -1,29 +1,38 @@
 # Amdavad Hacks 2027
 
-> Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 innovation tracks, ₹99/person tickets via PhonePe (solo & teams of 1–4), WhatsApp teammate invites, instant QR confirmation tickets, and grand prizes worth up to ₹15+ Lakhs.
+> Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 proposed innovation tracks, ₹99/person online qualifier tickets via PhonePe (solo & teams of 1–4), WhatsApp teammate invites, instant QR confirmation tickets, and grand prizes worth up to ₹15+ Lakhs.
 
 ## Key Facts
 - **Event Name:** Amdavad Hacks 2027
-- **Format:** Hybrid Hackathon (Round 1: Online Qualifier; Round 2: Onsite Grand Finale)
-- **Location:** Ahmedabad, Gujarat, India (Exact venue: Coming Soon)
-- **Registration Fee:** ₹99 per person via PhonePe (UPI, Wallet, Cards, NetBanking)
-- **Team Size:** Solo (1 person) or Teams of 2–4 members (WhatsApp / invite link team formation)
-- **Prize Pool:** Grand prizes, curated gifts, developer hardware, software/cloud credits, and certificates worth up to ₹15+ Lakhs
-- **Judging Criteria:** Technical Execution (30%), Innovation & Originality (25%), Real-World Impact (25%), UI/UX & Jury Presentation (20%)
-- **Organizing Team:** Meet Ratwani (Max) — Co-Founder & Organizer (+91 87348 24104); Kavyaan Peswani (Checo) — Co-Founder & Organizer (+91 97270 43255); Jayesh Rajpalani (Jack) — Marketing Lead
-- **Official Website:** https://hacksamdavad.in/
+- **Format:** 2-Stage Hybrid Hackathon (Round 1: Online Qualifier; Round 2: Onsite Grand Finale)
+- **Location:** Ahmedabad, Gujarat, India (Coordinates: 23.0225° N, 72.5714° E; exact venue: Coming Soon)
+- **Dates:** Coming Soon
+- **Online Qualifier Fee:** ₹99 per person via PhonePe (UPI, Wallet, Cards, NetBanking)
+- **Offline Grand Finale Fee Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
+- **Team Size:** Solo (1 person) or Teams of 2–4 members (cross-college allowed; WhatsApp / invite-link onboarding)
+- **Prize Pool:** Grand prizes, curated gifts, developer hardware, software/cloud credits, and verified certificates worth up to ₹15+ Lakhs
+- **Judging Criteria:** Technical Execution & Prototype (30%), Innovation & Originality (25%), Real-World Impact & Feasibility (25%), UI/UX & Jury Presentation (20%)
+- **Organizing Team:**
+  - Meet Ratwani (Max) — Co-Founder & Organizer (+91 87348 24104, meet@amdavadhacks.com)
+  - Kavyaan Peswani (Checo) — Co-Founder & Organizer (+91 97270 43255, kavyaan@amdavadhacks.com)
+  - Poonam Sahijwani — Co-Founder & Executive Director (poonam@amdavadhacks.com)
+  - Jayesh Rajpalani (Jack) — Marketing Lead (team@amdavadhacks.com)
+- **Official Emails:** hello@amdavadhacks.com | tickets@amdavadhacks.com | sponsors@amdavadhacks.com | team@amdavadhacks.com | contact@amdavadhacks.com
+- **Official Website:** https://amdavadhacks.com/
 
-## Official Pages
-- [Home & Event Overview](https://hacksamdavad.in/): Full overview of format, rules & judging criteria, 8 innovation tracks, prizes, timeline, sponsors, organizing team, and FAQs.
-- [Register Your Team (₹99)](https://hacksamdavad.in/register): Register solo or as a team (1–4), pay via PhonePe, and get instant QR tickets + WhatsApp team invite link.
-- [Join a Team](https://hacksamdavad.in/join): Accept a teammate invitation using an invite link or token.
-- [Show Your Interest (Early Bird)](https://hacksamdavad.in/interest): Early-bird interest form for updates and announcements.
-- [Sponsors & Partnerships](https://hacksamdavad.in/sponsor): Sponsorship tiers (Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, Community) and partnership enquiry portal.
-- [Volunteer & Campus Ambassadors](https://hacksamdavad.in/volunteer): Apply for Volunteer Crew wings (Campus Ambassador, Check-In & Registration Ops, Technical & Mentor Support, Hospitality & Stage, Media & Design) and get a live affiliate tracking link (`/r/CODE`).
-- [Brochures](https://hacksamdavad.in/brochure): Sponsorship Brochure and Event Brochure status and downloads.
-- [Extended LLM Reference](https://hacksamdavad.in/llms-full.txt): Complete structured details of all tracks, rules, format rounds, timeline milestones, sponsorship tiers, and FAQs.
+## Official Pages & Brochures
+- [Home & Event Overview](https://amdavadhacks.com/): Full overview of format, rules & judging criteria, prizes, timeline, sponsors, organizing team, and FAQs.
+- [Register Your Team (₹99)](https://amdavadhacks.com/register): Register solo or as a team (1–4), pay via PhonePe, and receive instant QR tickets + WhatsApp team invite link.
+- [Join a Team](https://amdavadhacks.com/join): Accept a teammate invitation using an invite link or code.
+- [Show Your Interest (Early Bird)](https://amdavadhacks.com/interest): Early-bird interest form for updates and announcements.
+- [Sponsors & Partnerships](https://amdavadhacks.com/sponsor): 8 open sponsorship tiers (Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, Community) and partnership enquiry portal.
+- [Volunteer & Campus Ambassadors](https://amdavadhacks.com/volunteer): Apply for Volunteer Crew wings; after admin approval, volunteers receive a personal `/r/CODE` referral link, QR code, and dedicated dashboard (`/volunteer/dashboard`).
+- [Brochures Page](https://amdavadhacks.com/brochure): Online viewer and downloads for official PDF decks.
+- [Event Brochure (PDF)](https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf): 6-page A4 participant guide with format, roadmap, tracks, judging rubric, and QR links.
+- [Sponsorship Brochure (PDF)](https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf): 6-page A4 partnership deck covering all 8 sponsorship tiers and onboarding steps.
+- [Extended LLM Reference](https://amdavadhacks.com/llms-full.txt): Complete structured reference for AI search, answer engines, and assistants.
 
-## Innovation Tracks
+## Proposed Innovation Tracks
 - **Artificial Intelligence:** Intelligent Systems & ML — applied AI, generative models, computer vision, and agentic workflows.
 - **FinTech:** Digital Finance & Inclusion — payments, financial literacy, MSME credit, fraud prevention, and accessible wealth tools.
 - **EdTech:** Future of Learning — adaptive learning platforms, vernacular skill-building tools, and interactive classrooms.

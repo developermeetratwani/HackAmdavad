@@ -1,4 +1,5 @@
 import { aboutConfig } from '@/config/about';
+import { brochures } from '@/config/brochure';
 import { EVENT_CONFIG } from '@/config/event';
 import { questions } from '@/config/faq';
 import { formatConfig } from '@/config/format';
@@ -36,6 +37,7 @@ export function buildOrganizationNode() {
     {
       '@type': 'ContactPoint',
       telephone: formatPhoneForSchema(EVENT_CONFIG.contact.phone),
+      email: 'sponsors@amdavadhacks.com',
       contactType: 'sponsorships and general enquiries',
       name: EVENT_CONFIG.contact.primaryName,
       areaServed: 'IN',
@@ -49,6 +51,7 @@ export function buildOrganizationNode() {
             telephone: formatPhoneForSchema(
               EVENT_CONFIG.contact.secondaryPhone
             ),
+            email: 'kavyaan@amdavadhacks.com',
             contactType: 'sponsorships and general enquiries',
             name: EVENT_CONFIG.contact.secondaryName,
             areaServed: 'IN',
@@ -56,14 +59,26 @@ export function buildOrganizationNode() {
           },
         ]
       : []),
+    {
+      '@type': 'ContactPoint',
+      email: 'tickets@amdavadhacks.com',
+      contactType: 'customer support',
+      areaServed: 'IN',
+      availableLanguage: ['en', 'hi', 'gu'],
+    },
   ];
 
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: EVENT_CONFIG.shortName,
-    alternateName: EVENT_CONFIG.name,
+    alternateName: [EVENT_CONFIG.name, 'Hacks Amdavad'],
     url: SITE_URL,
+    email: 'hello@amdavadhacks.com',
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
+    },
     logo: {
       '@type': 'ImageObject',
       url: `${SITE_URL}/amdavad-logo.png`,
@@ -78,6 +93,11 @@ export function buildOrganizationNode() {
         addressLocality: 'Ahmedabad',
         addressRegion: 'Gujarat',
         addressCountry: 'IN',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 23.0225,
+        longitude: 72.5714,
       },
     },
     founder: founders,
@@ -121,6 +141,11 @@ export function buildHomeJsonLd() {
               addressLocality: 'Ahmedabad',
               addressRegion: 'Gujarat',
               addressCountry: 'IN',
+            },
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: 23.0225,
+              longitude: 72.5714,
             },
           },
   }));
@@ -167,6 +192,11 @@ export function buildHomeJsonLd() {
               addressLocality: 'Ahmedabad',
               addressRegion: 'Gujarat',
               addressCountry: 'IN',
+            },
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: 23.0225,
+              longitude: 72.5714,
             },
           },
         ],
@@ -296,6 +326,29 @@ export function buildVolunteerProgramNode() {
       position: idx + 1,
       name: wing.title,
       description: wing.description,
+    })),
+  };
+}
+
+export function buildBrochureCatalogNode() {
+  const published = brochures.filter((item) => item.pdfUrl);
+  return {
+    '@type': 'ItemList',
+    '@id': `${canonicalUrl('/brochure')}#documents`,
+    name: 'Amdavad Hacks 2027 Official PDF Brochures',
+    numberOfItems: published.length,
+    itemListElement: published.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'DigitalDocument',
+        name: `${EVENT_CONFIG.name} — ${item.title}`,
+        description: item.description,
+        encodingFormat: 'application/pdf',
+        url: canonicalUrl(item.pdfUrl as string),
+        inLanguage: 'en-IN',
+        publisher: { '@id': ORG_ID },
+      },
     })),
   };
 }

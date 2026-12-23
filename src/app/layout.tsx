@@ -32,6 +32,18 @@ export default function RootLayout({
           title="LLMs.txt Summary"
           href="/llms.txt"
         />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs Full Reference"
+          href="/llms-full.txt"
+        />
+        <link
+          rel="sitemap"
+          type="application/xml"
+          title="Sitemap"
+          href="/sitemap.xml"
+        />
         {gaMeasurementId && (
           <>
             <Script

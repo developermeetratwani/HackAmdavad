@@ -45,7 +45,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: canonicalUrl('/brochure'),
       lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.7,
+      priority: 0.75,
+    },
+    {
+      url: canonicalUrl('/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf'),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
+    {
+      url: canonicalUrl(
+        '/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf'
+      ),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.65,
     },
   ];
 }

@@ -220,7 +220,7 @@ export async function getEffectiveIntegrations(
     emailFrom:
       doc?.emailFrom?.trim() ||
       process.env.EMAIL_FROM?.trim() ||
-      'Amdavad Hacks 2027 <tickets@hacksamdavad.in>',
+      'Amdavad Hacks 2027 <tickets@amdavadhacks.com>',
     resendApiKey: dbResendKey || process.env.RESEND_API_KEY?.trim() || '',
     smtpHost: doc?.smtpHost?.trim() || process.env.SMTP_HOST?.trim() || '',
     smtpPort: Number(doc?.smtpPort || process.env.SMTP_PORT || 587),

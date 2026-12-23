@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { BrochureClient } from '@/components/pages/brochure-client';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
-import { buildSubpageJsonLd } from '@/lib/schema';
+import { buildBrochureCatalogNode, buildSubpageJsonLd } from '@/lib/schema';
 
 const pageTitle = 'Event & Sponsorship Brochures';
 const pageDescription =
-  'Access the Amdavad Hacks 2027 event brochure and sponsorship brochure covering hybrid hackathon format, 8 innovation tracks, and partnership tiers in Ahmedabad, Gujarat.';
+  'Preview and download the official Amdavad Hacks 2027 Event Brochure and Sponsorship Brochure PDFs covering the hybrid format, 8 proposed innovation tracks, judging rubric, and partnership tiers in Ahmedabad, Gujarat.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
@@ -29,6 +29,7 @@ export default function BrochurePage() {
           description: pageDescription,
           breadcrumbName: 'Brochures',
           pageType: 'CollectionPage',
+          extraNodes: [buildBrochureCatalogNode()],
         })}
       />
       <BrochureClient />

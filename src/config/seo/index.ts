@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { EVENT_CONFIG } from '@/config/event';
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://hacksamdavad.in'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://amdavadhacks.com'
 ).replace(/\/$/, '');
 
 export const SITE_NAME = EVENT_CONFIG.name;
@@ -31,6 +31,9 @@ export const defaultKeywords = [
   'Hybrid Hackathon India',
   'Coding Competition Ahmedabad',
   'AI Hackathon Gujarat',
+  'Hackathon 2027 India',
+  '15 Lakhs Prize Hackathon',
+  '99 Rupee Hackathon Registration',
   'Where Heritage Meets Innovation',
   'From Amdavad to the World',
 ];
@@ -50,6 +53,17 @@ export const metaDataObject: Metadata = {
   category: 'Technology',
   alternates: {
     canonical: '/',
+    languages: {
+      'en-IN': '/',
+      'x-default': '/',
+    },
+  },
+  other: {
+    'geo.region': 'IN-GJ',
+    'geo.placename': 'Ahmedabad, Gujarat, India',
+    'geo.position': '23.0225;72.5714',
+    ICBM: '23.0225, 72.5714',
+    'llms-txt': `${SITE_URL}/llms.txt`,
   },
   robots: {
     index: true,

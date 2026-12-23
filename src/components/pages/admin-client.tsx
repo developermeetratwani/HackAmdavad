@@ -1033,7 +1033,7 @@ export function AdminClient() {
     `PHONEPE_SALT_KEY=YOUR_SALT_KEY`,
     `PHONEPE_SALT_INDEX=${phonepeSaltIndex || '1'}`,
     `EMAIL_PROVIDER=${emailProvider}`,
-    `EMAIL_FROM=${emailFrom || 'Amdavad Hacks 2027 <tickets@hacksamdavad.in>'}`,
+    `EMAIL_FROM=${emailFrom || 'Amdavad Hacks 2027 <tickets@amdavadhacks.com>'}`,
     `RESEND_API_KEY=YOUR_RESEND_KEY`,
     `SMTP_HOST=${smtpHost || 'smtp.gmail.com'}`,
     `SMTP_PORT=${smtpPort || '587'}`,
@@ -3210,7 +3210,7 @@ export function AdminClient() {
                         type="text"
                         value={emailFrom}
                         onChange={(e) => setEmailFrom(e.target.value)}
-                        placeholder="Amdavad Hacks 2027 <tickets@hacksamdavad.in>"
+                        placeholder="Amdavad Hacks 2027 <tickets@amdavadhacks.com>"
                         className="w-full px-3 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                       />
                     </div>

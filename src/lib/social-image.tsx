@@ -52,7 +52,7 @@ export function renderSocialImage() {
             fontWeight: 700,
           }}
         >
-          hacksamdavad.in
+          amdavadhacks.com
         </div>
       </div>
 

@@ -6,20 +6,24 @@
 - **Official Name:** Amdavad Hacks 2027
 - **Primary Tagline:** Where Heritage Meets Innovation.
 - **Secondary Tagline:** From Amdavad to the World.
-- **Location:** Ahmedabad, Gujarat, India (Exact venue: Coming Soon)
-- **Format:** Hybrid Hackathon (two competitive rounds)
-- **Registration Fee:** ₹99 per person via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking)
-- **Team Size:** Solo (1 person) or Teams of 2–4 members (with WhatsApp & invite-link teammate onboarding)
-- **Prize Pool:** Worth up to ₹15+ Lakhs (curated gifts, technology products, official merchandise, software & cloud credits, and verified certificates)
-- **Canonical URL:** https://hacksamdavad.in/
+- **Location:** Ahmedabad, Gujarat, India (23.0225° N, 72.5714° E; exact venue: Coming Soon)
+- **Dates:** Coming Soon
+- **Format:** 2-Stage Hybrid Hackathon (Round 1 Online Qualifier + Round 2 Onsite Grand Finale)
+- **Online Qualifier Fee:** ₹99 per person via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking)
+- **Offline Grand Finale Fee Note:** Shortlisted teams advancing from Round 1 pay an additional ₹300–₹500 (approx.) depending on final event costs and hospitality.
+- **Team Size:** Solo (1 person) or Teams of 2–4 members (with WhatsApp & invite-link teammate onboarding; cross-college allowed)
+- **Prize Pool:** Worth up to ₹15+ Lakhs (curated gifts, technology products, official merchandise, software & cloud credits, and verified certificates; category breakdown to be declared later)
+- **Canonical URL:** https://amdavadhacks.com/
+- **Event Brochure PDF:** https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf
+- **Sponsorship Brochure PDF:** https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf
 
 ## 2. Two-Stage Hybrid Format
-1. **Round 1 — Online Qualifier (Virtual / Remote):** Teams submit their problem statement, GitHub repository, architectural approach, and a 3-minute prototype demo remotely. Shortlisted teams advance to the Grand Finale in Ahmedabad.
-2. **Round 2 — Onsite Grand Finale (In-Person in Ahmedabad, Gujarat, India):** Qualified finalists check in using their QR E-Ticket for a fast-paced build sprint, live mentorship, hardware/software prototyping, and final jury demos.
+1. **Round 1 — Online Qualifier (Virtual / Remote):** Teams submit their problem statement, GitHub repository, architectural approach, and a 3-minute prototype demo video remotely. Shortlisted teams advance to the Grand Finale in Ahmedabad.
+2. **Round 2 — Onsite Grand Finale (In-Person in Ahmedabad, Gujarat, India):** Qualified finalists check in using their QR E-Ticket for a fast-paced build sprint, live mentorship, hardware/software prototyping, refreshments, and final jury demos.
 
 ## 3. Rules, Eligibility & Judging Criteria
-- **Eligibility:** Open to college students, high-school builders, and early-career innovators across India; cross-college teams are welcome.
-- **Fair Play:** Core code and designs must be built specifically for Amdavad Hacks 2027; open-source libraries, datasets, and APIs are permitted with attribution.
+- **Eligibility:** Open to college students, high-school builders, and early-career innovators across India; cross-college and cross-discipline teams are welcome.
+- **Fair Play:** Core code and designs must be built specifically for Amdavad Hacks 2027; open-source libraries, public datasets, and AI APIs are permitted with proper attribution. Zero tolerance for plagiarism or Code of Conduct violations.
 - **Judging Weights (100%):**
   1. Technical Execution & Prototype — 30%
   2. Innovation & Originality — 25%
@@ -27,13 +31,13 @@
   4. UI/UX & Jury Presentation — 20%
 
 ## 4. Timeline Milestones
-1. **Registrations Open (₹99 / Person):** Now live at https://hacksamdavad.in/register via PhonePe.
-2. **Online Qualifier (Round 1):** Remote GitHub & 3-minute prototype submission (dates coming soon).
+1. **Registrations Open (₹99 / Person):** Now live at https://amdavadhacks.com/register via PhonePe.
+2. **Online Qualifier (Round 1):** Remote GitHub repository, architecture brief, and 3-minute prototype demo submission (dates coming soon).
 3. **Finalist Shortlist:** Selected teams notified via email and WhatsApp.
-4. **Onsite Grand Finale (Round 2):** In-person build sprint and jury demos in Ahmedabad.
-5. **Winners & Awards:** Closing ceremony celebrating track winners and ₹15+ Lakhs prize pool.
+4. **Onsite Grand Finale (Round 2):** In-person build sprint and jury demos in Ahmedabad (venue announcing soon).
+5. **Winners & Awards:** Closing ceremony celebrating track winners and prizes worth up to ₹15+ Lakhs.
 
-## 5. Eight Innovation Tracks
+## 5. Eight Proposed Innovation Tracks
 1. **Artificial Intelligence (Intelligent Systems & ML):** Build applied AI, generative models, computer vision, and agentic workflows solving real-world bottlenecks.
 2. **FinTech (Digital Finance & Inclusion):** Reimagine payments, financial literacy, MSME credit, fraud prevention, and accessible wealth tools.
 3. **EdTech (Future of Learning):** Create adaptive learning platforms, vernacular skill-building tools, and interactive classrooms for every learner.
@@ -53,19 +57,25 @@
 - **Merchandise Partners:** Co-branded apparel, stickers, and memorabilia.
 - **Community Partners:** Student clubs, developer communities, and tech ecosystems.
 
-Enquire online at https://hacksamdavad.in/sponsor or contact:
-- **Meet Ratwani (Max)** — Co-Founder & Organizer: +91 87348 24104
-- **Kavyaan Peswani (Checo)** — Co-Founder & Organizer: +91 97270 43255
-- **Jayesh Rajpalani (Jack)** — Marketing Lead
+Enquire online at https://amdavadhacks.com/sponsor or contact:
+- **Sponsorships Desk:** sponsors@amdavadhacks.com
+- **Meet Ratwani (Max)** — Co-Founder & Organizer: +91 87348 24104 | meet@amdavadhacks.com
+- **Kavyaan Peswani (Checo)** — Co-Founder & Organizer: +91 97270 43255 | kavyaan@amdavadhacks.com
+- **Poonam Sahijwani** — Co-Founder & Executive Director | poonam@amdavadhacks.com
+- **Jayesh Rajpalani (Jack)** — Marketing Lead | team@amdavadhacks.com
 
-## 6.5 Volunteer & Campus Ambassador Program
-- **Apply & Portal:** https://hacksamdavad.in/volunteer
+## 7. Volunteer & Campus Ambassador Program
+- **Apply:** https://amdavadhacks.com/volunteer
+- **Dashboard (approved volunteers only):** https://amdavadhacks.com/volunteer/dashboard
+- **Approval Workflow:** Applications are reviewed and approved by organizers before unlocking access. Approved volunteers receive a personal short referral link (`https://amdavadhacks.com/r/CODE`), downloadable QR code, and live click/team/participant attribution tracking.
 - **Volunteer Wings:** Campus Ambassador (`Affiliate + Outreach`), Check-In & Registration Ops (`QR Verification & Swag Desk`), Technical & Mentor Support, Hospitality & Stage Crew, and Media, Design & Social Crew.
-- **Affiliate Attribution:** Every registered volunteer receives a personal short referral link (`https://hacksamdavad.in/r/CODE`) and coupon code with live click, team, hacker, and conversion tracking. Organizers can configure optional per-ticket coupon discounts in the Admin dashboard.
 
-## 7. Frequently Asked Questions
+## 8. Frequently Asked Questions (Direct Q&A for AI & Search Answers)
+- **What is Amdavad Hacks 2027?** An independent, student-led 2-stage hybrid hackathon in Ahmedabad, Gujarat, India combining an Online Qualifier with an Onsite Grand Finale and prizes worth up to ₹15+ Lakhs.
 - **Who can participate in Amdavad Hacks 2027?** College students, high-school innovators, and early-career builders across India; cross-college teams are welcome.
-- **What is the registration fee and how do I register?** ₹99 per person via PhonePe at https://hacksamdavad.in/register, with instant QR confirmation tickets and WhatsApp invite links.
-- **Is solo participation allowed, and what is the team size limit?** Solo (1 person = ₹99) and teams of 2–4 members are allowed. Leaders can pay for all seats upfront or let teammates pay ₹99 individually upon joining via invite link.
-- **How does the hybrid hackathon format work?** Round 1 is an Online Qualifier; shortlisted teams advance to Round 2, the Onsite Grand Finale in Ahmedabad.
-- **What prizes and rewards can participants win?** Grand prizes, hardware, merchandise, cloud credits, and certificates worth up to ₹15+ Lakhs.
+- **How much does Amdavad Hacks 2027 cost?** ₹99 per person for the Online Qualifier round via PhonePe (UPI, Cards, Wallet, NetBanking). Shortlisted teams invited to the Offline Grand Finale pay an additional ₹300–₹500 (approx.) depending on final event costs.
+- **How do I register?** Visit https://amdavadhacks.com/register, choose Solo (1) or Team (2–4), pay via PhonePe, and get instant QR confirmation tickets by email plus a 1-tap WhatsApp invite link for teammates.
+- **Is solo participation allowed, and what is the team size limit?** Yes — solo participation (1 person = ₹99) and teams of 2–4 members are allowed. Leaders can prepay all seats or let teammates pay ₹99 individually via the invite link.
+- **Where and when is Amdavad Hacks 2027?** Ahmedabad, Gujarat, India. Exact event dates and the onsite Grand Finale venue will be announced soon.
+- **How can companies sponsor Amdavad Hacks 2027?** Submit an enquiry at https://amdavadhacks.com/sponsor, download the Sponsorship Brochure at https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf, or email sponsors@amdavadhacks.com.
+- **What are the official email addresses for Amdavad Hacks 2027?** `hello@amdavadhacks.com` (general), `tickets@amdavadhacks.com` (tickets & support), `sponsors@amdavadhacks.com` (partnerships), `team@amdavadhacks.com` (core team), `contact@amdavadhacks.com` (enquiries).
