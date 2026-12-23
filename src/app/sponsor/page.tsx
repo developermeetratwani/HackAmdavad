@@ -4,17 +4,18 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
 import { buildSponsorCatalogNode, buildSubpageJsonLd } from '@/lib/schema';
 
-const pageTitle = 'Sponsor & Partner With Amdavad Hacks 2027';
+const pageTitle = 'Sponsors & Partnership Tiers';
 const pageDescription =
-  'Sponsor Amdavad Hacks 2027 in Ahmedabad, Gujarat. Open Title, Platinum, Gold, Silver, Tech, Refreshment, Merch, and Community partner tiers.';
+  'Partner with Amdavad Hacks 2027, a student hackathon in Ahmedabad, Gujarat. Explore Title, Platinum, Gold, Silver, Tech, Merch & Community tiers.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/sponsor',
   keywords: [
-    'sponsor Amdavad Hacks',
+    'sponsor Amdavad Hacks 2027',
     'hackathon sponsorship India',
+    'college hackathon sponsor Gujarat',
     'Ahmedabad tech event sponsorship',
   ],
 });

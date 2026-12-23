@@ -4,18 +4,19 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
 import { buildSubpageJsonLd } from '@/lib/schema';
 
-const pageTitle = 'Show Your Interest — Early Bird Registration';
+const pageTitle = 'Early Bird Updates & Interest';
 const pageDescription =
-  'Join early-bird updates for Amdavad Hacks 2027 — Ahmedabad’s student-led hybrid hackathon in Gujarat for college, school, and early-career builders.';
+  'Get early-bird updates for Amdavad Hacks 2027 — a student & engineering hackathon in Ahmedabad, Gujarat open to builders across India.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/interest',
   keywords: [
-    'Amdavad Hacks 2027 registration',
-    'register Ahmedabad hackathon',
-    'Gujarat hackathon early bird',
+    'Student Hackathon 2027',
+    'Engineering Student Hackathon',
+    'Gujarat Hackathon early bird',
+    'Amdavad Hacks 2027 updates',
   ],
 });
 

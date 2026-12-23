@@ -5,7 +5,7 @@ import { createPageMetadata } from '@/config/seo';
 export const metadata: Metadata = createPageMetadata({
   title: 'Accept Team Invitation',
   description:
-    'Claim your seat or complete your ₹150 ticket payment to join your team for Amdavad Hacks 2027.',
+    'Claim your seat or complete your ₹99 ticket payment to join your team for Amdavad Hacks 2027.',
   path: '/join',
   noIndex: true,
 });

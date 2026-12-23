@@ -6,16 +6,16 @@ import { buildBrochureCatalogNode, buildSubpageJsonLd } from '@/lib/schema';
 
 const pageTitle = 'Event & Sponsorship Brochures';
 const pageDescription =
-  'Download the Amdavad Hacks 2027 Event & Sponsorship Brochure PDFs — hybrid format, 8 tracks, judging rubric, and partnership tiers in Ahmedabad.';
+  'Download official Amdavad Hacks 2027 PDF brochures: hybrid coding competition format, 8 tracks, judging rubric & sponsorship tiers in Ahmedabad.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/brochure',
   keywords: [
-    'Amdavad Hacks brochure',
+    'Amdavad Hacks 2027 brochure',
+    'Coding Competition India PDF',
     'hackathon sponsorship deck Ahmedabad',
-    'Amdavad Hacks 2027 PDF',
   ],
 });
 

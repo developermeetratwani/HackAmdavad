@@ -13,30 +13,27 @@ export function canonicalUrl(path = '/'): string {
   return `${SITE_URL}${normalized}`;
 }
 
-const description = `${EVENT_CONFIG.name}: student-led hybrid hackathon in Ahmedabad, Gujarat. 8 tracks, ₹99 online qualifier, prizes up to ₹15+ Lakhs. Register now.`;
+const description = `Student-led hybrid hackathon in Ahmedabad, Gujarat for college & engineering teams across India. ₹99 online qualifier, 8 tracks, prizes up to ₹15+ Lakhs.`;
 
 const title = {
-  default: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
+  default: `${EVENT_CONFIG.name} | Student Hackathon in Ahmedabad, Gujarat`,
   template: `%s | ${EVENT_CONFIG.name}`,
 };
 
 export const defaultKeywords = [
-  'Amdavad Hacks',
   'Amdavad Hacks 2027',
-  'Hacks Amdavad',
-  'Ahmedabad Hackathon',
+  'Hackathon India 2027',
+  'Student Hackathon 2027',
+  'Online Hackathon India',
+  'College Hackathon India',
   'Ahmedabad Hackathon 2027',
   'Gujarat Hackathon',
-  'Student Hackathon India',
-  'Hybrid Hackathon India',
-  'Coding Competition Ahmedabad',
-  'AI Hackathon Gujarat',
-  'Hackathon 2027 India',
-  '15 Lakhs Prize Hackathon',
-  '99 Rupee Hackathon Registration',
-  'Where Heritage Meets Innovation',
-  'From Amdavad to the World',
+  'Coding Competition India',
+  'Engineering Student Hackathon',
+  'Hybrid Hackathon Ahmedabad',
 ];
+
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metaDataObject: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -51,13 +48,13 @@ export const metaDataObject: Metadata = {
   creator: EVENT_CONFIG.shortName,
   publisher: EVENT_CONFIG.shortName,
   category: 'Technology',
-  alternates: {
-    canonical: '/',
-    languages: {
-      'en-IN': '/',
-      'x-default': '/',
-    },
-  },
+  ...(googleSiteVerification
+    ? {
+        verification: {
+          google: googleSiteVerification,
+        },
+      }
+    : {}),
   other: {
     'geo.region': 'IN-GJ',
     'geo.placename': 'Ahmedabad, Gujarat, India',
@@ -113,13 +110,25 @@ export function createPageMetadata({
   noIndex?: boolean;
 }): Metadata {
   const url = canonicalUrl(path);
+  const resolvedKeywords =
+    keywords.length > 0
+      ? keywords
+      : [EVENT_CONFIG.name, 'Ahmedabad Hackathon 2027', 'Gujarat Hackathon'];
   return {
     title: pageTitle,
     description: pageDescription,
-    keywords: [...defaultKeywords, ...keywords],
-    alternates: {
-      canonical: path,
-    },
+    keywords: resolvedKeywords,
+    ...(noIndex
+      ? {}
+      : {
+          alternates: {
+            canonical: path,
+            languages: {
+              'en-IN': path,
+              'x-default': path,
+            },
+          },
+        }),
     robots: noIndex
       ? {
           index: false,
@@ -137,11 +146,20 @@ export function createPageMetadata({
       siteName: EVENT_CONFIG.name,
       locale: 'en_IN',
       type: 'website',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} Hybrid Hackathon in Ahmedabad, Gujarat.`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${pageTitle} | ${EVENT_CONFIG.name}`,
       description: pageDescription,
+      images: ['/twitter-image'],
     },
   };
 }

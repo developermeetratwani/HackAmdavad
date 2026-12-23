@@ -239,7 +239,7 @@ function TeamStampCard({
               <>
                 <Image
                   src={organizer.image}
-                  alt={organizer.name}
+                  alt={`${organizer.name}, ${organizer.role} at Amdavad Hacks 2027`}
                   fill
                   sizes="(max-width: 768px) 90vw, 380px"
                   className={
@@ -385,7 +385,7 @@ function MemberProfileModal({
                   {member.image ? (
                     <Image
                       src={member.image}
-                      alt={member.name}
+                      alt={`${member.name}, ${member.role} at Amdavad Hacks 2027`}
                       fill
                       sizes="220px"
                       className={
@@ -450,7 +450,10 @@ function MemberProfileModal({
                         href={`mailto:${member.email}`}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] border border-[#D4A853]/70 text-xs sm:text-sm font-semibold hover:bg-[#27221D] transition-colors"
                       >
-                        <Mail className="size-3.5 text-[#FB923C]" aria-hidden="true" />
+                        <Mail
+                          className="size-3.5 text-[#FB923C]"
+                          aria-hidden="true"
+                        />
                         <span>{member.email}</span>
                       </a>
                     )}

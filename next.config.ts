@@ -36,7 +36,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/(admin|dashboard|ticket|payment|pay|verify)(.*)',
+        source: '/(admin|dashboard|ticket|payment|pay|verify|playground)(.*)',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+        ],
+      },
+      {
+        source: '/volunteer/dashboard(.*)',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+        ],
+      },
+      {
+        source: '/join/:inviteCode(.*)',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
           { key: 'Cache-Control', value: 'no-store, max-age=0' },

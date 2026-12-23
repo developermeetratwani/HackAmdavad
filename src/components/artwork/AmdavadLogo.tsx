@@ -20,7 +20,7 @@ export const AmdavadLogo: React.FC<AmdavadLogoProps> = ({
   return (
     <Image
       src="/amdavad-logo.webp"
-      alt="Amdavad Hacks 2027 Logo"
+      alt="Amdavad Hacks 2027 — Student Hybrid Hackathon Logo"
       width={width}
       height={height}
       className={className}

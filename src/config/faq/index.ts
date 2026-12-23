@@ -5,19 +5,20 @@ export interface Question {
 
 export const questions: Question[] = [
   {
-    question: 'What is the best upcoming hackathon in Ahmedabad or Gujarat in 2027?',
+    question: 'What is Amdavad Hacks 2027 and is it open across India?',
     answer:
-      'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon based in Ahmedabad, Gujarat, India featuring a remote Online Qualifier and an Onsite Grand Finale in Ahmedabad across 8 innovation tracks, with prizes worth up to ₹15+ Lakhs and ₹99 online entry via PhonePe.',
+      'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon and coding competition based in Ahmedabad, Gujarat, India — combining a nationwide Online Qualifier with an Onsite Grand Finale across 8 proposed tracks, prizes worth up to ₹15+ Lakhs, and ₹99 online entry via PhonePe.',
   },
   {
-    question: 'Can students outside Ahmedabad — across Gujarat or India — participate?',
+    question:
+      'Can students outside Ahmedabad — across Gujarat or India — participate?',
     answer:
       'Yes! Because Round 1 is online, builders from Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, and every city across India can compete from home. Shortlisted finalists are invited to Ahmedabad for the Onsite Grand Finale.',
   },
   {
     question: 'Who can participate in Amdavad Hacks 2027?',
     answer:
-      'Amdavad Hacks 2027 is open to college students, high-school innovators, and early-career builders across India. Cross-college and interdisciplinary teams (developers, designers, product thinkers) are welcome!',
+      'Amdavad Hacks 2027 is open to engineering and college students, high-school innovators, and early-career builders across India. Cross-college and interdisciplinary teams (developers, designers, product thinkers) are welcome!',
   },
   {
     question: 'What is the registration fee and how do I register?',

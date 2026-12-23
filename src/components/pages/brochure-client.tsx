@@ -5,31 +5,22 @@ import { Typography } from '@/components';
 import { brochures } from '@/config/brochure';
 
 export function BrochureClient() {
-  const handleView = (url: string | null) => {
-    if (!url) return;
-    const viewUrl = url.includes('drive.google.com')
+  const getViewUrl = (url: string | null) => {
+    if (!url) return null;
+    return url.includes('drive.google.com')
       ? url.replace('/view', '/preview')
       : url;
-    window.open(viewUrl, '_blank');
   };
 
-  const handleDownload = (url: string | null, title: string) => {
-    if (!url) return;
-    let downloadUrl = url;
+  const getDownloadUrl = (url: string | null) => {
+    if (!url) return null;
     if (url.includes('drive.google.com')) {
       const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
       if (fileIdMatch) {
-        downloadUrl = `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
+        return `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
       }
     }
-
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.download = `${title.replace(/\s+/g, '_')}.pdf`;
-    link.target = '_blank';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    return url;
   };
 
   return (
@@ -66,23 +57,26 @@ export function BrochureClient() {
                     </div>
                   ) : (
                     <>
-                      <button
-                        onClick={() => handleView(brochure.pdfUrl)}
+                      <a
+                        href={getViewUrl(brochure.pdfUrl) ?? '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 bg-[#F97316] text-white px-4 py-3 rounded-lg hover:brightness-105 transition-all duration-200 cursor-pointer"
                       >
-                        <Eye size={20} />
+                        <Eye size={20} aria-hidden="true" />
                         <span className="font-medium">View PDF</span>
-                      </button>
+                      </a>
 
-                      <button
-                        onClick={() =>
-                          handleDownload(brochure.pdfUrl, brochure.title)
-                        }
+                      <a
+                        href={getDownloadUrl(brochure.pdfUrl) ?? '#'}
+                        download={`${brochure.title.replace(/\s+/g, '_')}.pdf`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 bg-[#171717] text-white px-4 py-3 rounded-lg hover:bg-[#38332d] transition-colors duration-200 cursor-pointer"
                       >
-                        <Download size={20} />
+                        <Download size={20} aria-hidden="true" />
                         <span className="font-medium">Download</span>
-                      </button>
+                      </a>
                     </>
                   )}
                 </div>

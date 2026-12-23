@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import React from 'react';
 
 import About from '@/components/about/about';
@@ -13,6 +14,16 @@ import OrganizingTeam from '@/components/team/team';
 import { Timeline } from '@/components/timeline/timeline';
 import ScrollMarquee from '@/components/ui/marquee';
 import { buildHomeJsonLd } from '@/lib/schema';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-IN': '/',
+      'x-default': '/',
+    },
+  },
+};
 
 export default function Home() {
   return (

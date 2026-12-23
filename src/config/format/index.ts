@@ -2,7 +2,8 @@ import { HackathonRound } from '@/types/event';
 
 export const formatConfig = {
   heading: 'HACKATHON FORMAT',
-  subheading: 'A Two-Stage Hybrid Journey — From Online Ideation to Onsite Grand Finale',
+  subheading:
+    'A Two-Stage Hybrid Journey — From Online Ideation to Onsite Grand Finale',
   rounds: [
     {
       roundNumber: 1,
@@ -13,7 +14,7 @@ export const formatConfig = {
       description:
         'Teams submit their problem statement, architectural approach, and early prototype or proof of concept remotely. Shortlisted teams advance to the Grand Finale in Ahmedabad.',
       highlights: [
-        'Open to student innovators & builders',
+        'Open to college & engineering students across India',
         'Remote submission & evaluation',
         'Shortlist announced prior to finale',
       ],

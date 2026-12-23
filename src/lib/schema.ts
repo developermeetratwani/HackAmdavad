@@ -147,7 +147,9 @@ export function buildHomeJsonLd() {
         description: aboutConfig.description,
         url: SITE_URL,
         startDate: EVENT_CONFIG.startDateIso,
-        ...(EVENT_CONFIG.endDateIso ? { endDate: EVENT_CONFIG.endDateIso } : {}),
+        ...(EVENT_CONFIG.endDateIso
+          ? { endDate: EVENT_CONFIG.endDateIso }
+          : {}),
         image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/amdavad-logo.png`],
         eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
@@ -201,7 +203,7 @@ export function buildHomeJsonLd() {
         '@type': 'WebPage',
         '@id': `${SITE_URL}/#webpage`,
         url: SITE_URL,
-        name: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
+        name: `${EVENT_CONFIG.name} | Student Hackathon in Ahmedabad, Gujarat`,
         description: aboutConfig.description,
         isPartOf: { '@id': WEBSITE_ID },
         about: { '@id': mainEntityId },

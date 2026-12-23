@@ -12,16 +12,17 @@ export const dynamic = 'force-dynamic';
 
 const pageTitle = 'Register Your Team (₹99 / Person)';
 const pageDescription =
-  'Register solo or as a team (1–4) for Amdavad Hacks 2027 in Ahmedabad, Gujarat. ₹99/person via PhonePe with instant QR ticket & WhatsApp invites.';
+  'Register solo or as a team (1–4) for our India-wide online hackathon qualifier & Ahmedabad finale. ₹99/person via PhonePe with instant QR tickets.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/register',
   keywords: [
-    'Amdavad Hacks registration',
-    'register hackathon Ahmedabad',
-    'Amdavad Hacks ticket PhonePe',
+    'Online Hackathon India registration',
+    'Amdavad Hacks 2027 registration',
+    'College Hackathon India register',
+    'Ahmedabad Hackathon 2027 tickets',
   ],
 });
 

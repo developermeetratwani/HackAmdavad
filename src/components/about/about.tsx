@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { BookOpen, Handshake, Ticket, UserPlus } from 'lucide-react';
+import { BookOpen, Handshake, Megaphone, Ticket, UserPlus } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { TextReveal } from '@/components/ui/text-reveal';
@@ -111,6 +111,16 @@ const About: React.FC = () => {
                 <span>Partner With Us</span>
               </Link>
               <Link
+                href="/volunteer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+              >
+                <Megaphone
+                  className="size-4 text-[#F97316] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Volunteer Crew</span>
+              </Link>
+              <Link
                 href="/brochure"
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
@@ -139,8 +149,9 @@ const About: React.FC = () => {
                 Tracks &amp; Problem Statements
               </dt>
               <dd className="text-ink-secondary mt-0.5 leading-relaxed">
-                Curated tracks and real-world problem statements will be
-                announced once finalized — stay tuned for updates.
+                8 proposed tracks — AI, FinTech, EdTech, HealthTech,
+                Sustainability, Smart Cities, Cybersecurity, and Open Innovation
+                — with final problem statements announcing soon.
               </dd>
             </div>
             <div>

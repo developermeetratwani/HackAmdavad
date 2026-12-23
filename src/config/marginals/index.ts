@@ -16,7 +16,7 @@ export const navItems = [
 export const logo = {
   href: '/#hero',
   src: '/amdavad-logo.webp',
-  alt: 'Amdavad Hacks 2027 Logo',
+  alt: 'Amdavad Hacks 2027 — Home',
   width: 140,
   height: 48,
 };

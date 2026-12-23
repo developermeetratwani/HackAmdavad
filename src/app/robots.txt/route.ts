@@ -1,5 +1,10 @@
 import { SITE_URL } from '@/config/seo';
 
+// Private invite URLs (/join/[inviteCode]) and /volunteer/dashboard are
+// intentionally left crawlable (not Disallowed) so crawlers can read their
+// X-Robots-Tag: noindex, nofollow, noarchive header and meta noindex tag.
+// Both are excluded from sitemap.xml, while public /join and /volunteer stay
+// indexed. API endpoints (/api/) and referral redirects (/r/) stay disallowed.
 const DISALLOWED_PATHS = [
   '/api/',
   '/admin',
@@ -48,9 +53,9 @@ export function GET() {
     'Content-Usage: train-ai=y, search=y, ai-use=y',
   ].join('\n');
 
-  const botHeaders = AI_AND_SEARCH_BOTS.map(
-    (bot) => `User-Agent: ${bot}`
-  ).join('\n');
+  const botHeaders = AI_AND_SEARCH_BOTS.map((bot) => `User-Agent: ${bot}`).join(
+    '\n'
+  );
 
   const body = [
     'User-Agent: *',
@@ -66,7 +71,7 @@ export function GET() {
     disallowLines,
     contentSignals,
     '',
-    `Host: ${SITE_URL}`,
+    `Host: ${new URL(SITE_URL).host}`,
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     '',
   ].join('\n');

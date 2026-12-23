@@ -6,17 +6,17 @@ import { buildSubpageJsonLd, buildVolunteerProgramNode } from '@/lib/schema';
 
 const pageTitle = 'Volunteer & Campus Ambassador Program';
 const pageDescription =
-  'Apply as a Volunteer or Campus Ambassador for Amdavad Hacks 2027 in Ahmedabad, Gujarat. Unlock a personal /r/CODE link & QR after admin approval.';
+  'Join the Amdavad Hacks 2027 volunteer crew or represent this college hackathon on your campus across Gujarat & India with a personal /r/CODE link.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: '/volunteer',
   keywords: [
-    'Amdavad Hacks volunteer',
-    'Amdavad Hacks campus ambassador',
+    'Amdavad Hacks 2027 volunteer',
+    'college hackathon campus ambassador India',
     'Ahmedabad hackathon volunteer program',
-    'Amdavad Hacks coupon code',
+    'Gujarat student tech community',
   ],
 });
 
