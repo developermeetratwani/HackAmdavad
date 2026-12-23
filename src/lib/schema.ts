@@ -119,63 +119,33 @@ export function buildWebSiteNode() {
 }
 
 export function buildHomeJsonLd() {
-  const rounds = formatConfig.rounds.map((round) => ({
-    '@type': 'Event',
-    name: `Round ${round.roundNumber}: ${round.title}`,
-    description: round.description,
-    eventAttendanceMode:
-      round.roundNumber === 1
-        ? 'https://schema.org/OnlineEventAttendanceMode'
-        : 'https://schema.org/OfflineEventAttendanceMode',
-    location:
-      round.roundNumber === 1
-        ? {
-            '@type': 'VirtualLocation',
-            url: SITE_URL,
-          }
-        : {
-            '@type': 'Place',
-            name: EVENT_CONFIG.location,
-            address: {
-              '@type': 'PostalAddress',
-              addressLocality: 'Ahmedabad',
-              addressRegion: 'Gujarat',
-              addressCountry: 'IN',
-            },
-            geo: {
-              '@type': 'GeoCoordinates',
-              latitude: 23.0225,
-              longitude: 72.5714,
-            },
-          },
-  }));
+  const hasConfirmedDates = Boolean(EVENT_CONFIG.startDateIso);
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      buildOrganizationNode(),
-      buildWebSiteNode(),
-      {
-        '@type': 'WebPage',
-        '@id': `${SITE_URL}/#webpage`,
-        url: SITE_URL,
-        name: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
-        description: aboutConfig.description,
-        isPartOf: { '@id': WEBSITE_ID },
-        about: { '@id': EVENT_ID },
-        mainEntity: { '@id': EVENT_ID },
-        primaryImageOfPage: {
-          '@type': 'ImageObject',
-          url: `${SITE_URL}/opengraph-image`,
-        },
-        inLanguage: 'en-IN',
-      },
-      {
+  const formatRoundsListNode = {
+    '@type': 'ItemList',
+    '@id': `${SITE_URL}/#format`,
+    name: `${EVENT_CONFIG.name} Hybrid Format`,
+    numberOfItems: formatConfig.rounds.length,
+    itemListElement: formatConfig.rounds.map((round, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `Round ${round.roundNumber}: ${round.title} (${round.mode})`,
+      description: round.description,
+    })),
+  };
+
+  // Emit Event schema only when verified ISO startDate is configured —
+  // avoids Google Search Console "Missing field 'startDate'" critical errors
+  // and complies with structured data guidelines (never emit placeholder dates).
+  const eventNode = hasConfirmedDates
+    ? {
         '@type': 'Event',
         '@id': EVENT_ID,
         name: EVENT_CONFIG.name,
         description: aboutConfig.description,
         url: SITE_URL,
+        startDate: EVENT_CONFIG.startDateIso,
+        ...(EVENT_CONFIG.endDateIso ? { endDate: EVENT_CONFIG.endDateIso } : {}),
         image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/amdavad-logo.png`],
         eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
@@ -201,6 +171,7 @@ export function buildHomeJsonLd() {
           },
         ],
         organizer: { '@id': ORG_ID },
+        performer: { '@id': ORG_ID },
         offers: {
           '@type': 'Offer',
           price: '99',
@@ -208,14 +179,38 @@ export function buildHomeJsonLd() {
           availability: 'https://schema.org/InStock',
           url: canonicalUrl('/register'),
         },
-        subEvent: rounds,
         about: tracksConfig.tracks.map((track) => ({
           '@type': 'Thing',
           name: track.title,
           description: track.description,
         })),
         award: `${prizeHeader.headline} — curated gifts, developer hardware, software/cloud credits, and certificates`,
+      }
+    : null;
+
+  const mainEntityId = hasConfirmedDates ? EVENT_ID : ORG_ID;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(),
+      buildWebSiteNode(),
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: `${EVENT_CONFIG.name} | Hybrid Hackathon in Ahmedabad, Gujarat`,
+        description: aboutConfig.description,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': mainEntityId },
+        mainEntity: { '@id': mainEntityId },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/opengraph-image`,
+        },
+        inLanguage: 'en-IN',
       },
+      ...(eventNode ? [eventNode] : [formatRoundsListNode]),
       {
         '@type': 'ItemList',
         '@id': `${SITE_URL}/#tracks`,

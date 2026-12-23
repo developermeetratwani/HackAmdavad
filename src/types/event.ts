@@ -80,6 +80,8 @@ export interface EventConfig {
   format: string;
   prizePoolHeadline: string;
   datesStatus: string;
+  startDateIso?: string;
+  endDateIso?: string;
   venueStatus: string;
   registrationFeeStatus: string;
   contact: {
