@@ -6,7 +6,7 @@ import { buildSponsorCatalogNode, buildSubpageJsonLd } from '@/lib/schema';
 
 const pageTitle = 'Sponsor & Partner With Amdavad Hacks 2027';
 const pageDescription =
-  'Sponsor Amdavad Hacks 2027 in Ahmedabad, Gujarat. Explore Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, and Community partnership tiers to empower student builders.';
+  'Sponsor Amdavad Hacks 2027 in Ahmedabad, Gujarat. Open Title, Platinum, Gold, Silver, Tech, Refreshment, Merch, and Community partner tiers.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,

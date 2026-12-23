@@ -5,6 +5,16 @@ export interface Question {
 
 export const questions: Question[] = [
   {
+    question: 'What is the best upcoming hackathon in Ahmedabad or Gujarat in 2027?',
+    answer:
+      'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon based in Ahmedabad, Gujarat, India featuring a remote Online Qualifier and an Onsite Grand Finale in Ahmedabad across 8 innovation tracks, with prizes worth up to ₹15+ Lakhs and ₹99 online entry via PhonePe.',
+  },
+  {
+    question: 'Can students outside Ahmedabad — across Gujarat or India — participate?',
+    answer:
+      'Yes! Because Round 1 is online, builders from Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, and every city across India can compete from home. Shortlisted finalists are invited to Ahmedabad for the Onsite Grand Finale.',
+  },
+  {
     question: 'Who can participate in Amdavad Hacks 2027?',
     answer:
       'Amdavad Hacks 2027 is open to college students, high-school innovators, and early-career builders across India. Cross-college and interdisciplinary teams (developers, designers, product thinkers) are welcome!',
@@ -53,6 +63,6 @@ export const questions: Question[] = [
     question:
       'Who organizes Amdavad Hacks 2027 and how can sponsors reach out?',
     answer:
-      'Organized by an independent student-led team in Ahmedabad: Co-Founders & Organizers Meet Ratwani (Max) (+91 87348 24104) and Kavyaan Peswani (Checo) (+91 97270 43255), alongside Marketing Lead Jayesh Rajpalani (Jack). Partners can submit enquiries on /sponsor.',
+      'Organized by an independent student-led team in Ahmedabad: Co-Founders Meet Ratwani (Max) (+91 87348 24104), Kavyaan Peswani (Checo) (+91 97270 43255), and Poonam Sahijwani (Executive Director), alongside Marketing Lead Jayesh Rajpalani (Jack). Partners can email sponsors@amdavadhacks.com or apply on /sponsor.',
   },
 ];

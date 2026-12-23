@@ -6,7 +6,7 @@ import { buildSubpageJsonLd, buildVolunteerProgramNode } from '@/lib/schema';
 
 const pageTitle = 'Volunteer & Campus Ambassador Program';
 const pageDescription =
-  'Join the Amdavad Hacks 2027 Volunteer & Campus Ambassador crew in Ahmedabad, Gujarat. Apply for Operations, Tech Support, Registration Desk, or Media roles and get an instant /r/CODE affiliate link.';
+  'Apply as a Volunteer or Campus Ambassador for Amdavad Hacks 2027 in Ahmedabad, Gujarat. Unlock a personal /r/CODE link & QR after admin approval.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,

@@ -6,7 +6,7 @@ import { buildSubpageJsonLd } from '@/lib/schema';
 
 const pageTitle = 'Show Your Interest — Early Bird Registration';
 const pageDescription =
-  'Register early-bird interest for Amdavad Hacks 2027, Ahmedabad’s student-led hybrid hackathon (Online Qualifier & Onsite Grand Finale in Gujarat). Open to college students, school students, and professionals.';
+  'Join early-bird updates for Amdavad Hacks 2027 — Ahmedabad’s student-led hybrid hackathon in Gujarat for college, school, and early-career builders.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
