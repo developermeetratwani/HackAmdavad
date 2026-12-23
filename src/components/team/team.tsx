@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { PhoneCall, User, X } from 'lucide-react';
+import { Mail, PhoneCall, User, X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
 import { StyledName } from '@/components/ui/styled-name';
@@ -295,6 +295,12 @@ function TeamStampCard({
             <p className="font-averta-std text-xs sm:text-sm font-medium text-[#D9CBB6] mt-1">
               {organizer.role} · Amdavad Hacks
             </p>
+            {organizer.email && (
+              <p className="font-mono text-[11px] text-[#E5BC66] mt-1.5 flex items-center gap-1.5 truncate">
+                <Mail className="size-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{organizer.email}</span>
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -428,15 +434,26 @@ function MemberProfileModal({
                   ))}
                 </div>
 
-                {member.phone && (
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <a
-                      href={`tel:${member.phone.replace(/\s+/g, '')}`}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white text-xs sm:text-sm font-semibold hover:bg-[#EA580C] transition-colors"
-                    >
-                      <PhoneCall className="size-3.5" />
-                      <span>{member.phone}</span>
-                    </a>
+                {(member.phone || member.email) && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    {member.phone && (
+                      <a
+                        href={`tel:${member.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white text-xs sm:text-sm font-semibold hover:bg-[#EA580C] transition-colors"
+                      >
+                        <PhoneCall className="size-3.5" aria-hidden="true" />
+                        <span>{member.phone}</span>
+                      </a>
+                    )}
+                    {member.email && (
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] border border-[#D4A853]/70 text-xs sm:text-sm font-semibold hover:bg-[#27221D] transition-colors"
+                      >
+                        <Mail className="size-3.5 text-[#FB923C]" aria-hidden="true" />
+                        <span>{member.email}</span>
+                      </a>
+                    )}
                   </div>
                 )}
               </div>

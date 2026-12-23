@@ -25,12 +25,14 @@ export function buildOrganizationNode() {
       '@type': 'Person',
       name: member.name,
       jobTitle: member.role,
+      ...(member.email ? { email: member.email } : {}),
     }));
 
   const members = organizersData.map((member) => ({
     '@type': 'Person',
     name: member.name,
     jobTitle: member.role,
+    ...(member.email ? { email: member.email } : {}),
   }));
 
   const contactPoint = [
