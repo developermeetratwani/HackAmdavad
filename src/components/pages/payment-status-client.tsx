@@ -166,7 +166,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                 <span className="inline-block px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200 text-xs font-bold uppercase tracking-wider">
                   Payment Confirmed • Ticket Issued
                 </span>
-                <h1 className="font-sketch-block text-3xl text-ink-primary">
+                <h1 className="font-grutch-shaded text-3xl text-ink-primary">
                   You’re In,{' '}
                   <span className="text-[#F97316]">
                     {data.payerName.split(' ')[0]}!

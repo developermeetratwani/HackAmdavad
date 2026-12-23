@@ -56,7 +56,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className }) => {
                 'transition-colors duration-150',
                 isHighlighted
                   ? 'text-ink-accent font-bold'
-                  : 'text-ink-muted/45 font-medium'
+                  : 'text-ink-muted/75 font-medium'
               )}
             >
               {word}

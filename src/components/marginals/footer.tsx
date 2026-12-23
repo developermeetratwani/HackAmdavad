@@ -114,23 +114,31 @@ export default function Footer() {
                 </p>
                 <a
                   href={FOOTER_INFO.contactHref}
-                  className="flex items-center gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                  className="flex items-start gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
                 >
-                  <PhoneCall className="size-4 text-[#F97316] shrink-0" />
-                  <span>
-                    <StyledName name={FOOTER_INFO.contactName} /> —{' '}
-                    {FOOTER_INFO.contactPhone}
+                  <PhoneCall className="size-4 text-[#F97316] shrink-0 mt-0.5" />
+                  <span className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span>
+                      <StyledName name={FOOTER_INFO.contactName} />
+                    </span>
+                    <span className="whitespace-nowrap">
+                      {FOOTER_INFO.contactPhone}
+                    </span>
                   </span>
                 </a>
                 {FOOTER_INFO.secondaryContactPhone && (
                   <a
                     href={FOOTER_INFO.secondaryContactHref}
-                    className="flex items-center gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                    className="flex items-start gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
                   >
-                    <PhoneCall className="size-4 text-[#F97316] shrink-0" />
-                    <span>
-                      <StyledName name={FOOTER_INFO.secondaryContactName} /> —{' '}
-                      {FOOTER_INFO.secondaryContactPhone}
+                    <PhoneCall className="size-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span>
+                        <StyledName name={FOOTER_INFO.secondaryContactName} />
+                      </span>
+                      <span className="whitespace-nowrap">
+                        {FOOTER_INFO.secondaryContactPhone}
+                      </span>
                     </span>
                   </a>
                 )}

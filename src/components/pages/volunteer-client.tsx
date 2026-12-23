@@ -412,7 +412,7 @@ export function VolunteerClient({
             <Sparkles className="size-3.5 text-[#F97316]" />
             Volunteers &amp; Campus Ambassadors
           </span>
-          <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-3">
+          <h1 className="font-grutch-shaded text-3xl sm:text-5xl text-ink-primary mb-3">
             Volunteer Crew &amp;{' '}
             <span className="text-[#F97316]">Affiliates</span>
           </h1>

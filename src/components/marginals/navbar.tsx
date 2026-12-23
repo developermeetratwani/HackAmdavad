@@ -117,126 +117,132 @@ function MobileNavbar({
   isOpen,
   setIsOpen,
   isBlackSection,
-  onNavigate,
 }: {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   isBlackSection: boolean;
+}) {
+  return (
+    <div className="flex xl:hidden w-full items-center justify-between h-14">
+      <Link
+        href={logo.href}
+        className="flex items-center shrink-0"
+        onClick={() => setIsOpen(false)}
+      >
+        <Image
+          src={logo.src}
+          alt={logo.alt}
+          width={116}
+          height={40}
+          className="h-9 w-auto object-contain"
+          priority
+        />
+      </Link>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav-drawer"
+          className={`z-50 p-2 rounded-lg transition-colors duration-200 cursor-pointer ${
+            isOpen
+              ? 'text-ink-primary'
+              : isBlackSection
+                ? 'text-[#F7F0E4]'
+                : 'text-ink-primary'
+          }`}
+        >
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MobileNavDrawer({
+  isOpen,
+  setIsOpen,
+  onNavigate,
+}: {
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
   onNavigate: (href: string) => void;
 }) {
   return (
-    <>
-      <div className="flex xl:hidden w-full items-center justify-between h-14">
+    /* Rendered outside <nav> because backdrop-blur creates a containing block that clips fixed children */
+    <div
+      id="mobile-nav-drawer"
+      aria-hidden={!isOpen}
+      className={`fixed inset-x-0 top-14 bottom-0 bg-surface-page z-[55] overflow-y-auto flex flex-col justify-between px-6 py-8 transition-all duration-250 ease-out xl:hidden border-t border-border-subtle ${
+        isOpen
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 -translate-y-3 pointer-events-none'
+      }`}
+    >
+      <div className="grid grid-cols-2 gap-3 max-w-md w-full mx-auto">
+        {navItems.map((item) =>
+          item.href.startsWith('/#') ? (
+            <button
+              key={item.name}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(item.href);
+                setIsOpen(false);
+              }}
+              className="px-4 py-3 rounded-xl bg-surface-card border border-border-subtle text-left hover:border-[#F97316] transition-colors cursor-pointer"
+            >
+              <Typography.P className="text-ink-primary text-sm font-semibold mb-0">
+                {item.name}
+              </Typography.P>
+            </button>
+          ) : (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={() => setIsOpen(false)}
+              className={`px-4 py-3 rounded-xl border text-sm font-bold transition-colors ${
+                item.href === '/register'
+                  ? 'col-span-2 text-center rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C]'
+                  : 'bg-surface-tint text-ink-accent border-[#F97316]/35 hover:border-[#F97316]'
+              }`}
+            >
+              {item.name}
+            </Link>
+          )
+        )}
+      </div>
+
+      <div className="pt-8 mt-6 border-t border-border-subtle flex flex-col items-center gap-3 w-full max-w-md mx-auto">
         <Link
-          href={logo.href}
-          className="flex items-center shrink-0"
+          href="/sponsor"
+          className="w-full"
           onClick={() => setIsOpen(false)}
         >
-          <Image
-            src={logo.src}
-            alt={logo.alt}
-            width={116}
-            height={40}
-            className="h-9 w-auto object-contain"
-            priority
-          />
+          <Button
+            variant="secondary"
+            className="w-full h-12 flex flex-row items-center justify-center gap-2"
+          >
+            <Handshake className="size-4 text-[#F97316]" aria-hidden="true" />
+            <span className="text-ink-primary font-semibold text-sm">
+              Become a Sponsor
+            </span>
+          </Button>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label={
-              isOpen ? 'Close navigation menu' : 'Open navigation menu'
-            }
-            aria-expanded={isOpen}
-            aria-controls="mobile-nav-drawer"
-            className={`z-50 p-2 rounded-lg transition-colors duration-200 cursor-pointer ${
-              isOpen
-                ? 'text-ink-primary'
-                : isBlackSection
-                  ? 'text-[#F7F0E4]'
-                  : 'text-ink-primary'
-            }`}
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
+        <a
+          href={EVENT_CONFIG.contact.phoneHref}
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-accent mt-1"
+        >
+          <PhoneCall className="size-4 text-[#F97316]" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            {EVENT_CONFIG.contact.primaryName}: {EVENT_CONFIG.contact.phone}
+          </span>
+        </a>
       </div>
-
-      {/* Mobile & Tablet Drawer */}
-      <div
-        id="mobile-nav-drawer"
-        aria-hidden={!isOpen}
-        className={`fixed inset-x-0 top-14 bottom-0 bg-surface-page z-40 overflow-y-auto flex flex-col justify-between px-6 py-8 transition-all duration-250 ease-out xl:hidden border-t border-border-subtle ${
-          isOpen
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 -translate-y-3 pointer-events-none'
-        }`}
-      >
-        <div className="grid grid-cols-2 gap-3 max-w-md w-full mx-auto">
-          {navItems.map((item) =>
-            item.href.startsWith('/#') ? (
-              <button
-                key={item.name}
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.href);
-                  setIsOpen(false);
-                }}
-                className="px-4 py-3 rounded-xl bg-surface-card border border-border-subtle text-left hover:border-[#F97316] transition-colors cursor-pointer"
-              >
-                <Typography.P className="text-ink-primary text-sm font-semibold mb-0">
-                  {item.name}
-                </Typography.P>
-              </button>
-            ) : (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`px-4 py-3 rounded-xl border text-sm font-bold transition-colors ${
-                  item.href === '/register'
-                    ? 'col-span-2 text-center rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C]'
-                    : 'bg-surface-tint text-ink-accent border-[#F97316]/35 hover:border-[#F97316]'
-                }`}
-              >
-                {item.name}
-              </Link>
-            )
-          )}
-        </div>
-
-        <div className="pt-8 mt-6 border-t border-border-subtle flex flex-col items-center gap-3 w-full max-w-md mx-auto">
-          <Link
-            href="/sponsor"
-            className="w-full"
-            onClick={() => setIsOpen(false)}
-          >
-            <Button
-              variant="secondary"
-              className="w-full h-12 flex flex-row items-center justify-center gap-2"
-            >
-              <Handshake className="size-4 text-[#F97316]" aria-hidden="true" />
-              <span className="text-ink-primary font-semibold text-sm">
-                Become a Sponsor
-              </span>
-            </Button>
-          </Link>
-
-          <a
-            href={EVENT_CONFIG.contact.phoneHref}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-accent mt-1"
-          >
-            <PhoneCall className="size-4 text-[#F97316]" aria-hidden="true" />
-            <span>
-              {EVENT_CONFIG.contact.primaryName}: {EVENT_CONFIG.contact.phone}
-            </span>
-          </a>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -317,28 +323,34 @@ export default function Navbar() {
   }, [pathname]);
 
   return (
-    <nav
-      aria-label="Main navigation"
-      className={`fixed top-0 left-0 w-full z-50 border-b backdrop-blur-md transition-colors duration-300 ${
-        isOpen
-          ? 'bg-surface-page border-border-subtle'
-          : isBlackSection
-            ? 'bg-[#0C0B0A]/92 border-[#D4A853]/30'
-            : 'bg-surface-nav border-border-subtle/85'
-      }`}
-    >
-      <div className="px-4 sm:px-6 xl:px-8 max-w-[1440px] mx-auto">
-        <DesktopNavbar
-          isBlackSection={isBlackSection}
-          onNavigate={handleNavigate}
-        />
-        <MobileNavbar
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-          isBlackSection={isBlackSection}
-          onNavigate={handleNavigate}
-        />
-      </div>
-    </nav>
+    <>
+      <nav
+        aria-label="Main navigation"
+        className={`fixed top-0 left-0 w-full z-[60] border-b backdrop-blur-md transition-colors duration-300 ${
+          isOpen
+            ? 'bg-surface-page border-border-subtle'
+            : isBlackSection
+              ? 'bg-[#0C0B0A]/92 border-[#D4A853]/30'
+              : 'bg-surface-nav border-border-subtle/85'
+        }`}
+      >
+        <div className="px-4 sm:px-6 xl:px-8 max-w-[1440px] mx-auto">
+          <DesktopNavbar
+            isBlackSection={isBlackSection}
+            onNavigate={handleNavigate}
+          />
+          <MobileNavbar
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            isBlackSection={isBlackSection}
+          />
+        </div>
+      </nav>
+      <MobileNavDrawer
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        onNavigate={handleNavigate}
+      />
+    </>
   );
 }

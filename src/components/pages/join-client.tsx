@@ -292,7 +292,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
             <div className="w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center mx-auto">
               <CheckCircle2 className="size-9" />
             </div>
-            <h1 className="font-sketch-block text-3xl text-ink-primary">
+            <h1 className="font-grutch-shaded text-3xl text-ink-primary">
               Welcome to{' '}
               <span className="text-[#F97316]">{team.teamName}!</span>
             </h1>
