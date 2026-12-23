@@ -2,6 +2,7 @@
 import { ReactLenis } from 'lenis/react';
 import { usePathname } from 'next/navigation';
 
+import WebMcpProvider from '../agent/webmcp-provider';
 import Footer from '../marginals/footer';
 import Navbar from '../marginals/navbar';
 
@@ -11,6 +12,7 @@ function HOC({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <WebMcpProvider />
       <Navbar />
       {useSmoothScroll ? (
         <ReactLenis
