@@ -142,6 +142,15 @@ const A2A_AGENT_CARD_JSON = JSON.stringify(
   2
 );
 
+const SECURITY_TXT = [
+  'Contact: mailto:team@amdavadhacks.com',
+  'Contact: mailto:hello@amdavadhacks.com',
+  'Expires: 2027-12-22T23:59:59.000Z',
+  'Preferred-Languages: en, hi, gu',
+  `Canonical: ${SITE_URL}/.well-known/security.txt`,
+  '',
+].join('\n');
+
 const API_CATALOG_JSON = JSON.stringify(
   {
     linkset: [
@@ -314,6 +323,17 @@ export async function proxy(request: NextRequest) {
     });
   }
 
+  if (pathname === '/.well-known/security.txt') {
+    return new NextResponse(SECURITY_TXT, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+      },
+    });
+  }
+
   if (pathname === '/.well-known/http-message-signatures-directory') {
     const url = request.nextUrl.clone();
     url.pathname = '/api/well-known/web-bot-auth';
@@ -366,5 +386,6 @@ export const config = {
     '/.well-known/mcp/server-card.json',
     '/.well-known/agent-skills/:path*',
     '/.well-known/http-message-signatures-directory',
+    '/.well-known/security.txt',
   ],
 };
