@@ -4,7 +4,11 @@ import { RegisterClient } from '@/components/pages/register-client';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
 import { REFERRAL_ATTRIBUTION_COOKIE_NAME } from '@/lib/leader-auth';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { buildSubpageJsonLd } from '@/lib/schema';
+import { getEffectiveIntegrations } from '@/lib/settings';
+
+export const dynamic = 'force-dynamic';
 
 const pageTitle = 'Register Your Team (₹99 / Person)';
 const pageDescription =
@@ -32,6 +36,22 @@ export default async function RegisterPage(props: {
     .trim()
     .toUpperCase();
 
+  let initialRegistrationOpen = true;
+  if (process.env.MONGODB_URI) {
+    try {
+      initialRegistrationOpen = await withMongoDb(
+        getDatabaseName(),
+        async (db) => {
+          const cfg = await getEffectiveIntegrations(db);
+          return cfg.registrationOpen;
+        }
+      );
+    } catch (err) {
+      console.error('RegisterPage config lookup failed:', err);
+      initialRegistrationOpen = false;
+    }
+  }
+
   return (
     <>
       <JsonLd
@@ -45,6 +65,7 @@ export default async function RegisterPage(props: {
       <RegisterClient
         initialTrackId={sp.track || ''}
         initialReferralCode={initialReferralCode}
+        initialRegistrationOpen={initialRegistrationOpen}
       />
     </>
   );

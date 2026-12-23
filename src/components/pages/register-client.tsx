@@ -39,9 +39,11 @@ import {
 export function RegisterClient({
   initialTrackId = '',
   initialReferralCode = '',
+  initialRegistrationOpen = true,
 }: {
   initialTrackId?: string;
   initialReferralCode?: string;
+  initialRegistrationOpen?: boolean;
 }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -52,7 +54,9 @@ export function RegisterClient({
   const [phonepeMode, setPhonepeMode] = useState<
     'simulator' | 'phonepe_v1' | 'phonepe_v2'
   >('simulator');
-  const [registrationOpen, setRegistrationOpen] = useState(true);
+  const [registrationOpen, setRegistrationOpen] = useState(
+    initialRegistrationOpen
+  );
 
   const [participationType, setParticipationType] =
     useState<ParticipationType>('team');
@@ -318,37 +322,39 @@ export function RegisterClient({
         </div>
 
         {/* Progress Stepper */}
-        <nav
-          aria-label="Registration Progress"
-          className="max-w-2xl mx-auto mb-8"
-        >
-          <ol className="grid grid-cols-3 gap-2 sm:gap-4">
-            {[
-              { id: 1 as const, label: '1. Team & Track' },
-              { id: 2 as const, label: '2. Leader Profile' },
-              { id: 3 as const, label: '3. PhonePe Checkout' },
-            ].map((item) => {
-              const isCurrent = step === item.id;
-              const isDone = step > item.id;
-              return (
-                <li
-                  key={item.id}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={`rounded-xl border-2 px-3 py-2.5 text-center text-xs sm:text-sm font-bold transition-all ${
-                    isCurrent
-                      ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
-                      : isDone
-                        ? 'bg-surface-tint text-ink-accent border-[#F97316]'
-                        : 'bg-surface-card text-ink-muted border-border-subtle'
-                  }`}
-                >
-                  {isDone ? '✓ ' : ''}
-                  {item.label}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+        {registrationOpen && (
+          <nav
+            aria-label="Registration Progress"
+            className="max-w-2xl mx-auto mb-8"
+          >
+            <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+              {[
+                { id: 1 as const, label: '1. Team & Track' },
+                { id: 2 as const, label: '2. Leader Profile' },
+                { id: 3 as const, label: '3. PhonePe Checkout' },
+              ].map((item) => {
+                const isCurrent = step === item.id;
+                const isDone = step > item.id;
+                return (
+                  <li
+                    key={item.id}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className={`rounded-xl border-2 px-3 py-2.5 text-center text-xs sm:text-sm font-bold transition-all ${
+                      isCurrent
+                        ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
+                        : isDone
+                          ? 'bg-surface-tint text-ink-accent border-[#F97316]'
+                          : 'bg-surface-card text-ink-muted border-border-subtle'
+                    }`}
+                  >
+                    {isDone ? '✓ ' : ''}
+                    {item.label}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
 
         {!registrationOpen ? (
           <div className="max-w-xl mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center shadow-lg">
