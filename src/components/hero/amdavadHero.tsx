@@ -25,19 +25,14 @@ export const AmdavadHero = () => {
       <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
         <div className="w-full flex flex-col items-center text-center mx-auto max-w-4xl">
           {/* Brand Logo */}
-          <motion.div
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65 }}
-            className="mb-4"
-          >
+          <div className="mb-4">
             <AmdavadLogo
               className="h-20 xl:h-24 w-auto object-contain mx-auto drop-shadow-[0_6px_18px_rgba(212,168,83,0.35)]"
               width={320}
               height={110}
               priority
             />
-          </motion.div>
+          </div>
 
           {/* Architectural Blueprint Frame with Adaptive Light/Dark Surfaces */}
           <div className="relative w-full py-7 px-7 xl:px-10 border-2 border-border-gold rounded-2xl bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/75 backdrop-blur-xs shadow-[0_18px_48px_-16px_rgba(249,115,22,0.28)] dark:shadow-[0_22px_58px_-18px_rgba(0,0,0,0.75)]">

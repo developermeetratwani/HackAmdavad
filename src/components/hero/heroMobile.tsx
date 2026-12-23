@@ -32,19 +32,14 @@ export const HeroMobile = React.memo(() => {
           {EVENT_CONFIG.format} • {EVENT_CONFIG.location}
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, delay: 0.08 }}
-          className="mb-4"
-        >
+        <div className="mb-4">
           <AmdavadLogo
             className="h-16 sm:h-20 w-auto object-contain mx-auto drop-shadow-[0_4px_12px_rgba(212,168,83,0.3)]"
             width={240}
             height={82}
             priority
           />
-        </motion.div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 15 }}
