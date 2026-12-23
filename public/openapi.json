@@ -1,0 +1,129 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Amdavad Hacks 2027 Public API",
+    "version": "1.0.0",
+    "description": "Public discovery, health, event configuration, QR ticket verification, and registration/enquiry endpoints for Amdavad Hacks 2027 — an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India.",
+    "contact": {
+      "name": "Amdavad Hacks 2027 Team",
+      "url": "https://amdavadhacks.com",
+      "email": "hello@amdavadhacks.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://amdavadhacks.com",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service health and runtime configuration status",
+        "responses": {
+          "200": {
+            "description": "Healthy runtime status JSON"
+          }
+        }
+      }
+    },
+    "/api/config/public": {
+      "get": {
+        "operationId": "getPublicConfig",
+        "summary": "Public event settings (registration open flag, ticket price, venue/dates status)",
+        "responses": {
+          "200": {
+            "description": "Public event configuration JSON"
+          }
+        }
+      }
+    },
+    "/api/verify": {
+      "get": {
+        "operationId": "verifyTicket",
+        "summary": "Verify a participant QR ticket signature",
+        "parameters": [
+          {
+            "name": "ticket",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sig",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Verification result" },
+          "400": { "description": "Missing parameters" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/interest": {
+      "post": {
+        "operationId": "submitInterest",
+        "summary": "Submit early-bird interest for event announcements",
+        "responses": {
+          "201": { "description": "Interest recorded" },
+          "400": { "description": "Validation error" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/sponsor": {
+      "post": {
+        "operationId": "submitSponsorEnquiry",
+        "summary": "Submit a sponsorship or partnership enquiry",
+        "responses": {
+          "201": { "description": "Enquiry recorded" },
+          "400": { "description": "Validation error" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/volunteers/validate": {
+      "get": {
+        "operationId": "validateReferralCode",
+        "summary": "Check whether a volunteer referral/coupon code is valid and approved",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Code validity status" }
+        }
+      }
+    },
+    "/api/volunteers/register": {
+      "post": {
+        "operationId": "applyAsVolunteer",
+        "summary": "Submit a volunteer or campus ambassador application (requires organizer approval)",
+        "responses": {
+          "201": { "description": "Application submitted for organizer review" },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Code already exists" }
+        }
+      }
+    },
+    "/api/register/initiate": {
+      "post": {
+        "operationId": "initiateRegistration",
+        "summary": "Start solo or team registration checkout (₹99/person online qualifier via PhonePe)",
+        "responses": {
+          "200": { "description": "Checkout session initialized" },
+          "400": { "description": "Validation error" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    }
+  }
+}

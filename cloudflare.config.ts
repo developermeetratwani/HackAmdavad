@@ -40,6 +40,8 @@ export default defineConfig({
         '!/hamburger.svg',
         '!/llms.txt',
         '!/llms-full.txt',
+        '!/openapi.json',
+        '!/auth.md',
       ],
     },
     env: {
