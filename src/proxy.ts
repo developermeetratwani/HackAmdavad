@@ -10,6 +10,40 @@ const DISCOVERY_LINK_HEADER = [
   '</auth.md>; rel="describedby"; type="text/markdown"',
 ].join(', ');
 
+const OAUTH_PROTECTED_RESOURCE_JSON = JSON.stringify(
+  {
+    resource: SITE_URL,
+    authorization_servers: [SITE_URL],
+    scopes_supported: ['read:event'],
+    bearer_methods_supported: ['header'],
+    resource_documentation: `${SITE_URL}/auth.md`,
+  },
+  null,
+  2
+);
+
+const OAUTH_AUTH_SERVER_JSON = JSON.stringify(
+  {
+    issuer: SITE_URL,
+    registration_endpoint: `${SITE_URL}/api/agent/auth`,
+    scopes_supported: ['read:event'],
+    response_types_supported: [],
+    grant_types_supported: [],
+    service_documentation: `${SITE_URL}/auth.md`,
+    agent_auth: {
+      skill: `${SITE_URL}/auth.md`,
+      register_uri: `${SITE_URL}/api/agent/auth`,
+      claim_uri: `${SITE_URL}/register`,
+      identity_types_supported: ['anonymous'],
+      anonymous: {
+        credential_types_supported: ['bearer_token'],
+      },
+    },
+  },
+  null,
+  2
+);
+
 const API_CATALOG_JSON = JSON.stringify(
   {
     linkset: [
@@ -93,6 +127,26 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  if (pathname === '/.well-known/oauth-protected-resource') {
+    return new NextResponse(OAUTH_PROTECTED_RESOURCE_JSON, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  }
+
+  if (pathname === '/.well-known/oauth-authorization-server') {
+    return new NextResponse(OAUTH_AUTH_SERVER_JSON, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  }
+
   if (prefersMarkdown(request.headers.get('accept'))) {
     const markdown = renderMarkdownForPath(pathname);
     if (markdown) {
@@ -131,5 +185,7 @@ export const config = {
     '/volunteer',
     '/brochure',
     '/.well-known/api-catalog',
+    '/.well-known/oauth-protected-resource',
+    '/.well-known/oauth-authorization-server',
   ],
 };
