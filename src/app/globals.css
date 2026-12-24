@@ -590,12 +590,30 @@ dialog::backdrop {
 #format,
 #rules,
 #prizes,
-#timeline,
 #sponsors,
 #team,
 #faqs {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
+}
+
+/* Smooth top-to-bottom cascade reveal for /register */
+@keyframes ah-cascade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ah-cascade {
+    animation: ah-cascade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--cascade-delay, 0ms);
+  }
 }
 
 @media print {

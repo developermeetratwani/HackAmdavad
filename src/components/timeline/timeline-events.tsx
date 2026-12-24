@@ -31,20 +31,31 @@ function TimelineEvents() {
       <div
         className={cn(
           isLgScreen
-            ? ''
+            ? 'flex flex-col gap-28 xl:gap-36 pt-8 pb-10'
             : 'flex flex-col justify-center items-center gap-6 mt-10'
         )}
       >
-        {timelineData.events.map((event) => (
-          <Event
-            key={event.eventNumber}
-            className={event.className}
-            eventNumber={event.eventNumber}
-            title={event.title}
-            duration={event.duration}
-            description={event.description}
-          />
-        ))}
+        {timelineData.events.map((event, idx) => {
+          const desktopPos =
+            idx % 2 === 0
+              ? idx === 4
+                ? 'self-start lg:ml-[6%] xl:ml-[10%]'
+                : idx === 0
+                  ? 'self-start lg:ml-[4%] xl:ml-[8%]'
+                  : 'self-start lg:ml-[0%] xl:ml-[4%]'
+              : 'self-end lg:mr-[0%] xl:mr-[4%]';
+
+          return (
+            <Event
+              key={event.eventNumber}
+              className={isLgScreen ? desktopPos : undefined}
+              eventNumber={event.eventNumber}
+              title={event.title}
+              duration={event.duration}
+              description={event.description}
+            />
+          );
+        })}
       </div>
     </div>
   );

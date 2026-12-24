@@ -260,6 +260,12 @@ export function RegisterClient({
     }
   };
 
+  useEffect(() => {
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
@@ -272,7 +278,10 @@ export function RegisterClient({
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div
+          className="ah-cascade flex flex-wrap items-center justify-between gap-3 mb-6"
+          style={{ '--cascade-delay': '0ms' } as React.CSSProperties}
+        >
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-[#F97316] transition-colors"
@@ -300,7 +309,10 @@ export function RegisterClient({
         </div>
 
         {/* Header */}
-        <div className="text-center mb-8">
+        <div
+          className="ah-cascade text-center mb-8"
+          style={{ '--cascade-delay': '70ms' } as React.CSSProperties}
+        >
           <AmdavadLogo
             className="h-14 w-auto object-contain mx-auto mb-3"
             width={200}
@@ -325,7 +337,8 @@ export function RegisterClient({
         {registrationOpen && (
           <nav
             aria-label="Registration Progress"
-            className="max-w-2xl mx-auto mb-8"
+            className="ah-cascade max-w-2xl mx-auto mb-8"
+            style={{ '--cascade-delay': '150ms' } as React.CSSProperties}
           >
             <ol className="grid grid-cols-3 gap-2 sm:gap-4">
               {[
@@ -357,7 +370,10 @@ export function RegisterClient({
         )}
 
         {!registrationOpen ? (
-          <div className="max-w-xl mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center shadow-lg">
+          <div
+            className="ah-cascade max-w-xl mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center shadow-lg"
+            style={{ '--cascade-delay': '230ms' } as React.CSSProperties}
+          >
             <h2 className="font-averta-std font-bold text-2xl text-ink-primary mb-2">
               Registrations Currently Paused
             </h2>
@@ -371,7 +387,10 @@ export function RegisterClient({
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div
+            className="ah-cascade grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            style={{ '--cascade-delay': '230ms' } as React.CSSProperties}
+          >
             {/* Main Form Column */}
             <div className="lg:col-span-8 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.22)]">
               <GujaratiPattern className="w-full h-4 mb-6 opacity-75" />

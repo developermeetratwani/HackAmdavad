@@ -371,15 +371,16 @@ export function Timeline() {
       </div>
 
       {/* Original Desktop Winding Animated Timeline (LG and above) */}
-      <div
-        ref={ref}
-        className="hidden lg:block lg:h-[138vw] xlg:h-[132vw] xl:h-[126vw] relative"
-      >
+      <div ref={ref} className="hidden lg:block relative">
         <div className="relative z-20">
           <TimelineEvents />
         </div>
-        <div className="relative z-0">
-          <TimelineEffect className="block" pathLengths={[pathLengthFirst]} />
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <TimelineEffect
+            className="block"
+            containerRef={ref}
+            pathLengths={[pathLengthFirst]}
+          />
         </div>
       </div>
     </div>

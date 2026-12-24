@@ -42,6 +42,7 @@ function Event({
   return (
     <div
       ref={ref}
+      data-timeline-card={eventNumber}
       className={cn(
         'relative z-20 flex lg:flex-row w-full max-w-[380px] sm:max-w-[540px] lg:max-w-[440px] xlg:max-w-[560px] xl:max-w-[620px] 2xl:max-w-[680px] items-start bg-[#FFF9F0]/95 rounded-2xl p-3 sm:p-4',
         isLgScreen ? className : undefined
