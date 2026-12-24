@@ -61,6 +61,8 @@ async function loadAuthorizedTeam(
         {
           projection: {
             merchantOrderId: 1,
+            razorpayOrderId: 1,
+            razorpayPaymentId: 1,
             phonepeTransactionId: 1,
             purpose: 1,
             seatsPurchased: 1,

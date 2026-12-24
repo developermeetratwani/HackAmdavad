@@ -1,13 +1,13 @@
 # Amdavad Hacks 2027
 
-> Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 proposed innovation tracks, ₹99/person online qualifier tickets via PhonePe (solo & teams of 1–4), WhatsApp teammate invites, instant QR confirmation tickets, and grand prizes worth up to ₹15+ Lakhs.
+> Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 proposed innovation tracks, ₹99/person online qualifier tickets via Razorpay (solo & teams of 1–4), WhatsApp teammate invites, instant QR confirmation tickets, and grand prizes worth up to ₹15+ Lakhs.
 
 ## Key Facts
 - **Event Name:** Amdavad Hacks 2027
 - **Format:** 2-Stage Hybrid Hackathon (Round 1: Online Qualifier; Round 2: Onsite Grand Finale)
 - **Location:** Ahmedabad, Gujarat, India (Coordinates: 23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** Coming Soon
-- **Online Qualifier Fee:** ₹99 per person via PhonePe (UPI, Wallet, Cards, NetBanking)
+- **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Wallet, Cards, NetBanking)
 - **Offline Grand Finale Fee Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
 - **Team Size:** Solo (1 person) or Teams of 2–4 members (cross-college allowed; WhatsApp / invite-link onboarding)
 - **Prize Pool:** Grand prizes, curated gifts, developer hardware, software/cloud credits, and verified certificates worth up to ₹15+ Lakhs
@@ -22,7 +22,7 @@
 
 ## Official Pages & Brochures
 - [Home & Event Overview](https://amdavadhacks.com/): Full overview of format, rules & judging criteria, prizes, timeline, sponsors, organizing team, and FAQs.
-- [Register Your Team (₹99)](https://amdavadhacks.com/register): Register solo or as a team (1–4), pay via PhonePe, and receive instant QR tickets + WhatsApp team invite link.
+- [Register Your Team (₹99)](https://amdavadhacks.com/register): Register solo or as a team (1–4), pay via Razorpay, and receive instant QR tickets + WhatsApp team invite link.
 - [Join a Team](https://amdavadhacks.com/join): Accept a teammate invitation using an invite link or code.
 - [Show Your Interest (Early Bird)](https://amdavadhacks.com/interest): Early-bird interest form for updates and announcements.
 - [Sponsors & Partnerships](https://amdavadhacks.com/sponsor): 8 open sponsorship tiers (Title, Platinum, Gold, Silver, Technology, Refreshment, Merchandise, Community) and partnership enquiry portal.

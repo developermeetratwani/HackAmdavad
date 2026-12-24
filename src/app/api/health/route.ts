@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import {
+  isFirebaseSyncConfigured,
+  isFirebaseWebEnvConfigured,
+} from '@/lib/firebase-sync';
+import {
   getDatabaseName,
   isCloudflareWorkersRuntime,
   withMongoDb,
@@ -34,8 +38,14 @@ export async function GET() {
         ok: true,
         runtime,
         database: 'connected',
-        phonepeMode: cfg.phonepeMode,
-        phonepeEnv: cfg.phonepeEnv,
+        backupDatabase: {
+          provider: 'firebase-firestore',
+          webConfigured: isFirebaseWebEnvConfigured(),
+          syncConfigured: isFirebaseSyncConfigured(),
+        },
+        paymentMode: cfg.paymentMode,
+        razorpayEnv: cfg.razorpayEnv,
+        razorpayConfigured: Boolean(cfg.razorpayKeyId && cfg.razorpayKeySecret),
         emailTransport: resolveEmailTransport(cfg),
         registrationOpen: cfg.registrationOpen,
         allowVolunteerSelfSignup: cfg.allowVolunteerSelfSignup,

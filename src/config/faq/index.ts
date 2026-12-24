@@ -7,7 +7,7 @@ export const questions: Question[] = [
   {
     question: 'What is Amdavad Hacks 2027 and is it open across India?',
     answer:
-      'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon and coding competition based in Ahmedabad, Gujarat, India — combining a nationwide Online Qualifier with an Onsite Grand Finale across 8 proposed tracks, prizes worth up to ₹15+ Lakhs, and ₹99 online entry via PhonePe.',
+      'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon and coding competition based in Ahmedabad, Gujarat, India — combining a nationwide Online Qualifier with an Onsite Grand Finale across 8 proposed tracks, prizes worth up to ₹15+ Lakhs, and ₹99 online entry via Razorpay.',
   },
   {
     question:
@@ -23,7 +23,7 @@ export const questions: Question[] = [
   {
     question: 'What is the registration fee and how do I register?',
     answer:
-      'Tickets are ₹99 per person, payable securely via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
+      'Tickets are ₹99 per person, payable securely via Razorpay (UPI, Cards, Wallet, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
   },
   {
     question: 'Is solo participation allowed, and what is the team size limit?',

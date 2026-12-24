@@ -16,7 +16,10 @@ function wantsMarkdown(acceptHeader: string | null): boolean {
   if (!acceptHeader) return false;
   const parts = acceptHeader.toLowerCase().split(',');
   for (const raw of parts) {
-    const [mediaType, ...params] = raw.trim().split(';').map((s) => s.trim());
+    const [mediaType, ...params] = raw
+      .trim()
+      .split(';')
+      .map((s) => s.trim());
     if (mediaType !== 'text/markdown') continue;
     const qParam = params.find((p) => p.startsWith('q='));
     if (qParam) {
@@ -54,7 +57,10 @@ function renderHomeMarkdown(): string {
     .join('\n\n');
 
   const timelineList = timelineData.events
-    .map((e) => `${e.eventNumber}. **${e.title}** (${e.duration}): ${e.description}`)
+    .map(
+      (e) =>
+        `${e.eventNumber}. **${e.title}** (${e.duration}): ${e.description}`
+    )
     .join('\n');
 
   const judgingList = judgingCriteria
@@ -62,7 +68,10 @@ function renderHomeMarkdown(): string {
     .join('\n');
 
   const rulesList = eligibilityAndRules
-    .map((card) => `### ${card.title}\n${card.points.map((p) => `- ${p}`).join('\n')}`)
+    .map(
+      (card) =>
+        `### ${card.title}\n${card.points.map((p) => `- ${p}`).join('\n')}`
+    )
     .join('\n\n');
 
   const faqsList = questions
@@ -80,7 +89,7 @@ ${aboutConfig.description}
 - **Format:** ${EVENT_CONFIG.format} (2 stages: Online Qualifier + Onsite Grand Finale)
 - **Location:** ${EVENT_CONFIG.location} (23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** ${EVENT_CONFIG.datesStatus}
-- **Online Qualifier Fee:** ₹99 per person via PhonePe (UPI, Cards, Wallet, NetBanking)
+- **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
 - **Offline Grand Finale Fee Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
 - **Team Size:** Solo (1 person) or Teams of 2–4 builders (cross-college allowed)
 - **Prize Pool:** ${prizeHeader.headline}
@@ -135,7 +144,7 @@ export function renderMarkdownForPath(pathname: string): string | null {
 
 > Online Qualifier registration is open at ${canonicalUrl('/register')}.
 
-- **Fee:** ₹99 per person via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking)
+- **Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
 - **Offline Grand Finale Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
 - **Team Size:** Solo (1 person) or Teams of 2–4 builders (cross-college welcome)
 - **Instant Confirmation:** Signed QR E-Ticket emailed from \`tickets@amdavadhacks.com\` + 1-tap WhatsApp teammate invite link
@@ -148,7 +157,7 @@ Need help? Email \`tickets@amdavadhacks.com\`.
     case '/join':
       return `# Join a Team — ${EVENT_CONFIG.name}
 
-Have an invite link or team code from a team leader? Open ${canonicalUrl('/join')} to claim your seat or pay your ₹99 Online Qualifier ticket individually via PhonePe.
+Have an invite link or team code from a team leader? Open ${canonicalUrl('/join')} to claim your seat or pay your ₹99 Online Qualifier ticket individually via Razorpay.
 
 - **Max Team Size:** 4 builders per team
 - **Location:** ${EVENT_CONFIG.location}

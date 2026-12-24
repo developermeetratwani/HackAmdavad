@@ -5,7 +5,7 @@ import { createPageMetadata } from '@/config/seo';
 export const metadata: Metadata = createPageMetadata({
   title: 'Payment & Ticket Verification',
   description:
-    'Verify your PhonePe payment status and download your Amdavad Hacks 2027 ticket.',
+    'Verify your Razorpay payment status and download your Amdavad Hacks 2027 ticket.',
   path: '/payment/status',
   noIndex: true,
 });

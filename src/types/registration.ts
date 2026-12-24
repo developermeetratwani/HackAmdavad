@@ -11,8 +11,11 @@ export type TshirtSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
 export type DietaryPreference = 'veg' | 'jain' | 'non-veg' | 'vegan' | 'other';
 export type ParticipationType = 'solo' | 'team';
 export type PaymentModel = 'leader_pays_all' | 'split_per_member';
-export type PhonePeMode = 'simulator' | 'phonepe_v1' | 'phonepe_v2';
-export type PhonePeEnv = 'sandbox' | 'production';
+export type PaymentGatewayMode = 'razorpay';
+export type RazorpayEnv = 'test' | 'live';
+export type StoredPaymentProviderMode =
+  PaymentGatewayMode | 'simulator' | 'phonepe_v1' | 'phonepe_v2';
+export type StoredPaymentProviderEnv = RazorpayEnv | 'sandbox' | 'production';
 export type EmailProviderMode = 'auto' | 'resend' | 'smtp' | 'preview';
 export type VolunteerDiscountType = 'none' | 'flat_per_seat' | 'percent';
 
@@ -115,6 +118,16 @@ export interface TeamDoc {
   totalDiscountInr?: number;
   totalPaidAmountInr: number;
   totalPaidAmountPaise: number;
+  refundStatus?: 'none' | 'pending' | 'partially_refunded' | 'refunded';
+  refundIds?: string[];
+  refundedAmountInr?: number;
+  merchantOrderId?: string | null;
+  paymentOrderId?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  merchantOrderIds?: string[];
+  razorpayOrderIds?: string[];
+  razorpayPaymentIds?: string[];
   event: string;
   createdAt: Date;
   updatedAt: Date;
@@ -150,8 +163,15 @@ export interface ParticipantDoc {
   emergencyContactPhone: string;
   agreedCodeOfConduct: boolean;
   agreedTerms: boolean;
-  paymentStatus: 'paid' | 'covered_by_leader';
+  paymentStatus:
+    'paid' | 'covered_by_leader' | 'partially_refunded' | 'refunded';
   paymentOrderId: string;
+  merchantOrderId?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  refundId?: string | null;
+  refundAmountInr?: number;
+  refundedAt?: Date | null;
   ticketAmountInr: number;
   referralCode?: string | null;
   checkedIn: boolean;
@@ -173,11 +193,29 @@ export type PaymentStatus =
   | 'COMPLETED'
   | 'FAILED'
   | 'EXPIRED'
+  | 'PARTIALLY_REFUNDED'
+  | 'REFUNDED'
   | 'NEEDS_REFUND_TEAM_FULL';
+
+export interface PaymentRefundEntry {
+  refundId: string;
+  amountPaise: number;
+  amountInr: number;
+  status: 'pending' | 'processed' | 'failed';
+  reason?: string | null;
+  speedProcessed?: string | null;
+  rrn?: string | null;
+  source: 'admin_console' | 'razorpay_webhook' | 'razorpay_sync';
+  createdAt: Date;
+  processedAt?: Date | null;
+  updatedAt: Date;
+}
 
 export interface PaymentDoc {
   _id?: string;
   merchantOrderId: string;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
   phonepeTransactionId?: string | null;
   purpose: PaymentPurpose;
   teamCode: string;
@@ -191,14 +229,21 @@ export interface PaymentDoc {
   referralCode?: string | null;
   amountInr: number;
   amountPaise: number;
-  providerMode: PhonePeMode;
-  providerEnv: PhonePeEnv;
+  providerMode: StoredPaymentProviderMode;
+  providerEnv: StoredPaymentProviderEnv;
   status: PaymentStatus;
   paymentMethodDetail?: string | null;
   checkoutUrl?: string | null;
   draftPayload: Record<string, unknown>;
   finalizedAt?: Date | null;
   finalizedTicketId?: string | null;
+  ticketId?: string | null;
+  refundId?: string | null;
+  refundStatus?: 'pending' | 'processed' | 'failed' | null;
+  refundAmountPaise?: number;
+  refundAmountInr?: number;
+  refundedAt?: Date | null;
+  refunds?: PaymentRefundEntry[];
   failureReason?: string | null;
   webhookEvents: Array<{
     receivedAt: Date;
@@ -319,16 +364,10 @@ export interface SiteIntegrationsSettingsDoc {
   _id: 'integrations_config';
   adminPasskeyHash?: string | null;
   signingSecret?: string | null;
-  phonepeMode: PhonePeMode;
-  phonepeEnv: PhonePeEnv;
-  phonepeClientId?: string;
-  phonepeClientSecret?: string;
-  phonepeClientVersion?: string;
-  phonepeWebhookUsername?: string;
-  phonepeWebhookPassword?: string;
-  phonepeMerchantId?: string;
-  phonepeSaltKey?: string;
-  phonepeSaltIndex?: string;
+  paymentMode?: PaymentGatewayMode;
+  razorpayEnv?: RazorpayEnv;
+  razorpayKeyId?: string;
+  razorpayKeySecret?: string;
   emailProvider: EmailProviderMode;
   emailFrom?: string;
   resendApiKey?: string;

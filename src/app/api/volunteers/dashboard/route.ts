@@ -13,6 +13,7 @@ import {
 import {
   computeVolunteerPricing,
   describeDiscount,
+  getPublicVolunteerLeaderboard,
   getVolunteerApprovalStatus,
   getVolunteerStatsSummary,
 } from '@/lib/volunteers';
@@ -65,12 +66,14 @@ export async function GET(req: NextRequest) {
           )}`
         : null;
 
-      const [stats, qrCodeDataUrl] = isApprovedAndActive && affiliateUrl
-        ? await Promise.all([
-            getVolunteerStatsSummary(db, volunteer),
-            generateQrCodeDataUrl(affiliateUrl),
-          ])
-        : [null, null];
+      const [stats, qrCodeDataUrl, leaderboard] =
+        isApprovedAndActive && affiliateUrl
+          ? await Promise.all([
+              getVolunteerStatsSummary(db, volunteer),
+              generateQrCodeDataUrl(affiliateUrl),
+              getPublicVolunteerLeaderboard(db, volunteer.code, 25),
+            ])
+          : [null, null, null];
 
       return {
         ok: true,
@@ -103,6 +106,7 @@ export async function GET(req: NextRequest) {
         whatsappShareUrl,
         qrCodeDataUrl,
         stats,
+        leaderboard,
       };
     });
 

@@ -17,6 +17,7 @@ import {
   MessageSquareHeart,
   QrCode,
   RefreshCw,
+  RotateCcw,
   Save,
   Search,
   Send,
@@ -29,6 +30,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
+import { RevenuePieChart } from '@/components/admin/revenue-pie-chart';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
@@ -36,8 +38,8 @@ import {
   ADMIN_EMAIL_SENDERS,
   EmailProviderMode,
   LeadStatus,
-  PhonePeEnv,
-  PhonePeMode,
+  PaymentGatewayMode,
+  RazorpayEnv,
   VolunteerDiscountType,
 } from '@/types/registration';
 
@@ -46,8 +48,17 @@ interface AdminStats {
   soloTeams: number;
   totalParticipants: number;
   totalRevenueInr: number;
+  grossRevenueInr: number;
+  refundedAmountInr: number;
+  pendingRefundAmountInr: number;
+  pendingPaymentsAmountInr: number;
+  failedPaymentsAmountInr: number;
   completedPaymentsCount: number;
   pendingPaymentsCount: number;
+  failedPaymentsCount: number;
+  refundedPaymentsCount: number;
+  partiallyRefundedPaymentsCount: number;
+  pendingRefundsCount: number;
   checkedInCount: number;
   interestCount: number;
   sponsorCount: number;
@@ -72,6 +83,14 @@ interface AdminTeam {
   referralCode?: string;
   volunteerName?: string;
   totalDiscountInr?: number;
+  refundStatus?: 'none' | 'pending' | 'partially_refunded' | 'refunded';
+  refundIds?: string[];
+  refundedAmountInr?: number;
+  merchantOrderId?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  razorpayPaymentIds?: string[];
+  status?: 'confirmed' | 'cancelled';
   leader: {
     name: string;
     email: string;
@@ -131,19 +150,41 @@ interface AdminParticipant {
   confirmationEmailSent: boolean;
 }
 
+interface AdminPaymentRefund {
+  refundId: string;
+  amountPaise: number;
+  amountInr: number;
+  status: 'pending' | 'processed' | 'failed';
+  reason?: string | null;
+  speedProcessed?: string | null;
+  rrn?: string | null;
+  source?: string;
+  createdAt?: string;
+  processedAt?: string | null;
+}
+
 interface AdminPayment {
   merchantOrderId: string;
-  phonepeTransactionId: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  phonepeTransactionId?: string | null;
   purpose: string;
   teamCode: string;
   payerName: string;
   payerEmail: string;
   seatsPurchased: number;
   amountInr: number;
+  amountPaise?: number;
   providerMode: string;
   providerEnv: string;
   status: string;
   paymentMethodDetail: string | null;
+  refundId?: string | null;
+  refundStatus?: 'pending' | 'processed' | 'failed' | null;
+  refundAmountPaise?: number;
+  refundAmountInr?: number;
+  refundedAt?: string | null;
+  refunds?: AdminPaymentRefund[];
   createdAt: string;
 }
 
@@ -164,18 +205,11 @@ interface AdminEmailLog {
 }
 
 interface MaskedSettings {
-  phonepeMode: PhonePeMode;
-  phonepeEnv: PhonePeEnv;
-  phonepeClientId: string;
-  hasPhonepeClientSecret: boolean;
-  phonepeClientSecretMasked: string;
-  phonepeClientVersion: string;
-  phonepeWebhookUsername: string;
-  hasPhonepeWebhookPassword: boolean;
-  phonepeMerchantId: string;
-  hasPhonepeSaltKey: boolean;
-  phonepeSaltKeyMasked: string;
-  phonepeSaltIndex: string;
+  paymentMode: PaymentGatewayMode;
+  razorpayEnv: RazorpayEnv;
+  razorpayKeyId: string;
+  hasRazorpayKeySecret: boolean;
+  razorpayKeySecretMasked: string;
   emailProvider: EmailProviderMode;
   resolvedEmailProvider: string;
   emailFrom: string;
@@ -303,6 +337,31 @@ export function AdminClient() {
   // Native <dialog> for HTML email preview
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
   const [previewEmail, setPreviewEmail] = useState<AdminEmailLog | null>(null);
+
+  // Refund & Payment tracking state
+  type PaymentFilterId =
+    'all' | 'net' | 'refunded' | 'pending_refund' | 'pending' | 'failed';
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilterId>('all');
+  const [paymentFeedback, setPaymentFeedback] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
+  const [syncingOrderId, setSyncingOrderId] = useState<string | null>(null);
+  const [syncingAllRefunds, setSyncingAllRefunds] = useState(false);
+
+  const refundDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [refundCandidates, setRefundCandidates] = useState<AdminPayment[]>([]);
+  const [refundTarget, setRefundTarget] = useState<AdminPayment | null>(null);
+  const [refundType, setRefundType] = useState<'full' | 'partial'>('full');
+  const [refundAmountInput, setRefundAmountInput] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundSpeed, setRefundSpeed] = useState<'normal' | 'optimum'>(
+    'normal'
+  );
+  const [refundSubmitting, setRefundSubmitting] = useState(false);
+  const [refundDialogError, setRefundDialogError] = useState<string | null>(
+    null
+  );
 
   // Compose Email state
   const [composeFrom, setComposeFrom] = useState(
@@ -916,6 +975,215 @@ export function AdminClient() {
     }
   };
 
+  const getRefundSummaryForPayment = (pay: AdminPayment) => {
+    const paidPaise = pay.amountPaise ?? Math.round((pay.amountInr || 0) * 100);
+    const entries = Array.isArray(pay.refunds) ? pay.refunds : [];
+    let processedPaise = 0;
+    let pendingPaise = 0;
+    if (entries.length > 0) {
+      for (const r of entries) {
+        if (r.status === 'processed') processedPaise += r.amountPaise || 0;
+        else if (r.status === 'pending') pendingPaise += r.amountPaise || 0;
+      }
+    } else if (pay.refundStatus === 'processed') {
+      processedPaise =
+        pay.refundAmountPaise ?? (pay.refundAmountInr || 0) * 100;
+    } else if (pay.refundStatus === 'pending') {
+      pendingPaise = pay.refundAmountPaise ?? (pay.refundAmountInr || 0) * 100;
+    }
+    const remainingPaise = Math.max(
+      0,
+      paidPaise - processedPaise - pendingPaise
+    );
+    const canRefund =
+      Boolean(
+        pay.razorpayPaymentId && pay.razorpayPaymentId.startsWith('pay_')
+      ) &&
+      (pay.status === 'COMPLETED' || pay.status === 'PARTIALLY_REFUNDED') &&
+      remainingPaise >= 100;
+    return {
+      paidPaise,
+      processedPaise,
+      pendingPaise,
+      remainingPaise,
+      processedInr: Math.round(processedPaise / 100),
+      pendingInr: Math.round(pendingPaise / 100),
+      remainingInr: remainingPaise / 100,
+      canRefund,
+    };
+  };
+
+  const openRefundModalWithPayments = (candidates: AdminPayment[]) => {
+    if (candidates.length === 0) return;
+    const first = candidates[0];
+    const summary = getRefundSummaryForPayment(first);
+    setRefundCandidates(candidates);
+    setRefundTarget(first);
+    setRefundType('full');
+    setRefundAmountInput(summary.remainingInr.toFixed(2));
+    setRefundReason('');
+    setRefundSpeed('normal');
+    setRefundDialogError(null);
+    refundDialogRef.current?.showModal();
+  };
+
+  const openRefundForPayment = (pay: AdminPayment) => {
+    openRefundModalWithPayments([pay]);
+  };
+
+  const openRefundForTeam = (teamCode: string) => {
+    const teamPayments = payments.filter(
+      (p) => p.teamCode === teamCode && getRefundSummaryForPayment(p).canRefund
+    );
+    if (teamPayments.length === 0) {
+      setTeamActionMsg(
+        `No refundable Razorpay payment found for team ${teamCode}.`
+      );
+      return;
+    }
+    openRefundModalWithPayments(teamPayments);
+  };
+
+  const handleSubmitRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!refundTarget) return;
+    const summary = getRefundSummaryForPayment(refundTarget);
+    const amountInr =
+      refundType === 'full' ? summary.remainingInr : Number(refundAmountInput);
+
+    if (!Number.isFinite(amountInr) || amountInr < 1) {
+      setRefundDialogError('Enter a valid refund amount of at least ₹1.');
+      return;
+    }
+    if (Math.round(amountInr * 100) > summary.remainingPaise) {
+      setRefundDialogError(
+        `Amount cannot exceed ₹${summary.remainingInr.toFixed(2)}.`
+      );
+      return;
+    }
+
+    setRefundSubmitting(true);
+    setRefundDialogError(null);
+    setPaymentFeedback(null);
+    setTeamActionMsg(null);
+    try {
+      const res = await fetch('/api/admin/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'refund',
+          merchantOrderId: refundTarget.merchantOrderId,
+          amountPaise: Math.round(amountInr * 100),
+          reason: refundReason.trim() || undefined,
+          speed: refundSpeed,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        refund?: { id?: string; status?: string };
+        status?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setRefundDialogError(
+          json.error || 'Razorpay rejected the refund request.'
+        );
+        return;
+      }
+      const msg = `Refund ${json.refund?.id || ''} initiated (${json.refund?.status || 'pending'}) for ${refundTarget.teamCode} — Order status: ${json.status || 'updated'}.`;
+      setPaymentFeedback({ kind: 'ok', text: msg });
+      setTeamActionMsg(msg);
+      refundDialogRef.current?.close();
+      await loadAllAdminData();
+    } catch {
+      setRefundDialogError('Network error submitting refund request.');
+    } finally {
+      setRefundSubmitting(false);
+    }
+  };
+
+  const handleSyncRefundsForPayment = async (pay: AdminPayment) => {
+    setSyncingOrderId(pay.merchantOrderId);
+    setPaymentFeedback(null);
+    try {
+      const res = await fetch('/api/admin/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'sync',
+          merchantOrderId: pay.merchantOrderId,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        syncedCount?: number;
+        status?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setPaymentFeedback({
+          kind: 'error',
+          text: json.error || 'Unable to sync refunds from Razorpay.',
+        });
+      } else {
+        setPaymentFeedback({
+          kind: 'ok',
+          text: `Synced ${pay.merchantOrderId}: ${json.syncedCount || 0} refund(s) found on Razorpay (status: ${json.status}).`,
+        });
+        await loadAllAdminData();
+      }
+    } catch {
+      setPaymentFeedback({
+        kind: 'error',
+        text: 'Network error syncing refunds from Razorpay.',
+      });
+    } finally {
+      setSyncingOrderId(null);
+    }
+  };
+
+  const handleSyncAllRefunds = async () => {
+    setSyncingAllRefunds(true);
+    setPaymentFeedback(null);
+    try {
+      const res = await fetch('/api/admin/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync_all' }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        checkedPayments?: number;
+        syncedRefunds?: number;
+        errors?: string[];
+      };
+      if (!res.ok || !json.ok) {
+        setPaymentFeedback({
+          kind: 'error',
+          text:
+            json.error ||
+            (json.errors?.[0]
+              ? `Razorpay sync failed: ${json.errors[0]}`
+              : 'Unable to sync refunds from Razorpay.'),
+        });
+      } else {
+        setPaymentFeedback({
+          kind: 'ok',
+          text: `Checked ${json.checkedPayments || 0} Razorpay payment(s) and updated ${json.syncedRefunds || 0} refund record(s).`,
+        });
+        await loadAllAdminData();
+      }
+    } catch {
+      setPaymentFeedback({
+        kind: 'error',
+        text: 'Network error syncing Razorpay refunds.',
+      });
+    } finally {
+      setSyncingAllRefunds(false);
+    }
+  };
+
   const q = searchQuery.trim().toLowerCase();
   const filteredTeams = teams.filter(
     (t) =>
@@ -926,7 +1194,11 @@ export function AdminClient() {
       t.leader.email.toLowerCase().includes(q) ||
       t.trackTitle.toLowerCase().includes(q) ||
       (t.referralCode || '').toLowerCase().includes(q) ||
-      (t.volunteerName || '').toLowerCase().includes(q)
+      (t.volunteerName || '').toLowerCase().includes(q) ||
+      (t.razorpayPaymentId || '').toLowerCase().includes(q) ||
+      (t.razorpayOrderId || '').toLowerCase().includes(q) ||
+      (t.merchantOrderId || '').toLowerCase().includes(q) ||
+      (t.refundStatus || '').toLowerCase().includes(q)
   );
   const filteredParticipants = participants.filter(
     (p) =>
@@ -939,6 +1211,40 @@ export function AdminClient() {
       p.organization.toLowerCase().includes(q) ||
       (p.referralCode || '').toLowerCase().includes(q)
   );
+  const filteredPayments = payments.filter((pay) => {
+    const matchesQuery =
+      !q ||
+      pay.merchantOrderId.toLowerCase().includes(q) ||
+      (pay.razorpayOrderId || '').toLowerCase().includes(q) ||
+      (pay.razorpayPaymentId || '').toLowerCase().includes(q) ||
+      (pay.refundId || '').toLowerCase().includes(q) ||
+      pay.teamCode.toLowerCase().includes(q) ||
+      pay.payerName.toLowerCase().includes(q) ||
+      pay.payerEmail.toLowerCase().includes(q) ||
+      pay.status.toLowerCase().includes(q) ||
+      (pay.refundStatus || '').toLowerCase().includes(q);
+    if (!matchesQuery) return false;
+    if (paymentFilter === 'net') {
+      return pay.status === 'COMPLETED' || pay.status === 'PARTIALLY_REFUNDED';
+    }
+    if (paymentFilter === 'refunded') {
+      return (
+        pay.status === 'REFUNDED' ||
+        pay.status === 'PARTIALLY_REFUNDED' ||
+        pay.refundStatus === 'processed'
+      );
+    }
+    if (paymentFilter === 'pending_refund') {
+      return getRefundSummaryForPayment(pay).pendingPaise > 0;
+    }
+    if (paymentFilter === 'pending') {
+      return pay.status === 'INITIATED' || pay.status === 'PENDING';
+    }
+    if (paymentFilter === 'failed') {
+      return pay.status === 'FAILED';
+    }
+    return true;
+  });
 
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
@@ -1019,9 +1325,9 @@ export function AdminClient() {
               </h1>
               <p className="text-xs sm:text-sm text-ink-secondary mt-2">
                 {adminConfigured
-                  ? 'Enter your ADMIN_ACCESS_KEY or saved organizer passkey to manage teams, check-ins, PhonePe keys, and emails.'
+                  ? 'Enter your ADMIN_ACCESS_KEY or saved organizer passkey to manage teams, check-ins, Razorpay keys, and emails.'
                   : setupAllowed
-                    ? 'First-time setup: create a secure organizer passkey (at least 8 characters) to protect this console and your PhonePe/SMTP keys.'
+                    ? 'First-time setup: create a secure organizer passkey (at least 8 characters) to protect this console and your Razorpay/SMTP keys.'
                     : 'Production security lock: set ADMIN_ACCESS_KEY in your environment variables before accessing the organizer console.'}
               </p>
             </div>
@@ -1094,18 +1400,18 @@ export function AdminClient() {
                     <span className="text-[#F97316]">Command Center</span>
                   </h1>
                   <p className="text-xs sm:text-sm text-ink-secondary">
-                    PhonePe Mode:{' '}
+                    Payment Gateway:{' '}
                     <strong className="uppercase">
-                      {settings?.phonepeMode}
+                      {settings?.paymentMode || 'razorpay'}
                     </strong>{' '}
-                    ({settings?.phonepeEnv}) • Email Transport:{' '}
+                    ({settings?.razorpayEnv || 'test'}) • Email Transport:{' '}
                     <strong className="uppercase">
                       {settings?.resolvedEmailProvider}
                     </strong>
                   </p>
-                  {settings?.phonepeMode === 'simulator' && (
+                  {settings?.razorpayEnv === 'test' && (
                     <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/55 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs font-bold">
-                      Simulator Mode Active — Switch to PhonePe v2 or v1 before
+                      Razorpay Test Mode Active — Switch to Live keys before
                       taking real public payments
                     </p>
                   )}
@@ -1158,7 +1464,7 @@ export function AdminClient() {
                   },
                   {
                     id: 'payments' as TabId,
-                    label: `PhonePe & Emails`,
+                    label: `Razorpay & Emails`,
                     icon: <Wallet className="size-4" />,
                   },
                   {
@@ -1200,14 +1506,14 @@ export function AdminClient() {
                       sub: `${stats.checkedInCount} checked in`,
                     },
                     {
-                      label: 'PhonePe Revenue',
+                      label: 'Net Razorpay Revenue',
                       value: `₹${stats.totalRevenueInr}`,
-                      sub: `${stats.completedPaymentsCount} paid orders`,
+                      sub: `₹${stats.grossRevenueInr ?? stats.totalRevenueInr} gross • ${stats.completedPaymentsCount} paid`,
                     },
                     {
-                      label: 'Early Bird & Sponsors',
-                      value: `${stats.interestCount} / ${stats.sponsorCount}`,
-                      sub: 'Leads recorded',
+                      label: 'Total Refunded',
+                      value: `₹${stats.refundedAmountInr ?? 0}`,
+                      sub: `${(stats.refundedPaymentsCount ?? 0) + (stats.partiallyRefundedPaymentsCount ?? 0)} refunded • ${stats.pendingRefundsCount ?? 0} pending`,
                     },
                   ].map((kpi) => (
                     <div
@@ -1217,7 +1523,7 @@ export function AdminClient() {
                       <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                         {kpi.label}
                       </p>
-                      <p className="text-3xl font-extrabold text-ink-primary mt-1">
+                      <p className="text-3xl font-extrabold text-ink-primary mt-1 tabular-nums">
                         {kpi.value}
                       </p>
                       <p className="text-xs text-ink-accent font-semibold mt-1">
@@ -1226,6 +1532,72 @@ export function AdminClient() {
                     </div>
                   ))}
                 </div>
+
+                <RevenuePieChart
+                  netReceivedInr={stats.totalRevenueInr}
+                  grossRevenueInr={
+                    stats.grossRevenueInr ?? stats.totalRevenueInr
+                  }
+                  slices={[
+                    {
+                      id: 'net',
+                      label: 'Net Received',
+                      amountInr: stats.totalRevenueInr,
+                      count: stats.completedPaymentsCount,
+                      color: '#16A34A',
+                      description:
+                        'Captured funds retained after processed refunds.',
+                    },
+                    {
+                      id: 'refunded',
+                      label: 'Refunded',
+                      amountInr: stats.refundedAmountInr ?? 0,
+                      count:
+                        (stats.refundedPaymentsCount ?? 0) +
+                        (stats.partiallyRefundedPaymentsCount ?? 0),
+                      color: '#DC2626',
+                      description:
+                        'Processed full and partial Razorpay refunds.',
+                    },
+                    {
+                      id: 'pending_refund',
+                      label: 'Pending Refund',
+                      amountInr: stats.pendingRefundAmountInr ?? 0,
+                      count: stats.pendingRefundsCount ?? 0,
+                      color: '#F59E0B',
+                      description:
+                        'Refunds initiated and awaiting bank settlement.',
+                    },
+                    {
+                      id: 'pending',
+                      label: 'Awaiting Payment',
+                      amountInr: stats.pendingPaymentsAmountInr ?? 0,
+                      count: stats.pendingPaymentsCount,
+                      color: '#3B82F6',
+                      description: 'Initiated orders not yet completed.',
+                    },
+                    {
+                      id: 'failed',
+                      label: 'Failed Attempts',
+                      amountInr: stats.failedPaymentsAmountInr ?? 0,
+                      count: stats.failedPaymentsCount ?? 0,
+                      color: '#64748B',
+                      description: 'Abandoned or failed checkout attempts.',
+                    },
+                  ]}
+                  onSelectSlice={(sliceId) => {
+                    if (
+                      sliceId === 'net' ||
+                      sliceId === 'refunded' ||
+                      sliceId === 'pending_refund' ||
+                      sliceId === 'pending' ||
+                      sliceId === 'failed'
+                    ) {
+                      setPaymentFilter(sliceId);
+                      setTab('payments');
+                    }
+                  }}
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                   <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
@@ -1397,8 +1769,24 @@ export function AdminClient() {
                                 -₹{t.totalDiscountInr} off
                               </div>
                             )}
+                            {(t.refundedAmountInr ?? 0) > 0 && (
+                              <div className="text-[11px] font-bold text-red-600 dark:text-red-400">
+                                -₹{t.refundedAmountInr} refunded
+                              </div>
+                            )}
+                            {t.refundStatus && t.refundStatus !== 'none' && (
+                              <span
+                                className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                  t.refundStatus === 'refunded'
+                                    ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                    : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
+                                }`}
+                              >
+                                {t.refundStatus.replace('_', ' ')}
+                              </span>
+                            )}
                           </td>
-                          <td className="p-3 whitespace-nowrap">
+                          <td className="p-3 whitespace-nowrap space-x-1.5">
                             <button
                               type="button"
                               onClick={() => openEditTeam(t)}
@@ -1406,6 +1794,20 @@ export function AdminClient() {
                             >
                               Manage
                             </button>
+                            {payments.some(
+                              (p) =>
+                                p.teamCode === t.teamCode &&
+                                getRefundSummaryForPayment(p).canRefund
+                            ) && (
+                              <button
+                                type="button"
+                                onClick={() => openRefundForTeam(t.teamCode)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                              >
+                                <RotateCcw className="size-3" />
+                                <span>Refund</span>
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -1603,7 +2005,7 @@ export function AdminClient() {
                       <p className="text-xs text-ink-secondary mt-0.5">
                         Organizers can create coupon codes with optional
                         per-ticket discounts (enforced server-side above
-                        ₹1/ticket for PhonePe). Volunteers sign in at{' '}
+                        ₹1/ticket for Razorpay). Volunteers sign in at{' '}
                         <code className="font-mono">/volunteer</code>.
                       </p>
                     </div>
@@ -2604,10 +3006,95 @@ export function AdminClient() {
               </form>
             )}
 
-            {/* Tab 4: Payments & Email Preview Vault */}
+            {/* Tab 4: Payments, Refunds & Email Preview Vault */}
             {tab === 'payments' && (
               <div className="space-y-6">
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                {paymentFeedback && (
+                  <div
+                    role="status"
+                    className={`rounded-2xl border-2 px-4 py-3 text-xs sm:text-sm font-semibold ${
+                      paymentFeedback.kind === 'ok'
+                        ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
+                        : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
+                    }`}
+                  >
+                    {paymentFeedback.text}
+                  </div>
+                )}
+
+                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2
+                        id="payments-table-caption"
+                        className="font-bold text-lg text-ink-primary"
+                      >
+                        Razorpay Transactions &amp; Refund Ledger
+                      </h2>
+                      <p className="text-xs text-ink-secondary">
+                        Use the search bar above to find any team code, payer,
+                        Razorpay payment ID, or refund ID.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={syncingAllRefunds}
+                      onClick={() => void handleSyncAllRefunds()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                    >
+                      <RefreshCw
+                        className={`size-3.5 ${syncingAllRefunds ? 'animate-spin' : ''}`}
+                      />
+                      <span>
+                        {syncingAllRefunds
+                          ? 'Syncing Razorpay...'
+                          : 'Sync Refunds from Razorpay'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      {
+                        id: 'all' as PaymentFilterId,
+                        label: `All (${payments.length})`,
+                      },
+                      {
+                        id: 'net' as PaymentFilterId,
+                        label: `Net Paid (${stats?.completedPaymentsCount ?? 0})`,
+                      },
+                      {
+                        id: 'refunded' as PaymentFilterId,
+                        label: `Refunded / Partial (${(stats?.refundedPaymentsCount ?? 0) + (stats?.partiallyRefundedPaymentsCount ?? 0)})`,
+                      },
+                      {
+                        id: 'pending_refund' as PaymentFilterId,
+                        label: `Pending Refund (${stats?.pendingRefundsCount ?? 0})`,
+                      },
+                      {
+                        id: 'pending' as PaymentFilterId,
+                        label: `Awaiting Pay (${stats?.pendingPaymentsCount ?? 0})`,
+                      },
+                      {
+                        id: 'failed' as PaymentFilterId,
+                        label: `Failed (${stats?.failedPaymentsCount ?? 0})`,
+                      },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setPaymentFilter(f.id)}
+                        className={`px-3 py-1 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
+                          paymentFilter === f.id
+                            ? 'bg-[#171717] text-[#FFF9F0] border-[#171717]'
+                            : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-border-gold'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
                   <div
                     tabIndex={0}
                     role="region"
@@ -2615,22 +3102,16 @@ export function AdminClient() {
                     className="ah-table-wrapper"
                   >
                     <table className="text-left text-xs sm:text-sm">
-                      <caption
-                        id="payments-table-caption"
-                        className="text-left font-bold text-lg text-ink-primary mb-3"
-                      >
-                        PhonePe Transactions Ledger
-                      </caption>
                       <thead className="bg-surface-page border-b-2 border-border-subtle">
                         <tr>
                           <th scope="col" className="p-3 font-bold">
-                            Order ID
+                            Order &amp; Razorpay IDs
                           </th>
                           <th scope="col" className="p-3 font-bold">
                             Payer &amp; Team
                           </th>
                           <th scope="col" className="p-3 font-bold">
-                            Amount
+                            Amount / Refund
                           </th>
                           <th scope="col" className="p-3 font-bold">
                             Mode
@@ -2638,49 +3119,137 @@ export function AdminClient() {
                           <th scope="col" className="p-3 font-bold">
                             Status
                           </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E8D5B5]">
-                        {payments.map((pay) => (
-                          <tr key={pay.merchantOrderId}>
-                            <th scope="row" className="p-3 font-mono text-xs">
-                              <div>{pay.merchantOrderId}</div>
-                              {pay.phonepeTransactionId && (
-                                <div className="text-[11px] text-ink-muted">
-                                  PP: {pay.phonepeTransactionId}
+                        {filteredPayments.map((pay) => {
+                          const rf = getRefundSummaryForPayment(pay);
+                          const isSyncing =
+                            syncingOrderId === pay.merchantOrderId;
+                          return (
+                            <tr key={pay.merchantOrderId}>
+                              <th scope="row" className="p-3 font-mono text-xs">
+                                <div>{pay.merchantOrderId}</div>
+                                {(pay.razorpayPaymentId ||
+                                  pay.phonepeTransactionId) && (
+                                  <div className="text-[11px] text-ink-muted">
+                                    {pay.razorpayPaymentId
+                                      ? `RZP: ${pay.razorpayPaymentId}`
+                                      : `Legacy: ${pay.phonepeTransactionId}`}
+                                  </div>
+                                )}
+                                {pay.refundId && (
+                                  <div className="text-[11px] text-red-600 dark:text-red-400">
+                                    RFND: {pay.refundId}
+                                  </div>
+                                )}
+                              </th>
+                              <td className="p-3">
+                                <div className="font-bold">{pay.payerName}</div>
+                                <div className="text-xs text-ink-secondary">
+                                  {pay.teamCode} • {pay.purpose}
                                 </div>
-                              )}
-                            </th>
-                            <td className="p-3">
-                              <div className="font-bold">{pay.payerName}</div>
-                              <div className="text-xs text-ink-secondary">
-                                {pay.teamCode} • {pay.purpose}
-                              </div>
-                            </td>
-                            <td className="p-3 font-bold">
-                              ₹{pay.amountInr} ({pay.seatsPurchased} seat)
-                            </td>
-                            <td className="p-3 text-xs uppercase">
-                              {pay.providerMode} ({pay.providerEnv})
-                            </td>
-                            <td className="p-3">
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                  pay.status === 'COMPLETED'
-                                    ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
-                                    : pay.status === 'FAILED'
-                                      ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
-                                      : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
-                                }`}
-                              >
-                                {pay.status}
-                              </span>
+                              </td>
+                              <td className="p-3 tabular-nums">
+                                <div className="font-bold">
+                                  ₹{pay.amountInr} ({pay.seatsPurchased} seat)
+                                </div>
+                                {rf.processedInr > 0 && (
+                                  <div className="text-[11px] font-bold text-red-600 dark:text-red-400">
+                                    -₹{rf.processedInr} refunded
+                                  </div>
+                                )}
+                                {rf.pendingInr > 0 && (
+                                  <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                                    ₹{rf.pendingInr} refund pending
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3 text-xs uppercase">
+                                {pay.providerMode} ({pay.providerEnv})
+                              </td>
+                              <td className="p-3 space-y-1">
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                    pay.status === 'COMPLETED'
+                                      ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
+                                      : pay.status === 'REFUNDED'
+                                        ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                        : pay.status === 'PARTIALLY_REFUNDED'
+                                          ? 'bg-orange-100 dark:bg-orange-900/55 text-orange-800 dark:text-orange-200'
+                                          : pay.status === 'FAILED'
+                                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                                            : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
+                                  }`}
+                                >
+                                  {pay.status}
+                                </span>
+                                {pay.refundStatus && (
+                                  <div className="text-[10px] font-bold uppercase text-ink-secondary">
+                                    Refund: {pay.refundStatus}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3 whitespace-nowrap space-x-1.5">
+                                {rf.canRefund && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openRefundForPayment(pay)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                                  >
+                                    <RotateCcw className="size-3" />
+                                    <span>Refund</span>
+                                  </button>
+                                )}
+                                {pay.razorpayPaymentId &&
+                                  pay.razorpayPaymentId.startsWith('pay_') && (
+                                    <button
+                                      type="button"
+                                      disabled={isSyncing}
+                                      onClick={() =>
+                                        void handleSyncRefundsForPayment(pay)
+                                      }
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                                    >
+                                      <RefreshCw
+                                        className={`size-3 ${isSyncing ? 'animate-spin' : ''}`}
+                                      />
+                                      <span>Sync</span>
+                                    </button>
+                                  )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {filteredPayments.length === 0 && (
+                          <tr>
+                            <td
+                              colSpan={6}
+                              className="p-6 text-center text-xs text-ink-muted"
+                            >
+                              No payments match the current search or filter.
                             </td>
                           </tr>
-                        ))}
+                        )}
                       </tbody>
                     </table>
                   </div>
+
+                  <p className="text-[11px] text-ink-secondary border-t border-border-subtle pt-3">
+                    Automatic webhook endpoint:{' '}
+                    <code className="font-mono font-semibold">
+                      POST /api/payments/razorpay/webhook
+                    </code>{' '}
+                    (events: <code>refund.created</code>,{' '}
+                    <code>refund.processed</code>, <code>refund.failed</code>,{' '}
+                    <code>payment.captured</code>, <code>payment.failed</code>).
+                    Requires <code>RAZORPAY_WEBHOOK_SECRET</code> set in
+                    Cloudflare Worker secrets; until then, use the{' '}
+                    <strong>Sync Refunds from Razorpay</strong> button above.
+                  </p>
                 </div>
 
                 {/* Email Preview Vault */}
@@ -2762,7 +3331,7 @@ export function AdminClient() {
               </div>
             )}
 
-            {/* Tab 5: PhonePe & Email Keys Configuration Interface */}
+            {/* Tab 5: Razorpay & Email Keys Configuration Interface */}
             {tab === 'keys' && (
               <form onSubmit={handleSaveKeys} className="space-y-6">
                 {keysStatus && (
@@ -3156,6 +3725,235 @@ export function AdminClient() {
             </div>
           </form>
         )}
+      </dialog>
+      {/* Native <dialog> Admin Refund Modal */}
+      <dialog
+        ref={refundDialogRef}
+        aria-labelledby="refund-dialog-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClick={(e) => {
+          if (e.target === refundDialogRef.current) {
+            refundDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-full max-w-md rounded-3xl border-2 border-red-300 dark:border-red-700/70 bg-surface-card p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface-page">
+          <div>
+            <h1
+              id="refund-dialog-title"
+              className="font-bold text-base text-ink-primary"
+            >
+              Issue Razorpay Refund
+            </h1>
+            <p className="text-xs text-ink-secondary">
+              {refundTarget?.teamCode} • {refundTarget?.payerName}
+            </p>
+          </div>
+          <form method="dialog">
+            <button
+              value="close"
+              className="px-3 py-1.5 rounded-lg bg-[#171717] text-white text-xs font-bold cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+        {refundTarget &&
+          (() => {
+            const rfSummary = getRefundSummaryForPayment(refundTarget);
+            return (
+              <form onSubmit={handleSubmitRefund} className="p-6 space-y-4">
+                {refundCandidates.length > 1 && (
+                  <div>
+                    <label
+                      htmlFor="rf-select-payment"
+                      className="block text-xs font-bold mb-1"
+                    >
+                      Select Payment
+                    </label>
+                    <select
+                      id="rf-select-payment"
+                      value={refundTarget.merchantOrderId}
+                      onChange={(e) => {
+                        const found = refundCandidates.find(
+                          (c) => c.merchantOrderId === e.target.value
+                        );
+                        if (found) {
+                          const s = getRefundSummaryForPayment(found);
+                          setRefundTarget(found);
+                          setRefundAmountInput(s.remainingInr.toFixed(2));
+                          setRefundDialogError(null);
+                        }
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-input text-xs font-mono"
+                    >
+                      {refundCandidates.map((c) => {
+                        const s = getRefundSummaryForPayment(c);
+                        return (
+                          <option
+                            key={c.merchantOrderId}
+                            value={c.merchantOrderId}
+                          >
+                            {c.razorpayPaymentId} — ₹{s.remainingInr.toFixed(2)}{' '}
+                            left ({c.purpose})
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                )}
+
+                <div className="rounded-xl bg-surface-page border border-border-subtle p-3.5 text-xs space-y-1 tabular-nums">
+                  <div className="flex justify-between">
+                    <span className="text-ink-secondary">Razorpay Payment</span>
+                    <span className="font-mono font-bold text-ink-primary">
+                      {refundTarget.razorpayPaymentId}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-secondary">Original Paid</span>
+                    <span className="font-bold text-ink-primary">
+                      ₹{refundTarget.amountInr}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-secondary">
+                      Already Refunded / Pending
+                    </span>
+                    <span className="font-bold text-red-600 dark:text-red-400">
+                      ₹{rfSummary.processedInr + rfSummary.pendingInr}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-border-subtle pt-1">
+                    <span className="font-bold text-ink-primary">
+                      Max Refundable
+                    </span>
+                    <span className="font-extrabold text-[#16A34A]">
+                      ₹{rfSummary.remainingInr.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRefundType('full');
+                      setRefundAmountInput(rfSummary.remainingInr.toFixed(2));
+                    }}
+                    className={`flex-1 py-2 rounded-xl border-2 text-xs font-bold cursor-pointer ${
+                      refundType === 'full'
+                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300'
+                        : 'border-border-subtle bg-surface-page text-ink-secondary'
+                    }`}
+                  >
+                    Full Refund (₹{rfSummary.remainingInr.toFixed(2)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRefundType('partial')}
+                    className={`flex-1 py-2 rounded-xl border-2 text-xs font-bold cursor-pointer ${
+                      refundType === 'partial'
+                        ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/55 text-amber-800 dark:text-amber-200'
+                        : 'border-border-subtle bg-surface-page text-ink-secondary'
+                    }`}
+                  >
+                    Partial Refund
+                  </button>
+                </div>
+
+                {refundType === 'partial' && (
+                  <div>
+                    <label
+                      htmlFor="rf-amount-inr"
+                      className="block text-xs font-bold mb-1"
+                    >
+                      Refund Amount (₹)
+                    </label>
+                    <input
+                      id="rf-amount-inr"
+                      type="number"
+                      step="0.01"
+                      min={1}
+                      max={rfSummary.remainingInr}
+                      required
+                      value={refundAmountInput}
+                      onChange={(e) => setRefundAmountInput(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-input text-sm font-bold tabular-nums"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="rf-speed"
+                    className="block text-xs font-bold mb-1"
+                  >
+                    Processing Speed
+                  </label>
+                  <select
+                    id="rf-speed"
+                    value={refundSpeed}
+                    onChange={(e) =>
+                      setRefundSpeed(e.target.value as 'normal' | 'optimum')
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-input text-sm"
+                  >
+                    <option value="normal">Normal (5–7 business days)</option>
+                    <option value="optimum">
+                      Optimum / Instant (where eligible)
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="rf-reason"
+                    className="block text-xs font-bold mb-1"
+                  >
+                    Reason / Internal Note (optional)
+                  </label>
+                  <input
+                    id="rf-reason"
+                    type="text"
+                    maxLength={200}
+                    value={refundReason}
+                    onChange={(e) => setRefundReason(e.target.value)}
+                    placeholder="e.g. Duplicate payment or team withdrew"
+                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-input text-sm"
+                  />
+                </div>
+
+                {refundType === 'full' && (
+                  <p className="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/70 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                    When a full refund processes, the linked ticket QR check-in
+                    is blocked automatically and MongoDB + Firestore records are
+                    updated.
+                  </p>
+                )}
+
+                {refundDialogError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-3 py-2 text-xs font-bold text-red-700 dark:text-red-300"
+                  >
+                    {refundDialogError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={refundSubmitting}
+                  className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+                >
+                  {refundSubmitting
+                    ? 'Submitting to Razorpay...'
+                    : `Confirm ${refundType === 'full' ? 'Full' : 'Partial'} Refund`}
+                </button>
+              </form>
+            );
+          })()}
       </dialog>
     </main>
   );

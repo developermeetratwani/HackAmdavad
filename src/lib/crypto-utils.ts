@@ -96,7 +96,7 @@ export function generateTicketId(): string {
 export function generateMerchantOrderId(prefix = 'AH27PAY'): string {
   const timePart = Date.now().toString(36).toUpperCase();
   const randPart = generateRandomCode(12);
-  // Keep <= 35 chars so it satisfies both PhonePe v1 (<=38) and v2 (<=63)
+  // Keep <= 35 chars so it stays well within Razorpay's 40-char receipt limit
   return `${prefix}_${timePart}_${randPart}`.slice(0, 35);
 }
 

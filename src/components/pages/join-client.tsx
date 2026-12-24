@@ -21,6 +21,7 @@ import {
   createEmptyParticipant,
   ParticipantFields,
 } from '@/components/registration/participant-fields';
+import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { ParticipantFormInput } from '@/types/registration';
@@ -229,7 +230,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
         return;
       }
 
-      // Self-pay ₹99 via PhonePe
+      // Self-pay seat via Razorpay
       const res = await fetch(
         `/api/join/${encodeURIComponent(team.inviteToken)}/initiate`,
         {
@@ -240,17 +241,55 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
       );
       const data = (await res.json()) as {
         ok?: boolean;
-        redirectUrl?: string;
+        merchantOrderId?: string;
+        razorpayOrderId?: string;
+        keyId?: string;
+        amountPaise?: number;
+        currency?: string;
         error?: string;
       };
 
-      if (!res.ok || !data.redirectUrl) {
-        setSubmitError(data.error || 'Could not start PhonePe payment.');
+      if (
+        !res.ok ||
+        !data.merchantOrderId ||
+        !data.razorpayOrderId ||
+        !data.amountPaise
+      ) {
+        setSubmitError(data.error || 'Could not start Razorpay payment.');
         setSubmitting(false);
         return;
       }
 
-      window.location.href = data.redirectUrl;
+      const merchantOrderId = data.merchantOrderId;
+      await openRazorpayOrderModal({
+        keyId: data.keyId,
+        orderId: data.razorpayOrderId,
+        merchantOrderId,
+        amountPaise: data.amountPaise,
+        currency: data.currency || 'INR',
+        description: `Join Team ${team.teamName} — ${EVENT_CONFIG.name}`,
+        redirectCallback: true,
+        prefill: {
+          name: member.fullName,
+          email: member.email,
+          contact: member.phone,
+        },
+        onSuccess: (result) => {
+          window.location.href =
+            result.redirectUrl ||
+            `/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
+        },
+        onCancel: () => {
+          setSubmitError(
+            'Payment modal closed before completion. Click Pay to try again.'
+          );
+          setSubmitting(false);
+        },
+        onError: (msg) => {
+          setSubmitError(msg);
+          setSubmitting(false);
+        },
+      });
     } catch {
       setSubmitError('Network error while joining team.');
       setSubmitting(false);
@@ -382,14 +421,14 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   </div>
                 </div>
               ) : team.allowSelfPayJoin ? (
-                <div className="rounded-2xl bg-[#5F259F]/[0.06] border border-[#5F259F]/30 p-4 flex items-center gap-3 text-sm text-ink-primary">
-                  <ShieldCheck className="size-5 text-[#5F259F] dark:text-[#C4A1FF] shrink-0" />
+                <div className="rounded-2xl bg-[#072654]/[0.05] border border-[#072654]/25 p-4 flex items-center gap-3 text-sm text-ink-primary">
+                  <ShieldCheck className="size-5 text-[#072654] dark:text-[#93C5FD] shrink-0" />
                   <div>
                     <strong>
                       Self-Pay Teammate Seat (₹{team.ticketPriceInr}):
                     </strong>{' '}
                     Complete your participant profile below and pay ₹
-                    {team.ticketPriceInr} via PhonePe to join{' '}
+                    {team.ticketPriceInr} via Razorpay to join{' '}
                     <strong>{team.teamName}</strong>.
                     {(team.discountPerSeatInr ?? 0) > 0 &&
                       team.referralCode && (
@@ -458,8 +497,8 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                           <CreditCard className="size-4" />
                           <span>
                             {submitting
-                              ? 'Connecting to PhonePe...'
-                              : `Pay ₹${team.ticketPriceInr} via PhonePe & Join`}
+                              ? 'Opening Razorpay...'
+                              : `Pay ₹${team.ticketPriceInr} via Razorpay & Join`}
                           </span>
                         </>
                       )}

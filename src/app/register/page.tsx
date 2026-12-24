@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import Script from 'next/script';
 import { RegisterClient } from '@/components/pages/register-client';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 const pageTitle = 'Register Your Team (₹99 / Person)';
 const pageDescription =
-  'Register solo or as a team (1–4) for our India-wide online hackathon qualifier & Ahmedabad finale. ₹99/person via PhonePe with instant QR tickets.';
+  'Register solo or as a team (1–4) for our India-wide online hackathon qualifier & Ahmedabad finale. ₹99/person via Razorpay with instant QR tickets.';
 
 export const metadata: Metadata = createPageMetadata({
   title: pageTitle,
@@ -55,6 +56,10 @@ export default async function RegisterPage(props: {
 
   return (
     <>
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+      />
       <JsonLd
         data={buildSubpageJsonLd({
           path: '/register',

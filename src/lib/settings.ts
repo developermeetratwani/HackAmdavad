@@ -7,26 +7,21 @@ import {
   hashPasskeyPbkdf2,
   verifyPasskeyHash,
 } from '@/lib/crypto-utils';
+import { inferRazorpayEnv } from '@/lib/razorpay';
 import {
   EmailProviderMode,
   MAX_TEAM_SIZE,
-  PhonePeEnv,
-  PhonePeMode,
+  PaymentGatewayMode,
+  RazorpayEnv,
   SiteIntegrationsSettingsDoc,
   TICKET_PRICE_INR,
 } from '@/types/registration';
 
 export interface EffectiveIntegrationsConfig {
-  phonepeMode: PhonePeMode;
-  phonepeEnv: PhonePeEnv;
-  phonepeClientId: string;
-  phonepeClientSecret: string;
-  phonepeClientVersion: string;
-  phonepeWebhookUsername: string;
-  phonepeWebhookPassword: string;
-  phonepeMerchantId: string;
-  phonepeSaltKey: string;
-  phonepeSaltIndex: string;
+  paymentMode: PaymentGatewayMode;
+  razorpayEnv: RazorpayEnv;
+  razorpayKeyId: string;
+  razorpayKeySecret: string;
   emailProvider: EmailProviderMode;
   emailFrom: string;
   resendApiKey: string;
@@ -45,18 +40,11 @@ export interface EffectiveIntegrationsConfig {
 }
 
 export interface MaskedIntegrationsConfig {
-  phonepeMode: PhonePeMode;
-  phonepeEnv: PhonePeEnv;
-  phonepeClientId: string;
-  hasPhonepeClientSecret: boolean;
-  phonepeClientSecretMasked: string;
-  phonepeClientVersion: string;
-  phonepeWebhookUsername: string;
-  hasPhonepeWebhookPassword: boolean;
-  phonepeMerchantId: string;
-  hasPhonepeSaltKey: boolean;
-  phonepeSaltKeyMasked: string;
-  phonepeSaltIndex: string;
+  paymentMode: PaymentGatewayMode;
+  razorpayEnv: RazorpayEnv;
+  razorpayKeyId: string;
+  hasRazorpayKeySecret: boolean;
+  razorpayKeySecretMasked: string;
   emailProvider: EmailProviderMode;
   resolvedEmailProvider: 'resend' | 'smtp' | 'preview';
   emailFrom: string;
@@ -75,7 +63,7 @@ export interface MaskedIntegrationsConfig {
   eventDatesText: string;
   venueText: string;
   sourceSummary: {
-    phonepeFromEnv: boolean;
+    razorpayFromEnv: boolean;
     emailFromEnv: boolean;
     adminKeyFromEnv: boolean;
     secretsEncryptedWithEnvKey: boolean;
@@ -109,8 +97,8 @@ export async function getSigningSecret(db: Db): Promise<string> {
     {
       $setOnInsert: {
         _id: 'integrations_config',
-        phonepeMode: 'simulator',
-        phonepeEnv: 'sandbox',
+        paymentMode: 'razorpay',
+        razorpayEnv: inferRazorpayEnv(process.env.RAZORPAY_KEY_ID),
         emailProvider: 'auto',
         registrationOpen: true,
         ticketPriceInr: TICKET_PRICE_INR,
@@ -152,19 +140,6 @@ export async function getEffectiveIntegrations(
   const doc = await getRawSettingsDoc(db);
   const masterKey = await getEncryptionMasterKey(db);
 
-  const envMode = process.env.PHONEPE_MODE?.trim() as PhonePeMode | undefined;
-  const phonepeMode: PhonePeMode =
-    doc?.phonepeMode ||
-    (envMode === 'phonepe_v1' ||
-    envMode === 'phonepe_v2' ||
-    envMode === 'simulator'
-      ? envMode
-      : 'simulator');
-
-  const envStage = process.env.PHONEPE_ENV?.trim() as PhonePeEnv | undefined;
-  const phonepeEnv: PhonePeEnv =
-    doc?.phonepeEnv || (envStage === 'production' ? 'production' : 'sandbox');
-
   const envEmail = process.env.EMAIL_PROVIDER?.trim() as
     EmailProviderMode | undefined;
   const emailProvider: EmailProviderMode =
@@ -179,43 +154,27 @@ export async function getEffectiveIntegrations(
   const adminEnv = Boolean(process.env.ADMIN_ACCESS_KEY?.trim());
   const hasAdminConfigured = adminEnv || Boolean(doc?.adminPasskeyHash);
 
-  const [dbClientSecret, dbWebhookPass, dbSaltKey, dbResendKey, dbSmtpPass] =
-    await Promise.all([
-      decryptSecret(doc?.phonepeClientSecret, masterKey),
-      decryptSecret(doc?.phonepeWebhookPassword, masterKey),
-      decryptSecret(doc?.phonepeSaltKey, masterKey),
-      decryptSecret(doc?.resendApiKey, masterKey),
-      decryptSecret(doc?.smtpPass, masterKey),
-    ]);
+  const [dbRazorpaySecret, dbResendKey, dbSmtpPass] = await Promise.all([
+    decryptSecret(doc?.razorpayKeySecret, masterKey),
+    decryptSecret(doc?.resendApiKey, masterKey),
+    decryptSecret(doc?.smtpPass, masterKey),
+  ]);
+
+  const razorpayKeyId =
+    doc?.razorpayKeyId?.trim() || process.env.RAZORPAY_KEY_ID?.trim() || '';
+  const razorpayKeySecret =
+    dbRazorpaySecret || process.env.RAZORPAY_KEY_SECRET?.trim() || '';
+  const razorpayEnv: RazorpayEnv = razorpayKeyId
+    ? inferRazorpayEnv(razorpayKeyId)
+    : doc?.razorpayEnv === 'live'
+      ? 'live'
+      : 'test';
 
   return {
-    phonepeMode,
-    phonepeEnv,
-    phonepeClientId:
-      doc?.phonepeClientId?.trim() ||
-      process.env.PHONEPE_CLIENT_ID?.trim() ||
-      '',
-    phonepeClientSecret:
-      dbClientSecret || process.env.PHONEPE_CLIENT_SECRET?.trim() || '',
-    phonepeClientVersion:
-      doc?.phonepeClientVersion?.trim() ||
-      process.env.PHONEPE_CLIENT_VERSION?.trim() ||
-      '1',
-    phonepeWebhookUsername:
-      doc?.phonepeWebhookUsername?.trim() ||
-      process.env.PHONEPE_WEBHOOK_USERNAME?.trim() ||
-      '',
-    phonepeWebhookPassword:
-      dbWebhookPass || process.env.PHONEPE_WEBHOOK_PASSWORD?.trim() || '',
-    phonepeMerchantId:
-      doc?.phonepeMerchantId?.trim() ||
-      process.env.PHONEPE_MERCHANT_ID?.trim() ||
-      '',
-    phonepeSaltKey: dbSaltKey || process.env.PHONEPE_SALT_KEY?.trim() || '',
-    phonepeSaltIndex:
-      doc?.phonepeSaltIndex?.trim() ||
-      process.env.PHONEPE_SALT_INDEX?.trim() ||
-      '1',
+    paymentMode: 'razorpay',
+    razorpayEnv,
+    razorpayKeyId,
+    razorpayKeySecret,
     emailProvider,
     emailFrom:
       doc?.emailFrom?.trim() ||
@@ -270,18 +229,11 @@ export async function getPublicMaskedIntegrations(
 ): Promise<MaskedIntegrationsConfig> {
   const cfg = await getEffectiveIntegrations(db);
   return {
-    phonepeMode: cfg.phonepeMode,
-    phonepeEnv: cfg.phonepeEnv,
-    phonepeClientId: cfg.phonepeClientId,
-    hasPhonepeClientSecret: Boolean(cfg.phonepeClientSecret),
-    phonepeClientSecretMasked: maskSecret(cfg.phonepeClientSecret),
-    phonepeClientVersion: cfg.phonepeClientVersion,
-    phonepeWebhookUsername: cfg.phonepeWebhookUsername,
-    hasPhonepeWebhookPassword: Boolean(cfg.phonepeWebhookPassword),
-    phonepeMerchantId: cfg.phonepeMerchantId,
-    hasPhonepeSaltKey: Boolean(cfg.phonepeSaltKey),
-    phonepeSaltKeyMasked: maskSecret(cfg.phonepeSaltKey),
-    phonepeSaltIndex: cfg.phonepeSaltIndex,
+    paymentMode: cfg.paymentMode,
+    razorpayEnv: cfg.razorpayEnv,
+    razorpayKeyId: cfg.razorpayKeyId,
+    hasRazorpayKeySecret: Boolean(cfg.razorpayKeySecret),
+    razorpayKeySecretMasked: maskSecret(cfg.razorpayKeySecret),
     emailProvider: cfg.emailProvider,
     resolvedEmailProvider: resolveEmailTransport(cfg),
     emailFrom: cfg.emailFrom,
@@ -300,9 +252,7 @@ export async function getPublicMaskedIntegrations(
     eventDatesText: cfg.eventDatesText,
     venueText: cfg.venueText,
     sourceSummary: {
-      phonepeFromEnv: Boolean(
-        process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID
-      ),
+      razorpayFromEnv: Boolean(process.env.RAZORPAY_KEY_ID?.trim()),
       emailFromEnv: Boolean(
         process.env.RESEND_API_KEY || process.env.SMTP_HOST
       ),
@@ -384,8 +334,8 @@ export async function setupInitialAdminPasskey(
     {
       $setOnInsert: {
         _id: 'integrations_config',
-        phonepeMode: 'simulator',
-        phonepeEnv: 'sandbox',
+        paymentMode: 'razorpay',
+        razorpayEnv: inferRazorpayEnv(process.env.RAZORPAY_KEY_ID),
         emailProvider: 'auto',
         registrationOpen: true,
         ticketPriceInr: TICKET_PRICE_INR,
@@ -406,16 +356,10 @@ export async function setupInitialAdminPasskey(
 }
 
 export interface SaveIntegrationsPayload {
-  phonepeMode?: PhonePeMode;
-  phonepeEnv?: PhonePeEnv;
-  phonepeClientId?: string;
-  phonepeClientSecret?: string;
-  phonepeClientVersion?: string;
-  phonepeWebhookUsername?: string;
-  phonepeWebhookPassword?: string;
-  phonepeMerchantId?: string;
-  phonepeSaltKey?: string;
-  phonepeSaltIndex?: string;
+  paymentMode?: PaymentGatewayMode;
+  razorpayEnv?: RazorpayEnv;
+  razorpayKeyId?: string;
+  razorpayKeySecret?: string;
   emailProvider?: EmailProviderMode;
   emailFrom?: string;
   resendApiKey?: string;
@@ -442,49 +386,29 @@ export async function saveIntegrationsSettings(
   const clearSet = new Set(input.clearSecrets || []);
 
   const nextSet: Partial<SiteIntegrationsSettingsDoc> = {
+    paymentMode: 'razorpay',
     updatedAt: new Date(),
   };
 
-  if (input.phonepeMode) nextSet.phonepeMode = input.phonepeMode;
-  if (input.phonepeEnv) nextSet.phonepeEnv = input.phonepeEnv;
-  if (typeof input.phonepeClientId === 'string') {
-    nextSet.phonepeClientId = input.phonepeClientId.trim();
+  if (typeof input.razorpayKeyId === 'string') {
+    const trimmedKeyId = input.razorpayKeyId.trim();
+    nextSet.razorpayKeyId = trimmedKeyId;
+    nextSet.razorpayEnv = trimmedKeyId
+      ? inferRazorpayEnv(trimmedKeyId)
+      : input.razorpayEnv === 'live'
+        ? 'live'
+        : 'test';
+  } else if (input.razorpayEnv) {
+    nextSet.razorpayEnv = input.razorpayEnv === 'live' ? 'live' : 'test';
   }
-  if (clearSet.has('phonepeClientSecret')) {
-    nextSet.phonepeClientSecret = '';
-  } else if (input.phonepeClientSecret?.trim()) {
-    nextSet.phonepeClientSecret = await encryptSecret(
-      input.phonepeClientSecret.trim(),
+
+  if (clearSet.has('razorpayKeySecret')) {
+    nextSet.razorpayKeySecret = '';
+  } else if (input.razorpayKeySecret?.trim()) {
+    nextSet.razorpayKeySecret = await encryptSecret(
+      input.razorpayKeySecret.trim(),
       masterKey
     );
-  }
-  if (typeof input.phonepeClientVersion === 'string') {
-    nextSet.phonepeClientVersion = input.phonepeClientVersion.trim() || '1';
-  }
-  if (typeof input.phonepeWebhookUsername === 'string') {
-    nextSet.phonepeWebhookUsername = input.phonepeWebhookUsername.trim();
-  }
-  if (clearSet.has('phonepeWebhookPassword')) {
-    nextSet.phonepeWebhookPassword = '';
-  } else if (input.phonepeWebhookPassword?.trim()) {
-    nextSet.phonepeWebhookPassword = await encryptSecret(
-      input.phonepeWebhookPassword.trim(),
-      masterKey
-    );
-  }
-  if (typeof input.phonepeMerchantId === 'string') {
-    nextSet.phonepeMerchantId = input.phonepeMerchantId.trim();
-  }
-  if (clearSet.has('phonepeSaltKey')) {
-    nextSet.phonepeSaltKey = '';
-  } else if (input.phonepeSaltKey?.trim()) {
-    nextSet.phonepeSaltKey = await encryptSecret(
-      input.phonepeSaltKey.trim(),
-      masterKey
-    );
-  }
-  if (typeof input.phonepeSaltIndex === 'string') {
-    nextSet.phonepeSaltIndex = input.phonepeSaltIndex.trim() || '1';
   }
 
   if (input.emailProvider) nextSet.emailProvider = input.emailProvider;
@@ -541,8 +465,9 @@ export async function saveIntegrationsSettings(
 
   const defaults: SiteIntegrationsSettingsDoc = {
     _id: 'integrations_config',
-    phonepeMode: existing?.phonepeMode || 'simulator',
-    phonepeEnv: existing?.phonepeEnv || 'sandbox',
+    paymentMode: existing?.paymentMode || 'razorpay',
+    razorpayEnv:
+      existing?.razorpayEnv || inferRazorpayEnv(process.env.RAZORPAY_KEY_ID),
     emailProvider: existing?.emailProvider || 'auto',
     registrationOpen: existing?.registrationOpen ?? true,
     ticketPriceInr: existing?.ticketPriceInr || TICKET_PRICE_INR,

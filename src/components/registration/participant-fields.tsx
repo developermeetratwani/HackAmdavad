@@ -196,7 +196,7 @@ export function ParticipantFields({
               </span>
             </label>
             <p className="text-xs text-ink-muted mb-1.5">
-              10-digit Indian mobile (used for PhonePe &amp; check-in)
+              10-digit Indian mobile (used for Razorpay &amp; check-in)
             </p>
             <div className="relative">
               <Phone

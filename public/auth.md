@@ -58,7 +58,7 @@ _(Note: Public read-only endpoints such as `/api/health`, `/api/config/public`, 
 
 ## Human-Only Flows (Not Available via Agent Registration)
 
-- **Hackathon Registration & PhonePe Checkout (₹99/person):** `POST /api/register/initiate` (human browser checkout)
+- **Hackathon Registration & Razorpay Checkout (₹99/person):** `POST /api/register/initiate` (human browser checkout)
 - **Early-Bird Interest & Sponsor Enquiries:** `POST /api/interest` · `POST /api/sponsor` (form submission, 10 req / 15 min per IP)
 - **Volunteer & Campus Ambassador Portal (`/volunteer/dashboard`):** Requires manual organizer approval + `POST /api/volunteers/auth` (`ah27_volunteer_session` cookie)
 - **Organizer Admin Console (`/maxcheco`):** `POST /api/admin/auth` (`ah27_admin_session` cookie; passkey required, 8 attempts / 15 min per IP)

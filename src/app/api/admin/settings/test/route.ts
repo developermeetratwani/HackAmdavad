@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { sendAdminTestEmail } from '@/lib/email';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
-import { getPhonePeV2AccessToken } from '@/lib/phonepe';
+import { testRazorpayConnection } from '@/lib/razorpay';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import { getBaseUrl } from '@/lib/validation';
 
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = (await req.json()) as {
-      action?: 'test_phonepe' | 'test_email';
+      action?: 'test_razorpay' | 'test_email';
       testEmail?: string;
     };
 
@@ -28,45 +28,22 @@ export async function POST(req: NextRequest) {
 
       const cfg = await getEffectiveIntegrations(db);
 
-      if (body.action === 'test_phonepe') {
-        if (cfg.phonepeMode === 'simulator') {
-          return {
-            ok: true,
-            status: 200,
-            message:
-              'PhonePe Sandbox Simulator mode is active and ready. Switch to PhonePe v2 or v1 once you have your keys.',
-          };
-        }
-
-        if (cfg.phonepeMode === 'phonepe_v2') {
-          const token = await getPhonePeV2AccessToken(cfg);
-          if (!token.ok) {
-            return {
-              ok: false,
-              status: 400,
-              error: `PhonePe v2 OAuth check failed: ${token.error}`,
-            };
-          }
-          return {
-            ok: true,
-            status: 200,
-            message: `PhonePe Standard Checkout v2 (${cfg.phonepeEnv}) OAuth token acquired successfully!`,
-          };
-        }
-
-        if (!cfg.phonepeMerchantId || !cfg.phonepeSaltKey) {
+      if (body.action === 'test_razorpay') {
+        const check = await testRazorpayConnection({
+          keyId: cfg.razorpayKeyId,
+          keySecret: cfg.razorpayKeySecret,
+        });
+        if (!check.ok) {
           return {
             ok: false,
             status: 400,
-            error:
-              'PhonePe v1 Merchant ID and Salt Key are required for v1 mode.',
+            error: `Razorpay connection check failed: ${check.error}`,
           };
         }
-
         return {
           ok: true,
           status: 200,
-          message: `PhonePe PG v1 (${cfg.phonepeEnv}) Merchant ID ${cfg.phonepeMerchantId} & Salt Key are configured.`,
+          message: `Razorpay (${check.env.toUpperCase()} mode) credentials verified successfully!`,
         };
       }
 

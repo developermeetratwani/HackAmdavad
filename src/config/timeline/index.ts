@@ -11,7 +11,7 @@ export const timelineData: { events: TimelineMilestone[] } = {
     {
       eventNumber: 1,
       title: 'Registrations Open (₹99)',
-      duration: 'Now Live • PhonePe Checkout',
+      duration: 'Now Live • Razorpay Checkout',
       description:
         'Register solo or in a team of 2–4 builders for ₹99/person. Invite teammates in 1 tap via WhatsApp and receive instant QR tickets.',
       className:

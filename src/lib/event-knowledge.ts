@@ -23,10 +23,12 @@ export function getEventOverview() {
     datesStatus: EVENT_CONFIG.datesStatus,
     venueStatus: EVENT_CONFIG.venueStatus,
     prizePool: prizeHeader.headline,
-    onlineQualifierFee: '₹99 per person via PhonePe (UPI, Cards, Wallet, NetBanking)',
+    onlineQualifierFee:
+      '₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)',
     offlineGrandFinaleFeeNote:
       'Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs.',
-    teamSize: 'Solo (1 person) or Teams of 2–4 builders (cross-college allowed)',
+    teamSize:
+      'Solo (1 person) or Teams of 2–4 builders (cross-college allowed)',
     rounds: formatConfig.rounds.map((r) => ({
       roundNumber: r.roundNumber,
       title: r.title,
@@ -86,9 +88,7 @@ export function listTracks(query?: string) {
 export function searchFaqs(query?: string) {
   const q = query?.trim().toLowerCase() || '';
   const matches = questions.filter((item) =>
-    !q
-      ? true
-      : `${item.question} ${item.answer}`.toLowerCase().includes(q)
+    !q ? true : `${item.question} ${item.answer}`.toLowerCase().includes(q)
   );
   return {
     count: matches.length,
@@ -121,11 +121,13 @@ export function getRegistrationInfo() {
     sponsorUrl: canonicalUrl('/sponsor'),
     volunteerUrl: canonicalUrl('/volunteer'),
     fee: {
-      onlineQualifier: '₹99 per person via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking)',
+      onlineQualifier:
+        '₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)',
       offlineGrandFinaleNote:
         'Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs.',
     },
-    teamSize: 'Solo (1 person) or Teams of 2–4 builders (cross-college welcome)',
+    teamSize:
+      'Solo (1 person) or Teams of 2–4 builders (cross-college welcome)',
     ticketDelivery:
       'Signed QR E-Ticket emailed from tickets@amdavadhacks.com plus 1-tap WhatsApp invite link.',
     eligibilityAndRules: eligibilityAndRules.map((c) => ({
@@ -150,9 +152,15 @@ export function getRegistrationInfo() {
 export function answerQuestion(prompt: string): string {
   const q = prompt.trim().toLowerCase();
 
-  if (/\b(track|tracks|theme|themes|domain|domains|category|categories|ai|fintech|edtech|healthtech|cyber|sustain|smart cit)\b/.test(q)) {
+  if (
+    /\b(track|tracks|theme|themes|domain|domains|category|categories|ai|fintech|edtech|healthtech|cyber|sustain|smart cit)\b/.test(
+      q
+    )
+  ) {
     const res = listTracks();
-    const lines = res.tracks.map((t) => `- ${t.title} (${t.subtitle}): ${t.description}`);
+    const lines = res.tracks.map(
+      (t) => `- ${t.title} (${t.subtitle}): ${t.description}`
+    );
     return `${EVENT_CONFIG.name} features ${res.count} proposed innovation tracks:\n${lines.join('\n')}`;
   }
 
@@ -174,13 +182,22 @@ export function answerQuestion(prompt: string): string {
     return `Apply to volunteer or become a campus ambassador at ${canonicalUrl('/volunteer')}. Applications are reviewed by organizers before unlocking /volunteer/dashboard, referral links (/r/CODE), and QR codes. Wings: ${wings}. Contact: team@amdavadhacks.com.`;
   }
 
-  if (/\b(fee|price|cost|register|ticket|join|team|phonepe|upi|solo)\b/.test(q)) {
-    return `Registration is open at ${canonicalUrl('/register')}. Online Qualifier fee is ₹99 per person via PhonePe (Solo or Teams of 2–4; cross-college welcome). Shortlisted Round 2 finalists pay an additional ₹300–₹500 (approx.) depending on final event costs. Teammates can join at ${canonicalUrl('/join')}. Support: tickets@amdavadhacks.com.`;
+  if (
+    /\b(fee|price|cost|register|ticket|join|team|razorpay|upi|solo)\b/.test(q)
+  ) {
+    return `Registration is open at ${canonicalUrl('/register')}. Online Qualifier fee is ₹99 per person via Razorpay (Solo or Teams of 2–4; cross-college welcome). Shortlisted Round 2 finalists pay an additional ₹300–₹500 (approx.) depending on final event costs. Teammates can join at ${canonicalUrl('/join')}. Support: tickets@amdavadhacks.com.`;
   }
 
-  if (/\b(contact|email|organizer|team|founder|meet|kavyaan|poonam|jayesh|phone)\b/.test(q)) {
+  if (
+    /\b(contact|email|organizer|team|founder|meet|kavyaan|poonam|jayesh|phone)\b/.test(
+      q
+    )
+  ) {
     const people = organizersData
-      .map((o) => `- ${o.name} (${o.role})${o.email ? ` — ${o.email}` : ''}${o.phone ? ` | ${o.phone}` : ''}`)
+      .map(
+        (o) =>
+          `- ${o.name} (${o.role})${o.email ? ` — ${o.email}` : ''}${o.phone ? ` | ${o.phone}` : ''}`
+      )
       .join('\n');
     return `Organizing team for ${EVENT_CONFIG.name}:\n${people}\nDesks: hello@amdavadhacks.com · tickets@amdavadhacks.com · sponsors@amdavadhacks.com · team@amdavadhacks.com`;
   }
@@ -199,5 +216,5 @@ export function answerQuestion(prompt: string): string {
     }
   }
 
-  return `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} ${aboutConfig.description} Online Qualifier tickets are ₹99/person via PhonePe (Solo or Teams of 2–4) at ${canonicalUrl('/register')}, with prizes worth up to ₹15+ Lakhs across ${tracksConfig.tracks.length} tracks. Confirmed dates & exact Ahmedabad venue: ${EVENT_CONFIG.datesStatus}. Full reference: ${canonicalUrl('/llms-full.txt')}.`;
+  return `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} ${aboutConfig.description} Online Qualifier tickets are ₹99/person via Razorpay (Solo or Teams of 2–4) at ${canonicalUrl('/register')}, with prizes worth up to ₹15+ Lakhs across ${tracksConfig.tracks.length} tracks. Confirmed dates & exact Ahmedabad venue: ${EVENT_CONFIG.datesStatus}. Full reference: ${canonicalUrl('/llms-full.txt')}.`;
 }

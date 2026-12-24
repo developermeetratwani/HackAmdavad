@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
@@ -46,7 +47,9 @@ interface DashboardMember {
 
 interface DashboardPayment {
   merchantOrderId: string;
-  phonepeTransactionId: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  phonepeTransactionId?: string | null;
   purpose: string;
   seatsPurchased: number;
   amountInr: number;
@@ -256,17 +259,50 @@ export function DashboardClient({
       });
       const json = (await res.json()) as {
         ok?: boolean;
-        redirectUrl?: string;
+        merchantOrderId?: string;
+        razorpayOrderId?: string;
+        keyId?: string;
+        amountPaise?: number;
+        currency?: string;
         error?: string;
       };
-      if (!res.ok || !json.redirectUrl) {
-        setActionMessage(json.error || 'Unable to initiate PhonePe checkout.');
+      if (
+        !res.ok ||
+        !json.merchantOrderId ||
+        !json.razorpayOrderId ||
+        !json.amountPaise
+      ) {
+        setActionMessage(json.error || 'Unable to initiate Razorpay checkout.');
         setBuyingSeats(false);
         return;
       }
-      window.location.href = json.redirectUrl;
+      const merchantOrderId = json.merchantOrderId;
+      await openRazorpayOrderModal({
+        keyId: json.keyId,
+        orderId: json.razorpayOrderId,
+        merchantOrderId,
+        amountPaise: json.amountPaise,
+        currency: json.currency || 'INR',
+        description: `Add ${extraSeats} Seat(s) — ${data.team.teamName}`,
+        redirectCallback: true,
+        onSuccess: (result) => {
+          window.location.href =
+            result.redirectUrl ||
+            `/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
+        },
+        onCancel: () => {
+          setActionMessage(
+            'Payment modal closed before completion. No extra seats were added.'
+          );
+          setBuyingSeats(false);
+        },
+        onError: (msg) => {
+          setActionMessage(msg);
+          setBuyingSeats(false);
+        },
+      });
     } catch {
-      setActionMessage('Network error starting PhonePe checkout.');
+      setActionMessage('Network error starting Razorpay checkout.');
       setBuyingSeats(false);
     }
   };
@@ -566,7 +602,7 @@ export function DashboardClient({
                   <>
                     <p className="text-xs sm:text-sm text-ink-secondary">
                       Upgrade your team size or pre-pay tickets (₹
-                      {data.ticketPriceInr} each) via PhonePe so teammates join
+                      {data.ticketPriceInr} each) via Razorpay so teammates join
                       at ₹0.
                       {(data.discountPerSeatInr ?? 0) > 0 &&
                         data.team.referralCode && (
@@ -609,8 +645,8 @@ export function DashboardClient({
                       <CreditCard className="size-4" />
                       <span>
                         {buyingSeats
-                          ? 'Connecting to PhonePe...'
-                          : `Pay ₹${extraSeats * data.ticketPriceInr} via PhonePe`}
+                          ? 'Opening Razorpay...'
+                          : `Pay ₹${extraSeats * data.ticketPriceInr} via Razorpay`}
                       </span>
                     </Button>
                   </>
@@ -661,7 +697,7 @@ export function DashboardClient({
                         <span>
                           {m.paymentStatus === 'covered_by_leader'
                             ? 'Pre-paid by Leader'
-                            : 'Paid via PhonePe'}
+                            : 'Paid via Razorpay'}
                           {m.confirmationEmailSent
                             ? ' • Email Sent'
                             : ' • Email Logged'}
@@ -813,8 +849,8 @@ export function DashboardClient({
                 />
                 <span>
                   Allow additional teammates (up to {maxTeamSize}) to join via
-                  invite link by paying their own ₹{data.ticketPriceInr} PhonePe
-                  ticket
+                  invite link by paying their own ₹{data.ticketPriceInr}{' '}
+                  Razorpay ticket
                 </span>
               </label>
 

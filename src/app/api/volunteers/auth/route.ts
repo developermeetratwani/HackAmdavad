@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       action?: 'login' | 'logout';
       code?: string;
+      email?: string;
+      identifier?: string;
       pin?: string;
     };
 
@@ -76,21 +78,30 @@ export async function POST(req: NextRequest) {
       return res;
     }
 
-    const code = normalizeVolunteerCode(body.code);
+    const rawIdentifier = (
+      body.identifier ||
+      body.code ||
+      body.email ||
+      ''
+    ).trim();
+    const isEmailLogin = rawIdentifier.includes('@');
+    const lookupEmail = isEmailLogin ? rawIdentifier.toLowerCase() : '';
+    const code = isEmailLogin ? '' : normalizeVolunteerCode(rawIdentifier);
     const pin = body.pin?.trim() || '';
-    if (!code || !pin) {
+    if ((!code && !lookupEmail) || !pin) {
       return NextResponse.json(
-        { error: 'Volunteer code and passcode are required.' },
+        { error: 'Volunteer code (or email) and passcode are required.' },
         { status: 400 }
       );
     }
 
     const clientIp = getClientIp(req);
+    const rateId = lookupEmail || code;
     const out = await withMongoDb(getDatabaseName(), async (db) => {
       const rate = await checkRateLimit({
         db,
         bucket: 'volunteer_auth',
-        identifier: `${clientIp}:${code}`,
+        identifier: `${clientIp}:${rateId}`,
         max: 10,
         windowMs: 15 * 60 * 1000,
       });
@@ -101,9 +112,14 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      const volunteer = await db
-        .collection<VolunteerDoc>('volunteers')
-        .findOne({ code });
+      const volunteer = isEmailLogin
+        ? await db
+            .collection<VolunteerDoc>('volunteers')
+            .findOne(
+              { email: lookupEmail },
+              { sort: { active: -1, updatedAt: -1 } }
+            )
+        : await db.collection<VolunteerDoc>('volunteers').findOne({ code });
       if (!volunteer) {
         return { kind: 'invalid' as const };
       }
@@ -121,7 +137,7 @@ export async function POST(req: NextRequest) {
     }
     if (out.kind === 'invalid') {
       return NextResponse.json(
-        { error: 'Invalid volunteer code or passcode.' },
+        { error: 'Invalid volunteer code/email or passcode.' },
         { status: 401 }
       );
     }

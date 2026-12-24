@@ -263,3 +263,53 @@ export async function getAllVolunteersLeaderboard(db: Db) {
         b.linkClicks - a.linkClicks
     );
 }
+
+export interface PublicVolunteerLeaderboardEntry {
+  rank: number;
+  code: string;
+  name: string;
+  organization: string;
+  city: string;
+  referredTeamsCount: number;
+  referredParticipantsCount: number;
+  linkClicks: number;
+  isCurrentUser: boolean;
+}
+
+export async function getPublicVolunteerLeaderboard(
+  db: Db,
+  currentCode: string,
+  limit = 25
+): Promise<{
+  entries: PublicVolunteerLeaderboardEntry[];
+  myRank: number | null;
+  totalRankedVolunteers: number;
+}> {
+  const all = await getAllVolunteersLeaderboard(db);
+  // Only include approved & active volunteers; strip all PII (email, phone, revenue, discounts)
+  const ranked = all
+    .filter((v) => v.approvalStatus === 'approved' && v.active)
+    .map((v, idx) => ({
+      rank: idx + 1,
+      code: v.code,
+      name: v.name,
+      organization: v.organization,
+      city: v.city || '',
+      referredTeamsCount: v.referredTeamsCount,
+      referredParticipantsCount: v.referredParticipantsCount,
+      linkClicks: v.linkClicks,
+      isCurrentUser: v.code === currentCode,
+    }));
+
+  const mine = ranked.find((entry) => entry.isCurrentUser);
+  const top = ranked.slice(0, limit);
+  if (mine && !top.some((entry) => entry.isCurrentUser)) {
+    top.push(mine);
+  }
+
+  return {
+    entries: top,
+    myRank: mine ? mine.rank : null,
+    totalRankedVolunteers: ranked.length,
+  };
+}

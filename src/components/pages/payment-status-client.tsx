@@ -24,7 +24,9 @@ interface PaymentStatusResponse {
   ok: boolean;
   status: string;
   merchantOrderId: string;
-  phonepeTransactionId: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  paymentRef?: string | null;
   purpose: string | null;
   amountInr: number;
   seatsPurchased: number;
@@ -155,7 +157,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
             <div className="py-12 text-center space-y-3">
               <div className="loader mx-auto" />
               <p className="text-sm font-semibold text-ink-secondary">
-                Verifying payment with PhonePe...
+                Verifying payment with Razorpay...
               </p>
             </div>
           ) : data?.status === 'COMPLETED' ? (
@@ -211,10 +213,12 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase text-ink-muted">
-                    PhonePe Ref
+                    Razorpay Ref
                   </p>
                   <p className="font-mono text-xs text-ink-secondary break-all">
-                    {data.phonepeTransactionId || data.merchantOrderId}
+                    {data.razorpayPaymentId ||
+                      data.paymentRef ||
+                      data.merchantOrderId}
                   </p>
                 </div>
               </div>
@@ -359,7 +363,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                 Payment Pending Verification
               </h1>
               <p className="text-sm text-ink-secondary max-w-md mx-auto">
-                We are waiting for confirmation from PhonePe for order{' '}
+                We are waiting for confirmation from Razorpay for order{' '}
                 <code className="font-mono font-bold">{orderId}</code>. This
                 page checks automatically every few seconds.
               </p>
@@ -372,13 +376,6 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                   <RefreshCw className="size-4" />
                   <span>Check Status Now</span>
                 </Button>
-                {data?.providerMode === 'simulator' && (
-                  <Link href={`/pay/sandbox/${encodeURIComponent(orderId)}`}>
-                    <Button variant="secondary" className="py-2.5 px-5">
-                      Return to Simulator
-                    </Button>
-                  </Link>
-                )}
               </div>
             </div>
           ) : (
@@ -391,7 +388,7 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
               </h1>
               <p className="text-sm text-ink-secondary max-w-md mx-auto">
                 {data?.error ||
-                  'Your PhonePe transaction was cancelled or declined. No ticket was issued.'}
+                  'Your Razorpay transaction was cancelled or declined. No ticket was issued.'}
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/register">

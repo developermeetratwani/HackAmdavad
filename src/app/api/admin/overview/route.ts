@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { getPaymentRefundTotals } from '@/lib/refund-service';
 import {
   EmailLogDoc,
   ParticipantDoc,
@@ -51,7 +52,6 @@ export async function GET(req: NextRequest) {
             }
           )
           .sort({ createdAt: -1 })
-          .limit(200)
           .toArray(),
         db
           .collection<EmailLogDoc>('email_logs')
@@ -65,10 +65,52 @@ export async function GET(req: NextRequest) {
         db.collection('sponsor_enquiries').countDocuments(),
       ]);
 
-      const completedPayments = payments.filter(
-        (p) => p.status === 'COMPLETED'
+      const completedOrRefundedPayments = payments.filter(
+        (p) =>
+          p.status === 'COMPLETED' ||
+          p.status === 'PARTIALLY_REFUNDED' ||
+          p.status === 'REFUNDED'
       );
-      const totalRevenueInr = completedPayments.reduce(
+      const completedPayments = payments.filter(
+        (p) => p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED'
+      );
+      const pendingPayments = payments.filter(
+        (p) => p.status === 'INITIATED' || p.status === 'PENDING'
+      );
+      const failedPayments = payments.filter((p) => p.status === 'FAILED');
+
+      let grossRevenuePaise = 0;
+      let refundedAmountPaise = 0;
+      let pendingRefundAmountPaise = 0;
+      let refundedPaymentsCount = 0;
+      let partiallyRefundedPaymentsCount = 0;
+      let pendingRefundsCount = 0;
+
+      for (const p of completedOrRefundedPayments) {
+        grossRevenuePaise += p.amountPaise || (p.amountInr || 0) * 100;
+        const rTotals = getPaymentRefundTotals(p);
+        refundedAmountPaise += rTotals.processedPaise;
+        pendingRefundAmountPaise += rTotals.pendingPaise;
+        if (p.status === 'REFUNDED') refundedPaymentsCount += 1;
+        if (p.status === 'PARTIALLY_REFUNDED') {
+          partiallyRefundedPaymentsCount += 1;
+        }
+        if (rTotals.pendingPaise > 0) pendingRefundsCount += 1;
+      }
+
+      const netRevenuePaise = Math.max(
+        0,
+        grossRevenuePaise - refundedAmountPaise
+      );
+      const grossRevenueInr = Math.round(grossRevenuePaise / 100);
+      const refundedAmountInr = Math.round(refundedAmountPaise / 100);
+      const pendingRefundAmountInr = Math.round(pendingRefundAmountPaise / 100);
+      const totalRevenueInr = Math.round(netRevenuePaise / 100);
+      const pendingPaymentsAmountInr = pendingPayments.reduce(
+        (sum, p) => sum + (p.amountInr || 0),
+        0
+      );
+      const failedPaymentsAmountInr = failedPayments.reduce(
         (sum, p) => sum + (p.amountInr || 0),
         0
       );
@@ -95,10 +137,17 @@ export async function GET(req: NextRequest) {
           soloTeams: soloCount,
           totalParticipants: participants.length,
           totalRevenueInr,
+          grossRevenueInr,
+          refundedAmountInr,
+          pendingRefundAmountInr,
+          pendingPaymentsAmountInr,
+          failedPaymentsAmountInr,
           completedPaymentsCount: completedPayments.length,
-          pendingPaymentsCount: payments.filter(
-            (p) => p.status === 'INITIATED' || p.status === 'PENDING'
-          ).length,
+          pendingPaymentsCount: pendingPayments.length,
+          failedPaymentsCount: failedPayments.length,
+          refundedPaymentsCount,
+          partiallyRefundedPaymentsCount,
+          pendingRefundsCount,
           checkedInCount,
           referredTeamsCount: teams.filter((t) => Boolean(t.referralCode))
             .length,
@@ -125,11 +174,18 @@ export async function GET(req: NextRequest) {
           volunteerName: t.volunteerName || null,
           totalDiscountInr: t.totalDiscountInr || 0,
           totalPaidAmountInr: t.totalPaidAmountInr,
+          refundStatus: t.refundStatus || 'none',
+          refundIds: t.refundIds || [],
+          refundedAmountInr: t.refundedAmountInr || 0,
+          merchantOrderId: t.merchantOrderId || null,
+          razorpayOrderId: t.razorpayOrderId || null,
+          razorpayPaymentId: t.razorpayPaymentId || null,
+          razorpayPaymentIds: t.razorpayPaymentIds || [],
           status: t.status,
           createdAt: t.createdAt,
         })),
         participants,
-        payments,
+        payments: payments.slice(0, 500),
         emailLogs,
       };
     });

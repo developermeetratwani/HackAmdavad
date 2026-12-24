@@ -21,7 +21,7 @@ export const aboutConfig = {
     },
     {
       label: 'Checkout & Pass',
-      value: 'PhonePe + QR Email Ticket',
+      value: 'Razorpay + QR Email Ticket',
     },
   ],
 };

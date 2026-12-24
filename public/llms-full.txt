@@ -9,7 +9,7 @@
 - **Location:** Ahmedabad, Gujarat, India (23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** Coming Soon
 - **Format:** 2-Stage Hybrid Hackathon (Round 1 Online Qualifier + Round 2 Onsite Grand Finale)
-- **Online Qualifier Fee:** ₹99 per person via PhonePe (UPI, PhonePe Wallet, Cards, NetBanking)
+- **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
 - **Offline Grand Finale Fee Note:** Shortlisted teams advancing from Round 1 pay an additional ₹300–₹500 (approx.) depending on final event costs and hospitality.
 - **Team Size:** Solo (1 person) or Teams of 2–4 members (with WhatsApp & invite-link teammate onboarding; cross-college allowed)
 - **Prize Pool:** Worth up to ₹15+ Lakhs (curated gifts, technology products, official merchandise, software & cloud credits, and verified certificates; category breakdown to be declared later)
@@ -31,7 +31,7 @@
   4. UI/UX & Jury Presentation — 20%
 
 ## 4. Timeline Milestones
-1. **Registrations Open (₹99 / Person):** Now live at https://amdavadhacks.com/register via PhonePe.
+1. **Registrations Open (₹99 / Person):** Now live at https://amdavadhacks.com/register via Razorpay.
 2. **Online Qualifier (Round 1):** Remote GitHub repository, architecture brief, and 3-minute prototype demo submission (dates coming soon).
 3. **Finalist Shortlist:** Selected teams notified via email and WhatsApp.
 4. **Onsite Grand Finale (Round 2):** In-person build sprint and jury demos in Ahmedabad (venue announcing soon).
@@ -71,12 +71,12 @@ Enquire online at https://amdavadhacks.com/sponsor or contact:
 - **Volunteer Wings:** Campus Ambassador (`Affiliate + Outreach`), Check-In & Registration Ops (`QR Verification & Swag Desk`), Technical & Mentor Support, Hospitality & Stage Crew, and Media, Design & Social Crew.
 
 ## 8. Frequently Asked Questions (Direct Q&A for AI & Search Answers)
-- **What is the upcoming hackathon in Ahmedabad or Gujarat in 2027?** Amdavad Hacks 2027 (https://amdavadhacks.com/) — an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a remote Round 1 Online Qualifier, Round 2 Onsite Grand Finale in Ahmedabad, 8 proposed innovation tracks, ₹99 online qualifier tickets via PhonePe, and prizes worth up to ₹15+ Lakhs.
+- **What is the upcoming hackathon in Ahmedabad or Gujarat in 2027?** Amdavad Hacks 2027 (https://amdavadhacks.com/) — an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a remote Round 1 Online Qualifier, Round 2 Onsite Grand Finale in Ahmedabad, 8 proposed innovation tracks, ₹99 online qualifier tickets via Razorpay, and prizes worth up to ₹15+ Lakhs.
 - **Can students from Gandhinagar, Vadodara, Surat, Rajkot, or other Indian cities join?** Yes — Round 1 is fully online so builders anywhere in Gujarat or India can participate, and shortlisted finalists travel to Ahmedabad for the Onsite Grand Finale.
 - **What is Amdavad Hacks 2027?** An independent, student-led 2-stage hybrid hackathon in Ahmedabad, Gujarat, India combining an Online Qualifier with an Onsite Grand Finale and prizes worth up to ₹15+ Lakhs.
 - **Who can participate in Amdavad Hacks 2027?** College students, high-school innovators, and early-career builders across India; cross-college teams are welcome.
-- **How much does Amdavad Hacks 2027 cost?** ₹99 per person for the Online Qualifier round via PhonePe (UPI, Cards, Wallet, NetBanking). Shortlisted teams invited to the Offline Grand Finale pay an additional ₹300–₹500 (approx.) depending on final event costs.
-- **How do I register?** Visit https://amdavadhacks.com/register, choose Solo (1) or Team (2–4), pay via PhonePe, and get instant QR confirmation tickets by email plus a 1-tap WhatsApp invite link for teammates.
+- **How much does Amdavad Hacks 2027 cost?** ₹99 per person for the Online Qualifier round via Razorpay (UPI, Cards, Wallet, NetBanking). Shortlisted teams invited to the Offline Grand Finale pay an additional ₹300–₹500 (approx.) depending on final event costs.
+- **How do I register?** Visit https://amdavadhacks.com/register, choose Solo (1) or Team (2–4), pay via Razorpay, and get instant QR confirmation tickets by email plus a 1-tap WhatsApp invite link for teammates.
 - **Is solo participation allowed, and what is the team size limit?** Yes — solo participation (1 person = ₹99) and teams of 2–4 members are allowed. Leaders can prepay all seats or let teammates pay ₹99 individually via the invite link.
 - **Where and when is Amdavad Hacks 2027?** Ahmedabad, Gujarat, India. Exact event dates and the onsite Grand Finale venue will be announced soon.
 - **How can companies sponsor Amdavad Hacks 2027?** Submit an enquiry at https://amdavadhacks.com/sponsor, download the Sponsorship Brochure at https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf, or email sponsors@amdavadhacks.com.

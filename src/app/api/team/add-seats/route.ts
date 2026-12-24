@@ -73,8 +73,13 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({
       ok: true,
       merchantOrderId: result.merchantOrderId,
-      redirectUrl: result.redirectUrl,
+      razorpayOrderId: result.razorpayOrderId,
+      keyId: result.keyId,
+      amountPaise: result.amountPaise,
       amountInr: result.amountInr,
+      currency: result.currency || 'INR',
+      providerMode: result.providerMode,
+      providerEnv: result.providerEnv,
     });
 
     await withMongoDb(getDatabaseName(), (db) =>

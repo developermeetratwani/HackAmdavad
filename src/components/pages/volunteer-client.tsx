@@ -266,7 +266,7 @@ export function VolunteerClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'login',
-          code: loginCode.trim().toUpperCase(),
+          identifier: loginCode.trim(),
           pin: loginPin,
         }),
       });
@@ -424,8 +424,39 @@ export function VolunteerClient({
             <code className="font-mono text-xs bg-surface-tint px-1.5 py-0.5 rounded font-bold text-ink-accent">
               /r/CODE
             </code>{' '}
-            affiliate link to track registrations live.
+            affiliate link and leaderboard once approved by organizers.
           </p>
+          {!authenticated && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signup');
+                  setAuthError(null);
+                  document
+                    .getElementById('volunteer-portal-card')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-ink-primary/70 shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c]"
+              >
+                <UserPlus className="size-4" />
+                <span>Apply as Volunteer</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError(null);
+                  document
+                    .getElementById('volunteer-portal-card')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface-card text-ink-primary text-xs sm:text-sm font-bold border-2 border-border-gold cursor-pointer hover:border-[#F97316]"
+              >
+                <span>Volunteer Sign In →</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <GujaratiPattern className="w-full h-5 mb-10 opacity-75" />
@@ -635,7 +666,7 @@ export function VolunteerClient({
                   {dashboard.stats.referredTeamsCount}
                 </p>
                 <p className="text-xs text-ink-accent font-semibold mt-1">
-                  Confirmed PhonePe registrations
+                  Confirmed Razorpay registrations
                 </p>
               </div>
 
@@ -694,7 +725,7 @@ export function VolunteerClient({
                   <p className="text-xs text-ink-secondary mt-1.5 max-w-md mx-auto">
                     Share your affiliate link in college WhatsApp groups,
                     Discord servers, or posters. Teams appear here right after
-                    their PhonePe payment completes.
+                    their Razorpay payment completes.
                   </p>
                 </div>
               ) : (
@@ -901,7 +932,7 @@ export function VolunteerClient({
                         : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
-                    Sign In (Existing Code)
+                    Sign In (Code or Email)
                   </button>
                 </div>
 
@@ -927,11 +958,12 @@ export function VolunteerClient({
                     <div className="rounded-2xl border border-border-subtle bg-surface-page p-3.5 text-xs text-ink-secondary flex items-start gap-2.5">
                       <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
                       <span>
-                        Submitting creates your Volunteer Crew profile and
-                        activates your live affiliate link (
-                        <code className="font-mono">/r/CODE</code>) right away.
-                        Coupon discounts can be attached anytime by organizers
-                        in Admin.
+                        Submitting creates your volunteer account and opens{' '}
+                        <code className="font-mono">/volunteer/dashboard</code>{' '}
+                        right away to track your status. Your referral link (
+                        <code className="font-mono">/r/CODE</code>), QR code,
+                        and leaderboard rank unlock once organizers approve your
+                        application.
                       </span>
                     </div>
 
@@ -1157,8 +1189,8 @@ export function VolunteerClient({
                       <UserPlus className="size-4" />
                       <span>
                         {authSubmitting
-                          ? 'Creating Volunteer Profile...'
-                          : 'Join Crew & Activate Affiliate Link'}
+                          ? 'Creating Volunteer Account...'
+                          : 'Create Account & Open Dashboard'}
                       </span>
                     </Button>
                   </form>
@@ -1176,25 +1208,25 @@ export function VolunteerClient({
                         htmlFor="vol-login-code"
                         className="block text-xs font-bold text-ink-primary mb-1"
                       >
-                        Your Referral / Coupon Code
+                        Volunteer Code or Registered Email
                       </label>
                       <p className="text-[11px] text-ink-muted mb-1.5">
-                        Letters, numbers, underscores, or hyphens (for example,
-                        LDCE27 or MEET_AMB).
+                        Enter your referral code (e.g. LDCE27) or the email you
+                        applied with.
                       </p>
                       <input
                         id="vol-login-code"
                         type="text"
                         required
                         minLength={3}
-                        maxLength={20}
-                        pattern="[A-Za-z0-9_-]{3,20}"
+                        maxLength={120}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         value={loginCode}
-                        onChange={(e) =>
-                          setLoginCode(e.target.value.toUpperCase())
-                        }
-                        placeholder="E.g. LDCE2027"
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input font-mono text-sm uppercase focus:border-[#F97316] focus:outline-none"
+                        onChange={(e) => setLoginCode(e.target.value)}
+                        placeholder="E.g. LDCE2027 or you@college.edu"
+                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
                       />
                     </div>
 
@@ -1270,7 +1302,7 @@ export function VolunteerClient({
               Looking to compete or sponsor instead?
             </h2>
             <p className="text-xs sm:text-sm text-ink-secondary mt-0.5">
-              Tickets are ₹99/person via PhonePe for Solo &amp; Teams (1–4
+              Tickets are ₹99/person via Razorpay for Solo &amp; Teams (1–4
               members).
             </p>
           </div>

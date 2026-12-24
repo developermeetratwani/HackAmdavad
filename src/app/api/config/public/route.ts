@@ -1,19 +1,25 @@
 import { NextResponse } from 'next/server';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { inferRazorpayEnv } from '@/lib/razorpay';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import { MAX_TEAM_SIZE, TICKET_PRICE_INR } from '@/types/registration';
 
 export async function GET() {
   try {
     if (!process.env.MONGODB_URI) {
+      const publicKeyId =
+        process.env.RAZORPAY_KEY_ID?.trim() ||
+        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() ||
+        '';
       return NextResponse.json({
         ok: true,
         registrationOpen: true,
         allowVolunteerSelfSignup: true,
         ticketPriceInr: TICKET_PRICE_INR,
         maxTeamSize: MAX_TEAM_SIZE,
-        phonepeMode: 'simulator',
-        phonepeEnv: 'sandbox',
+        paymentMode: 'razorpay',
+        razorpayEnv: inferRazorpayEnv(publicKeyId),
+        razorpayKeyId: publicKeyId,
         eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
         venueText:
           'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
@@ -28,8 +34,9 @@ export async function GET() {
         allowVolunteerSelfSignup: cfg.allowVolunteerSelfSignup,
         ticketPriceInr: cfg.ticketPriceInr,
         maxTeamSize: cfg.maxTeamSize,
-        phonepeMode: cfg.phonepeMode,
-        phonepeEnv: cfg.phonepeEnv,
+        paymentMode: cfg.paymentMode,
+        razorpayEnv: cfg.razorpayEnv,
+        razorpayKeyId: cfg.razorpayKeyId,
         eventDatesText: cfg.eventDatesText,
         venueText: cfg.venueText,
       };

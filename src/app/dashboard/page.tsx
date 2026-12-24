@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { DashboardClient } from '@/components/pages/dashboard-client';
 import { createPageMetadata } from '@/config/seo';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Team Leader Dashboard',
   description:
-    'Manage your Amdavad Hacks 2027 team roster, WhatsApp invite link, PhonePe seats, and E-Tickets.',
+    'Manage your Amdavad Hacks 2027 team roster, WhatsApp invite link, Razorpay seats, and E-Tickets.',
   path: '/dashboard',
   noIndex: true,
 });
@@ -15,9 +16,15 @@ export default async function DashboardPage(props: {
 }) {
   const sp = await props.searchParams;
   return (
-    <DashboardClient
-      initialTeamCode={sp.team || ''}
-      initialKey={sp.key || ''}
-    />
+    <>
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+      />
+      <DashboardClient
+        initialTeamCode={sp.team || ''}
+        initialKey={sp.key || ''}
+      />
+    </>
   );
 }

@@ -48,16 +48,22 @@ export async function GET(req: NextRequest) {
       ok: result.ok,
       status: result.status,
       merchantOrderId: orderId,
-      phonepeTransactionId: ownerOk
-        ? result.payment?.phonepeTransactionId || null
+      razorpayOrderId: ownerOk ? result.payment?.razorpayOrderId || null : null,
+      razorpayPaymentId: ownerOk
+        ? result.payment?.razorpayPaymentId || null
+        : null,
+      paymentRef: ownerOk
+        ? result.payment?.razorpayPaymentId ||
+          result.payment?.phonepeTransactionId ||
+          null
         : null,
       purpose: result.payment?.purpose || null,
       amountInr: result.payment?.amountInr || 0,
       seatsPurchased: result.payment?.seatsPurchased || 1,
       payerName: ownerOk ? result.payment?.payerName || '' : '',
       payerEmail: ownerOk ? result.payment?.payerEmail || '' : '',
-      providerMode: result.payment?.providerMode || 'simulator',
-      providerEnv: result.payment?.providerEnv || 'sandbox',
+      providerMode: result.payment?.providerMode || 'razorpay',
+      providerEnv: result.payment?.providerEnv || 'test',
       paymentMethodDetail: ownerOk
         ? result.payment?.paymentMethodDetail || null
         : null,

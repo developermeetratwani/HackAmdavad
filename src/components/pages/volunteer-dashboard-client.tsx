@@ -19,6 +19,7 @@ import {
   Share2,
   ShieldAlert,
   TrendingUp,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -35,6 +36,18 @@ interface ReferredTeamSummary {
   organization: string;
   totalPaidAmountInr: number;
   createdAt: string;
+}
+
+interface LeaderboardEntry {
+  rank: number;
+  code: string;
+  name: string;
+  organization: string;
+  city: string;
+  referredTeamsCount: number;
+  referredParticipantsCount: number;
+  linkClicks: number;
+  isCurrentUser: boolean;
 }
 
 interface DashboardResponse {
@@ -67,6 +80,11 @@ interface DashboardResponse {
     totalDiscountGivenInr: number;
     conversionRatePercent: number;
     referredTeams: ReferredTeamSummary[];
+  } | null;
+  leaderboard: {
+    entries: LeaderboardEntry[];
+    myRank: number | null;
+    totalRankedVolunteers: number;
   } | null;
 }
 
@@ -566,6 +584,136 @@ export function VolunteerDashboardClient() {
                   </table>
                 </div>
               </section>
+
+              {/* Volunteer Referral Leaderboard */}
+              {data.leaderboard && (
+                <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2
+                        id="vol-leaderboard-caption"
+                        className="font-bold text-lg text-ink-primary flex items-center gap-2"
+                      >
+                        <Trophy className="size-5 text-[#F97316]" />
+                        <span>Volunteer Leaderboard</span>
+                      </h2>
+                      <p className="text-xs text-ink-secondary mt-0.5">
+                        Ranked by confirmed participants referred, then teams,
+                        then link clicks. Only public crew stats are shown.
+                      </p>
+                    </div>
+                    {data.leaderboard.myRank !== null && (
+                      <div className="px-3.5 py-1.5 rounded-full bg-surface-tint border-2 border-[#F97316]/60 text-xs font-extrabold text-ink-primary tabular-nums">
+                        Your Rank: #{data.leaderboard.myRank} of{' '}
+                        {data.leaderboard.totalRankedVolunteers}
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="vol-leaderboard-caption"
+                    className="ah-table-wrapper"
+                  >
+                    <table className="text-left text-xs sm:text-sm">
+                      <thead className="bg-surface-page border-b-2 border-border-subtle">
+                        <tr>
+                          <th scope="col" className="p-3 font-bold">
+                            Rank
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Volunteer
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            College / Org
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Participants
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Teams
+                          </th>
+                          <th scope="col" className="p-3 font-bold">
+                            Clicks
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E8D5B5]">
+                        {data.leaderboard.entries.map((entry) => {
+                          const badgeClass =
+                            entry.rank === 1
+                              ? 'bg-[#FACC15] text-[#171717]'
+                              : entry.rank === 2
+                                ? 'bg-slate-200 text-slate-900'
+                                : entry.rank === 3
+                                  ? 'bg-orange-200 text-orange-950'
+                                  : 'bg-surface-page text-ink-secondary border border-border-subtle';
+                          return (
+                            <tr
+                              key={entry.code}
+                              className={
+                                entry.isCurrentUser
+                                  ? 'bg-surface-tint/70'
+                                  : undefined
+                              }
+                            >
+                              <td className="p-3 tabular-nums">
+                                <span
+                                  className={`inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded-full text-xs font-extrabold ${badgeClass}`}
+                                >
+                                  #{entry.rank}
+                                </span>
+                              </td>
+                              <td className="p-3">
+                                <div className="font-bold text-ink-primary flex flex-wrap items-center gap-1.5">
+                                  <span>{entry.name}</span>
+                                  {entry.isCurrentUser && (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#F97316] text-white text-[10px] font-bold uppercase">
+                                      You
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="font-mono text-[11px] text-ink-muted">
+                                  {entry.code}
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                <div>{entry.organization}</div>
+                                {entry.city && (
+                                  <div className="text-[11px] text-ink-muted">
+                                    {entry.city}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3 font-extrabold text-[#16A34A] tabular-nums">
+                                {entry.referredParticipantsCount}
+                              </td>
+                              <td className="p-3 font-semibold tabular-nums">
+                                {entry.referredTeamsCount}
+                              </td>
+                              <td className="p-3 text-ink-secondary tabular-nums">
+                                {entry.linkClicks}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {data.leaderboard.entries.length === 0 && (
+                          <tr>
+                            <td
+                              colSpan={6}
+                              className="p-6 text-center text-xs text-ink-muted"
+                            >
+                              No active volunteers ranked yet. Share your link
+                              to claim #1!
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
             </div>
           )}
       </div>

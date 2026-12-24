@@ -63,7 +63,7 @@ export const eligibilityAndRules: GuidelineCard[] = [
       'Open to engineering and college students, high-school builders, and early-career innovators across India.',
       'Solo participation (1 person) and teams of 2 to 4 members are allowed.',
       'Cross-college and cross-discipline teams (developers + designers + pitch leads) are welcome.',
-      'Ticket fee is ₹99 per person via PhonePe (UPI, Cards, Wallet, NetBanking).',
+      'Ticket fee is ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking).',
     ],
   },
   {

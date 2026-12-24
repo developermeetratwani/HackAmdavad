@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
         amountPaidLabel:
           participant.paymentStatus === 'covered_by_leader'
             ? `₹${seatLabelPrice} Seat Pre-Paid by Team Leader`
-            : `₹${participant.ticketAmountInr} Paid via PhonePe`,
+            : `₹${participant.ticketAmountInr} Paid via Razorpay`,
         paymentRef: participant.paymentOrderId,
       });
 

@@ -10,7 +10,8 @@ import {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id',
+  'Access-Control-Allow-Headers':
+    'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id',
 };
 
 const MCP_TOOLS = [
@@ -18,22 +19,31 @@ const MCP_TOOLS = [
     name: 'get_event_info',
     description:
       'Get verified Amdavad Hacks 2027 event overview, hybrid format, dates status, fee, prize pool, organizers, and contact emails.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
   },
   {
     name: 'list_tracks',
-    description: 'List the 8 proposed innovation tracks for Amdavad Hacks 2027, optionally filtered by keyword.',
+    description:
+      'List the 8 proposed innovation tracks for Amdavad Hacks 2027, optionally filtered by keyword.',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Optional keyword to filter tracks.' },
+        query: {
+          type: 'string',
+          description: 'Optional keyword to filter tracks.',
+        },
       },
       additionalProperties: false,
     },
   },
   {
     name: 'search_faqs',
-    description: 'Search official Amdavad Hacks 2027 FAQs (eligibility, fees, team size, hybrid format, local Gujarat details).',
+    description:
+      'Search official Amdavad Hacks 2027 FAQs (eligibility, fees, team size, hybrid format, local Gujarat details).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -44,13 +54,23 @@ const MCP_TOOLS = [
   },
   {
     name: 'list_brochures',
-    description: 'Get direct download URLs for the official Event Brochure and Sponsorship Brochure PDFs.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    description:
+      'Get direct download URLs for the official Event Brochure and Sponsorship Brochure PDFs.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
   },
   {
     name: 'get_registration_info',
-    description: 'Get registration, PhonePe fee notes, team rules, sponsor tiers, and volunteer application guidance.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    description:
+      'Get registration, Razorpay fee notes, team rules, sponsor tiers, and volunteer application guidance.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
   },
 ];
 
@@ -84,16 +104,19 @@ const MCP_RESOURCES = [
 const MCP_PROMPTS = [
   {
     name: 'summarize_event',
-    description: 'Generate an accurate summary of Amdavad Hacks 2027 without fabricating unconfirmed dates or venue.',
+    description:
+      'Generate an accurate summary of Amdavad Hacks 2027 without fabricating unconfirmed dates or venue.',
     arguments: [],
   },
   {
     name: 'check_eligibility',
-    description: 'Check eligibility and team rules for a prospective participant.',
+    description:
+      'Check eligibility and team rules for a prospective participant.',
     arguments: [
       {
         name: 'profile',
-        description: 'Participant description (e.g. college student from Surat, solo builder).',
+        description:
+          'Participant description (e.g. college student from Surat, solo builder).',
         required: true,
       },
     ],
@@ -133,7 +156,8 @@ export async function OPTIONS() {
 export async function GET() {
   return NextResponse.json(
     {
-      error: 'Use HTTP POST with JSON-RPC 2.0 for MCP Streamable HTTP requests.',
+      error:
+        'Use HTTP POST with JSON-RPC 2.0 for MCP Streamable HTTP requests.',
       serverCard: 'https://amdavadhacks.com/mcp/server-card',
     },
     { status: 405, headers: { ...CORS_HEADERS, Allow: 'POST, OPTIONS' } }
@@ -270,7 +294,10 @@ export async function POST(req: NextRequest) {
         });
       }
       if (name === 'check_eligibility') {
-        const profile = typeof args.profile === 'string' ? args.profile.slice(0, 300) : 'prospective participant';
+        const profile =
+          typeof args.profile === 'string'
+            ? args.profile.slice(0, 300)
+            : 'prospective participant';
         return rpcOk(id, {
           description: 'Check eligibility and team rules',
           messages: [

@@ -25,6 +25,7 @@ import {
   createEmptyParticipant,
   ParticipantFields,
 } from '@/components/registration/participant-fields';
+import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
@@ -51,9 +52,7 @@ export function RegisterClient({
 
   const [ticketPriceInr, setTicketPriceInr] = useState(TICKET_PRICE_INR);
   const [globalMaxSize, setGlobalMaxSize] = useState(MAX_TEAM_SIZE);
-  const [phonepeMode, setPhonepeMode] = useState<
-    'simulator' | 'phonepe_v1' | 'phonepe_v2'
-  >('simulator');
+  const [razorpayEnv, setRazorpayEnv] = useState<'test' | 'live'>('test');
   const [registrationOpen, setRegistrationOpen] = useState(
     initialRegistrationOpen
   );
@@ -146,7 +145,7 @@ export function RegisterClient({
             ok?: boolean;
             ticketPriceInr?: number;
             maxTeamSize?: number;
-            phonepeMode?: 'simulator' | 'phonepe_v1' | 'phonepe_v2';
+            razorpayEnv?: 'test' | 'live';
             registrationOpen?: boolean;
           }>
       )
@@ -157,7 +156,7 @@ export function RegisterClient({
             setGlobalMaxSize(data.maxTeamSize);
             setMaxTeamSize((prev) => Math.min(prev, data.maxTeamSize!));
           }
-          if (data.phonepeMode) setPhonepeMode(data.phonepeMode);
+          if (data.razorpayEnv) setRazorpayEnv(data.razorpayEnv);
           if (typeof data.registrationOpen === 'boolean') {
             setRegistrationOpen(data.registrationOpen);
           }
@@ -243,19 +242,57 @@ export function RegisterClient({
 
       const data = (await res.json()) as {
         ok?: boolean;
-        redirectUrl?: string;
+        merchantOrderId?: string;
+        razorpayOrderId?: string;
+        keyId?: string;
+        amountPaise?: number;
+        currency?: string;
         error?: string;
       };
 
-      if (!res.ok || !data.redirectUrl) {
-        setError(data.error || 'Unable to initiate PhonePe payment.');
+      if (
+        !res.ok ||
+        !data.merchantOrderId ||
+        !data.razorpayOrderId ||
+        !data.amountPaise
+      ) {
+        setError(data.error || 'Unable to initiate Razorpay payment.');
         setSubmitting(false);
         return;
       }
 
-      window.location.href = data.redirectUrl;
+      const merchantOrderId = data.merchantOrderId;
+      await openRazorpayOrderModal({
+        keyId: data.keyId,
+        orderId: data.razorpayOrderId,
+        merchantOrderId,
+        amountPaise: data.amountPaise,
+        currency: data.currency || 'INR',
+        description: `${EVENT_CONFIG.name} — ${teamName.trim()}`,
+        redirectCallback: true,
+        prefill: {
+          name: leader.fullName,
+          email: leader.email,
+          contact: leader.phone,
+        },
+        onSuccess: (result) => {
+          window.location.href =
+            result.redirectUrl ||
+            `/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
+        },
+        onCancel: () => {
+          setError(
+            'Payment modal closed before completion. You can click Pay to try again.'
+          );
+          setSubmitting(false);
+        },
+        onError: (msg) => {
+          setError(msg);
+          setSubmitting(false);
+        },
+      });
     } catch {
-      setError('Network error while connecting to payment gateway.');
+      setError('Network error while connecting to Razorpay.');
       setSubmitting(false);
     }
   };
@@ -327,9 +364,9 @@ export function RegisterClient({
           </h1>
           <p className="font-averta-std text-sm sm:text-base text-ink-secondary max-w-2xl mx-auto">
             Solo participation &amp; teams of up to {globalMaxSize} builders
-            allowed. Pay securely via <strong>PhonePe</strong>, invite teammates
-            in 1 tap via <strong>WhatsApp or link</strong>, and get instant QR
-            confirmation tickets by email.
+            allowed. Pay securely via <strong>Razorpay</strong>, invite
+            teammates in 1 tap via <strong>WhatsApp or link</strong>, and get
+            instant QR confirmation tickets by email.
           </p>
         </div>
 
@@ -344,7 +381,7 @@ export function RegisterClient({
               {[
                 { id: 1 as const, label: '1. Team & Track' },
                 { id: 2 as const, label: '2. Leader Profile' },
-                { id: 3 as const, label: '3. PhonePe Checkout' },
+                { id: 3 as const, label: '3. Razorpay Checkout' },
               ].map((item) => {
                 const isCurrent = step === item.id;
                 const isDone = step > item.id;
@@ -548,7 +585,7 @@ export function RegisterClient({
                             <p className="text-xs text-ink-secondary">
                               Lock your team name and Seat #1 for ₹
                               {ticketPriceInr}. Each teammate pays ₹
-                              {ticketPriceInr} via PhonePe when joining from
+                              {ticketPriceInr} via Razorpay when joining from
                               your WhatsApp link.
                             </p>
                           </div>
@@ -849,7 +886,7 @@ export function RegisterClient({
                       tabIndex={-1}
                       className="font-averta-std font-extrabold text-2xl text-ink-primary focus:outline-none"
                     >
-                      Step 3: Review &amp; PhonePe Checkout
+                      Step 3: Review &amp; Razorpay Checkout
                     </h2>
                     <button
                       type="button"
@@ -922,9 +959,10 @@ export function RegisterClient({
                         <MessageCircle className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
                         <div>
                           <strong>Adding Teammates after Payment:</strong>{' '}
-                          Immediately after PhonePe confirmation, you’ll receive
-                          your unique <strong>WhatsApp Invite Button</strong>{' '}
-                          &amp; shareable link so your {effectiveTeamSize - 1}{' '}
+                          Immediately after Razorpay confirmation, you’ll
+                          receive your unique{' '}
+                          <strong>WhatsApp Invite Button</strong> &amp;
+                          shareable link so your {effectiveTeamSize - 1}{' '}
                           teammate(s) can join{' '}
                           {paymentModel === 'leader_pays_all'
                             ? 'for ₹0 (pre-paid by you).'
@@ -934,25 +972,27 @@ export function RegisterClient({
                     )}
                   </div>
 
-                  {/* PhonePe Checkout Banner */}
-                  <div className="rounded-2xl border-2 border-[#5F259F]/30 bg-[#5F259F]/[0.04] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  {/* Razorpay Checkout Banner */}
+                  <div className="rounded-2xl border-2 border-[#072654]/25 bg-[#072654]/[0.04] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-[#5F259F] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
-                        पे
+                      <div className="w-11 h-11 rounded-xl bg-[#072654] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                        <CreditCard className="size-5" aria-hidden="true" />
                       </div>
                       <div>
                         <p className="font-bold text-ink-primary text-base">
-                          PhonePe Secure Checkout
+                          Razorpay Secure Checkout
                         </p>
                         <p className="text-xs text-ink-secondary">
-                          Pay via UPI QR, PhonePe Wallet, Debit/Credit Card, or
-                          NetBanking.{' '}
-                          {phonepeMode === 'simulator' && (
-                            <span className="font-semibold text-[#5F259F] dark:text-[#C4A1FF]">
-                              (Sandbox Simulator Mode active until live keys are
-                              added)
+                          Pay via UPI, Debit/Credit Card, NetBanking, or Wallet.{' '}
+                          {razorpayEnv === 'test' && (
+                            <span className="font-semibold text-[#F97316]">
+                              (Test Mode active)
                             </span>
                           )}
+                        </p>
+                        <p className="text-[11px] text-ink-muted mt-1">
+                          Using Brave or a strict ad-blocker? Lower Shields for
+                          this site if a bank/OTP window stays blank.
                         </p>
                       </div>
                     </div>
@@ -996,8 +1036,8 @@ export function RegisterClient({
                       <CreditCard className="size-5" />
                       <span>
                         {submitting
-                          ? 'Connecting to PhonePe...'
-                          : `Pay ₹${totalAmountInr} via PhonePe`}
+                          ? 'Opening Razorpay...'
+                          : `Pay ₹${totalAmountInr} via Razorpay`}
                       </span>
                     </Button>
                   </div>
@@ -1088,7 +1128,7 @@ export function RegisterClient({
                   Organizers &amp; Support
                 </p>
                 <p className="text-[#E8D5B5] leading-relaxed">
-                  Need help with team registration or PhonePe payments? Reach{' '}
+                  Need help with team registration or Razorpay payments? Reach{' '}
                   <strong>{EVENT_CONFIG.contact.primaryName}</strong> at{' '}
                   <a
                     href={EVENT_CONFIG.contact.phoneHref}

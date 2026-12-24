@@ -100,9 +100,13 @@ export async function POST(req: NextRequest) {
       {
         ok: true,
         merchantOrderId: result.merchantOrderId,
-        redirectUrl: result.redirectUrl,
+        razorpayOrderId: result.razorpayOrderId,
+        keyId: result.keyId,
+        amountPaise: result.amountPaise,
         amountInr: result.amountInr,
+        currency: result.currency || 'INR',
         providerMode: result.providerMode,
+        providerEnv: result.providerEnv,
       },
       { status: 201 }
     );

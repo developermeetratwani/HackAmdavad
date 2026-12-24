@@ -115,9 +115,13 @@ export async function POST(
       {
         ok: true,
         merchantOrderId: result.merchantOrderId,
-        redirectUrl: result.redirectUrl,
+        razorpayOrderId: result.razorpayOrderId,
+        keyId: result.keyId,
+        amountPaise: result.amountPaise,
         amountInr: result.amountInr,
+        currency: result.currency || 'INR',
         providerMode: result.providerMode,
+        providerEnv: result.providerEnv,
       },
       { status: 201 }
     );
@@ -130,7 +134,7 @@ export async function POST(
   } catch (err) {
     console.error('Join initiate error:', err);
     return NextResponse.json(
-      { error: 'Unable to initiate PhonePe checkout for joining team.' },
+      { error: 'Unable to initiate Razorpay checkout for joining team.' },
       { status: 500 }
     );
   }

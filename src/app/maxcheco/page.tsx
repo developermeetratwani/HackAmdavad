@@ -5,7 +5,7 @@ import { createPageMetadata } from '@/config/seo';
 export const metadata: Metadata = createPageMetadata({
   title: 'Organizer Admin & Keys Console',
   description:
-    'Manage teams, check-ins, PhonePe gateway keys, and email ticket settings for Amdavad Hacks 2027.',
+    'Manage teams, check-ins, Razorpay orders & refunds, and email ticket settings for Amdavad Hacks 2027.',
   path: '/maxcheco',
   noIndex: true,
 });

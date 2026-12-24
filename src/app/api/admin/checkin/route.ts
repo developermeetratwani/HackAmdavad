@@ -69,6 +69,15 @@ export async function POST(req: NextRequest) {
       const nextCheckedIn =
         typeof body.checkedIn === 'boolean' ? body.checkedIn : true;
 
+      if (nextCheckedIn && existing.paymentStatus === 'refunded') {
+        return {
+          ok: false,
+          status: 409,
+          error:
+            'Cannot check in — this ticket has been refunded via Razorpay.',
+        };
+      }
+
       const updated = await db
         .collection<ParticipantDoc>('participants')
         .findOneAndUpdate(

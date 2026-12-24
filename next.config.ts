@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'motion'],
   },
-  serverExternalPackages: ['nodemailer'],
+  serverExternalPackages: ['nodemailer', 'razorpay'],
   async headers() {
     return [
       {
@@ -88,7 +88,23 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          '/(admin|maxcheco|dashboard|ticket|payment|pay|verify|playground)(.*)',
+          '/(admin|maxcheco|dashboard|ticket|payment|verify|playground)(.*)',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+        ],
+      },
+      {
+        source: '/(checkout|register|join|dashboard)(.*)',
+        headers: [
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin-allow-popups',
+          },
+        ],
+      },
+      {
+        source: '/checkout(.*)',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
           { key: 'Cache-Control', value: 'no-store, max-age=0' },

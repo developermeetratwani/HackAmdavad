@@ -98,7 +98,7 @@ export default function HeroButtons() {
 
         <p className="font-averta-std text-[#524a40] text-sm sm:text-base leading-relaxed mb-4">
           Solo participation &amp; teams of up to 4 builders allowed. Register
-          via PhonePe and invite teammates instantly via WhatsApp or link.
+          via Razorpay and invite teammates instantly via WhatsApp or link.
         </p>
 
         <div className="rounded-xl bg-white border border-[#E8D5B5] p-4 space-y-2 text-sm text-[#171717] mb-5">

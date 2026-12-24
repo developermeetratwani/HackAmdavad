@@ -172,7 +172,7 @@ export default function WebMcpProvider() {
           name: 'get_registration_info',
           title: 'Get Registration & Participation Info',
           description:
-            'Get PhonePe fee details, team rules, sponsor partnership tiers, and volunteer application guidance.',
+            'Get Razorpay fee details, team rules, sponsor partnership tiers, and volunteer application guidance.',
           inputSchema: {
             type: 'object',
             properties: {},

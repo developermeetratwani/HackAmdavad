@@ -126,7 +126,7 @@ const A2A_AGENT_CARD_JSON = JSON.stringify(
         id: 'registration-and-fees',
         name: 'Registration, Fees & Team Rules',
         description:
-          'Explain the ₹99 PhonePe Online Qualifier fee, solo/team sizes (1–4), and Round 2 finalist fee note.',
+          'Explain the ₹99 Razorpay Online Qualifier fee, solo/team sizes (1–4), and Round 2 finalist fee note.',
         tags: ['register', 'fees', 'tickets', 'teams'],
       },
       {

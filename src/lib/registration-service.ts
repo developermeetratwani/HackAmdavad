@@ -13,8 +13,17 @@ import {
   sendLeaderMemberJoinedEmail,
   sendSeatUpgradeEmail,
 } from '@/lib/email';
+import {
+  syncParticipantToFirebase,
+  syncPaymentToFirebase,
+  syncTeamToFirebase,
+} from '@/lib/firebase-sync';
 import { ensureRegistrationIndexes } from '@/lib/mongodb';
-import { checkPhonePeOrderStatus, initiatePhonePePayment } from '@/lib/phonepe';
+import {
+  createRazorpayOrder,
+  fetchRazorpayOrderPaymentStatus,
+  inferRazorpayEnv,
+} from '@/lib/razorpay';
 import { getEffectiveIntegrations, getSigningSecret } from '@/lib/settings';
 import {
   computeVolunteerPricing,
@@ -31,9 +40,13 @@ import {
 export interface InitiateCheckoutResult {
   ok: boolean;
   merchantOrderId?: string;
-  redirectUrl?: string;
+  razorpayOrderId?: string;
+  keyId?: string;
+  amountPaise?: number;
   amountInr?: number;
+  currency?: string;
   providerMode?: string;
+  providerEnv?: string;
   error?: string;
   statusCode?: number;
 }
@@ -43,7 +56,7 @@ export async function initiateTeamRegistration(opts: {
   input: TeamRegistrationInput;
   baseUrl: string;
 }): Promise<InitiateCheckoutResult> {
-  const { db, input, baseUrl } = opts;
+  const { db, input } = opts;
   await ensureRegistrationIndexes(db);
   const cfg = await getEffectiveIntegrations(db);
 
@@ -108,39 +121,38 @@ export async function initiateTeamRegistration(opts: {
   const inviteToken = generateSecureToken(12);
   const leaderAccessToken = generateSecureToken(16);
 
-  const redirectUrl = `${baseUrl}/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
-  const callbackUrl = `${baseUrl}/api/payments/phonepe/webhook`;
-
-  const phonepeInit = await initiatePhonePePayment(
-    cfg,
+  const rzpResult = await createRazorpayOrder(
     {
-      merchantOrderId,
-      amountPaise,
-      redirectUrl,
-      callbackUrl,
-      merchantUserId: teamCode,
-      mobileNumber: input.leader.phone,
-      metaInfo: {
-        udf1: 'team_registration',
-        udf2: teamCode,
-        udf3: input.teamName.slice(0, 40),
-        udf4: input.leader.email.slice(0, 60),
+      amount: amountPaise,
+      currency: 'INR',
+      receipt: merchantOrderId,
+      notes: {
+        purpose: 'team_registration',
+        teamCode,
+        teamName: input.teamName.slice(0, 40),
+        email: input.leader.email.slice(0, 60),
       },
     },
-    baseUrl
+    {
+      keyId: cfg.razorpayKeyId,
+      keySecret: cfg.razorpayKeySecret,
+    }
   );
 
-  if (!phonepeInit.ok || !phonepeInit.redirectUrl) {
+  if (!rzpResult.ok) {
     return {
       ok: false,
-      statusCode: 502,
-      error: phonepeInit.error || 'Unable to initiate PhonePe payment.',
+      statusCode: rzpResult.statusCode === 401 ? 502 : rzpResult.statusCode,
+      error: rzpResult.error || 'Unable to initiate Razorpay payment.',
     };
   }
 
+  const providerEnv = inferRazorpayEnv(cfg.razorpayKeyId);
+
   const paymentDoc: PaymentDoc = {
     merchantOrderId,
-    phonepeTransactionId: phonepeInit.phonepeOrderId || null,
+    razorpayOrderId: rzpResult.order.order_id,
+    razorpayPaymentId: null,
     purpose: 'team_registration',
     teamCode,
     payerName: input.leader.fullName,
@@ -152,11 +164,10 @@ export async function initiateTeamRegistration(opts: {
     discountInr: pricing.totalDiscountInr,
     referralCode: pricing.code,
     amountInr,
-    amountPaise,
-    providerMode: phonepeInit.providerMode,
-    providerEnv: cfg.phonepeEnv,
+    amountPaise: rzpResult.order.amount,
+    providerMode: 'razorpay',
+    providerEnv,
     status: 'INITIATED',
-    checkoutUrl: phonepeInit.redirectUrl,
     draftPayload: {
       registration: input,
       teamCode,
@@ -177,9 +188,13 @@ export async function initiateTeamRegistration(opts: {
   return {
     ok: true,
     merchantOrderId,
-    redirectUrl: phonepeInit.redirectUrl,
+    razorpayOrderId: rzpResult.order.order_id,
+    keyId: cfg.razorpayKeyId,
+    amountPaise: rzpResult.order.amount,
     amountInr,
-    providerMode: phonepeInit.providerMode,
+    currency: rzpResult.order.currency,
+    providerMode: 'razorpay',
+    providerEnv,
   };
 }
 
@@ -226,7 +241,7 @@ export async function claimPrepaidTeamSeat(opts: {
       ok: false,
       statusCode: 402,
       error:
-        'No pre-paid seats left on this team. Use the paid join option (₹99) instead.',
+        'No pre-paid seats left on this team. Use the paid join option instead.',
     };
   }
 
@@ -273,6 +288,9 @@ export async function claimPrepaidTeamSeat(opts: {
     portfolioUrl: member.portfolioUrl || '',
     paymentStatus: 'covered_by_leader',
     paymentOrderId: 'PREPAID_BY_LEADER',
+    merchantOrderId: updatedTeam.merchantOrderId || null,
+    razorpayOrderId: updatedTeam.razorpayOrderId || null,
+    razorpayPaymentId: updatedTeam.razorpayPaymentId || null,
     ticketAmountInr: 0,
     referralCode: updatedTeam.referralCode || null,
     checkedIn: false,
@@ -310,6 +328,8 @@ export async function claimPrepaidTeamSeat(opts: {
       newMember: participantDoc,
       baseUrl,
     }),
+    syncTeamToFirebase(updatedTeam),
+    syncParticipantToFirebase(participantDoc),
   ]);
 
   return {
@@ -326,7 +346,7 @@ export async function initiateSelfPayMemberJoin(opts: {
   member: ParticipantFormInput;
   baseUrl: string;
 }): Promise<InitiateCheckoutResult> {
-  const { db, inviteToken, member, baseUrl } = opts;
+  const { db, inviteToken, member } = opts;
   await ensureRegistrationIndexes(db);
   const cfg = await getEffectiveIntegrations(db);
 
@@ -397,39 +417,39 @@ export async function initiateSelfPayMemberJoin(opts: {
   const unitPriceInr = pricing.finalUnitPriceInr;
   const amountPaise = pricing.finalAmountPaise;
   const merchantOrderId = generateMerchantOrderId('AH27JOIN');
-  const redirectUrl = `${baseUrl}/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
-  const callbackUrl = `${baseUrl}/api/payments/phonepe/webhook`;
 
-  const phonepeInit = await initiatePhonePePayment(
-    cfg,
+  const rzpResult = await createRazorpayOrder(
     {
-      merchantOrderId,
-      amountPaise,
-      redirectUrl,
-      callbackUrl,
-      merchantUserId: team.teamCode,
-      mobileNumber: member.phone,
-      metaInfo: {
-        udf1: 'member_join',
-        udf2: team.teamCode,
-        udf3: member.fullName.slice(0, 40),
-        udf4: member.email.slice(0, 60),
+      amount: amountPaise,
+      currency: 'INR',
+      receipt: merchantOrderId,
+      notes: {
+        purpose: 'member_join',
+        teamCode: team.teamCode,
+        memberName: member.fullName.slice(0, 40),
+        email: member.email.slice(0, 60),
       },
     },
-    baseUrl
+    {
+      keyId: cfg.razorpayKeyId,
+      keySecret: cfg.razorpayKeySecret,
+    }
   );
 
-  if (!phonepeInit.ok || !phonepeInit.redirectUrl) {
+  if (!rzpResult.ok) {
     return {
       ok: false,
-      statusCode: 502,
-      error: phonepeInit.error || 'Unable to initiate PhonePe checkout.',
+      statusCode: rzpResult.statusCode === 401 ? 502 : rzpResult.statusCode,
+      error: rzpResult.error || 'Unable to initiate Razorpay checkout.',
     };
   }
 
+  const providerEnv = inferRazorpayEnv(cfg.razorpayKeyId);
+
   await db.collection<PaymentDoc>('payments').insertOne({
     merchantOrderId,
-    phonepeTransactionId: phonepeInit.phonepeOrderId || null,
+    razorpayOrderId: rzpResult.order.order_id,
+    razorpayPaymentId: null,
     purpose: 'member_join',
     teamCode: team.teamCode,
     payerName: member.fullName,
@@ -441,11 +461,10 @@ export async function initiateSelfPayMemberJoin(opts: {
     discountInr: pricing.totalDiscountInr,
     referralCode: team.referralCode || null,
     amountInr: unitPriceInr,
-    amountPaise,
-    providerMode: phonepeInit.providerMode,
-    providerEnv: cfg.phonepeEnv,
+    amountPaise: rzpResult.order.amount,
+    providerMode: 'razorpay',
+    providerEnv,
     status: 'INITIATED',
-    checkoutUrl: phonepeInit.redirectUrl,
     draftPayload: {
       inviteToken,
       member,
@@ -458,9 +477,13 @@ export async function initiateSelfPayMemberJoin(opts: {
   return {
     ok: true,
     merchantOrderId,
-    redirectUrl: phonepeInit.redirectUrl,
+    razorpayOrderId: rzpResult.order.order_id,
+    keyId: cfg.razorpayKeyId,
+    amountPaise: rzpResult.order.amount,
     amountInr: unitPriceInr,
-    providerMode: phonepeInit.providerMode,
+    currency: rzpResult.order.currency,
+    providerMode: 'razorpay',
+    providerEnv,
   };
 }
 
@@ -470,7 +493,7 @@ export async function initiateAddSeatsCheckout(opts: {
   extraSeats: number;
   baseUrl: string;
 }): Promise<InitiateCheckoutResult> {
-  const { db, team, extraSeats, baseUrl } = opts;
+  const { db, team, extraSeats } = opts;
   const cfg = await getEffectiveIntegrations(db);
 
   if (extraSeats < 1 || team.paidSeats + extraSeats > cfg.maxTeamSize) {
@@ -493,38 +516,38 @@ export async function initiateAddSeatsCheckout(opts: {
   const amountInr = pricing.finalAmountInr;
   const amountPaise = pricing.finalAmountPaise;
   const merchantOrderId = generateMerchantOrderId('AH27SEAT');
-  const redirectUrl = `${baseUrl}/payment/status?orderId=${encodeURIComponent(merchantOrderId)}`;
-  const callbackUrl = `${baseUrl}/api/payments/phonepe/webhook`;
 
-  const phonepeInit = await initiatePhonePePayment(
-    cfg,
+  const rzpResult = await createRazorpayOrder(
     {
-      merchantOrderId,
-      amountPaise,
-      redirectUrl,
-      callbackUrl,
-      merchantUserId: team.teamCode,
-      mobileNumber: team.leader.phone,
-      metaInfo: {
-        udf1: 'add_seats',
-        udf2: team.teamCode,
-        udf3: String(extraSeats),
+      amount: amountPaise,
+      currency: 'INR',
+      receipt: merchantOrderId,
+      notes: {
+        purpose: 'add_seats',
+        teamCode: team.teamCode,
+        extraSeats,
       },
     },
-    baseUrl
+    {
+      keyId: cfg.razorpayKeyId,
+      keySecret: cfg.razorpayKeySecret,
+    }
   );
 
-  if (!phonepeInit.ok || !phonepeInit.redirectUrl) {
+  if (!rzpResult.ok) {
     return {
       ok: false,
-      statusCode: 502,
-      error: phonepeInit.error || 'Unable to initiate PhonePe checkout.',
+      statusCode: rzpResult.statusCode === 401 ? 502 : rzpResult.statusCode,
+      error: rzpResult.error || 'Unable to initiate Razorpay checkout.',
     };
   }
 
+  const providerEnv = inferRazorpayEnv(cfg.razorpayKeyId);
+
   await db.collection<PaymentDoc>('payments').insertOne({
     merchantOrderId,
-    phonepeTransactionId: phonepeInit.phonepeOrderId || null,
+    razorpayOrderId: rzpResult.order.order_id,
+    razorpayPaymentId: null,
     purpose: 'add_seats',
     teamCode: team.teamCode,
     payerName: team.leader.name,
@@ -536,11 +559,10 @@ export async function initiateAddSeatsCheckout(opts: {
     discountInr: pricing.totalDiscountInr,
     referralCode: team.referralCode || null,
     amountInr,
-    amountPaise,
-    providerMode: phonepeInit.providerMode,
-    providerEnv: cfg.phonepeEnv,
+    amountPaise: rzpResult.order.amount,
+    providerMode: 'razorpay',
+    providerEnv,
     status: 'INITIATED',
-    checkoutUrl: phonepeInit.redirectUrl,
     draftPayload: {
       extraSeats,
     },
@@ -552,16 +574,20 @@ export async function initiateAddSeatsCheckout(opts: {
   return {
     ok: true,
     merchantOrderId,
-    redirectUrl: phonepeInit.redirectUrl,
+    razorpayOrderId: rzpResult.order.order_id,
+    keyId: cfg.razorpayKeyId,
+    amountPaise: rzpResult.order.amount,
     amountInr,
-    providerMode: phonepeInit.providerMode,
+    currency: rzpResult.order.currency,
+    providerMode: 'razorpay',
+    providerEnv,
   };
 }
 
 export async function finalizeConfirmedPayment(opts: {
   db: Db;
   merchantOrderId: string;
-  phonepeTransactionId?: string | null;
+  razorpayPaymentId?: string | null;
   paymentMethodDetail?: string | null;
   baseUrl: string;
   source: string;
@@ -578,7 +604,7 @@ export async function finalizeConfirmedPayment(opts: {
   const {
     db,
     merchantOrderId,
-    phonepeTransactionId,
+    razorpayPaymentId,
     paymentMethodDetail,
     baseUrl,
     source,
@@ -586,7 +612,7 @@ export async function finalizeConfirmedPayment(opts: {
   } = opts;
   await ensureRegistrationIndexes(db);
 
-  // Atomically claim finalization right so simultaneous redirect + webhook never double-issues tickets
+  // Atomically claim finalization right so simultaneous verify + status poll never double-issues tickets
   const claimed = await db.collection<PaymentDoc>('payments').findOneAndUpdate(
     {
       merchantOrderId,
@@ -599,7 +625,7 @@ export async function finalizeConfirmedPayment(opts: {
         finalizedAt: new Date(),
         completedAt: new Date(),
         updatedAt: new Date(),
-        ...(phonepeTransactionId ? { phonepeTransactionId } : {}),
+        ...(razorpayPaymentId ? { razorpayPaymentId } : {}),
         ...(paymentMethodDetail ? { paymentMethodDetail } : {}),
       },
       $push: {
@@ -695,6 +721,18 @@ export async function finalizeConfirmedPayment(opts: {
       totalDiscountInr: draft.totalDiscountInr || 0,
       totalPaidAmountInr: claimed.amountInr,
       totalPaidAmountPaise: claimed.amountPaise,
+      merchantOrderId,
+      paymentOrderId: merchantOrderId,
+      razorpayOrderId: claimed.razorpayOrderId || null,
+      razorpayPaymentId: razorpayPaymentId || claimed.razorpayPaymentId || null,
+      merchantOrderIds: [merchantOrderId],
+      razorpayOrderIds: claimed.razorpayOrderId
+        ? [claimed.razorpayOrderId]
+        : [],
+      razorpayPaymentIds:
+        razorpayPaymentId || claimed.razorpayPaymentId
+          ? [String(razorpayPaymentId || claimed.razorpayPaymentId)]
+          : [],
       event: EVENT_CONFIG.name,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -703,7 +741,6 @@ export async function finalizeConfirmedPayment(opts: {
     try {
       await db.collection<TeamDoc>('teams').insertOne(teamDoc);
     } catch (err) {
-      // If teamCode already exists due to retry, fetch it; otherwise rethrow
       const existingByCode = await db
         .collection<TeamDoc>('teams')
         .findOne({ teamCode: draft.teamCode });
@@ -750,6 +787,9 @@ export async function finalizeConfirmedPayment(opts: {
       portfolioUrl: reg.leader.portfolioUrl || '',
       paymentStatus: 'paid',
       paymentOrderId: merchantOrderId,
+      merchantOrderId,
+      razorpayOrderId: claimed.razorpayOrderId || null,
+      razorpayPaymentId: razorpayPaymentId || claimed.razorpayPaymentId || null,
       ticketAmountInr: claimed.amountInr,
       referralCode: claimed.referralCode || draft.referralCode || null,
       checkedIn: false,
@@ -769,17 +809,26 @@ export async function finalizeConfirmedPayment(opts: {
       .collection<PaymentDoc>('payments')
       .updateOne(
         { merchantOrderId },
-        { $set: { finalizedTicketId: ticketId } }
+        { $set: { finalizedTicketId: ticketId, ticketId } }
       );
 
-    await sendConfirmationTicketEmail({
-      db,
-      participant: leaderParticipant,
-      team: teamDoc,
-      baseUrl,
-      amountPaidLabel: `₹${claimed.amountInr} Paid via PhonePe (${claimed.seatsPurchased} ${claimed.seatsPurchased === 1 ? 'seat' : 'seats'})`,
-      paymentRef: phonepeTransactionId || merchantOrderId,
-    }).catch((err) => console.error('Ticket email error:', err));
+    await Promise.allSettled([
+      sendConfirmationTicketEmail({
+        db,
+        participant: leaderParticipant,
+        team: teamDoc,
+        baseUrl,
+        amountPaidLabel: `₹${claimed.amountInr} Paid via Razorpay (${claimed.seatsPurchased} ${claimed.seatsPurchased === 1 ? 'seat' : 'seats'})`,
+        paymentRef: razorpayPaymentId || merchantOrderId,
+      }),
+      syncTeamToFirebase(teamDoc),
+      syncParticipantToFirebase(leaderParticipant),
+      syncPaymentToFirebase({
+        ...claimed,
+        finalizedTicketId: ticketId,
+        ticketId,
+      }),
+    ]);
 
     return {
       ok: true,
@@ -813,6 +862,19 @@ export async function finalizeConfirmedPayment(opts: {
         $set: {
           participationType: 'team',
           updatedAt: new Date(),
+        },
+        $addToSet: {
+          merchantOrderIds: merchantOrderId,
+          ...(claimed.razorpayOrderId
+            ? { razorpayOrderIds: claimed.razorpayOrderId }
+            : {}),
+          ...(razorpayPaymentId || claimed.razorpayPaymentId
+            ? {
+                razorpayPaymentIds: String(
+                  razorpayPaymentId || claimed.razorpayPaymentId
+                ),
+              }
+            : {}),
         },
       },
       { returnDocument: 'after' }
@@ -858,6 +920,9 @@ export async function finalizeConfirmedPayment(opts: {
       portfolioUrl: draft.member.portfolioUrl || '',
       paymentStatus: 'paid',
       paymentOrderId: merchantOrderId,
+      merchantOrderId,
+      razorpayOrderId: claimed.razorpayOrderId || null,
+      razorpayPaymentId: razorpayPaymentId || claimed.razorpayPaymentId || null,
       ticketAmountInr: claimed.amountInr,
       referralCode: claimed.referralCode || updatedTeam.referralCode || null,
       checkedIn: false,
@@ -875,7 +940,7 @@ export async function finalizeConfirmedPayment(opts: {
       .collection<PaymentDoc>('payments')
       .updateOne(
         { merchantOrderId },
-        { $set: { finalizedTicketId: ticketId } }
+        { $set: { finalizedTicketId: ticketId, ticketId } }
       );
 
     await Promise.allSettled([
@@ -884,14 +949,21 @@ export async function finalizeConfirmedPayment(opts: {
         participant: memberDoc,
         team: updatedTeam,
         baseUrl,
-        amountPaidLabel: `₹${claimed.amountInr} Paid via PhonePe`,
-        paymentRef: phonepeTransactionId || merchantOrderId,
+        amountPaidLabel: `₹${claimed.amountInr} Paid via Razorpay`,
+        paymentRef: razorpayPaymentId || merchantOrderId,
       }),
       sendLeaderMemberJoinedEmail({
         db,
         team: updatedTeam,
         newMember: memberDoc,
         baseUrl,
+      }),
+      syncTeamToFirebase(updatedTeam),
+      syncParticipantToFirebase(memberDoc),
+      syncPaymentToFirebase({
+        ...claimed,
+        finalizedTicketId: ticketId,
+        ticketId,
       }),
     ]);
 
@@ -934,19 +1006,36 @@ export async function finalizeConfirmedPayment(opts: {
         totalPaidAmountInr: claimed.amountInr,
         totalPaidAmountPaise: claimed.amountPaise,
       },
+      $addToSet: {
+        merchantOrderIds: merchantOrderId,
+        ...(claimed.razorpayOrderId
+          ? { razorpayOrderIds: claimed.razorpayOrderId }
+          : {}),
+        ...(razorpayPaymentId || claimed.razorpayPaymentId
+          ? {
+              razorpayPaymentIds: String(
+                razorpayPaymentId || claimed.razorpayPaymentId
+              ),
+            }
+          : {}),
+      },
     },
     { returnDocument: 'after' }
   );
 
   if (updatedTeam) {
-    await sendSeatUpgradeEmail({
-      db,
-      team: updatedTeam,
-      seatsAdded: extraSeats,
-      amountPaidInr: claimed.amountInr,
-      paymentRef: phonepeTransactionId || merchantOrderId,
-      baseUrl,
-    }).catch((err) => console.error('Seat upgrade email error:', err));
+    await Promise.allSettled([
+      sendSeatUpgradeEmail({
+        db,
+        team: updatedTeam,
+        seatsAdded: extraSeats,
+        amountPaidInr: claimed.amountInr,
+        paymentRef: razorpayPaymentId || merchantOrderId,
+        baseUrl,
+      }),
+      syncTeamToFirebase(updatedTeam),
+      syncPaymentToFirebase(claimed),
+    ]);
   }
 
   const leaderTicket = await db
@@ -1017,20 +1106,26 @@ export async function verifyAndSyncPaymentStatus(opts: {
     };
   }
 
-  if (payment.providerMode === 'simulator') {
+  if (payment.providerMode !== 'razorpay' || !payment.razorpayOrderId) {
     return {
       ok: true,
       status: payment.status,
       payment,
       teamCode: payment.teamCode,
+      error:
+        payment.providerMode !== 'razorpay'
+          ? 'This order belongs to a retired payment gateway.'
+          : undefined,
     };
   }
 
   const cfg = await getEffectiveIntegrations(db);
-  const remote = await checkPhonePeOrderStatus(
-    cfg,
-    merchantOrderId,
-    payment.providerMode
+  const remote = await fetchRazorpayOrderPaymentStatus(
+    payment.razorpayOrderId,
+    {
+      keyId: cfg.razorpayKeyId,
+      keySecret: cfg.razorpayKeySecret,
+    }
   );
 
   if (remote.state === 'COMPLETED') {
@@ -1047,7 +1142,7 @@ export async function verifyAndSyncPaymentStatus(opts: {
             $set: {
               status: 'FAILED',
               failureReason: reason,
-              phonepeTransactionId: remote.phonepeTransactionId || null,
+              razorpayPaymentId: remote.razorpayPaymentId || null,
               updatedAt: new Date(),
             },
             $push: {
@@ -1073,7 +1168,7 @@ export async function verifyAndSyncPaymentStatus(opts: {
     const finalized = await finalizeConfirmedPayment({
       db,
       merchantOrderId,
-      phonepeTransactionId: remote.phonepeTransactionId,
+      razorpayPaymentId: remote.razorpayPaymentId,
       paymentMethodDetail: remote.paymentMode,
       baseUrl,
       source: 'status_poll',
@@ -1093,28 +1188,24 @@ export async function verifyAndSyncPaymentStatus(opts: {
     };
   }
 
-  if (remote.state === 'FAILED' || remote.state === 'EXPIRED') {
-    const nextStatus = remote.state;
-    const defaultReason =
-      nextStatus === 'EXPIRED'
-        ? 'Checkout session expired at PhonePe.'
-        : 'Payment failed at PhonePe.';
+  if (remote.state === 'FAILED') {
+    const defaultReason = 'Payment failed at Razorpay.';
     const updated = await db
       .collection<PaymentDoc>('payments')
       .findOneAndUpdate(
         { merchantOrderId, status: { $in: ['INITIATED', 'PENDING'] } },
         {
           $set: {
-            status: nextStatus,
+            status: 'FAILED',
             failureReason: remote.error || defaultReason,
-            phonepeTransactionId: remote.phonepeTransactionId || null,
+            razorpayPaymentId: remote.razorpayPaymentId || null,
             updatedAt: new Date(),
           },
           $push: {
             webhookEvents: {
               receivedAt: new Date(),
               source: 'status_poll',
-              status: nextStatus,
+              status: 'FAILED',
               raw: remote.raw,
             },
           },
@@ -1123,7 +1214,7 @@ export async function verifyAndSyncPaymentStatus(opts: {
       );
     return {
       ok: true,
-      status: nextStatus,
+      status: 'FAILED',
       payment: updated || payment,
       teamCode: payment.teamCode,
       error: remote.error || defaultReason,

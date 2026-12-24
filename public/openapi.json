@@ -108,7 +108,9 @@
         "operationId": "applyAsVolunteer",
         "summary": "Submit a volunteer or campus ambassador application (requires organizer approval)",
         "responses": {
-          "201": { "description": "Application submitted for organizer review" },
+          "201": {
+            "description": "Application submitted for organizer review"
+          },
           "400": { "description": "Validation error" },
           "409": { "description": "Code already exists" }
         }
@@ -117,7 +119,7 @@
     "/api/register/initiate": {
       "post": {
         "operationId": "initiateRegistration",
-        "summary": "Start solo or team registration checkout (₹99/person online qualifier via PhonePe)",
+        "summary": "Start solo or team registration checkout (₹99/person online qualifier via Razorpay)",
         "responses": {
           "200": { "description": "Checkout session initialized" },
           "400": { "description": "Validation error" },

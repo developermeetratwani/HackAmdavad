@@ -16,7 +16,7 @@ export const EVENT_CONFIG: EventConfig = {
   prizePoolHeadline: 'Prizes Worth Up to ₹15+ Lakhs',
   datesStatus: 'Coming Soon',
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
-  registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via PhonePe)',
+  registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via Razorpay)',
   contact: {
     primaryName: 'Meet Ratwani (Max)',
     phone: '+91 87348 24104',
@@ -28,7 +28,7 @@ export const EVENT_CONFIG: EventConfig = {
       'Interested in partnering with Amdavad Hacks 2027? Reach out to our organizing team directly.',
   },
   /**
-   * Phase 2 live integrations: native registration, PhonePe payments, QR tickets,
+   * Phase 2 live integrations: native registration, Razorpay payments, QR tickets,
    * confirmation emails, participant dashboard, and organizer admin console.
    */
   futureIntegrations: {
@@ -38,7 +38,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
     paymentGateway: {
       enabled: true,
-      provider: 'PhonePe',
+      provider: 'Razorpay',
     },
     pdfTickets: {
       enabled: true,

@@ -68,6 +68,15 @@ export async function GET(req: NextRequest) {
         } as const;
       }
 
+      if (participant.paymentStatus === 'refunded') {
+        return {
+          valid: false,
+          reason:
+            'This ticket was refunded via Razorpay and is no longer valid for entry.',
+          refunded: true,
+        } as const;
+      }
+
       const team = await db
         .collection<TeamDoc>('teams')
         .findOne({ teamCode: participant.teamCode });

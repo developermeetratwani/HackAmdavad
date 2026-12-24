@@ -24,7 +24,7 @@ export const AGENT_SKILLS: AgentSkillDefinition[] = [
       '',
       '## Accuracy Guardrails',
       '- Dates and the exact Ahmedabad venue are **Coming Soon** — never fabricate dates or a venue name.',
-      '- Online Qualifier fee is **₹99 per person** via PhonePe (Solo or Teams of 2–4). Shortlisted Round 2 finalists pay an additional **₹300–₹500 (approx.)** depending on final event costs.',
+      '- Online Qualifier fee is **₹99 per person** via Razorpay (Solo or Teams of 2–4). Shortlisted Round 2 finalists pay an additional **₹300–₹500 (approx.)** depending on final event costs.',
       '- Prize pool headline: **Prizes Worth Up to ₹15+ Lakhs** (breakdown to be declared later).',
       '- Support email: `tickets@amdavadhacks.com` · General: `hello@amdavadhacks.com`.',
       '',

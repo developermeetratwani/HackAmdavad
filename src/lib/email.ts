@@ -94,7 +94,7 @@ export function buildWhatsAppInviteUrl(opts: {
   const pricingLine =
     openPrepaidSeats > 0
       ? `Your ₹${unitPriceInr} ticket seat is ALREADY PRE-PAID by ${team.leader.name}! Just fill your details to claim your QR Ticket.`
-      : `Ticket is ₹${unitPriceInr} per person via PhonePe (UPI / Card / Wallet) to lock your seat.`;
+      : `Ticket is ₹${unitPriceInr} per person via Razorpay (UPI / Card / NetBanking / Wallet) to lock your seat.`;
 
   const text = [
     `Hey! Join my team "${team.teamName}" for ${EVENT_CONFIG.name} (${team.trackTitle})!`,
@@ -473,7 +473,7 @@ export async function sendSeatUpgradeEmail(opts: {
   const htmlBody = renderBrandedEmail({
     title: 'Team Capacity Upgraded!',
     bodyHtml: `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">
-      Hi <strong>${escapeHtml(team.leader.name)}</strong>, your PhonePe payment of <strong>₹${amountPaidInr}</strong> (Ref: <code>${escapeHtml(paymentRef)}</code>) added <strong>${seatsAdded}</strong> extra pre-paid ${seatsAdded === 1 ? 'seat' : 'seats'} to team <strong>${escapeHtml(team.teamName)}</strong> (<code>${escapeHtml(team.teamCode)}</code>).
+      Hi <strong>${escapeHtml(team.leader.name)}</strong>, your Razorpay payment of <strong>₹${amountPaidInr}</strong> (Ref: <code>${escapeHtml(paymentRef)}</code>) added <strong>${seatsAdded}</strong> extra pre-paid ${seatsAdded === 1 ? 'seat' : 'seats'} to team <strong>${escapeHtml(team.teamName)}</strong> (<code>${escapeHtml(team.teamCode)}</code>).
     </p>
     <p style="margin:0 0 12px;font-size:14px;line-height:1.5;">
       <strong>Updated Capacity:</strong> ${team.paidSeats} paid / ${team.maxTeamSize} max • ${remainingUnclaimed} open pre-paid ${remainingUnclaimed === 1 ? 'slot' : 'slots'} ready to claim.
