@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
   CalendarClock,
@@ -216,9 +217,7 @@ export function VolunteerDashboardClient() {
         </section>
 
         {loading && (
-          <div className="rounded-3xl border-2 border-border-subtle bg-surface-card p-10 text-center text-sm font-semibold text-ink-secondary">
-            Loading your volunteer dashboard…
-          </div>
+          <DashboardSkeleton label="Loading your volunteer dashboard..." />
         )}
 
         {!loading && error && (

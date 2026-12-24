@@ -122,7 +122,7 @@ function VerifyInner() {
               This endpoint verifies signed Amdavad Hacks 2027 QR check-in
               passes.
             </p>
-            <Link href="/admin">
+            <Link href="/maxcheco">
               <Button variant="primary">Open Organizer Check-In</Button>
             </Link>
           </>
@@ -191,7 +191,7 @@ function VerifyInner() {
                       : 'Check In Participant Now'}
                 </Button>
               )}
-              <Link href="/admin">
+              <Link href="/maxcheco">
                 <Button variant={isAdmin ? 'secondary' : 'primary'}>
                   Manage Check-In in Admin Console
                 </Button>

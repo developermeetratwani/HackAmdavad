@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
   Check,
@@ -345,12 +346,7 @@ export function DashboardClient({
         </div>
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
-            <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-ink-secondary">
-              Loading your Team Dashboard...
-            </p>
-          </div>
+          <DashboardSkeleton label="Loading your Team Dashboard..." />
         ) : !data ? (
           <div className="max-w-lg mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
             <div className="text-center mb-6">

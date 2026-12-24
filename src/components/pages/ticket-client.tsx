@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { TicketSkeleton } from '@/components/ui/skeleton';
 import {
   Check,
   CheckCircle2,
@@ -193,12 +194,7 @@ export function TicketClient({
         )}
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
-            <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-ink-secondary">
-              Loading your E-Ticket...
-            </p>
-          </div>
+          <TicketSkeleton />
         ) : error || !data ? (
           <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center">
             <h1 className="font-bold text-2xl text-ink-primary mb-2">

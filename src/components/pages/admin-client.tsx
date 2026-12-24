@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  Copy,
   Download,
   Eye,
   Gift,
@@ -253,27 +253,6 @@ export function AdminClient() {
   >([]);
   const [settings, setSettings] = useState<MaskedSettings | null>(null);
 
-  // Keys form state
-  const [phonepeMode, setPhonepeMode] = useState<PhonePeMode>('simulator');
-  const [phonepeEnv, setPhonepeEnv] = useState<PhonePeEnv>('sandbox');
-  const [phonepeClientId, setPhonepeClientId] = useState('');
-  const [phonepeClientSecret, setPhonepeClientSecret] = useState('');
-  const [phonepeClientVersion, setPhonepeClientVersion] = useState('1');
-  const [phonepeWebhookUsername, setPhonepeWebhookUsername] = useState('');
-  const [phonepeWebhookPassword, setPhonepeWebhookPassword] = useState('');
-  const [phonepeMerchantId, setPhonepeMerchantId] = useState('');
-  const [phonepeSaltKey, setPhonepeSaltKey] = useState('');
-  const [phonepeSaltIndex, setPhonepeSaltIndex] = useState('1');
-
-  const [emailProvider, setEmailProvider] = useState<EmailProviderMode>('auto');
-  const [emailFrom, setEmailFrom] = useState('');
-  const [resendApiKey, setResendApiKey] = useState('');
-  const [smtpHost, setSmtpHost] = useState('');
-  const [smtpPort, setSmtpPort] = useState('587');
-  const [smtpSecure, setSmtpSecure] = useState(false);
-  const [smtpUser, setSmtpUser] = useState('');
-  const [smtpPass, setSmtpPass] = useState('');
-
   const [registrationOpen, setRegistrationOpen] = useState(true);
   const [allowVolunteerSelfSignup, setAllowVolunteerSelfSignup] =
     useState(true);
@@ -284,9 +263,6 @@ export function AdminClient() {
 
   const [savingKeys, setSavingKeys] = useState(false);
   const [keysStatus, setKeysStatus] = useState<string | null>(null);
-  const [testEmailInput, setTestEmailInput] = useState('');
-  const [testingAction, setTestingAction] = useState(false);
-  const [copiedEnv, setCopiedEnv] = useState(false);
 
   // Volunteer creation & management state
   const [volName, setVolName] = useState('');
@@ -403,19 +379,6 @@ export function AdminClient() {
       const st = (await settingsRes.json()) as { settings: MaskedSettings };
       const s = st.settings;
       setSettings(s);
-      setPhonepeMode(s.phonepeMode);
-      setPhonepeEnv(s.phonepeEnv);
-      setPhonepeClientId(s.phonepeClientId);
-      setPhonepeClientVersion(s.phonepeClientVersion);
-      setPhonepeWebhookUsername(s.phonepeWebhookUsername);
-      setPhonepeMerchantId(s.phonepeMerchantId);
-      setPhonepeSaltIndex(s.phonepeSaltIndex);
-      setEmailProvider(s.emailProvider);
-      setEmailFrom(s.emailFrom);
-      setSmtpHost(s.smtpHost);
-      setSmtpPort(String(s.smtpPort || 587));
-      setSmtpSecure(s.smtpSecure);
-      setSmtpUser(s.smtpUser);
       setRegistrationOpen(s.registrationOpen);
       setAllowVolunteerSelfSignup(s.allowVolunteerSelfSignup ?? true);
       setTicketPriceInr(s.ticketPriceInr);
@@ -504,24 +467,6 @@ export function AdminClient() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phonepeMode,
-          phonepeEnv,
-          phonepeClientId,
-          phonepeClientSecret: phonepeClientSecret || undefined,
-          phonepeClientVersion,
-          phonepeWebhookUsername,
-          phonepeWebhookPassword: phonepeWebhookPassword || undefined,
-          phonepeMerchantId,
-          phonepeSaltKey: phonepeSaltKey || undefined,
-          phonepeSaltIndex,
-          emailProvider,
-          emailFrom,
-          resendApiKey: resendApiKey || undefined,
-          smtpHost,
-          smtpPort,
-          smtpSecure,
-          smtpUser,
-          smtpPass: smtpPass || undefined,
           registrationOpen,
           allowVolunteerSelfSignup,
           ticketPriceInr,
@@ -540,14 +485,7 @@ export function AdminClient() {
         setKeysStatus(json.error || 'Unable to save settings.');
       } else {
         setSettings(json.settings);
-        setPhonepeClientSecret('');
-        setPhonepeWebhookPassword('');
-        setPhonepeSaltKey('');
-        setResendApiKey('');
-        setSmtpPass('');
-        setKeysStatus(
-          'Keys & integration settings saved securely! Secret fields are preserved unless replaced.'
-        );
+        setKeysStatus('Event settings saved successfully.');
       }
     } catch {
       setKeysStatus('Network error saving settings.');
@@ -818,27 +756,6 @@ export function AdminClient() {
     }
   };
 
-  const handleTestIntegration = async (
-    action: 'test_phonepe' | 'test_email'
-  ) => {
-    setTestingAction(true);
-    setKeysStatus(null);
-    try {
-      const res = await fetch('/api/admin/settings/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, testEmail: testEmailInput }),
-      });
-      const json = (await res.json()) as { message?: string; error?: string };
-      setKeysStatus(json.message || json.error || 'Check complete.');
-      await loadAllAdminData();
-    } catch {
-      setKeysStatus('Network error running test.');
-    } finally {
-      setTestingAction(false);
-    }
-  };
-
   const handleResendParticipantEmail = async (ticketId: string) => {
     const res = await fetch('/api/admin/emails/resend', {
       method: 'POST',
@@ -1023,30 +940,6 @@ export function AdminClient() {
       (p.referralCode || '').toLowerCase().includes(q)
   );
 
-  const envSnippet = [
-    `PHONEPE_MODE=${phonepeMode}`,
-    `PHONEPE_ENV=${phonepeEnv}`,
-    `PHONEPE_CLIENT_ID=${phonepeClientId || 'YOUR_CLIENT_ID'}`,
-    `PHONEPE_CLIENT_SECRET=YOUR_CLIENT_SECRET`,
-    `PHONEPE_CLIENT_VERSION=${phonepeClientVersion || '1'}`,
-    `PHONEPE_MERCHANT_ID=${phonepeMerchantId || 'YOUR_MERCHANT_ID'}`,
-    `PHONEPE_SALT_KEY=YOUR_SALT_KEY`,
-    `PHONEPE_SALT_INDEX=${phonepeSaltIndex || '1'}`,
-    `EMAIL_PROVIDER=${emailProvider}`,
-    `EMAIL_FROM=${emailFrom || 'Amdavad Hacks 2027 <tickets@amdavadhacks.com>'}`,
-    `RESEND_API_KEY=YOUR_RESEND_KEY`,
-    `SMTP_HOST=${smtpHost || 'smtp.gmail.com'}`,
-    `SMTP_PORT=${smtpPort || '587'}`,
-    `SMTP_USER=${smtpUser || 'your-email@gmail.com'}`,
-    `SMTP_PASS=YOUR_APP_PASSWORD`,
-  ].join('\n');
-
-  const handleCopyEnv = async () => {
-    await navigator.clipboard.writeText(envSnippet);
-    setCopiedEnv(true);
-    setTimeout(() => setCopiedEnv(false), 2500);
-  };
-
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -1104,9 +997,7 @@ export function AdminClient() {
         </div>
 
         {sessionLoading ? (
-          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
-            <div className="loader mx-auto" />
-          </div>
+          <DashboardSkeleton label="Loading organizer console..." />
         ) : !authenticated ? (
           <div className="max-w-md mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
             <div className="text-center mb-6">
@@ -1117,7 +1008,7 @@ export function AdminClient() {
               />
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
                 <ShieldCheck className="size-3.5" />
-                Organizer Console &amp; Keys Interface
+                Organizer Console
               </span>
               <h1 className="font-sketch-block text-3xl text-ink-primary">
                 {adminConfigured
@@ -1272,7 +1163,7 @@ export function AdminClient() {
                   },
                   {
                     id: 'keys' as TabId,
-                    label: 'PhonePe & Email Keys',
+                    label: 'Event Settings',
                     icon: <Settings className="size-4" />,
                   },
                 ].map((item) => (
@@ -2883,448 +2774,7 @@ export function AdminClient() {
                   </div>
                 )}
 
-                {/* PhonePe Keys Card */}
-                <section className="rounded-3xl border-2 border-[#5F259F]/40 bg-surface-card p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-                    <div>
-                      <h2 className="font-bold text-xl text-ink-primary">
-                        PhonePe Payment Gateway Keys
-                      </h2>
-                      <p className="text-xs sm:text-sm text-ink-secondary">
-                        Provide your PhonePe Standard Checkout v2 (OAuth) OR PG
-                        v1 (Salt Key) credentials whenever ready. Leave on
-                        Simulator to test end-to-end without keys.
-                      </p>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      type="button"
-                      disabled={testingAction}
-                      onClick={() => handleTestIntegration('test_phonepe')}
-                      className="py-2 px-4 text-xs font-bold"
-                    >
-                      Test PhonePe Connection
-                    </Button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="cfg-pp-mode"
-                        className="block text-sm font-bold mb-1"
-                      >
-                        Active PhonePe Mode
-                      </label>
-                      <select
-                        id="cfg-pp-mode"
-                        value={phonepeMode}
-                        onChange={(e) =>
-                          setPhonepeMode(e.target.value as PhonePeMode)
-                        }
-                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                      >
-                        <option value="simulator">
-                          Built-in PhonePe Sandbox Simulator (No Keys Needed)
-                        </option>
-                        <option value="phonepe_v2">
-                          PhonePe Standard Checkout v2 (OAuth Client ID/Secret)
-                        </option>
-                        <option value="phonepe_v1">
-                          PhonePe PG v1 (Merchant ID + Salt Key Checksum)
-                        </option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="cfg-pp-env"
-                        className="block text-sm font-bold mb-1"
-                      >
-                        PhonePe Environment
-                      </label>
-                      <select
-                        id="cfg-pp-env"
-                        value={phonepeEnv}
-                        onChange={(e) =>
-                          setPhonepeEnv(e.target.value as PhonePeEnv)
-                        }
-                        className="w-full px-3.5 py-2.5 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                      >
-                        <option value="sandbox">
-                          Sandbox / UAT (api-preprod.phonepe.com)
-                        </option>
-                        <option value="production">
-                          Production Live (api.phonepe.com)
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* v2 Keys */}
-                  <div className="rounded-2xl bg-[#faf7ff] border border-[#e5daf2] dark:border-[#5F259F]/40 p-5 space-y-4">
-                    <h3 className="font-bold text-sm uppercase tracking-wider text-[#5F259F] dark:text-[#C4A1FF]">
-                      PhonePe Standard Checkout v2 Credentials
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <label
-                          htmlFor="pp-client-id"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Client ID
-                        </label>
-                        <input
-                          id="pp-client-id"
-                          type="text"
-                          value={phonepeClientId}
-                          onChange={(e) => setPhonepeClientId(e.target.value)}
-                          placeholder="SU25..."
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-client-secret"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Client Secret{' '}
-                          {settings?.hasPhonepeClientSecret && (
-                            <span className="text-green-700 dark:text-green-300">
-                              (Saved: {settings.phonepeClientSecretMasked})
-                            </span>
-                          )}
-                        </label>
-                        <input
-                          id="pp-client-secret"
-                          type="password"
-                          value={phonepeClientSecret}
-                          onChange={(e) =>
-                            setPhonepeClientSecret(e.target.value)
-                          }
-                          placeholder={
-                            settings?.hasPhonepeClientSecret
-                              ? 'Leave blank to keep existing'
-                              : 'Enter client secret'
-                          }
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-client-ver"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Client Version
-                        </label>
-                        <input
-                          id="pp-client-ver"
-                          type="text"
-                          value={phonepeClientVersion}
-                          onChange={(e) =>
-                            setPhonepeClientVersion(e.target.value)
-                          }
-                          placeholder="1"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-wh-user"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Webhook Username (Optional)
-                        </label>
-                        <input
-                          id="pp-wh-user"
-                          type="text"
-                          value={phonepeWebhookUsername}
-                          onChange={(e) =>
-                            setPhonepeWebhookUsername(e.target.value)
-                          }
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-wh-pass"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Webhook Password{' '}
-                          {settings?.hasPhonepeWebhookPassword && (
-                            <span className="text-green-700 dark:text-green-300">
-                              (Saved)
-                            </span>
-                          )}
-                        </label>
-                        <input
-                          id="pp-wh-pass"
-                          type="password"
-                          value={phonepeWebhookPassword}
-                          onChange={(e) =>
-                            setPhonepeWebhookPassword(e.target.value)
-                          }
-                          placeholder="Leave blank to keep existing"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#d6c8eb] dark:border-[#5F259F]/55 bg-surface-card text-sm"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* v1 Keys */}
-                  <div className="rounded-2xl bg-surface-page border border-border-subtle p-5 space-y-4">
-                    <h3 className="font-bold text-sm uppercase tracking-wider text-ink-accent">
-                      PhonePe PG v1 Credentials (Salt Key / X-VERIFY)
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <label
-                          htmlFor="pp-merchant-id"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Merchant ID
-                        </label>
-                        <input
-                          id="pp-merchant-id"
-                          type="text"
-                          value={phonepeMerchantId}
-                          onChange={(e) => setPhonepeMerchantId(e.target.value)}
-                          placeholder="M1234567890"
-                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-salt-key"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Salt Key{' '}
-                          {settings?.hasPhonepeSaltKey && (
-                            <span className="text-green-700 dark:text-green-300">
-                              (Saved: {settings.phonepeSaltKeyMasked})
-                            </span>
-                          )}
-                        </label>
-                        <input
-                          id="pp-salt-key"
-                          type="password"
-                          value={phonepeSaltKey}
-                          onChange={(e) => setPhonepeSaltKey(e.target.value)}
-                          placeholder={
-                            settings?.hasPhonepeSaltKey
-                              ? 'Leave blank to keep existing'
-                              : 'Enter salt key'
-                          }
-                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pp-salt-index"
-                          className="block text-xs font-bold mb-1"
-                        >
-                          Salt Index
-                        </label>
-                        <input
-                          id="pp-salt-index"
-                          type="text"
-                          value={phonepeSaltIndex}
-                          onChange={(e) => setPhonepeSaltIndex(e.target.value)}
-                          placeholder="1"
-                          className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-card text-sm"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Email Keys Card */}
-                <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-                    <div>
-                      <h2 className="font-bold text-xl text-ink-primary">
-                        Confirmation Ticket Email Keys
-                      </h2>
-                      <p className="text-xs sm:text-sm text-ink-secondary">
-                        Configure Resend API (recommended for Cloudflare Workers
-                        &amp; Node.js) or Nodemailer SMTP (Gmail App Password,
-                        Zoho, AWS SES).
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="email"
-                        aria-label="Test email recipient"
-                        value={testEmailInput}
-                        onChange={(e) => setTestEmailInput(e.target.value)}
-                        placeholder="test@example.com"
-                        className="px-3 py-2 rounded-xl border border-border-subtle text-xs"
-                      />
-                      <Button
-                        variant="secondary"
-                        type="button"
-                        disabled={testingAction}
-                        onClick={() => handleTestIntegration('test_email')}
-                        className="py-2 px-3.5 text-xs font-bold flex items-center gap-1.5"
-                      >
-                        <Send className="size-3.5" />
-                        <span>Send Test</span>
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="em-provider"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Email Transport Mode
-                      </label>
-                      <select
-                        id="em-provider"
-                        value={emailProvider}
-                        onChange={(e) =>
-                          setEmailProvider(e.target.value as EmailProviderMode)
-                        }
-                        className="w-full px-3 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                      >
-                        <option value="auto">
-                          Auto (Resend → SMTP → Preview Vault)
-                        </option>
-                        <option value="resend">Resend HTTP API</option>
-                        <option value="smtp">Nodemailer SMTP (Node.js)</option>
-                        <option value="preview">
-                          Preview Vault Only (No Outbound Mail)
-                        </option>
-                      </select>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-from"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        From Sender Address
-                      </label>
-                      <input
-                        id="em-from"
-                        type="text"
-                        value={emailFrom}
-                        onChange={(e) => setEmailFrom(e.target.value)}
-                        placeholder="Amdavad Hacks 2027 <tickets@amdavadhacks.com>"
-                        className="w-full px-3 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-resend"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Resend API Key{' '}
-                        {settings?.hasResendApiKey && (
-                          <span className="text-green-700 dark:text-green-300">
-                            (Saved: {settings.resendApiKeyMasked})
-                          </span>
-                        )}
-                      </label>
-                      <input
-                        id="em-resend"
-                        type="password"
-                        value={resendApiKey}
-                        onChange={(e) => setResendApiKey(e.target.value)}
-                        placeholder={
-                          settings?.hasResendApiKey
-                            ? 'Leave blank to keep existing'
-                            : 're_...'
-                        }
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-smtp-host"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        SMTP Host (e.g. smtp.gmail.com)
-                      </label>
-                      <input
-                        id="em-smtp-host"
-                        type="text"
-                        value={smtpHost}
-                        onChange={(e) => setSmtpHost(e.target.value)}
-                        placeholder="smtp.gmail.com"
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-smtp-port"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        SMTP Port
-                      </label>
-                      <input
-                        id="em-smtp-port"
-                        type="text"
-                        value={smtpPort}
-                        onChange={(e) => setSmtpPort(e.target.value)}
-                        placeholder="587"
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-smtp-user"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        SMTP Username / Email
-                      </label>
-                      <input
-                        id="em-smtp-user"
-                        type="text"
-                        value={smtpUser}
-                        onChange={(e) => setSmtpUser(e.target.value)}
-                        placeholder="tickets@yourdomain.com"
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="em-smtp-pass"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        SMTP App Password{' '}
-                        {settings?.hasSmtpPass && (
-                          <span className="text-green-700 dark:text-green-300">
-                            (Saved: {settings.smtpPassMasked})
-                          </span>
-                        )}
-                      </label>
-                      <input
-                        id="em-smtp-pass"
-                        type="password"
-                        value={smtpPass}
-                        onChange={(e) => setSmtpPass(e.target.value)}
-                        placeholder={
-                          settings?.hasSmtpPass
-                            ? 'Leave blank to keep existing'
-                            : 'App password'
-                        }
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <label className="flex items-center gap-2 text-xs font-bold pt-5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={smtpSecure}
-                        onChange={(e) => setSmtpSecure(e.target.checked)}
-                        className="size-4 accent-[#F97316]"
-                      />
-                      <span>Use SSL/TLS on connect (Port 465)</span>
-                    </label>
-                  </div>
-                </section>
-
-                {/* Event Controls + .env Generator */}
+                {/* Event Controls */}
                 <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
                   <h2 className="font-bold text-xl text-ink-primary">
                     Hackathon Pricing &amp; Registration Controls
@@ -3429,27 +2879,8 @@ export function AdminClient() {
                       className="py-3 px-7 flex items-center gap-2 font-bold"
                     >
                       <Save className="size-4" />
-                      <span>
-                        {savingKeys ? 'Saving...' : 'Save All Keys & Settings'}
-                      </span>
+                      <span>{savingKeys ? 'Saving...' : 'Save Settings'}</span>
                     </Button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyEnv}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-ink-primary/70 text-xs font-bold cursor-pointer"
-                    >
-                      {copiedEnv ? (
-                        <Check className="size-4 text-[#16A34A]" />
-                      ) : (
-                        <Copy className="size-4" />
-                      )}
-                      <span>
-                        {copiedEnv
-                          ? 'Copied .env.local Template!'
-                          : 'Copy .env.local Template'}
-                      </span>
-                    </button>
                   </div>
                 </section>
               </form>

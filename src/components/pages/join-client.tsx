@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { CompactCardSkeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -268,12 +269,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
         </Link>
 
         {loading ? (
-          <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-12 text-center">
-            <div className="loader mx-auto mb-3" />
-            <p className="text-sm text-ink-secondary">
-              Loading team invitation...
-            </p>
-          </div>
+          <CompactCardSkeleton label="Loading team invitation..." />
         ) : loadError || !team ? (
           <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-8 text-center">
             <h1 className="font-bold text-2xl text-ink-primary mb-2">

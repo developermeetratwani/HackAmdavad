@@ -7,7 +7,6 @@ import { SITE_URL } from '@/config/seo';
 // indexed. API endpoints (/api/) and referral redirects (/r/) stay disallowed.
 const DISALLOWED_PATHS = [
   '/api/',
-  '/admin',
   '/dashboard',
   '/pay/',
   '/payment/',

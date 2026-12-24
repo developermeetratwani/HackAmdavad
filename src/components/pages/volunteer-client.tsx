@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
   Award,
@@ -456,11 +457,7 @@ export function VolunteerClient({
 
         {/* Main Content: Loading / Authenticated Command Dashboard / Two-Column Volunteer Application */}
         {sessionLoading ? (
-          <div className="max-w-md mx-auto rounded-3xl border-2 border-border-subtle bg-surface-card p-8 text-center shadow-sm">
-            <p className="text-sm font-semibold text-ink-secondary">
-              Loading your volunteer &amp; affiliate portal...
-            </p>
-          </div>
+          <DashboardSkeleton label="Loading your volunteer & affiliate portal..." />
         ) : authenticated && dashboard ? (
           <div className="space-y-6">
             {dashError && (

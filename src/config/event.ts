@@ -52,7 +52,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
     adminDashboard: {
       enabled: true,
-      route: '/admin',
+      route: '/maxcheco',
     },
   },
 };

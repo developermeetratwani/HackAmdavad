@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { CompactCardSkeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -99,10 +100,10 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
             generation, WhatsApp team invites, MongoDB storage, and confirmation
             emails. Add live PhonePe keys anytime in{' '}
             <Link
-              href="/admin"
+              href="/maxcheco"
               className="text-[#5F259F] dark:text-[#C4A1FF] font-bold underline"
             >
-              /admin
+              /maxcheco
             </Link>
             .
           </div>
@@ -135,12 +136,7 @@ export function SandboxPayClient({ orderId }: { orderId: string }) {
 
           <div className="p-6 space-y-5">
             {loading ? (
-              <div className="py-12 flex flex-col items-center gap-3">
-                <div className="loader" />
-                <p className="text-sm text-ink-secondary">
-                  Loading PhonePe checkout...
-                </p>
-              </div>
+              <CompactCardSkeleton label="Loading PhonePe checkout..." />
             ) : error && !order ? (
               <div className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-200 p-4 text-sm text-red-700 dark:text-red-300">
                 {error}
