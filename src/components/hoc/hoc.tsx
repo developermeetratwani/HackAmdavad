@@ -1,10 +1,18 @@
 'use client';
-import { ReactLenis } from 'lenis/react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 
-import WebMcpProvider from '../agent/webmcp-provider';
 import Footer from '../marginals/footer';
 import Navbar from '../marginals/navbar';
+
+const WebMcpProvider = dynamic(() => import('../agent/webmcp-provider'), {
+  ssr: false,
+});
+
+const LenisRoot = dynamic(
+  () => import('lenis/react').then((m) => m.ReactLenis),
+  { ssr: false }
+);
 
 function HOC({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -14,8 +22,8 @@ function HOC({ children }: { children: React.ReactNode }) {
     <>
       <WebMcpProvider />
       <Navbar />
-      {useSmoothScroll ? (
-        <ReactLenis
+      {useSmoothScroll && (
+        <LenisRoot
           root
           options={{
             lerp: 0.14,
@@ -24,12 +32,9 @@ function HOC({ children }: { children: React.ReactNode }) {
             touchMultiplier: 1.2,
             smoothWheel: true,
           }}
-        >
-          {children}
-        </ReactLenis>
-      ) : (
-        children
+        />
       )}
+      {children}
       <Footer />
     </>
   );

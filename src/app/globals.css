@@ -586,6 +586,18 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+/* Defer offscreen layout/paint for below-the-fold homepage sections */
+#format,
+#rules,
+#prizes,
+#timeline,
+#sponsors,
+#team,
+#faqs {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
 @media print {
   nav,
   footer,

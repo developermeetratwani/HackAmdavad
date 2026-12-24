@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import confetti from 'canvas-confetti';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -72,7 +71,9 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
       setData(json);
 
       if (json.status === 'COMPLETED') {
-        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+        void import('canvas-confetti').then(({ default: confetti }) => {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+        });
         if (json.hasLeaderAccess && json.teamCode) {
           const teamRes = await fetch(
             `/api/team?team=${encodeURIComponent(json.teamCode)}`

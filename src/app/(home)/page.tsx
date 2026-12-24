@@ -1,19 +1,31 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import React from 'react';
 
-import About from '@/components/about/about';
-import AsciiLogger from '@/components/ASCII/ASCIIlog';
-import { FaqList } from '@/components/faq/faq-list';
-import HackathonFormat from '@/components/format/hackathon-format';
-import HackathonGuidelines from '@/components/guidelines/hackathon-guidelines';
 import Hero from '@/components/hero/hero';
-import Prizes from '@/components/prizes/prizes';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { Sponsors } from '@/components/sponsors/sponsors';
-import OrganizingTeam from '@/components/team/team';
-import { Timeline } from '@/components/timeline/timeline';
-import ScrollMarquee from '@/components/ui/marquee';
 import { buildHomeJsonLd } from '@/lib/schema';
+
+const About = dynamic(() => import('@/components/about/about'));
+const HackathonFormat = dynamic(
+  () => import('@/components/format/hackathon-format')
+);
+const HackathonGuidelines = dynamic(
+  () => import('@/components/guidelines/hackathon-guidelines')
+);
+const ScrollMarquee = dynamic(() => import('@/components/ui/marquee'));
+const Prizes = dynamic(() => import('@/components/prizes/prizes'));
+const Timeline = dynamic(() =>
+  import('@/components/timeline/timeline').then((m) => m.Timeline)
+);
+const Sponsors = dynamic(() =>
+  import('@/components/sponsors/sponsors').then((m) => m.Sponsors)
+);
+const OrganizingTeam = dynamic(() => import('@/components/team/team'));
+const FaqList = dynamic(() =>
+  import('@/components/faq/faq-list').then((m) => m.FaqList)
+);
+const AsciiLogger = dynamic(() => import('@/components/ASCII/ASCIIlog'));
 
 export const metadata: Metadata = {
   alternates: {

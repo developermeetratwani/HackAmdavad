@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
+  },
   serverExternalPackages: ['nodemailer'],
   async headers() {
     return [
@@ -32,6 +35,54 @@ const nextConfig: NextConfig = {
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+      {
+        source: '/_next/static/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/(team|lines|brochures)/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        source:
+          '/(amdavad-logo.webp|amdavad-logo.png|sidi-saiyyed-jali.webp|ahmedabad-skyline.webp|amdavad-avatar.png|logo.png|logo.svg|hamburger.svg|pagebreak.svg)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        source: '/',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value:
+              'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/(sponsor|brochure|interest|join)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value:
+              'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
           },
         ],
       },
