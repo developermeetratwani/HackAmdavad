@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'motion/react';
 import { MapPin, Ticket, Trophy } from 'lucide-react';
 
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -14,16 +13,11 @@ export const HeroMobile = React.memo(() => {
   return (
     <div className="relative w-full overflow-hidden px-4 pt-6 pb-6">
       <div className="relative z-10 flex flex-col items-center text-center">
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-ink-accent text-xs font-bold font-averta-std tracking-[0.2em] uppercase mb-3"
-        >
+        <div className="text-ink-accent text-xs font-bold font-averta-std tracking-[0.2em] uppercase mb-3">
           {EVENT_CONFIG.format} • {EVENT_CONFIG.location}
-        </motion.div>
+        </div>
 
-        <div className="mb-4">
+        <div data-hero-logo="mobile" className="mb-4">
           <AmdavadLogo
             className="h-16 sm:h-20 w-auto object-contain mx-auto drop-shadow-[0_4px_12px_rgba(212,168,83,0.3)]"
             width={240}
@@ -32,12 +26,7 @@ export const HeroMobile = React.memo(() => {
           />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.16 }}
-          className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]"
-        >
+        <div className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]">
           {/* Sidi Saiyyed Ni Jali Architectural Filigree */}
           <div
             aria-hidden="true"
@@ -108,16 +97,11 @@ export const HeroMobile = React.memo(() => {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="w-full"
-        >
+        <div className="w-full">
           <HeroButtons />
-        </motion.div>
+        </div>
       </div>
     </div>
   );
