@@ -2,6 +2,7 @@
 
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
 import Image from 'next/image';
 
 import { timelineData } from '@/config/timeline';
@@ -42,8 +43,8 @@ function MobileMilestoneItem({
       ref={itemRef}
       initial={{ opacity: 0, x: 25 }}
       whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: 'easeOut' }}
+      viewport={SECTION_VIEWPORT}
+      transition={cardTransition(index)}
       className="relative flex items-start pl-12 sm:pl-16"
     >
       {/* Node Bead on Line */}

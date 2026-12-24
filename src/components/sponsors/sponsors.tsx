@@ -2,6 +2,11 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
+import {
+  cardTransition,
+  SECTION_VIEWPORT,
+  sectionTransition,
+} from '@/lib/motion';
 import Link from 'next/link';
 import { Handshake, PhoneCall, Sparkles } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -32,8 +37,8 @@ export const Sponsors = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
+          viewport={SECTION_VIEWPORT}
+          transition={sectionTransition()}
           className="max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853] bg-[#1F1B18] p-7 sm:p-10 text-center shadow-[0_14px_42px_-16px_rgba(249,115,22,0.32)] mb-14"
         >
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest mb-4">
@@ -112,8 +117,8 @@ export const Sponsors = () => {
               key={tier.id}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              viewport={SECTION_VIEWPORT}
+              transition={cardTransition(idx)}
               className="rounded-xl border border-[#D4A853]/35 bg-[#1B1815] p-6 flex flex-col justify-between hover:border-[#F97316] transition-colors"
             >
               <div>

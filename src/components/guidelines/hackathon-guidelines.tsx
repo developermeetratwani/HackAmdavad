@@ -2,6 +2,11 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
+import {
+  cardTransition,
+  SECTION_VIEWPORT,
+  sectionTransition,
+} from '@/lib/motion';
 import { Award, CheckCircle2, Scale, ShieldCheck, Users } from 'lucide-react';
 import {
   eligibilityAndRules,
@@ -38,8 +43,8 @@ export default function HackathonGuidelines() {
             key={card.id}
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: idx * 0.08 }}
+            viewport={SECTION_VIEWPORT}
+            transition={cardTransition(idx)}
             className="group rounded-2xl border-2 border-border-subtle bg-gradient-to-b from-surface-card to-surface-elevated p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-10px_rgba(249,115,22,0.3)]"
           >
             <div>
@@ -78,8 +83,8 @@ export default function HackathonGuidelines() {
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45 }}
+        viewport={SECTION_VIEWPORT}
+        transition={sectionTransition()}
         className="rounded-3xl border-2 border-border-gold bg-surface-card overflow-hidden shadow-[0_12px_36px_-14px_rgba(249,115,22,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)]"
       >
         <div className="bg-gradient-to-r from-[#171717] via-[#24211E] to-[#171717] border-b-2 border-[#D4A853] px-6 sm:px-9 py-6 flex items-center gap-3.5">

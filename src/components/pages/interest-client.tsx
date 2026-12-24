@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { sectionTransition } from '@/lib/motion';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -102,7 +103,7 @@ export function InterestClient() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
+          transition={sectionTransition()}
           className="rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.28)]"
         >
           <div className="text-center mb-8">

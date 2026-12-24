@@ -60,7 +60,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
             height: isOpen ? 'auto' : 0,
             opacity: isOpen ? 1 : 0,
           }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-hidden={!isOpen}
           className="overflow-hidden"
         >

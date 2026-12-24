@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
 import {
   Brain,
   Building2,
@@ -46,8 +47,8 @@ export default function Tracks() {
               key={track.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              viewport={SECTION_VIEWPORT}
+              transition={cardTransition(idx)}
               className="group relative h-full rounded-2xl border border-[#D4A853]/40 bg-[#1F1B18] p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#F97316] hover:-translate-y-1 hover:shadow-[0_14px_32px_-12px_rgba(249,115,22,0.38)] overflow-hidden"
             >
               <div>

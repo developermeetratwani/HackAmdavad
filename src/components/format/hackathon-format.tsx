@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
+import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
 import {
   ArrowDown,
   ArrowRight,
@@ -52,8 +53,8 @@ export default function HackathonFormat() {
               key={round.roundNumber}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: index * 0.12 }}
+              viewport={SECTION_VIEWPORT}
+              transition={cardTransition(index)}
               className={`relative flex flex-col justify-between rounded-3xl border-2 p-7 sm:p-9 transition-all duration-300 hover:-translate-y-1.5 overflow-hidden ${
                 isFinale
                   ? 'border-[#D4A853] bg-gradient-to-br from-[#171717] via-[#24211E] to-[#171717] text-[#F7F0E4] shadow-[0_18px_45px_-16px_rgba(249,115,22,0.38)] hover:border-[#F97316]'

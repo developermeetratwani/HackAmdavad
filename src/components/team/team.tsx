@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { cardTransition, LUXURY_EASE, SECTION_VIEWPORT } from '@/lib/motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, PhoneCall, User, X } from 'lucide-react';
@@ -193,8 +194,8 @@ function TeamStampCard({
     <motion.div
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, delay: index * 0.08 }}
+      viewport={SECTION_VIEWPORT}
+      transition={cardTransition(index)}
       className="h-full"
     >
       <div
@@ -341,7 +342,7 @@ function MemberProfileModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.28, ease: LUXURY_EASE }}
           onClick={onClose}
           className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto overscroll-contain"
           style={{ perspective: '1200px' }}

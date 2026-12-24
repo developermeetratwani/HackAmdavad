@@ -47,8 +47,8 @@ function resetAllLogoStyles() {
   });
 }
 
-function smoothstep(t: number): number {
-  return t * t * (3 - 2 * t);
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 export default function ScrollDockLogo({
@@ -103,8 +103,8 @@ export default function ScrollDockLogo({
         navRect.height / heroRect.height
       );
       const dockDistance = Math.max(
-        120,
-        Math.round((startTopDoc - navRect.top) * 1.35)
+        240,
+        Math.round((startTopDoc - navRect.top) * 2.4)
       );
 
       floatingEl.style.width = `${heroRect.width}px`;
@@ -194,7 +194,7 @@ export default function ScrollDockLogo({
         return;
       }
 
-      const eased = smoothstep(rawProgress);
+      const eased = easeInOutCubic(rawProgress);
       const cx = startCenterX + (endCenterX - startCenterX) * eased;
       const cy = startCenterY + (endCenterY - startCenterY) * eased;
       const scale = 1 + (endScale - 1) * eased;

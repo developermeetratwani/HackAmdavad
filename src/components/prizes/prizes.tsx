@@ -2,6 +2,11 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
+import {
+  cardTransition,
+  SECTION_VIEWPORT,
+  sectionTransition,
+} from '@/lib/motion';
 import { Award, Cloud, Gift, Sparkles, Trophy } from 'lucide-react';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
@@ -37,8 +42,8 @@ export default function Prizes() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.5 }}
+        viewport={SECTION_VIEWPORT}
+        transition={sectionTransition()}
         className="relative isolate overflow-hidden rounded-3xl border-2 border-[#D4A853] bg-[#171717] px-8 pt-9 pb-12 sm:px-12 sm:pt-12 sm:pb-14 text-center shadow-[0_20px_50px_-15px_rgba(249,115,22,0.3)] mb-12"
       >
         {/* Recolored Sidi Saiyyed ki Jaali Tree-of-Life Backdrop */}
@@ -110,8 +115,8 @@ export default function Prizes() {
             key={reward.id}
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: idx * 0.08 }}
+            viewport={SECTION_VIEWPORT}
+            transition={cardTransition(idx)}
             className="group rounded-2xl border-2 border-border-subtle bg-surface-card p-6 flex flex-col justify-between shadow-sm hover:border-[#F97316] hover:-translate-y-1 transition-all duration-300"
           >
             <div>

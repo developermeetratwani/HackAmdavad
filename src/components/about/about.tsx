@@ -3,6 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import {
+  cardTransition,
+  SECTION_VIEWPORT,
+  sectionTransition,
+} from '@/lib/motion';
 import { BookOpen, Handshake, Megaphone, Ticket, UserPlus } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
@@ -20,8 +25,8 @@ const About: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5 }}
+          viewport={SECTION_VIEWPORT}
+          transition={sectionTransition()}
           className="flex flex-col items-center text-center mb-8"
         >
           <AmdavadLogo
@@ -56,8 +61,8 @@ const About: React.FC = () => {
               key={item.label}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: idx * 0.08 }}
+              viewport={SECTION_VIEWPORT}
+              transition={cardTransition(idx)}
               className="rounded-xl border-2 border-border-subtle bg-surface-card p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.38)] cursor-default"
             >
               <p className="text-xs font-bold uppercase tracking-widest text-ink-gold mb-1.5">

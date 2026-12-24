@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { sectionTransition } from '@/lib/motion';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -200,7 +201,7 @@ export function SponsorClient() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
+            transition={sectionTransition()}
             className="lg:col-span-7 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.25)]"
           >
             {submitted ? (

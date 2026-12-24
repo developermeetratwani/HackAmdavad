@@ -26,10 +26,10 @@ function HOC({ children }: { children: React.ReactNode }) {
         <LenisRoot
           root
           options={{
-            lerp: 0.14,
-            duration: 0.8,
-            wheelMultiplier: 1.05,
-            touchMultiplier: 1.2,
+            lerp: 0.095,
+            duration: 1.05,
+            wheelMultiplier: 1.0,
+            touchMultiplier: 1.15,
             smoothWheel: true,
           }}
         />

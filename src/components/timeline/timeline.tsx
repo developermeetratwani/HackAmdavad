@@ -8,6 +8,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
+import { SECTION_VIEWPORT, sectionTransition } from '@/lib/motion';
 import Image from 'next/image';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { timelineData } from '@/config/timeline';
@@ -188,8 +189,8 @@ function MobileCurvyTimeline() {
           TIMELINE
         </h2>
         <p className="font-averta-std text-sm text-ink-secondary mt-2 max-w-md">
-          From Round 1 Online Qualifiers to the Onsite Grand Finale in
-          Ahmedabad — dates announcing soon.
+          From Round 1 Online Qualifiers to the Onsite Grand Finale in Ahmedabad
+          — dates announcing soon.
         </p>
       </div>
 
@@ -314,8 +315,8 @@ function MobileCurvyTimeline() {
                 <motion.div
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, ease: 'easeOut' }}
+                  viewport={SECTION_VIEWPORT}
+                  transition={sectionTransition()}
                   className="flex-1 min-w-0 rounded-2xl border-2 border-border-gold/80 bg-surface-card p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(249,115,22,0.2)]"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
@@ -378,10 +379,7 @@ export function Timeline() {
           <TimelineEvents />
         </div>
         <div className="relative z-0">
-          <TimelineEffect
-            className="block"
-            pathLengths={[pathLengthFirst]}
-          />
+          <TimelineEffect className="block" pathLengths={[pathLengthFirst]} />
         </div>
       </div>
     </div>
