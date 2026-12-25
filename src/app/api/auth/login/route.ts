@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyPasskeyHash } from '@/lib/crypto-utils';
-import { setSignedLeaderCookie, setSignedUserCookie } from '@/lib/leader-auth';
+import {
+  clearLeaderAndCheckoutCookies,
+  setSignedLeaderCookie,
+  setSignedUserCookie,
+} from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import {
   checkRateLimit,
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json({ ok: true, user: outcome.user });
+    clearLeaderAndCheckoutCookies(req, res);
     await withMongoDb(getDatabaseName(), async (db) => {
       await setSignedUserCookie(req, res, db, outcome.user.email);
       if (outcome.leaderTeamCode) {

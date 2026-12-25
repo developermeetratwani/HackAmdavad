@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
-import { setSignedLeaderCookie, setSignedUserCookie } from '@/lib/leader-auth';
+import {
+  clearLeaderAndCheckoutCookies,
+  setSignedLeaderCookie,
+  setSignedUserCookie,
+} from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { verifyAndConsumeEmailOtp } from '@/lib/otp';
 import {
@@ -130,6 +134,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       user: { email: outcome.email, name: outcome.name },
     });
+    clearLeaderAndCheckoutCookies(req, res);
     await withMongoDb(getDatabaseName(), async (db) => {
       await setSignedUserCookie(req, res, db, outcome.email);
       if (outcome.leaderTeamCode) {

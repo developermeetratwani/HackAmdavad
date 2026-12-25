@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
 import { syncDocumentToFirestore } from '@/lib/firebase-sync';
-import { setSignedLeaderCookie, setSignedUserCookie } from '@/lib/leader-auth';
+import {
+  clearLeaderAndCheckoutCookies,
+  setSignedLeaderCookie,
+  setSignedUserCookie,
+} from '@/lib/leader-auth';
 import {
   ensureRegistrationIndexes,
   getDatabaseName,
@@ -203,6 +207,7 @@ export async function POST(req: NextRequest) {
       { ok: true, user: outcome.user },
       { status: 201 }
     );
+    clearLeaderAndCheckoutCookies(req, res);
     await withMongoDb(getDatabaseName(), async (db) => {
       await setSignedUserCookie(req, res, db, outcome.user.email);
       if (outcome.leaderTeamCode) {

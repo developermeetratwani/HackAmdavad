@@ -154,6 +154,22 @@ export async function hasTicketSessionAccess(
   );
 }
 
+export function clearLeaderAndCheckoutCookies(
+  req: NextRequest,
+  res: NextResponse
+): void {
+  const opts = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: isHttpsRequest(req),
+    path: '/',
+    maxAge: 0,
+  };
+  res.cookies.set(LEADER_COOKIE_NAME, '', opts);
+  res.cookies.set(PENDING_ORDER_COOKIE_NAME, '', opts);
+  res.cookies.set(TICKET_COOKIE_NAME, '', opts);
+}
+
 export async function setSignedUserCookie(
   req: NextRequest,
   res: NextResponse,

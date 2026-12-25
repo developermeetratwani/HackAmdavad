@@ -70,6 +70,17 @@ export async function GET(req: NextRequest) {
           ? await db.collection<TeamDoc>('teams').findOne({ teamCode })
           : null);
 
+      const hasConfirmedTeam = Boolean(
+        resolvedTeam && resolvedTeam.status === 'confirmed'
+      );
+      const validParticipant =
+        participant &&
+        hasConfirmedTeam &&
+        resolvedTeam &&
+        participant.teamCode === resolvedTeam.teamCode
+          ? participant
+          : null;
+
       return {
         ok: true,
         authenticated: true,
@@ -83,30 +94,36 @@ export async function GET(req: NextRequest) {
           createdAt: user.createdAt,
         },
         registration: {
-          hasTeam: Boolean(resolvedTeam),
-          isLeader: Boolean(leaderTeam),
-          teamCode: resolvedTeam?.teamCode || null,
-          teamName: resolvedTeam?.teamName || null,
-          teamStatus: resolvedTeam?.status || null,
-          trackTitle: resolvedTeam?.trackTitle || null,
-          claimedSeats: resolvedTeam?.claimedSeats || 0,
-          paidSeats: resolvedTeam?.paidSeats || 0,
+          hasTeam: hasConfirmedTeam,
+          isLeader: Boolean(leaderTeam && leaderTeam.status === 'confirmed'),
+          teamCode: hasConfirmedTeam ? resolvedTeam?.teamCode || null : null,
+          teamName: hasConfirmedTeam ? resolvedTeam?.teamName || null : null,
+          teamStatus: hasConfirmedTeam ? resolvedTeam?.status || null : null,
+          trackTitle: hasConfirmedTeam
+            ? resolvedTeam?.trackTitle || null
+            : null,
+          claimedSeats: hasConfirmedTeam ? resolvedTeam?.claimedSeats || 0 : 0,
+          paidSeats: hasConfirmedTeam ? resolvedTeam?.paidSeats || 0 : 0,
           maxTeamSize: resolvedTeam?.maxTeamSize || 4,
-          totalPaidAmountInr: resolvedTeam?.totalPaidAmountInr || 0,
+          totalPaidAmountInr: hasConfirmedTeam
+            ? resolvedTeam?.totalPaidAmountInr || 0
+            : 0,
           hasPaid:
-            Boolean(participant && participant.paymentStatus === 'paid') ||
-            Boolean(
-              participant && participant.paymentStatus === 'covered_by_leader'
+            hasConfirmedTeam &&
+            (Boolean(
+              validParticipant &&
+              (validParticipant.paymentStatus === 'paid' ||
+                validParticipant.paymentStatus === 'covered_by_leader')
             ) ||
-            Boolean(
-              resolvedTeam &&
-              resolvedTeam.paidSeats > 0 &&
-              resolvedTeam.status === 'confirmed'
-            ),
-          ticketId: participant?.ticketId || null,
-          paymentStatus: participant?.paymentStatus || null,
-          projectSubmitted: Boolean(resolvedTeam?.projectTitle?.trim()),
-          projectTitle: resolvedTeam?.projectTitle || '',
+              Boolean(resolvedTeam && resolvedTeam.paidSeats > 0)),
+          ticketId: validParticipant?.ticketId || null,
+          paymentStatus: validParticipant?.paymentStatus || null,
+          projectSubmitted: Boolean(
+            hasConfirmedTeam && resolvedTeam?.projectTitle?.trim()
+          ),
+          projectTitle: hasConfirmedTeam
+            ? resolvedTeam?.projectTitle || ''
+            : '',
         },
         volunteer: volunteer
           ? {
