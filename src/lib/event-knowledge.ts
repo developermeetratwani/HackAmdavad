@@ -4,6 +4,7 @@ import { EVENT_CONFIG } from '@/config/event';
 import { questions } from '@/config/faq';
 import { formatConfig } from '@/config/format';
 import { eligibilityAndRules, judgingCriteria } from '@/config/guidelines';
+import { SOCIALS } from '@/config/marginals';
 import { prizeHeader } from '@/config/prizes';
 import { canonicalUrl, SITE_URL } from '@/config/seo';
 import { SPONSOR_TIERS } from '@/config/sponsors';
@@ -65,6 +66,9 @@ export function getEventOverview() {
       brochure: canonicalUrl('/brochure'),
       llmsFull: canonicalUrl('/llms-full.txt'),
     },
+    socials: Object.fromEntries(
+      SOCIALS.filter((s) => s.href).map((s) => [s.name, s.href as string])
+    ),
   };
 }
 

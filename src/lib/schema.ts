@@ -3,6 +3,7 @@ import { brochures } from '@/config/brochure';
 import { EVENT_CONFIG } from '@/config/event';
 import { questions } from '@/config/faq';
 import { formatConfig } from '@/config/format';
+import { SOCIALS } from '@/config/marginals';
 import { prizeHeader } from '@/config/prizes';
 import { canonicalUrl, SITE_URL } from '@/config/seo';
 import { SPONSOR_TIERS } from '@/config/sponsors';
@@ -105,6 +106,7 @@ export function buildOrganizationNode() {
     founder: founders,
     member: members,
     contactPoint,
+    sameAs: SOCIALS.flatMap((social) => (social.href ? [social.href] : [])),
   };
 }
 

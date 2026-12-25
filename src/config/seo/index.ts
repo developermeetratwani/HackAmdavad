@@ -83,6 +83,8 @@ export const metaDataObject: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    site: '@AMDAVAD_HACKS',
+    creator: '@AMDAVAD_HACKS',
     title: `${EVENT_CONFIG.name} | ${EVENT_CONFIG.tagline}`,
     description,
   },
@@ -157,6 +159,8 @@ export function createPageMetadata({
     },
     twitter: {
       card: 'summary_large_image',
+      site: '@AMDAVAD_HACKS',
+      creator: '@AMDAVAD_HACKS',
       title: `${pageTitle} | ${EVENT_CONFIG.name}`,
       description: pageDescription,
       images: ['/twitter-image'],

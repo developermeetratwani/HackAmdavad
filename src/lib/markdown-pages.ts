@@ -4,6 +4,7 @@ import { EVENT_CONFIG } from '@/config/event';
 import { questions } from '@/config/faq';
 import { formatConfig } from '@/config/format';
 import { eligibilityAndRules, judgingCriteria } from '@/config/guidelines';
+import { SOCIALS } from '@/config/marginals';
 import { prizeHeader } from '@/config/prizes';
 import { canonicalUrl, SITE_URL } from '@/config/seo';
 import { SPONSOR_TIERS } from '@/config/sponsors';
@@ -129,6 +130,11 @@ ${faqsList}
 - [Become a Sponsor](${canonicalUrl('/sponsor')})
 - [Volunteer & Campus Ambassadors](${canonicalUrl('/volunteer')})
 - [Event & Sponsorship Brochures](${canonicalUrl('/brochure')})
+
+## Official Socials
+${SOCIALS.filter((s) => s.href)
+  .map((s) => `- [${s.name}](${s.href})`)
+  .join('\n')}
 `;
 }
 

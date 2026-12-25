@@ -35,21 +35,26 @@ export type Social = {
 };
 
 /**
- * Official social media links — marked Coming Soon until finalized.
+ * Official social media links.
  */
 export const SOCIALS: Social[] = [
   {
     name: 'INSTAGRAM',
-    href: null,
-    status: 'Coming Soon',
-  },
-  {
-    name: 'LINKEDIN',
-    href: null,
-    status: 'Coming Soon',
+    href: 'https://www.instagram.com/amdavad_hacks/',
+    status: 'Live',
   },
   {
     name: 'X / TWITTER',
+    href: 'https://x.com/AMDAVAD_HACKS',
+    status: 'Live',
+  },
+  {
+    name: 'REDDIT',
+    href: 'https://www.reddit.com/u/Amdavad_Hacks/',
+    status: 'Live',
+  },
+  {
+    name: 'LINKEDIN',
     href: null,
     status: 'Coming Soon',
   },
