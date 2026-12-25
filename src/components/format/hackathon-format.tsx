@@ -3,13 +3,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
-import {
-  ArrowDown,
-  ArrowRight,
-  CheckCircle2,
-  Globe,
-  MapPin,
-} from 'lucide-react';
 import { formatConfig } from '@/config/format';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 
@@ -32,17 +25,17 @@ export default function HackathonFormat() {
         {/* Desktop Connecting Bridge Arrow */}
         <div
           aria-hidden="true"
-          className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-[#F97316] border-4 border-surface-page text-white items-center justify-center shadow-[0_10px_28px_-6px_rgba(249,115,22,0.75)]"
+          className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-[#F97316] border-4 border-surface-page text-white items-center justify-center text-lg font-bold shadow-[0_10px_28px_-6px_rgba(249,115,22,0.75)]"
         >
-          <ArrowRight className="size-5" />
+          →
         </div>
 
         {/* Mobile Connecting Down Arrow */}
         <div
           aria-hidden="true"
-          className="flex md:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#F97316] border-4 border-surface-page text-white items-center justify-center shadow-lg"
+          className="flex md:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#F97316] border-4 border-surface-page text-white items-center justify-center text-base font-bold shadow-lg"
         >
-          <ArrowDown className="size-4" />
+          ↓
         </div>
 
         {formatConfig.rounds.map((round, index) => {
@@ -81,17 +74,12 @@ export default function HackathonFormat() {
                     0{round.roundNumber}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
+                    className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
                       isFinale
                         ? 'bg-[#F97316]/20 text-[#FB923C] border-[#D4A853]/55'
                         : 'bg-surface-tint text-ink-accent border-[#F97316]/35'
                     }`}
                   >
-                    {round.roundNumber === 1 ? (
-                      <Globe className="size-3.5" />
-                    ) : (
-                      <MapPin className="size-3.5" />
-                    )}
                     {round.mode}
                   </span>
                 </div>
@@ -133,7 +121,10 @@ export default function HackathonFormat() {
                       isFinale ? 'text-[#F7F0E4]' : 'text-ink-primary'
                     }`}
                   >
-                    <CheckCircle2 className="size-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rotate-45 bg-[#F97316] shrink-0 mt-2"
+                    />
                     <span>
                       <HighlightPrizeText text={highlight} />
                     </span>

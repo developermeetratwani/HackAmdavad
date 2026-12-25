@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CreditCard } from 'lucide-react';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 
@@ -510,10 +509,9 @@ export function RazorpayCheckoutButton({
         onClick={handleClick}
         className={
           className ||
-          'py-3.5 px-8 flex items-center justify-center gap-2.5 text-base font-extrabold min-h-[48px]'
+          'py-3.5 px-8 flex items-center justify-center text-base font-extrabold min-h-[48px]'
         }
       >
-        <CreditCard className="size-5 shrink-0" aria-hidden="true" />
         <span>{buttonText}</span>
       </Button>
 

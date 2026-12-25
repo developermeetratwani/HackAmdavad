@@ -2,23 +2,6 @@
 
 import React, { useId } from 'react';
 import {
-  Briefcase,
-  Building2,
-  Github,
-  GraduationCap,
-  Linkedin,
-  Link as LinkIcon,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  School,
-  ShieldAlert,
-  Shirt,
-  User,
-  Utensils,
-} from 'lucide-react';
-import {
   DIETARY_OPTIONS,
   ExperienceLevel,
   GenderOption,
@@ -37,9 +20,6 @@ interface ParticipantFieldsProps {
 
 const INPUT_CLASS =
   'w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
-
-const INPUT_WITH_ICON_CLASS =
-  'w-full pl-10 pr-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] focus-visible:outline-2 focus-visible:outline-[#F97316] transition-colors font-averta-std text-base sm:text-sm';
 
 export function createEmptyParticipant(): ParticipantFormInput {
   return {
@@ -128,25 +108,19 @@ export function ParticipantFields({
             <p className="text-xs text-ink-muted mb-1.5">
               Printed on your official E-Ticket &amp; certificate
             </p>
-            <div className="relative">
-              <User
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-fullName`}
-                name="fullName"
-                type="text"
-                required
-                minLength={2}
-                autoComplete="name"
-                enterKeyHint="next"
-                value={value.fullName}
-                onChange={(e) => update('fullName', e.target.value)}
-                placeholder="Enter full name"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-fullName`}
+              name="fullName"
+              type="text"
+              required
+              minLength={2}
+              autoComplete="name"
+              enterKeyHint="next"
+              value={value.fullName}
+              onChange={(e) => update('fullName', e.target.value)}
+              placeholder="Enter full name"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -162,27 +136,21 @@ export function ParticipantFields({
             <p className="text-xs text-ink-muted mb-1.5">
               Confirmation ticket &amp; QR pass sent here
             </p>
-            <div className="relative">
-              <Mail
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-email`}
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="next"
-                value={value.email}
-                onChange={(e) => update('email', e.target.value)}
-                placeholder="you@example.com"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-email`}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="next"
+              value={value.email}
+              onChange={(e) => update('email', e.target.value)}
+              placeholder="you@example.com"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -198,36 +166,30 @@ export function ParticipantFields({
             <p className="text-xs text-ink-muted mb-1.5">
               10-digit Indian mobile (used for Razorpay &amp; check-in)
             </p>
-            <div className="relative">
-              <Phone
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-phone`}
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                required
-                autoComplete="tel"
-                enterKeyHint="next"
-                value={value.phone}
-                onChange={(e) => {
-                  const nextPhone = e.target.value;
-                  onChange({
-                    ...value,
-                    phone: nextPhone,
-                    whatsappNumber:
-                      !value.whatsappNumber ||
-                      value.whatsappNumber === value.phone
-                        ? nextPhone
-                        : value.whatsappNumber,
-                  });
-                }}
-                placeholder="+91 98765 43210"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-phone`}
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              required
+              autoComplete="tel"
+              enterKeyHint="next"
+              value={value.phone}
+              onChange={(e) => {
+                const nextPhone = e.target.value;
+                onChange({
+                  ...value,
+                  phone: nextPhone,
+                  whatsappNumber:
+                    !value.whatsappNumber ||
+                    value.whatsappNumber === value.phone
+                      ? nextPhone
+                      : value.whatsappNumber,
+                });
+              }}
+              placeholder="+91 98765 43210"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -252,25 +214,19 @@ export function ParticipantFields({
             <p className="text-xs text-ink-muted mb-1.5">
               For team updates &amp; hackathon announcements
             </p>
-            <div className="relative">
-              <MessageCircle
-                className="size-4 text-[#16A34A] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-whatsapp`}
-                name="whatsappNumber"
-                type="tel"
-                inputMode="tel"
-                required
-                autoComplete="tel"
-                enterKeyHint="next"
-                value={value.whatsappNumber}
-                onChange={(e) => update('whatsappNumber', e.target.value)}
-                placeholder="+91 98765 43210"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-whatsapp`}
+              name="whatsappNumber"
+              type="tel"
+              inputMode="tel"
+              required
+              autoComplete="tel"
+              enterKeyHint="next"
+              value={value.whatsappNumber}
+              onChange={(e) => update('whatsappNumber', e.target.value)}
+              placeholder="+91 98765 43210"
+              className={INPUT_CLASS}
+            />
           </div>
         </div>
 
@@ -311,27 +267,15 @@ export function ParticipantFields({
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              {
-                id: 'college' as ProfileType,
-                label: 'College Student',
-                icon: <GraduationCap className="size-4" />,
-              },
-              {
-                id: 'school' as ProfileType,
-                label: 'School Student',
-                icon: <School className="size-4" />,
-              },
-              {
-                id: 'professional' as ProfileType,
-                label: 'Professional',
-                icon: <Briefcase className="size-4" />,
-              },
+              { id: 'college' as ProfileType, label: 'College Student' },
+              { id: 'school' as ProfileType, label: 'School Student' },
+              { id: 'professional' as ProfileType, label: 'Professional' },
             ].map((option) => {
               const active = value.profileType === option.id;
               return (
                 <label
                   key={option.id}
-                  className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
                     active
                       ? 'bg-[#F97316] text-white border-ink-primary/70 shadow-[0_3px_0_0_#171717]'
                       : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-[#D4A853]'
@@ -345,7 +289,6 @@ export function ParticipantFields({
                     onChange={() => update('profileType', option.id)}
                     className="visually-hidden"
                   />
-                  {option.icon}
                   <span>{option.label}</span>
                 </label>
               );
@@ -364,23 +307,17 @@ export function ParticipantFields({
                 *
               </span>
             </label>
-            <div className="relative">
-              <Building2
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-organization`}
-                name="organization"
-                type="text"
-                required
-                autoComplete="organization"
-                value={value.organization}
-                onChange={(e) => update('organization', e.target.value)}
-                placeholder={orgPlaceholder}
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-organization`}
+              name="organization"
+              type="text"
+              required
+              autoComplete="organization"
+              value={value.organization}
+              onChange={(e) => update('organization', e.target.value)}
+              placeholder={orgPlaceholder}
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -449,23 +386,17 @@ export function ParticipantFields({
                 *
               </span>
             </label>
-            <div className="relative">
-              <MapPin
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-city`}
-                name="city"
-                type="text"
-                required
-                autoComplete="address-level2"
-                value={value.city}
-                onChange={(e) => update('city', e.target.value)}
-                placeholder="Ahmedabad"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-city`}
+              name="city"
+              type="text"
+              required
+              autoComplete="address-level2"
+              value={value.city}
+              onChange={(e) => update('city', e.target.value)}
+              placeholder="Ahmedabad"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -578,25 +509,19 @@ export function ParticipantFields({
             >
               GitHub Profile
             </label>
-            <div className="relative">
-              <Github
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-github`}
-                name="githubUrl"
-                type="url"
-                inputMode="url"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={value.githubUrl || ''}
-                onChange={(e) => update('githubUrl', e.target.value)}
-                placeholder="https://github.com/username"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-github`}
+              name="githubUrl"
+              type="url"
+              inputMode="url"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={value.githubUrl || ''}
+              onChange={(e) => update('githubUrl', e.target.value)}
+              placeholder="https://github.com/username"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -606,25 +531,19 @@ export function ParticipantFields({
             >
               LinkedIn Profile
             </label>
-            <div className="relative">
-              <Linkedin
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-linkedin`}
-                name="linkedinUrl"
-                type="url"
-                inputMode="url"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={value.linkedinUrl || ''}
-                onChange={(e) => update('linkedinUrl', e.target.value)}
-                placeholder="https://linkedin.com/in/..."
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-linkedin`}
+              name="linkedinUrl"
+              type="url"
+              inputMode="url"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={value.linkedinUrl || ''}
+              onChange={(e) => update('linkedinUrl', e.target.value)}
+              placeholder="https://linkedin.com/in/..."
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div>
@@ -634,25 +553,19 @@ export function ParticipantFields({
             >
               Portfolio / Resume Link
             </label>
-            <div className="relative">
-              <LinkIcon
-                className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id={`${uid}-portfolio`}
-                name="portfolioUrl"
-                type="url"
-                inputMode="url"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={value.portfolioUrl || ''}
-                onChange={(e) => update('portfolioUrl', e.target.value)}
-                placeholder="https://your-site.dev"
-                className={INPUT_WITH_ICON_CLASS}
-              />
-            </div>
+            <input
+              id={`${uid}-portfolio`}
+              name="portfolioUrl"
+              type="url"
+              inputMode="url"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={value.portfolioUrl || ''}
+              onChange={(e) => update('portfolioUrl', e.target.value)}
+              placeholder="https://your-site.dev"
+              className={INPUT_CLASS}
+            />
           </div>
         </div>
       </fieldset>
@@ -667,14 +580,11 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-tshirt`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
-              <Shirt className="size-4 text-[#F97316]" aria-hidden="true" />
-              <span>
-                T-Shirt Size{' '}
-                <span className="text-[#F97316]" aria-hidden="true">
-                  *
-                </span>
+              T-Shirt Size{' '}
+              <span className="text-[#F97316]" aria-hidden="true">
+                *
               </span>
             </label>
             <select
@@ -698,14 +608,11 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-dietary`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
-              <Utensils className="size-4 text-[#F97316]" aria-hidden="true" />
-              <span>
-                Dietary Preference{' '}
-                <span className="text-[#F97316]" aria-hidden="true">
-                  *
-                </span>
+              Dietary Preference{' '}
+              <span className="text-[#F97316]" aria-hidden="true">
+                *
               </span>
             </label>
             <select
@@ -732,17 +639,11 @@ export function ParticipantFields({
           <div>
             <label
               htmlFor={`${uid}-emergencyName`}
-              className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary mb-1.5"
+              className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
             >
-              <ShieldAlert
-                className="size-4 text-[#F97316]"
-                aria-hidden="true"
-              />
-              <span>
-                Emergency Contact Name{' '}
-                <span className="text-[#F97316]" aria-hidden="true">
-                  *
-                </span>
+              Emergency Contact Name{' '}
+              <span className="text-[#F97316]" aria-hidden="true">
+                *
               </span>
             </label>
             <input

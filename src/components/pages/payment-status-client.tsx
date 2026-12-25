@@ -3,17 +3,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight,
   Check,
   CheckCircle2,
   Clock,
   Copy,
-  LayoutDashboard,
   MailCheck,
   MessageCircle,
   RefreshCw,
   Share2,
-  Ticket,
   XCircle,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -321,12 +318,8 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                     href={`/ticket/${encodeURIComponent(data.ticketId)}`}
                     className="flex-1"
                   >
-                    <Button
-                      variant="primary"
-                      className="w-full py-3 flex items-center justify-center gap-2 font-bold"
-                    >
-                      <Ticket className="size-4" />
-                      <span>View QR E-Ticket</span>
+                    <Button variant="primary" className="w-full py-3 font-bold">
+                      View QR E-Ticket
                     </Button>
                   </Link>
                 )}
@@ -335,20 +328,18 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
                   <Link href="/dashboard" className="flex-1">
                     <Button
                       variant="secondary"
-                      className="w-full py-3 flex items-center justify-center gap-2 font-bold"
+                      className="w-full py-3 font-bold"
                     >
-                      <LayoutDashboard className="size-4 text-[#F97316]" />
-                      <span>Open Team Dashboard</span>
+                      Open Team Dashboard
                     </Button>
                   </Link>
                 ) : !data.hasSessionAccess ? (
                   <Link href="/dashboard" className="flex-1">
                     <Button
                       variant="secondary"
-                      className="w-full py-3 flex items-center justify-center gap-2 font-bold"
+                      className="w-full py-3 font-bold"
                     >
-                      <LayoutDashboard className="size-4 text-[#F97316]" />
-                      <span>Team Dashboard Sign-In</span>
+                      Team Dashboard Sign-In
                     </Button>
                   </Link>
                 ) : null}
@@ -392,12 +383,8 @@ export function PaymentStatusClient({ orderId }: { orderId: string }) {
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/register">
-                  <Button
-                    variant="primary"
-                    className="py-2.5 px-6 flex items-center gap-2"
-                  >
-                    <span>Try Registering Again</span>
-                    <ArrowRight className="size-4" />
+                  <Button variant="primary" className="py-2.5 px-6">
+                    Try Registering Again
                   </Button>
                 </Link>
                 <Link href="/">

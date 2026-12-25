@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
-  Award,
   Check,
   CheckCircle2,
   Copy,
@@ -19,7 +18,6 @@ import {
   RefreshCw,
   Settings,
   Share2,
-  Sparkles,
   Ticket,
   TrendingUp,
   UserPlus,
@@ -361,13 +359,6 @@ export function VolunteerClient({
     .toUpperCase()
     .replace(/[^A-Z0-9_-]/g, '');
 
-  const perkIcons = [
-    <Award key="award" className="size-5 text-[#F97316]" />,
-    <Gift key="gift" className="size-5 text-[#F97316]" />,
-    <TrendingUp key="trend" className="size-5 text-[#F97316]" />,
-    <Users key="users" className="size-5 text-[#F97316]" />,
-  ];
-
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       {/* Subtle Heritage Jali Watermark */}
@@ -409,8 +400,7 @@ export function VolunteerClient({
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
-            <Sparkles className="size-3.5 text-[#F97316]" />
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             Volunteers &amp; Campus Ambassadors
           </span>
           <h1 className="font-grutch-shaded text-3xl sm:text-5xl text-ink-primary mb-3">
@@ -472,9 +462,9 @@ export function VolunteerClient({
                 key={perk.id}
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm hover:border-[#D4A853] transition-colors"
               >
-                <div className="size-10 rounded-xl bg-surface-tint border border-[#F97316]/30 flex items-center justify-center mb-3">
-                  {perkIcons[idx]}
-                </div>
+                <span className="block font-sketch-block text-2xl leading-none text-[#F97316] mb-3">
+                  0{idx + 1}
+                </span>
                 <h3 className="font-bold text-sm text-ink-primary mb-1">
                   {perk.title}
                 </h3>

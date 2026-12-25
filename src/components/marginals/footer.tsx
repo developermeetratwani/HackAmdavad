@@ -4,7 +4,6 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MapPin, PhoneCall } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { StyledName } from '@/components/ui/styled-name';
@@ -55,8 +54,7 @@ export default function Footer() {
               <p className="font-averta-std text-xs uppercase tracking-widest text-ink-gold font-bold mb-3">
                 {FOOTER_INFO.secondaryTagline}
               </p>
-              <div className="inline-flex items-center gap-1.5 text-sm text-ink-secondary">
-                <MapPin className="size-4 text-[#F97316] shrink-0" />
+              <div className="text-sm text-ink-secondary">
                 <span>{FOOTER_INFO.location}</span>
               </div>
             </div>
@@ -114,9 +112,8 @@ export default function Footer() {
                 </p>
                 <a
                   href={FOOTER_INFO.contactHref}
-                  className="flex items-start gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                  className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
                 >
-                  <PhoneCall className="size-4 text-[#F97316] shrink-0 mt-0.5" />
                   <span className="flex flex-wrap items-baseline gap-x-1.5">
                     <span>
                       <StyledName name={FOOTER_INFO.contactName} />
@@ -129,9 +126,8 @@ export default function Footer() {
                 {FOOTER_INFO.secondaryContactPhone && (
                   <a
                     href={FOOTER_INFO.secondaryContactHref}
-                    className="flex items-start gap-2 font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                    className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
                   >
-                    <PhoneCall className="size-4 text-[#F97316] shrink-0 mt-0.5" />
                     <span className="flex flex-wrap items-baseline gap-x-1.5">
                       <span>
                         <StyledName name={FOOTER_INFO.secondaryContactName} />

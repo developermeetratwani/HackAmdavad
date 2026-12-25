@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { MapPin, Ticket, Trophy } from 'lucide-react';
 
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import HeroButtons from '@/components/hero/hero-buttons';
@@ -80,11 +79,8 @@ export const AmdavadHero = () => {
 
               {/* Prominent ₹15+ Lakhs Prize Pool Spotlight */}
               <div className="flex justify-center mb-4">
-                <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_12px_32px_-8px_rgba(249,115,22,0.55)]">
-                  <span className="w-10 h-10 rounded-xl bg-[#F97316] flex items-center justify-center shrink-0">
-                    <Trophy className="size-5 text-white" aria-hidden="true" />
-                  </span>
-                  <div className="text-left leading-none">
+                <div className="inline-flex items-center px-6 py-3 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_12px_32px_-8px_rgba(249,115,22,0.55)]">
+                  <div className="text-center leading-none">
                     <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-1">
                       Grand Prizes Worth Up To
                     </span>
@@ -100,13 +96,11 @@ export const AmdavadHero = () => {
 
               {/* Secondary Badges: Location & Entry Fee */}
               <div className="flex flex-wrap items-center justify-center gap-3 mb-2">
-                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-card text-ink-primary border-2 border-border-gold font-averta-std font-semibold text-sm xl:text-base">
-                  <MapPin className="size-4 text-[#F97316] shrink-0" />
+                <span className="inline-flex items-center px-4 py-2 rounded-full bg-surface-card text-ink-primary border-2 border-border-gold font-averta-std font-semibold text-sm xl:text-base">
                   {EVENT_CONFIG.location}
                 </span>
 
-                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/45 font-averta-std font-bold text-xs xl:text-sm">
-                  <Ticket className="size-4 text-ink-brand shrink-0" />
+                <span className="inline-flex items-center px-4 py-2 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/45 font-averta-std font-bold text-xs xl:text-sm">
                   ₹99 / Person (Online Round) • Solo &amp; Teams (1–4)
                 </span>
               </div>

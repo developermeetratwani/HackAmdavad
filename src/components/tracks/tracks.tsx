@@ -4,29 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
-import {
-  Brain,
-  Building2,
-  GraduationCap,
-  HeartPulse,
-  Landmark,
-  Leaf,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
 import { tracksConfig } from '@/config/tracks';
-import { InnovationTrack } from '@/types/event';
-
-const iconMap: Record<InnovationTrack['iconName'], React.ReactNode> = {
-  brain: <Brain className="size-6" />,
-  landmark: <Landmark className="size-6" />,
-  'graduation-cap': <GraduationCap className="size-6" />,
-  'heart-pulse': <HeartPulse className="size-6" />,
-  leaf: <Leaf className="size-6" />,
-  'building-2': <Building2 className="size-6" />,
-  'shield-check': <ShieldCheck className="size-6" />,
-  sparkles: <Sparkles className="size-6" />,
-};
 
 export default function Tracks() {
   return (
@@ -52,9 +30,9 @@ export default function Tracks() {
               className="group relative h-full rounded-2xl border border-[#D4A853]/40 bg-[#1F1B18] p-6 flex flex-col justify-between transition-all duration-300 hover:border-[#F97316] hover:-translate-y-1 hover:shadow-[0_14px_32px_-12px_rgba(249,115,22,0.38)] overflow-hidden"
             >
               <div>
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 border border-[#D4A853]/50 bg-[#13110F] text-[#FB923C] group-hover:bg-[#F97316] group-hover:text-white group-hover:border-[#F97316] transition-colors">
-                  {iconMap[track.iconName]}
-                </div>
+                <span className="block font-sketch-block text-3xl leading-none text-[#FB923C] mb-3">
+                  0{idx + 1}
+                </span>
 
                 <h3 className="font-averta-std font-bold text-[#F7F0E4] text-lg sm:text-xl leading-snug mb-1">
                   {track.title}

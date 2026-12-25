@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { MapPin, Ticket, Trophy } from 'lucide-react';
 
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import { EVENT_CONFIG } from '@/config/event';
@@ -49,11 +48,8 @@ export const HeroMobile = React.memo(() => {
             </p>
 
             <div className="flex flex-col items-center gap-2.5">
-              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_10px_24px_-8px_rgba(249,115,22,0.55)]">
-                <span className="w-8 h-8 rounded-lg bg-[#F97316] flex items-center justify-center shrink-0">
-                  <Trophy className="size-4 text-white" aria-hidden="true" />
-                </span>
-                <div className="text-left leading-none">
+              <div className="inline-flex items-center px-5 py-2.5 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_10px_24px_-8px_rgba(249,115,22,0.55)]">
+                <div className="text-center leading-none">
                   <span className="block font-averta-std text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5BC66] mb-0.5">
                     Prizes Worth Up To
                   </span>
@@ -66,13 +62,11 @@ export const HeroMobile = React.memo(() => {
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card border-2 border-border-gold text-ink-primary font-medium text-xs">
-                <MapPin className="size-3.5 text-[#F97316] shrink-0" />
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-card border-2 border-border-gold text-ink-primary font-medium text-xs">
                 {EVENT_CONFIG.location}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint border border-[#F97316]/40 text-ink-accent font-bold text-xs">
-                <Ticket className="size-3.5 text-ink-brand shrink-0" />
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint border border-[#F97316]/40 text-ink-accent font-bold text-xs">
                 ₹99 / Person (Online Round) • Teams 1–4
               </span>
 

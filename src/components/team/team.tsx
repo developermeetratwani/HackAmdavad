@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cardTransition, LUXURY_EASE, SECTION_VIEWPORT } from '@/lib/motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Mail, PhoneCall, User, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { organizersData, teamConfig } from '@/config/team';
 import { Organizer } from '@/types/event';
 import { StyledName } from '@/components/ui/styled-name';
@@ -266,7 +266,6 @@ function TeamStampCard({
               </>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center text-[#524a40]">
-                <User className="size-12 mb-1" />
                 <span className="text-xs uppercase tracking-widest">
                   Photo Soon
                 </span>
@@ -297,9 +296,8 @@ function TeamStampCard({
               {organizer.role} · Amdavad Hacks
             </p>
             {organizer.email && (
-              <p className="font-mono text-[11px] text-[#E5BC66] mt-1.5 flex items-center gap-1.5 truncate">
-                <Mail className="size-3 shrink-0" aria-hidden="true" />
-                <span className="truncate">{organizer.email}</span>
+              <p className="font-mono text-[11px] text-[#E5BC66] mt-1.5 truncate">
+                {organizer.email}
               </p>
             )}
           </div>
@@ -397,7 +395,9 @@ function MemberProfileModal({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[#524a40]">
-                      <User className="size-10" />
+                      <span className="text-[11px] uppercase tracking-widest">
+                        Photo Soon
+                      </span>
                     </div>
                   )}
                 </div>
@@ -440,22 +440,17 @@ function MemberProfileModal({
                     {member.phone && (
                       <a
                         href={`tel:${member.phone.replace(/\s+/g, '')}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white text-xs sm:text-sm font-semibold hover:bg-[#EA580C] transition-colors"
+                        className="inline-flex items-center px-4 py-2 rounded-full bg-[#F97316] text-white text-xs sm:text-sm font-semibold hover:bg-[#EA580C] transition-colors"
                       >
-                        <PhoneCall className="size-3.5" aria-hidden="true" />
-                        <span>{member.phone}</span>
+                        {member.phone}
                       </a>
                     )}
                     {member.email && (
                       <a
                         href={`mailto:${member.email}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] border border-[#D4A853]/70 text-xs sm:text-sm font-semibold hover:bg-[#27221D] transition-colors"
+                        className="inline-flex items-center px-4 py-2 rounded-full bg-[#171717] text-[#FFF9F0] border border-[#D4A853]/70 text-xs sm:text-sm font-semibold hover:bg-[#27221D] transition-colors"
                       >
-                        <Mail
-                          className="size-3.5 text-[#FB923C]"
-                          aria-hidden="true"
-                        />
-                        <span>{member.email}</span>
+                        {member.email}
                       </a>
                     )}
                   </div>

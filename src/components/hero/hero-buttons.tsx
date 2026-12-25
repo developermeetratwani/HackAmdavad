@@ -2,14 +2,7 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
-import {
-  Handshake,
-  LayoutDashboard,
-  Ticket,
-  UserPlus,
-  Users,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 
@@ -36,7 +29,6 @@ export default function HeroButtons() {
       <div className="relative z-40 flex flex-wrap justify-center items-center gap-4 mt-6 px-4">
         <Link href="/register" className="inline-block">
           <Button variant="primary" className={UNIFORM_BTN_CLASS}>
-            <Ticket className="size-5 shrink-0 text-white" />
             <span className="text-white text-[15px] font-semibold">
               Register Now (₹99)
             </span>
@@ -48,7 +40,6 @@ export default function HeroButtons() {
           className={UNIFORM_BTN_CLASS}
           onClick={() => modalRef.current?.showModal()}
         >
-          <Users className="size-5 shrink-0 text-[#F97316]" />
           <span className="text-[#171717] text-[15px] font-semibold">
             Join Team / Dashboard
           </span>
@@ -56,7 +47,6 @@ export default function HeroButtons() {
 
         <Link href="/sponsor" className="inline-block">
           <Button variant="secondary" className={UNIFORM_BTN_CLASS}>
-            <Handshake className="size-5 shrink-0 text-[#F97316]" />
             <span className="text-[#171717] text-[15px] font-semibold">
               Become a Sponsor
             </span>
@@ -129,9 +119,8 @@ export default function HeroButtons() {
           >
             <Button
               variant="primary"
-              className="w-full py-2.5 flex items-center justify-center gap-2"
+              className="w-full py-2.5 flex items-center justify-center"
             >
-              <UserPlus className="size-4 text-white" />
               <span className="font-semibold text-white">
                 Join Team via Invite Code
               </span>
@@ -142,9 +131,8 @@ export default function HeroButtons() {
             <Link href="/dashboard" onClick={() => modalRef.current?.close()}>
               <Button
                 variant="secondary"
-                className="w-full py-2.5 px-3 flex items-center justify-center gap-1.5 text-sm"
+                className="w-full py-2.5 px-3 flex items-center justify-center text-sm"
               >
-                <LayoutDashboard className="size-4 text-[#F97316]" />
                 <span className="font-semibold text-[#171717]">Dashboard</span>
               </Button>
             </Link>

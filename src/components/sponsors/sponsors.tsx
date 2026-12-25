@@ -8,7 +8,6 @@ import {
   sectionTransition,
 } from '@/lib/motion';
 import Link from 'next/link';
-import { Handshake, PhoneCall, Sparkles } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import Button from '@/components/ui/button';
 import { StyledName } from '@/components/ui/styled-name';
@@ -41,8 +40,7 @@ export const Sponsors = () => {
           transition={sectionTransition()}
           className="max-w-4xl mx-auto rounded-2xl border-2 border-[#D4A853] bg-[#1F1B18] p-7 sm:p-10 text-center shadow-[0_14px_42px_-16px_rgba(249,115,22,0.32)] mb-14"
         >
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest mb-4">
-            <Sparkles className="size-3.5" />
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest mb-4">
             Sponsorships Open • Lineup Coming Soon
           </span>
 
@@ -58,9 +56,8 @@ export const Sponsors = () => {
             <Link href="/sponsor">
               <Button
                 variant="primary"
-                className="h-12 px-8 flex items-center justify-center gap-2.5 shadow-[0_10px_28px_-8px_rgba(249,115,22,0.55)]"
+                className="h-12 px-8 flex items-center justify-center shadow-[0_10px_28px_-8px_rgba(249,115,22,0.55)]"
               >
-                <Handshake className="size-5 text-white shrink-0" />
                 <span className="font-semibold text-white text-base">
                   {sponsorshipConfig.ctaLabel}
                 </span>
@@ -70,9 +67,8 @@ export const Sponsors = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
               <a
                 href={sponsorshipConfig.contactHref}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
+                className="flex items-center justify-center px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
               >
-                <PhoneCall className="size-4 text-[#E5BC66] shrink-0" />
                 <span className="leading-snug">
                   <StyledName
                     name={sponsorshipConfig.contactName}
@@ -85,9 +81,8 @@ export const Sponsors = () => {
               {sponsorshipConfig.secondaryContactPhone && (
                 <a
                   href={sponsorshipConfig.secondaryContactHref}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
+                  className="flex items-center justify-center px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
                 >
-                  <PhoneCall className="size-4 text-[#E5BC66] shrink-0" />
                   <span className="leading-snug">
                     <StyledName
                       name={sponsorshipConfig.secondaryContactName}

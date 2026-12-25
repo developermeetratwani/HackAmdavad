@@ -8,7 +8,6 @@ import {
   SECTION_VIEWPORT,
   sectionTransition,
 } from '@/lib/motion';
-import { BookOpen, Handshake, Megaphone, Ticket, UserPlus } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { TextReveal } from '@/components/ui/text-reveal';
@@ -90,50 +89,33 @@ const About: React.FC = () => {
             <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
+                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
               >
-                <Ticket className="size-4 shrink-0" aria-hidden="true" />
-                <span>Register Now (₹99)</span>
+                Register Now (₹99)
               </Link>
               <Link
                 href="/join"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
-                <UserPlus
-                  className="size-4 text-[#F97316] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Join Team</span>
+                Join Team
               </Link>
               <Link
                 href="/sponsor"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
-                <Handshake
-                  className="size-4 text-[#F97316] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Partner With Us</span>
+                Partner With Us
               </Link>
               <Link
                 href="/volunteer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
-                <Megaphone
-                  className="size-4 text-[#F97316] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Volunteer Crew</span>
+                Volunteer Crew
               </Link>
               <Link
                 href="/brochure"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
               >
-                <BookOpen
-                  className="size-4 text-[#F97316] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Event Brochures</span>
+                Event Brochures
               </Link>
             </div>
           </div>

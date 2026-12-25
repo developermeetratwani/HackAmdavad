@@ -4,19 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { sectionTransition } from '@/lib/motion';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Building2,
-  CheckCircle2,
-  Handshake,
-  Mail,
-  MessageSquareHeart,
-  Phone,
-  PhoneCall,
-  Send,
-  Sparkles,
-  User,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { StyledName } from '@/components/ui/styled-name';
@@ -94,8 +82,7 @@ export function SponsorClient() {
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
-            <Sparkles className="size-3.5 text-[#F97316]" />
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             Partnerships &amp; Sponsorships
           </span>
           <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-3">
@@ -115,8 +102,7 @@ export function SponsorClient() {
           {/* Left: Tiers & How Sponsors Help */}
           <div className="lg:col-span-5 space-y-5">
             <div className="rounded-2xl border-2 border-border-gold bg-[#171717] text-[#FFF9F0] p-6 shadow-lg">
-              <div className="flex items-center gap-2.5 text-[#F97316] mb-2">
-                <Handshake className="size-5" />
+              <div className="text-[#F97316] mb-2">
                 <span className="text-xs font-bold uppercase tracking-widest">
                   Direct Organizer Contact
                 </span>
@@ -134,9 +120,8 @@ export function SponsorClient() {
               <div className="flex flex-wrap gap-2.5">
                 <a
                   href={EVENT_CONFIG.contact.phoneHref}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white font-semibold text-xs sm:text-sm hover:brightness-105 transition-all"
+                  className="inline-flex items-center px-4 py-2 rounded-full bg-[#F97316] text-white font-semibold text-xs sm:text-sm hover:brightness-105 transition-all"
                 >
-                  <PhoneCall className="size-4" />
                   <span>
                     <StyledName
                       name={EVENT_CONFIG.contact.primaryName}
@@ -148,9 +133,8 @@ export function SponsorClient() {
                 {EVENT_CONFIG.contact.secondaryPhone && (
                   <a
                     href={EVENT_CONFIG.contact.secondaryPhoneHref}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                    className="inline-flex items-center px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
                   >
-                    <PhoneCall className="size-4 text-[#D4A853]" />
                     <span>
                       <StyledName name={EVENT_CONFIG.contact.secondaryName} />:{' '}
                       {EVENT_CONFIG.contact.secondaryPhone}
@@ -246,18 +230,15 @@ export function SponsorClient() {
                     >
                       Your Name <span className="text-[#F97316]">*</span>
                     </label>
-                    <div className="relative">
-                      <User className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="contactName"
-                        type="text"
-                        required
-                        value={contactName}
-                        onChange={(e) => setContactName(e.target.value)}
-                        placeholder="Full name"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
-                      />
-                    </div>
+                    <input
+                      id="contactName"
+                      type="text"
+                      required
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      placeholder="Full name"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                    />
                   </div>
 
                   <div>
@@ -268,18 +249,15 @@ export function SponsorClient() {
                       Company / Organization{' '}
                       <span className="text-[#F97316]">*</span>
                     </label>
-                    <div className="relative">
-                      <Building2 className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="organization"
-                        type="text"
-                        required
-                        value={organization}
-                        onChange={(e) => setOrganization(e.target.value)}
-                        placeholder="Organization or brand name"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
-                      />
-                    </div>
+                    <input
+                      id="organization"
+                      type="text"
+                      required
+                      value={organization}
+                      onChange={(e) => setOrganization(e.target.value)}
+                      placeholder="Organization or brand name"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                    />
                   </div>
                 </div>
 
@@ -291,18 +269,15 @@ export function SponsorClient() {
                     >
                       Work Email <span className="text-[#F97316]">*</span>
                     </label>
-                    <div className="relative">
-                      <Mail className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@company.com"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
-                      />
-                    </div>
+                    <input
+                      id="email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                    />
                   </div>
 
                   <div>
@@ -312,18 +287,15 @@ export function SponsorClient() {
                     >
                       Phone / WhatsApp <span className="text-[#F97316]">*</span>
                     </label>
-                    <div className="relative">
-                      <Phone className="size-4 text-[#D4A853] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="phone"
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+91 XXXXX XXXXX"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
-                      />
-                    </div>
+                    <input
+                      id="phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 XXXXX XXXXX"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                    />
                   </div>
                 </div>
 
@@ -359,18 +331,15 @@ export function SponsorClient() {
                     How Would You Like to Support Us?{' '}
                     <span className="text-[#F97316]">*</span>
                   </label>
-                  <div className="relative">
-                    <MessageSquareHeart className="size-4 text-[#D4A853] absolute left-3.5 top-3.5" />
-                    <textarea
-                      id="howToHelp"
-                      rows={4}
-                      required
-                      value={howToHelp}
-                      onChange={(e) => setHowToHelp(e.target.value)}
-                      placeholder="Share how your team would like to help — e.g. sponsorship tier, prize gifts, developer credits, refreshments, merchandise, workshops, or mentorship."
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
-                    />
-                  </div>
+                  <textarea
+                    id="howToHelp"
+                    rows={4}
+                    required
+                    value={howToHelp}
+                    onChange={(e) => setHowToHelp(e.target.value)}
+                    placeholder="Share how your team would like to help — e.g. sponsorship tier, prize gifts, developer credits, refreshments, merchandise, workshops, or mentorship."
+                    className="w-full px-4 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary placeholder:text-[#a39582] focus:outline-none focus:border-[#F97316] text-sm"
+                  />
                 </div>
 
                 {error && (
@@ -383,9 +352,8 @@ export function SponsorClient() {
                   type="submit"
                   variant="primary"
                   disabled={submitting}
-                  className="w-full py-3.5 flex items-center justify-center gap-2.5 text-base font-bold"
+                  className="w-full py-3.5 flex items-center justify-center text-base font-bold"
                 >
-                  <Send className="size-4 text-white" />
                   <span className="text-white">
                     {submitting
                       ? 'Submitting Enquiry...'

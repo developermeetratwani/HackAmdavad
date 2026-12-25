@@ -3,15 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  KeyRound,
-  Mail,
-  RotateCcw,
-  ShieldCheck,
-  UserPlus,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import Button from '@/components/ui/button';
@@ -300,8 +292,7 @@ export function AuthClient({
               width={180}
               height={58}
             />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest">
-              <ShieldCheck className="size-3.5" />
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest">
               Hacker Portal Account
             </span>
             <h1 className="font-sketch-block text-3xl text-ink-primary">
@@ -413,12 +404,9 @@ export function AuthClient({
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === 'signup' && !otpSent && (
                   <>
-                    <div className="rounded-2xl bg-surface-page border border-border-subtle p-3 text-xs text-ink-secondary flex items-start gap-2">
-                      <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
-                      <span>
-                        Step 1: Fill your details to receive a 6-digit email OTP
-                        from <strong>team@amdavadhacks.com</strong>.
-                      </span>
+                    <div className="rounded-2xl bg-surface-page border border-border-subtle p-3 text-xs text-ink-secondary">
+                      Step 1: Fill your details to receive a 6-digit email OTP
+                      from <strong>team@amdavadhacks.com</strong>.
                     </div>
 
                     <div>
@@ -451,22 +439,19 @@ export function AuthClient({
                   >
                     Email Address *
                   </label>
-                  <div className="relative">
-                    <Mail className="size-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="auth-email"
-                      type="email"
-                      required
-                      disabled={otpSent}
-                      autoComplete="email"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@college.edu"
-                      className="w-full pl-10 pr-4 py-3 min-h-[50px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm sm:text-base disabled:opacity-70"
-                    />
-                  </div>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    required
+                    disabled={otpSent}
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@college.edu"
+                    className="w-full px-4 py-3 min-h-[50px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm sm:text-base disabled:opacity-70"
+                  />
                 </div>
 
                 {(mode === 'login' ||
@@ -613,14 +598,11 @@ export function AuthClient({
                             mode === 'reset' ? 'reset' : 'signup'
                           )
                         }
-                        className="inline-flex items-center gap-1 font-bold text-ink-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex items-center font-bold text-ink-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <RotateCcw className="size-3.5" />
-                        <span>
-                          {resendCooldown > 0
-                            ? `Resend OTP in ${resendCooldown}s`
-                            : 'Resend OTP'}
-                        </span>
+                        {resendCooldown > 0
+                          ? `Resend OTP in ${resendCooldown}s`
+                          : 'Resend OTP'}
                       </button>
                     </div>
                   </div>
@@ -648,13 +630,8 @@ export function AuthClient({
                   type="submit"
                   variant="primary"
                   disabled={submitting || oauthLoading !== null}
-                  className="w-full min-h-[54px] py-3.5 flex items-center justify-center gap-2 text-base font-extrabold"
+                  className="w-full min-h-[54px] py-3.5 flex items-center justify-center text-base font-extrabold"
                 >
-                  {mode === 'signup' ? (
-                    <UserPlus className="size-5" />
-                  ) : (
-                    <KeyRound className="size-5" />
-                  )}
                   <span>
                     {submitting
                       ? 'Please wait...'

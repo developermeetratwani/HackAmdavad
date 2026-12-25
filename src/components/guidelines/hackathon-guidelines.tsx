@@ -7,19 +7,12 @@ import {
   SECTION_VIEWPORT,
   sectionTransition,
 } from '@/lib/motion';
-import { Award, CheckCircle2, Scale, ShieldCheck, Users } from 'lucide-react';
 import {
   eligibilityAndRules,
   guidelinesHeader,
   judgingCriteria,
 } from '@/config/guidelines';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
-
-const cardIconMap: Record<string, React.ReactNode> = {
-  eligibility: <Users className="size-5" />,
-  rules: <ShieldCheck className="size-5" />,
-  perks: <Award className="size-5" />,
-};
 
 export default function HackathonGuidelines() {
   return (
@@ -48,11 +41,8 @@ export default function HackathonGuidelines() {
             className="group rounded-2xl border-2 border-border-subtle bg-gradient-to-b from-surface-card to-surface-elevated p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-10px_rgba(249,115,22,0.3)]"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-5">
-                <div className="w-11 h-11 rounded-xl bg-surface-tint text-[#F97316] border border-border-gold/60 flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300">
-                  {cardIconMap[card.id]}
-                </div>
-                <span className="px-3 py-1 rounded-full bg-surface-elevated border border-border-gold/70 text-[11px] font-bold uppercase tracking-wider text-ink-accent">
+              <div className="mb-4">
+                <span className="inline-block px-3 py-1 rounded-full bg-surface-elevated border border-border-gold/70 text-[11px] font-bold uppercase tracking-wider text-ink-accent">
                   {card.badge}
                 </span>
               </div>
@@ -67,7 +57,10 @@ export default function HackathonGuidelines() {
                     key={point}
                     className="flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed"
                   >
-                    <CheckCircle2 className="size-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rotate-45 bg-[#F97316] shrink-0 mt-2"
+                    />
                     <span>
                       <HighlightPrizeText text={point} />
                     </span>
@@ -87,19 +80,14 @@ export default function HackathonGuidelines() {
         transition={sectionTransition()}
         className="rounded-3xl border-2 border-border-gold bg-surface-card overflow-hidden shadow-[0_12px_36px_-14px_rgba(249,115,22,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)]"
       >
-        <div className="bg-gradient-to-r from-[#171717] via-[#24211E] to-[#171717] border-b-2 border-[#D4A853] px-6 sm:px-9 py-6 flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#F97316]/15 border border-[#D4A853]/60 text-[#FB923C] flex items-center justify-center shrink-0">
-            <Scale className="size-5" />
-          </div>
-          <div>
-            <h3 className="font-averta-std font-extrabold text-xl text-[#F7F0E4]">
-              Jury Evaluation &amp; Judging Criteria
-            </h3>
-            <p className="text-xs sm:text-sm text-[#E8D5B5]">
-              Projects in both Online Qualifier &amp; Onsite Grand Finale are
-              scored out of 100%
-            </p>
-          </div>
+        <div className="bg-gradient-to-r from-[#171717] via-[#24211E] to-[#171717] border-b-2 border-[#D4A853] px-6 sm:px-9 py-6">
+          <h3 className="font-averta-std font-extrabold text-xl text-[#F7F0E4]">
+            Jury Evaluation &amp; Judging Criteria
+          </h3>
+          <p className="text-xs sm:text-sm text-[#E8D5B5] mt-1">
+            Projects in both Online Qualifier &amp; Onsite Grand Finale are
+            scored out of 100%
+          </p>
         </div>
 
         <div className="p-6 sm:p-9 grid grid-cols-1 md:grid-cols-2 gap-5">

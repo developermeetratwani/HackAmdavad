@@ -7,21 +7,9 @@ import {
   SECTION_VIEWPORT,
   sectionTransition,
 } from '@/lib/motion';
-import { Award, Cloud, Gift, Sparkles, Trophy } from 'lucide-react';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
-import {
-  prizeHeader,
-  RewardHighlight,
-  rewardHighlights,
-} from '@/config/prizes';
-
-const rewardIcons: Record<RewardHighlight['iconName'], React.ReactNode> = {
-  trophy: <Trophy className="size-6" />,
-  gift: <Gift className="size-6" />,
-  cloud: <Cloud className="size-6" />,
-  award: <Award className="size-6" />,
-};
+import { prizeHeader, rewardHighlights } from '@/config/prizes';
 
 export default function Prizes() {
   return (
@@ -77,12 +65,7 @@ export default function Prizes() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#F97316] mb-5 flex items-center justify-center shadow-lg">
-            <Trophy className="size-8 text-white" />
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#171717]/80 border border-[#D4A853]/65 text-[#E5BC66] text-xs font-bold uppercase tracking-[0.2em] mb-4 backdrop-blur-xs">
-            <Sparkles className="size-3.5 text-[#FB923C]" />
+          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#171717]/80 border border-[#D4A853]/65 text-[#E5BC66] text-xs font-bold uppercase tracking-[0.2em] mb-4 backdrop-blur-xs">
             {prizeHeader.availabilityLabel} • {prizeHeader.declarationStatus}
           </span>
 
@@ -121,9 +104,9 @@ export default function Prizes() {
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-surface-tint text-[#F97316] flex items-center justify-center border border-border-gold/60 group-hover:bg-[#F97316] group-hover:text-white transition-colors">
-                  {rewardIcons[reward.iconName]}
-                </div>
+                <span className="font-sketch-block text-2xl leading-none text-[#F97316]">
+                  0{idx + 1}
+                </span>
                 <span className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border-gold/60 text-[11px] font-semibold text-ink-accent uppercase tracking-wider">
                   {reward.badge}
                 </span>

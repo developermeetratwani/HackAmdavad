@@ -4,17 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CompactCardSkeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  CreditCard,
-  ShieldCheck,
-  Sparkles,
-  Ticket,
-  UserPlus,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import {
@@ -91,8 +81,7 @@ export function JoinLookupClient() {
               width={180}
               height={58}
             />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
-              <UserPlus className="size-3.5" />
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
               Join Existing Team
             </span>
             <h1 className="font-sketch-block text-3xl text-ink-primary">
@@ -135,10 +124,9 @@ export function JoinLookupClient() {
             <Button
               type="submit"
               variant="primary"
-              className="w-full py-3.5 flex items-center justify-center gap-2 font-bold"
+              className="w-full py-3.5 flex items-center justify-center font-bold"
             >
               <span>Continue to Team</span>
-              <ArrowRight className="size-4" />
             </Button>
           </form>
         </div>
@@ -342,12 +330,8 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
               <Link
                 href={`/ticket/${encodeURIComponent(claimedTicket.ticketId)}`}
               >
-                <Button
-                  variant="primary"
-                  className="py-3 px-6 flex items-center gap-2 font-bold"
-                >
-                  <Ticket className="size-4" />
-                  <span>Open My QR E-Ticket</span>
+                <Button variant="primary" className="py-3 px-6 font-bold">
+                  Open My QR E-Ticket
                 </Button>
               </Link>
               <Link href="/">
@@ -363,8 +347,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
             <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-md space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-wider mb-2">
-                    <Users className="size-3.5" />
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-wider mb-2">
                     Team Invitation • {team.teamCode}
                   </span>
                   <h1 className="font-sketch-block text-3xl text-ink-primary">
@@ -411,8 +394,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   {team.maxTeamSize} members).
                 </div>
               ) : team.prepaidSlotsAvailable > 0 ? (
-                <div className="rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-300 dark:border-green-700/70 p-4 flex items-center gap-3 text-sm text-green-900 dark:text-green-200">
-                  <Sparkles className="size-5 text-[#16A34A] shrink-0" />
+                <div className="rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-300 dark:border-green-700/70 p-4 text-sm text-green-900 dark:text-green-200">
                   <div>
                     <strong>Pre-Paid Seat Ready (₹0 Due):</strong> Your Team
                     Leader already paid for {team.prepaidSlotsAvailable} open
@@ -421,8 +403,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                   </div>
                 </div>
               ) : team.allowSelfPayJoin ? (
-                <div className="rounded-2xl bg-[#072654]/[0.05] border border-[#072654]/25 p-4 flex items-center gap-3 text-sm text-ink-primary">
-                  <ShieldCheck className="size-5 text-[#072654] dark:text-[#93C5FD] shrink-0" />
+                <div className="rounded-2xl bg-[#072654]/[0.05] border border-[#072654]/25 p-4 text-sm text-ink-primary">
                   <div>
                     <strong>
                       Self-Pay Teammate Seat (₹{team.ticketPriceInr}):
@@ -484,23 +465,17 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                       className="py-3.5 px-8 flex items-center gap-2 font-extrabold text-base"
                     >
                       {team.prepaidSlotsAvailable > 0 ? (
-                        <>
-                          <Ticket className="size-4" />
-                          <span>
-                            {submitting
-                              ? 'Claiming Ticket...'
-                              : 'Claim Pre-Paid Seat (₹0)'}
-                          </span>
-                        </>
+                        <span>
+                          {submitting
+                            ? 'Claiming Ticket...'
+                            : 'Claim Pre-Paid Seat (₹0)'}
+                        </span>
                       ) : (
-                        <>
-                          <CreditCard className="size-4" />
-                          <span>
-                            {submitting
-                              ? 'Opening Razorpay...'
-                              : `Pay ₹${team.ticketPriceInr} via Razorpay & Join`}
-                          </span>
-                        </>
+                        <span>
+                          {submitting
+                            ? 'Opening Razorpay...'
+                            : `Pay ₹${team.ticketPriceInr} via Razorpay & Join`}
+                        </span>
                       )}
                     </Button>
                   </div>

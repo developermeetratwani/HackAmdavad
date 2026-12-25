@@ -2,22 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  CreditCard,
-  IndianRupee,
-  LayoutDashboard,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-  Tag,
-  Ticket,
-  User,
-  UserPlus,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
@@ -330,17 +315,15 @@ export function RegisterClient({
           <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold">
             <Link
               href="/join"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+              className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
             >
-              <UserPlus className="size-3.5 text-[#F97316]" />
-              <span>Join via Invite Code</span>
+              Join via Invite Code
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
+              className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-card border border-border-gold text-ink-primary hover:border-[#F97316] hover:text-[#F97316] transition-colors"
             >
-              <LayoutDashboard className="size-3.5 text-[#F97316]" />
-              <span>Team Dashboard</span>
+              Team Dashboard
             </Link>
           </div>
         </div>
@@ -355,8 +338,7 @@ export function RegisterClient({
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
-            <Ticket className="size-3.5 text-[#F97316]" />
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             Official Hackathon Registration • ₹{ticketPriceInr} / Person
           </span>
           <h1 className="font-sketch-block text-3xl sm:text-5xl text-ink-primary mb-2">
@@ -465,9 +447,8 @@ export function RegisterClient({
                           className="mt-1 accent-[#F97316]"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 font-bold text-ink-primary">
-                            <User className="size-4 text-[#F97316]" />
-                            <span>Solo Hacker (1 Person)</span>
+                          <div className="font-bold text-ink-primary">
+                            Solo Hacker (1 Person)
                           </div>
                           <p className="text-xs text-ink-secondary mt-1">
                             Compete independently. Single ticket of ₹
@@ -492,9 +473,8 @@ export function RegisterClient({
                           className="mt-1 accent-[#F97316]"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 font-bold text-ink-primary">
-                            <Users className="size-4 text-[#F97316]" />
-                            <span>Team (2–{globalMaxSize} Builders)</span>
+                          <div className="font-bold text-ink-primary">
+                            Team (2–{globalMaxSize} Builders)
                           </div>
                           <p className="text-xs text-ink-secondary mt-1">
                             Add members via WhatsApp or shareable invite link.
@@ -659,10 +639,9 @@ export function RegisterClient({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="referralCode"
-                        className="flex items-center gap-1.5 font-averta-std text-sm font-bold text-ink-primary"
+                        className="font-averta-std text-sm font-bold text-ink-primary"
                       >
-                        <Tag className="size-4 text-[#F97316]" />
-                        <span>Volunteer Referral / Coupon Code (Optional)</span>
+                        Volunteer Referral / Coupon Code (Optional)
                       </label>
                       <Link
                         href="/volunteer"
@@ -803,10 +782,9 @@ export function RegisterClient({
                     <Button
                       variant="primary"
                       onClick={handleStep1Continue}
-                      className="py-3 px-7 flex items-center gap-2 font-bold"
+                      className="py-3 px-7 font-bold"
                     >
-                      <span>Continue to Leader Profile</span>
-                      <ArrowRight className="size-4" />
+                      Continue to Leader Profile
                     </Button>
                   </div>
                 </div>
@@ -869,10 +847,9 @@ export function RegisterClient({
                     <Button
                       variant="primary"
                       type="submit"
-                      className="py-3 px-7 flex items-center gap-2 font-bold"
+                      className="py-3 px-7 font-bold"
                     >
-                      <span>Review &amp; Proceed to Payment</span>
-                      <ArrowRight className="size-4" />
+                      Review &amp; Proceed to Payment
                     </Button>
                   </div>
                 </form>
@@ -955,8 +932,7 @@ export function RegisterClient({
                     </div>
 
                     {participationType === 'team' && (
-                      <div className="rounded-xl bg-surface-tint border border-[#F97316]/40 p-3.5 flex items-start gap-2.5 text-xs text-ink-primary">
-                        <MessageCircle className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
+                      <div className="rounded-xl bg-surface-tint border border-[#F97316]/40 p-3.5 text-xs text-ink-primary">
                         <div>
                           <strong>Adding Teammates after Payment:</strong>{' '}
                           Immediately after Razorpay confirmation, you’ll
@@ -974,35 +950,29 @@ export function RegisterClient({
 
                   {/* Razorpay Checkout Banner */}
                   <div className="rounded-2xl border-2 border-[#072654]/25 bg-[#072654]/[0.04] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-[#072654] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
-                        <CreditCard className="size-5" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-ink-primary text-base">
-                          Razorpay Secure Checkout
-                        </p>
-                        <p className="text-xs text-ink-secondary">
-                          Pay via UPI, Debit/Credit Card, NetBanking, or Wallet.{' '}
-                          {razorpayEnv === 'test' && (
-                            <span className="font-semibold text-[#F97316]">
-                              (Test Mode active)
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-[11px] text-ink-muted mt-1">
-                          Using Brave or a strict ad-blocker? Lower Shields for
-                          this site if a bank/OTP window stays blank.
-                        </p>
-                      </div>
+                    <div>
+                      <p className="font-bold text-ink-primary text-base">
+                        Razorpay Secure Checkout
+                      </p>
+                      <p className="text-xs text-ink-secondary">
+                        Pay via UPI, Debit/Credit Card, NetBanking, or Wallet.{' '}
+                        {razorpayEnv === 'test' && (
+                          <span className="font-semibold text-[#F97316]">
+                            (Test Mode active)
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] text-ink-muted mt-1">
+                        Using Brave or a strict ad-blocker? Lower Shields for
+                        this site if a bank/OTP window stays blank.
+                      </p>
                     </div>
                     <div className="text-left sm:text-right shrink-0">
                       <p className="text-xs uppercase font-bold text-ink-muted">
                         Payable Total
                       </p>
-                      <p className="text-2xl font-extrabold text-ink-primary flex items-center sm:justify-end">
-                        <IndianRupee className="size-5" />
-                        {totalAmountInr}
+                      <p className="text-2xl font-extrabold text-ink-primary">
+                        ₹{totalAmountInr}
                       </p>
                     </div>
                   </div>
@@ -1031,14 +1001,11 @@ export function RegisterClient({
                       type="button"
                       disabled={submitting}
                       onClick={handlePayNow}
-                      className="py-3.5 px-8 flex items-center gap-2.5 text-base font-extrabold"
+                      className="py-3.5 px-8 text-base font-extrabold"
                     >
-                      <CreditCard className="size-5" />
-                      <span>
-                        {submitting
-                          ? 'Opening Razorpay...'
-                          : `Pay ₹${totalAmountInr} via Razorpay`}
-                      </span>
+                      {submitting
+                        ? 'Opening Razorpay...'
+                        : `Pay ₹${totalAmountInr} via Razorpay`}
                     </Button>
                   </div>
                 </div>
@@ -1116,15 +1083,14 @@ export function RegisterClient({
                     <span>WhatsApp &amp; direct invite link for teammates</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ShieldCheck className="size-4 text-[#F97316] shrink-0" />
+                    <CheckCircle2 className="size-4 text-[#F97316] shrink-0" />
                     <span>Round 1 Online + Round 2 Onsite (Ahmedabad)</span>
                   </li>
                 </ul>
               </div>
 
               <div className="rounded-2xl border border-border-subtle bg-[#171717] text-[#FFF9F0] p-5 text-xs space-y-2">
-                <p className="font-bold text-[#D4A853] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="size-3.5" />
+                <p className="font-bold text-[#D4A853] uppercase tracking-wider">
                   Organizers &amp; Support
                 </p>
                 <p className="text-[#E8D5B5] leading-relaxed">

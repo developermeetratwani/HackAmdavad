@@ -6,9 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  CreditCard,
   IndianRupee,
-  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -160,11 +158,7 @@ export function CheckoutClient() {
             width={200}
             height={68}
           />
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
-            <ShieldCheck
-              className="size-3.5 text-[#F97316]"
-              aria-hidden="true"
-            />
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/35 text-xs font-bold uppercase tracking-widest mb-3">
             Razorpay Standard Checkout ({isLiveMode ? 'Live Mode' : 'Test Mode'}
             )
           </span>
@@ -403,21 +397,16 @@ export function CheckoutClient() {
             )}
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-xs text-ink-muted flex items-center gap-1.5">
-                <ShieldCheck
-                  className="size-4 text-[#16A34A] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>HMAC-SHA256 signature verified on server</span>
+              <p className="text-xs text-ink-muted">
+                HMAC-SHA256 signature verified on server
               </p>
 
               <Button
                 type="submit"
                 variant="primary"
                 disabled={isBusy}
-                className="w-full sm:w-auto py-3.5 px-8 min-h-[48px] flex items-center justify-center gap-2.5 text-base font-extrabold"
+                className="w-full sm:w-auto py-3.5 px-8 min-h-[48px] flex items-center justify-center text-base font-extrabold"
               >
-                <CreditCard className="size-5 shrink-0" aria-hidden="true" />
                 <span>{buttonLabel}</span>
               </Button>
             </div>

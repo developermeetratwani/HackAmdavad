@@ -10,7 +10,6 @@ import {
   Copy,
   CreditCard,
   KeyRound,
-  LayoutDashboard,
   Mail,
   MessageCircle,
   PlusCircle,
@@ -390,8 +389,7 @@ export function DashboardClient({
                 width={180}
                 height={58}
               />
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
-                <LayoutDashboard className="size-3.5" />
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
                 Team Portal
               </span>
               <h1 className="font-sketch-block text-3xl text-ink-primary">

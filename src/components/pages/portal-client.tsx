@@ -4,16 +4,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  CalendarClock,
   CheckCircle2,
   Circle,
   ExternalLink,
-  LayoutDashboard,
   LogOut,
-  MapPin,
   Share2,
-  Ticket,
-  Users,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
@@ -254,19 +249,14 @@ export function PortalClient() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#F97316]/20 border border-[#F97316]/50 text-[#FDBA74] text-[11px] font-bold uppercase tracking-widest">
-                    <CalendarClock className="size-3.5" />
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#F97316]/20 border border-[#F97316]/50 text-[#FDBA74] text-[11px] font-bold uppercase tracking-widest">
                     Hackathon Countdown
                   </span>
                   <h2 className="font-averta-std font-extrabold text-2xl sm:text-3xl">
                     Namaste, {data.user.name}!
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#E8D5B5] flex items-center gap-1.5">
-                    <MapPin className="size-4 text-[#F97316] shrink-0" />
-                    <span>
-                      {data.eventMeta.eventDatesText} •{' '}
-                      {data.eventMeta.venueText}
-                    </span>
+                  <p className="text-xs sm:text-sm text-[#E8D5B5]">
+                    {data.eventMeta.eventDatesText} • {data.eventMeta.venueText}
                   </p>
                 </div>
 
@@ -377,7 +367,9 @@ export function PortalClient() {
                 href="/register"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <Ticket className="size-6 text-[#F97316]" />
+                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                  01
+                </span>
                 <h3 className="font-bold text-base text-ink-primary">
                   {reg?.hasPaid ? 'Add Seats / Register' : 'Pay & Lock Seat'}
                 </h3>
@@ -391,7 +383,9 @@ export function PortalClient() {
                 href="/dashboard"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <LayoutDashboard className="size-6 text-[#F97316]" />
+                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                  02
+                </span>
                 <h3 className="font-bold text-base text-ink-primary">
                   Team &amp; Project Hub
                 </h3>
@@ -405,7 +399,9 @@ export function PortalClient() {
                 href="/join"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <Users className="size-6 text-[#F97316]" />
+                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                  03
+                </span>
                 <h3 className="font-bold text-base text-ink-primary">
                   Join Existing Team
                 </h3>

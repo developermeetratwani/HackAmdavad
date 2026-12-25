@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Handshake, LogIn, Menu, PhoneCall, Ticket, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -101,21 +101,19 @@ function DesktopNavbar({
       <div className="flex items-center gap-2.5 shrink-0">
         <Link
           href="/login"
-          className={`inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg border-2 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center justify-center h-10 px-5 rounded-lg border-2 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
             isBlackSection
               ? 'border-[#D4A853] bg-white/10 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
               : 'border-border-gold bg-surface-card text-ink-primary hover:border-[#F97316] hover:text-ink-accent shadow-xs'
           }`}
         >
-          <LogIn className="size-4 shrink-0" aria-hidden="true" />
-          <span>Login</span>
+          Login
         </Link>
         <Link href="/register" className="shrink-0">
           <Button
             variant="primary"
-            className="h-10 px-4 text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+            className="h-10 px-4 text-sm font-bold flex items-center justify-center whitespace-nowrap"
           >
-            <Ticket className="size-4 shrink-0 text-white" aria-hidden="true" />
             <span className="text-white">Register (₹99)</span>
           </Button>
         </Link>
@@ -230,9 +228,8 @@ function MobileNavDrawer({
         <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
           <Button
             variant="secondary"
-            className="w-full h-12 border-2 border-border-gold flex flex-row items-center justify-center gap-2"
+            className="w-full h-12 border-2 border-border-gold flex flex-row items-center justify-center"
           >
-            <LogIn className="size-4 text-[#F97316]" aria-hidden="true" />
             <span className="text-ink-primary font-bold text-base">
               Login / Sign Up
             </span>
@@ -245,9 +242,8 @@ function MobileNavDrawer({
         >
           <Button
             variant="secondary"
-            className="w-full h-12 flex flex-row items-center justify-center gap-2"
+            className="w-full h-12 flex flex-row items-center justify-center"
           >
-            <Handshake className="size-4 text-[#F97316]" aria-hidden="true" />
             <span className="text-ink-primary font-semibold text-sm">
               Become a Sponsor
             </span>
@@ -256,9 +252,8 @@ function MobileNavDrawer({
 
         <a
           href={EVENT_CONFIG.contact.phoneHref}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-accent mt-1"
+          className="inline-flex items-center text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-accent mt-1"
         >
-          <PhoneCall className="size-4 text-[#F97316]" aria-hidden="true" />
           <span className="whitespace-nowrap">
             {EVENT_CONFIG.contact.primaryName}: {EVENT_CONFIG.contact.phone}
           </span>

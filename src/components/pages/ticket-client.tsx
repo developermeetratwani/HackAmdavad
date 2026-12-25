@@ -8,15 +8,10 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  LayoutDashboard,
   Mail,
-  MapPin,
   MessageCircle,
   Printer,
   Send,
-  Shirt,
-  Ticket,
-  Utensils,
 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
@@ -294,16 +289,13 @@ export function TicketClient({
                   </div>
 
                   <div className="flex flex-wrap gap-4 text-xs text-ink-secondary pt-1">
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <Shirt className="size-3.5 text-[#F97316]" />
+                    <span className="font-semibold">
                       T-Shirt: {data.participant.tshirtSize}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <Utensils className="size-3.5 text-[#F97316]" />
+                    <span className="font-semibold">
                       Meal: {data.participant.dietaryPreference.toUpperCase()}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <MapPin className="size-3.5 text-[#F97316]" />
+                    <span className="font-semibold">
                       {data.eventInfo.venue}
                     </span>
                   </div>
@@ -321,9 +313,8 @@ export function TicketClient({
                       className="rounded-lg block"
                     />
                   </div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-primary mt-2.5 flex items-center gap-1">
-                    <Ticket className="size-3.5 text-[#F97316]" />
-                    <span>Scan at Onsite Desk</span>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-primary mt-2.5">
+                    Scan at Onsite Desk
                   </p>
                   <p className="text-[10px] font-mono text-ink-muted mt-0.5">
                     Ref: {data.participant.paymentOrderId}
@@ -396,10 +387,9 @@ export function TicketClient({
                       <Link href="/dashboard">
                         <Button
                           variant="secondary"
-                          className="py-2.5 px-4 text-sm flex items-center gap-2"
+                          className="py-2.5 px-4 text-sm"
                         >
-                          <LayoutDashboard className="size-4 text-[#F97316]" />
-                          <span>Team Dashboard</span>
+                          Team Dashboard
                         </Button>
                       </Link>
                     )}

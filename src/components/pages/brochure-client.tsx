@@ -1,6 +1,5 @@
 'use client';
 
-import { Download, Eye } from 'lucide-react';
 import { Typography } from '@/components';
 import { brochures } from '@/config/brochure';
 
@@ -61,9 +60,8 @@ export function BrochureClient() {
                         href={getViewUrl(brochure.pdfUrl) ?? '#'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 bg-[#F97316] text-white px-4 py-3 rounded-lg hover:brightness-105 transition-all duration-200 cursor-pointer"
+                        className="flex-1 flex items-center justify-center bg-[#F97316] text-white px-4 py-3 rounded-lg hover:brightness-105 transition-all duration-200 cursor-pointer"
                       >
-                        <Eye size={20} aria-hidden="true" />
                         <span className="font-medium">View PDF</span>
                       </a>
 
@@ -72,9 +70,8 @@ export function BrochureClient() {
                         download={`${brochure.title.replace(/\s+/g, '_')}.pdf`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 bg-[#171717] text-white px-4 py-3 rounded-lg hover:bg-[#38332d] transition-colors duration-200 cursor-pointer"
+                        className="flex-1 flex items-center justify-center bg-[#171717] text-white px-4 py-3 rounded-lg hover:bg-[#38332d] transition-colors duration-200 cursor-pointer"
                       >
-                        <Download size={20} aria-hidden="true" />
                         <span className="font-medium">Download</span>
                       </a>
                     </>
