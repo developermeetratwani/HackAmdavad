@@ -312,6 +312,7 @@ export interface EmailLogDoc {
     | 'leader_member_joined'
     | 'seat_upgrade'
     | 'volunteer_welcome'
+    | 'auth_otp'
     | 'test_email'
     | 'custom_email';
   teamCode?: string;
@@ -364,10 +365,24 @@ export interface UserAccountDoc {
   organization?: string;
   profileType?: ProfileType;
   passwordHash: string;
+  emailVerified?: boolean;
   event: string;
   createdAt: Date;
   updatedAt: Date;
   lastLoginAt?: Date;
+}
+
+export interface EmailOtpDoc {
+  _id?: string;
+  email: string;
+  purpose: 'signup' | 'reset';
+  salt: string;
+  otpHash: string;
+  attempts: number;
+  maxAttempts: number;
+  consumed: boolean;
+  expiresAt: Date;
+  createdAt: Date;
 }
 
 export interface SiteIntegrationsSettingsDoc {

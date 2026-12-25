@@ -61,6 +61,12 @@ export async function ensureRegistrationIndexes(db: Db): Promise<void> {
       db.collection('volunteers').createIndex({ active: 1, createdAt: -1 }),
       db.collection('users').createIndex({ email: 1 }, { unique: true }),
       db.collection('users').createIndex({ createdAt: -1 }),
+      db
+        .collection('email_otps')
+        .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      db
+        .collection('email_otps')
+        .createIndex({ email: 1, purpose: 1, createdAt: -1 }),
       db.collection('teams').createIndex({ referralCode: 1 }),
       db.collection('participants').createIndex({ referralCode: 1 }),
       db

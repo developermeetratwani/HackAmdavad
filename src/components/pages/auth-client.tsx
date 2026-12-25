@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   KeyRound,
   Mail,
+  RotateCcw,
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
@@ -15,24 +16,53 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
+import { signInWithGoogleFirebase } from '@/lib/firebase-client';
 import { ProfileType } from '@/types/registration';
 
-type AuthMode = 'login' | 'signup';
+type AuthMode = 'login' | 'signup' | 'reset';
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.83z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.07 7.95-2.9l-3.87-3c-1.07.72-2.45 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.12A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.25 14.28A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.56.38-2.28V6.6H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.4l4-3.12z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.25 6.6l4 3.12c.95-2.85 3.61-4.97 6.75-4.97z"
+      />
+    </svg>
+  );
+}
 
 export function AuthClient({
   initialMode = 'login',
 }: {
-  initialMode?: AuthMode;
+  initialMode?: 'login' | 'signup';
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  // Shared / Login fields
+  // Shared fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   // Signup-only fields
   const [name, setName] = useState('');
@@ -52,46 +82,169 @@ export function AuthClient({
       .finally(() => setChecking(false));
   }, [router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = window.setInterval(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [resendCooldown]);
+
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
     setError(null);
+    setStatusMsg(null);
+    setOtp('');
+    setOtpSent(false);
+    setResendCooldown(0);
+  };
 
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    setError(null);
+    setStatusMsg(null);
     try {
-      const endpoint =
-        mode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
-      const payload =
-        mode === 'signup'
-          ? {
-              name: name.trim(),
-              email: email.trim(),
-              password,
-              phone: phone.trim(),
-              organization: organization.trim(),
-              profileType,
-            }
-          : {
-              email: email.trim(),
-              password,
-            };
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-
-      if (!res.ok || !json.ok) {
-        setError(
-          json.error ||
-            (mode === 'signup'
-              ? 'Could not create your account.'
-              : 'Invalid email or password.')
-        );
+      const popup = await signInWithGoogleFirebase();
+      if (!popup.ok) {
+        setError(popup.error);
         return;
       }
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: popup.idToken }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.error || 'Could not verify Google account.');
+        return;
+      }
+      router.replace('/portal');
+    } catch {
+      setError('Network error during Google sign-in.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
+  const handleSendOtp = async (purpose: 'signup' | 'reset') => {
+    setSubmitting(true);
+    setError(null);
+    setStatusMsg(null);
+    try {
+      const res = await fetch('/api/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          name: purpose === 'signup' ? name.trim() : undefined,
+          purpose,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error || 'Unable to send OTP code.');
+        return;
+      }
+      setOtpSent(true);
+      setResendCooldown(60);
+      setStatusMsg(
+        json.message ||
+          '6-digit verification code sent from team@amdavadhacks.com!'
+      );
+    } catch {
+      setError('Network error sending verification code.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setStatusMsg(null);
+
+    if (mode === 'signup') {
+      if (!otpSent) {
+        await handleSendOtp('signup');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            otp: otp.trim(),
+            phone: phone.trim(),
+            organization: organization.trim(),
+            profileType,
+          }),
+        });
+        const json = (await res.json()) as { ok?: boolean; error?: string };
+        if (!res.ok || !json.ok) {
+          setError(json.error || 'Could not create your account.');
+          return;
+        }
+        router.replace('/portal');
+      } catch {
+        setError('Network error creating account.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (mode === 'reset') {
+      if (!otpSent) {
+        await handleSendOtp('reset');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.trim(),
+            otp: otp.trim(),
+            newPassword: password,
+          }),
+        });
+        const json = (await res.json()) as { ok?: boolean; error?: string };
+        if (!res.ok || !json.ok) {
+          setError(json.error || 'Could not reset password.');
+          return;
+        }
+        router.replace('/portal');
+      } catch {
+        setError('Network error resetting password.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    // mode === 'login'
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.error || 'Invalid email or password.');
+        return;
+      }
       router.replace('/portal');
     } catch {
       setError('Network error. Please try again.');
@@ -113,7 +266,7 @@ export function AuthClient({
           </Link>
           <Link
             href="/volunteer?tab=login"
-            className="text-xs font-bold text-ink-accent hover:underline"
+            className="text-xs sm:text-sm font-bold text-ink-accent hover:underline"
           >
             Volunteer Login →
           </Link>
@@ -131,244 +284,373 @@ export function AuthClient({
               Hacker Portal Account
             </span>
             <h1 className="font-sketch-block text-3xl text-ink-primary">
-              {mode === 'login' ? 'Welcome Back' : 'Create Free Account'}
+              {mode === 'login'
+                ? 'Welcome Back'
+                : mode === 'signup'
+                  ? 'Create Free Account'
+                  : 'Reset Password'}
             </h1>
             <p className="text-xs sm:text-sm text-ink-secondary">
               {mode === 'login'
-                ? 'Sign in to open your hackathon countdown, registration status, E-Ticket, and project hub.'
-                : 'Sign up free to save your spot for email updates, then complete your ₹99 team registration anytime.'}
+                ? 'Sign in to open your hackathon countdown, registration checklist, E-Ticket, and project hub.'
+                : mode === 'signup'
+                  ? 'Verify your email with a 6-digit OTP from team@amdavadhacks.com — free signup, pay ₹99 anytime.'
+                  : 'Enter your email to receive a 6-digit reset OTP from team@amdavadhacks.com.'}
             </p>
           </div>
 
           <GujaratiPattern className="w-full h-3 opacity-70" />
 
-          <div
-            role="tablist"
-            aria-label="Account mode"
-            className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-page border border-border-subtle"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
-              onClick={() => {
-                setMode('login');
-                setError(null);
-              }}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-all ${
-                mode === 'login'
-                  ? 'bg-[#F97316] text-white shadow-sm'
-                  : 'text-ink-secondary hover:text-ink-primary'
-              }`}
+          {mode !== 'reset' && (
+            <div
+              role="tablist"
+              aria-label="Account mode"
+              className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface-page border-2 border-border-subtle"
             >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              onClick={() => {
-                setMode('signup');
-                setError(null);
-              }}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-all ${
-                mode === 'signup'
-                  ? 'bg-[#F97316] text-white shadow-sm'
-                  : 'text-ink-secondary hover:text-ink-primary'
-              }`}
-            >
-              Sign Up (Free)
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                onClick={() => switchMode('login')}
+                className={`min-h-[52px] py-3 px-4 rounded-xl text-sm sm:text-base font-extrabold cursor-pointer transition-all ${
+                  mode === 'login'
+                    ? 'bg-[#F97316] text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-ink-primary'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                onClick={() => switchMode('signup')}
+                className={`min-h-[52px] py-3 px-4 rounded-xl text-sm sm:text-base font-extrabold cursor-pointer transition-all ${
+                  mode === 'signup'
+                    ? 'bg-[#F97316] text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-ink-primary'
+                }`}
+              >
+                Sign Up (Free)
+              </button>
+            </div>
+          )}
 
           {checking ? (
             <div className="py-8 text-center text-sm font-semibold text-ink-secondary">
               Checking your session...
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'signup' && (
+            <div className="space-y-5">
+              {/* Google Sign-In / Sign-Up Button */}
+              {mode !== 'reset' && (
                 <>
-                  <div className="rounded-2xl bg-surface-page border border-border-subtle p-3 text-xs text-ink-secondary flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
+                  <button
+                    type="button"
+                    disabled={googleLoading || submitting}
+                    onClick={() => void handleGoogleSignIn()}
+                    className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
+                  >
+                    <GoogleMark />
                     <span>
-                      No payment required to create your account. You will
-                      receive official hackathon announcements and can pay ₹99
-                      when ready.
+                      {googleLoading
+                        ? 'Connecting to Google...'
+                        : mode === 'signup'
+                          ? 'Sign up with Google'
+                          : 'Continue with Google'}
                     </span>
-                  </div>
+                  </button>
 
-                  <div>
-                    <label
-                      htmlFor="auth-name"
-                      className="block text-xs font-bold text-ink-primary mb-1"
-                    >
-                      Full Name *
-                    </label>
-                    <input
-                      id="auth-name"
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={120}
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your full name"
-                      className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                    />
+                  <div className="relative flex items-center">
+                    <div className="flex-grow border-t border-border-subtle" />
+                    <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                      or continue with email
+                    </span>
+                    <div className="flex-grow border-t border-border-subtle" />
                   </div>
                 </>
               )}
 
-              <div>
-                <label
-                  htmlFor="auth-email"
-                  className="block text-xs font-bold text-ink-primary mb-1"
-                >
-                  Email Address *
-                </label>
-                <div className="relative">
-                  <Mail className="size-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="auth-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@college.edu"
-                    className="w-full pl-10 pr-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                  />
-                </div>
-              </div>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {mode === 'signup' && !otpSent && (
+                  <>
+                    <div className="rounded-2xl bg-surface-page border border-border-subtle p-3 text-xs text-ink-secondary flex items-start gap-2">
+                      <CheckCircle2 className="size-4 text-[#16A34A] shrink-0 mt-0.5" />
+                      <span>
+                        Step 1: Fill your details to receive a 6-digit email OTP
+                        from <strong>team@amdavadhacks.com</strong>.
+                      </span>
+                    </div>
 
-              <div>
-                <label
-                  htmlFor="auth-password"
-                  className="block text-xs font-bold text-ink-primary mb-1"
-                >
-                  Password *
-                </label>
-                <input
-                  id="auth-password"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete={
-                    mode === 'signup' ? 'new-password' : 'current-password'
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                />
-              </div>
-
-              {mode === 'signup' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="auth-profile-type"
-                      className="block text-xs font-bold text-ink-primary mb-1"
-                    >
-                      I am a
-                    </label>
-                    <select
-                      id="auth-profile-type"
-                      value={profileType}
-                      onChange={(e) =>
-                        setProfileType(e.target.value as ProfileType)
-                      }
-                      className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                    >
-                      <option value="college">College Student</option>
-                      <option value="school">School Student</option>
-                      <option value="professional">Working Professional</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="auth-phone"
-                      className="block text-xs font-bold text-ink-primary mb-1"
-                    >
-                      Phone (optional)
-                    </label>
-                    <input
-                      id="auth-phone"
-                      type="tel"
-                      autoComplete="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="auth-org"
-                      className="block text-xs font-bold text-ink-primary mb-1"
-                    >
-                      College / School / Company (optional)
-                    </label>
-                    <input
-                      id="auth-org"
-                      type="text"
-                      maxLength={180}
-                      autoComplete="organization"
-                      value={organization}
-                      onChange={(e) => setOrganization(e.target.value)}
-                      placeholder="e.g. LDCE, Nirma University, DAIICT"
-                      className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
-                >
-                  {error}
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={submitting}
-                className="w-full py-3.5 flex items-center justify-center gap-2 font-bold"
-              >
-                {mode === 'signup' ? (
-                  <UserPlus className="size-4" />
-                ) : (
-                  <KeyRound className="size-4" />
+                    <div>
+                      <label
+                        htmlFor="auth-name"
+                        className="block text-sm font-bold text-ink-primary mb-1"
+                      >
+                        Full Name *
+                      </label>
+                      <input
+                        id="auth-name"
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={120}
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your full name"
+                        className="w-full px-4 py-3 min-h-[50px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm sm:text-base"
+                      />
+                    </div>
+                  </>
                 )}
-                <span>
-                  {submitting
-                    ? mode === 'signup'
-                      ? 'Creating Account...'
-                      : 'Signing In...'
-                    : mode === 'signup'
-                      ? 'Create Account & Open Portal'
-                      : 'Sign In to Portal'}
-                </span>
-              </Button>
-            </form>
+
+                <div>
+                  <label
+                    htmlFor="auth-email"
+                    className="block text-sm font-bold text-ink-primary mb-1"
+                  >
+                    Email Address *
+                  </label>
+                  <div className="relative">
+                    <Mail className="size-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="auth-email"
+                      type="email"
+                      required
+                      disabled={otpSent}
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@college.edu"
+                      className="w-full pl-10 pr-4 py-3 min-h-[50px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm sm:text-base disabled:opacity-70"
+                    />
+                  </div>
+                </div>
+
+                {(mode === 'login' ||
+                  (mode === 'signup' && !otpSent) ||
+                  (mode === 'reset' && otpSent)) && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label
+                        htmlFor="auth-password"
+                        className="block text-sm font-bold text-ink-primary"
+                      >
+                        {mode === 'reset' ? 'New Password *' : 'Password *'}
+                      </label>
+                      {mode === 'login' && (
+                        <button
+                          type="button"
+                          onClick={() => switchMode('reset')}
+                          className="text-xs font-bold text-ink-accent hover:underline cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      required
+                      minLength={6}
+                      autoComplete={
+                        mode === 'login' ? 'current-password' : 'new-password'
+                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full px-4 py-3 min-h-[50px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm sm:text-base"
+                    />
+                  </div>
+                )}
+
+                {mode === 'signup' && !otpSent && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="auth-profile-type"
+                        className="block text-xs font-bold text-ink-primary mb-1"
+                      >
+                        I am a
+                      </label>
+                      <select
+                        id="auth-profile-type"
+                        value={profileType}
+                        onChange={(e) =>
+                          setProfileType(e.target.value as ProfileType)
+                        }
+                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
+                      >
+                        <option value="college">College Student</option>
+                        <option value="school">School Student</option>
+                        <option value="professional">
+                          Working Professional
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="auth-phone"
+                        className="block text-xs font-bold text-ink-primary mb-1"
+                      >
+                        Phone (optional)
+                      </label>
+                      <input
+                        id="auth-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="auth-org"
+                        className="block text-xs font-bold text-ink-primary mb-1"
+                      >
+                        College / School / Company (optional)
+                      </label>
+                      <input
+                        id="auth-org"
+                        type="text"
+                        maxLength={180}
+                        autoComplete="organization"
+                        value={organization}
+                        onChange={(e) => setOrganization(e.target.value)}
+                        placeholder="e.g. LDCE, Nirma University, DAIICT"
+                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {otpSent && (mode === 'signup' || mode === 'reset') && (
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="auth-otp"
+                      className="block text-sm font-bold text-ink-primary"
+                    >
+                      6-Digit Email OTP *
+                    </label>
+                    <input
+                      id="auth-otp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="\d{6}"
+                      maxLength={6}
+                      required
+                      value={otp}
+                      onChange={(e) =>
+                        setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder="123456"
+                      className="w-full px-4 py-3.5 min-h-[54px] rounded-xl border-2 border-[#F97316] bg-surface-input text-center font-mono text-2xl font-extrabold tracking-[0.45em]"
+                    />
+                    <div className="flex items-center justify-between text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpSent(false);
+                          setOtp('');
+                          setStatusMsg(null);
+                        }}
+                        className="font-semibold text-ink-secondary hover:text-ink-primary underline cursor-pointer"
+                      >
+                        Change email
+                      </button>
+                      <button
+                        type="button"
+                        disabled={resendCooldown > 0 || submitting}
+                        onClick={() =>
+                          void handleSendOtp(
+                            mode === 'reset' ? 'reset' : 'signup'
+                          )
+                        }
+                        className="inline-flex items-center gap-1 font-bold text-ink-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <RotateCcw className="size-3.5" />
+                        <span>
+                          {resendCooldown > 0
+                            ? `Resend OTP in ${resendCooldown}s`
+                            : 'Resend OTP'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {statusMsg && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-green-50 dark:bg-green-950/50 border border-green-400 dark:border-green-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-green-900 dark:text-green-200"
+                  >
+                    {statusMsg}
+                  </div>
+                )}
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={submitting || googleLoading}
+                  className="w-full min-h-[54px] py-3.5 flex items-center justify-center gap-2 text-base font-extrabold"
+                >
+                  {mode === 'signup' ? (
+                    <UserPlus className="size-5" />
+                  ) : (
+                    <KeyRound className="size-5" />
+                  )}
+                  <span>
+                    {submitting
+                      ? 'Please wait...'
+                      : mode === 'login'
+                        ? 'Sign In to Portal'
+                        : mode === 'signup'
+                          ? otpSent
+                            ? 'Verify OTP & Create Account'
+                            : 'Send 6-Digit Email OTP'
+                          : otpSent
+                            ? 'Reset Password & Sign In'
+                            : 'Send Password Reset OTP'}
+                  </span>
+                </Button>
+
+                {mode === 'reset' && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode('login')}
+                    className="w-full py-2.5 text-sm font-bold text-ink-secondary hover:text-ink-primary underline cursor-pointer"
+                  >
+                    ← Back to Sign In
+                  </button>
+                )}
+              </form>
+            </div>
           )}
 
-          <div className="border-t border-border-subtle pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+          <div className="border-t border-border-subtle pt-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-ink-secondary">
             <span>Already paid for a team?</span>
             <Link
               href="/dashboard"
               className="font-bold text-ink-accent hover:underline"
             >
-              Open Team Dashboard with Team Code →
+              Open Team Dashboard →
             </Link>
           </div>
         </div>

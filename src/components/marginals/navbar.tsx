@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Handshake, Menu, PhoneCall, Ticket, X } from 'lucide-react';
+import { Handshake, LogIn, Menu, PhoneCall, Ticket, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -107,21 +107,22 @@ function DesktopNavbar({
       </div>
 
       {/* Right: Login & Primary Register CTA */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2.5 shrink-0">
         <Link
           href="/login"
-          className={`px-3 py-1.5 rounded-lg border text-[13px] font-bold transition-colors whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg border-2 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
             isBlackSection
-              ? 'border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
-              : 'border-border-gold text-ink-primary hover:border-[#F97316] hover:text-ink-accent'
+              ? 'border-[#D4A853] bg-white/10 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
+              : 'border-border-gold bg-surface-card text-ink-primary hover:border-[#F97316] hover:text-ink-accent shadow-xs'
           }`}
         >
-          Login
+          <LogIn className="size-4 shrink-0" aria-hidden="true" />
+          <span>Login</span>
         </Link>
         <Link href="/register" className="shrink-0">
           <Button
             variant="primary"
-            className="h-10 px-4 text-[13px] font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+            className="h-10 px-4 text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Ticket className="size-4 shrink-0 text-white" aria-hidden="true" />
             <span className="text-white">Register (₹99)</span>
@@ -243,10 +244,11 @@ function MobileNavDrawer({
         <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
           <Button
             variant="secondary"
-            className="w-full h-12 flex flex-row items-center justify-center gap-2"
+            className="w-full h-12 border-2 border-border-gold flex flex-row items-center justify-center gap-2"
           >
-            <span className="text-ink-primary font-bold text-sm">
-              Login / Sign Up (Portal)
+            <LogIn className="size-4 text-[#F97316]" aria-hidden="true" />
+            <span className="text-ink-primary font-bold text-base">
+              Login / Sign Up
             </span>
           </Button>
         </Link>

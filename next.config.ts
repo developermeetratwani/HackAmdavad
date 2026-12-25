@@ -95,7 +95,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/(checkout|register|join|dashboard)(.*)',
+        source: '/(checkout|register|join|dashboard|login|signup)(.*)',
         headers: [
           {
             key: 'Cross-Origin-Opener-Policy',

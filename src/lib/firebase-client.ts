@@ -47,3 +47,69 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
 
   return analyticsInitPromise;
 }
+
+export async function signInWithGoogleFirebase(): Promise<
+  { ok: true; idToken: string } | { ok: false; error: string }
+> {
+  if (typeof window === 'undefined') {
+    return {
+      ok: false,
+      error: 'Google sign-in is only available in the browser.',
+    };
+  }
+  const app = getFirebaseApp();
+  if (!app) {
+    return {
+      ok: false,
+      error: 'Firebase Web config is not set up on this environment yet.',
+    };
+  }
+
+  try {
+    const { getAuth, GoogleAuthProvider, signInWithPopup, signOut } =
+      await import('firebase/auth');
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    const idToken = await cred.user.getIdToken(true);
+    // Server session uses our HttpOnly cookie; clear Firebase client auth state cleanly
+    await signOut(auth).catch(() => {});
+    return { ok: true, idToken };
+  } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (
+      code === 'auth/popup-closed-by-user' ||
+      code === 'auth/cancelled-popup-request'
+    ) {
+      return { ok: false, error: 'Google sign-in window was closed.' };
+    }
+    if (
+      code === 'auth/configuration-not-found' ||
+      code === 'auth/operation-not-allowed'
+    ) {
+      return {
+        ok: false,
+        error:
+          'Google Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → Google for project hack-a6687, or use Email + OTP below.',
+      };
+    }
+    if (code === 'auth/unauthorized-domain') {
+      return {
+        ok: false,
+        error:
+          'This domain is not authorized in Firebase Auth. Add amdavadhacks.com under Authentication → Settings → Authorized domains.',
+      };
+    }
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Unable to complete Google sign-in right now.',
+    };
+  }
+}

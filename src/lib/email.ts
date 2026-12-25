@@ -146,6 +146,8 @@ async function dispatchEmail(opts: {
   subject: string;
   htmlBody: string;
   textBody: string;
+  logHtmlBody?: string;
+  logTextBody?: string;
   type: EmailLogDoc['type'];
   teamCode?: string;
   ticketId?: string;
@@ -278,8 +280,8 @@ async function dispatchEmail(opts: {
     status,
     messageId,
     error,
-    htmlBody: opts.htmlBody,
-    textBody: opts.textBody,
+    htmlBody: opts.logHtmlBody ?? opts.htmlBody,
+    textBody: opts.logTextBody ?? opts.textBody,
     createdAt: new Date(),
   });
 
@@ -654,5 +656,69 @@ export async function sendCustomAdminEmail(opts: {
     htmlBody,
     textBody,
     type: 'custom_email',
+  });
+}
+
+export async function sendAuthOtpEmail(opts: {
+  db: Db;
+  to: string;
+  name?: string;
+  code: string;
+  purpose: 'signup' | 'reset';
+  expiresMinutes?: number;
+}): Promise<EmailDispatchResult> {
+  const { db, to, name, code, purpose, expiresMinutes = 10 } = opts;
+  const cfg = await getEffectiveIntegrations(db);
+  const greetingName = name?.trim() || 'Builder';
+  const isReset = purpose === 'reset';
+  const subject = isReset
+    ? `Reset Password Code — ${EVENT_CONFIG.name}`
+    : `Verify Your Email — ${EVENT_CONFIG.name}`;
+  const headline = isReset
+    ? 'Password Reset Verification Code'
+    : 'Verify Your Email Address';
+  const intro = isReset
+    ? `Use the 6-digit code below to reset your ${EVENT_CONFIG.name} account password.`
+    : `Welcome to ${EVENT_CONFIG.name}! Use the 6-digit code below to verify your email and activate your free Hacker Portal account.`;
+
+  const makeBodyHtml = (displayCode: string) => `
+    <p style="margin:0 0 12px;font-size:15px;">Hi <strong>${escapeHtml(greetingName)}</strong>,</p>
+    <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#333;">${escapeHtml(intro)}</p>
+    <div style="margin:20px 0;padding:18px;background:#FFF9F0;border:2px dashed #F97316;border-radius:12px;text-align:center;">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9A3412;">One-Time Verification Code</p>
+      <p style="margin:0;font-family:monospace;font-size:34px;font-weight:800;letter-spacing:8px;color:#171717;">${escapeHtml(displayCode)}</p>
+    </div>
+    <p style="margin:0 0 8px;font-size:13px;color:#524a40;">This code expires in <strong>${expiresMinutes} minutes</strong> and can only be used once.</p>
+    <p style="margin:0;font-size:12px;color:#78716c;">If you didn&apos;t request this code, you can safely ignore this email.</p>
+  `;
+
+  const htmlBody = renderBrandedEmail({
+    title: headline,
+    bodyHtml: makeBodyHtml(code),
+    footerHtml: `Sent automatically by <strong>${escapeHtml(EVENT_CONFIG.name)}</strong>. Never share your verification code with anyone.`,
+  });
+  const logHtmlBody = renderBrandedEmail({
+    title: headline,
+    bodyHtml: makeBodyHtml('••••••'),
+    footerHtml: `Sent automatically by <strong>${escapeHtml(EVENT_CONFIG.name)}</strong>. OTP redacted from logs for security.`,
+  });
+
+  const textBody = `Hi ${greetingName},\n\n${intro}\n\nYour 6-digit code: ${code}\n\nExpires in ${expiresMinutes} minutes. Never share this code with anyone.`;
+  const logTextBody = `Hi ${greetingName},\n\n${intro}\n\nYour 6-digit code: [REDACTED]\n\nExpires in ${expiresMinutes} minutes.`;
+
+  return dispatchEmail({
+    db,
+    cfg,
+    from:
+      process.env.OTP_EMAIL_FROM?.trim() ||
+      `Amdavad Hacks 2027 <team@amdavadhacks.com>`,
+    replyTo: 'team@amdavadhacks.com',
+    to,
+    subject,
+    htmlBody,
+    textBody,
+    logHtmlBody,
+    logTextBody,
+    type: 'auth_otp',
   });
 }

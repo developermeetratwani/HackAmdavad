@@ -7,6 +7,7 @@ import {
   getDatabaseName,
   withMongoDb,
 } from '@/lib/mongodb';
+import { verifyAndConsumeEmailOtp } from '@/lib/otp';
 import {
   checkRateLimit,
   getClientIp,
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
       name?: string;
       email?: string;
       password?: string;
+      otp?: string;
       phone?: string;
       organization?: string;
       profileType?: string;
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
     const name = body.name?.trim().slice(0, 120) || '';
     const email = body.email?.trim().toLowerCase().slice(0, 180) || '';
     const password = body.password || '';
+    const otp = body.otp?.trim() || '';
     const phone = body.phone?.trim().slice(0, 24) || '';
     const organization = body.organization?.trim().slice(0, 180) || '';
     const profileType: ProfileType =
@@ -67,6 +70,15 @@ export async function POST(req: NextRequest) {
     if (password.length < 6) {
       return NextResponse.json(
         { ok: false, error: 'Password must be at least 6 characters.' },
+        { status: 400 }
+      );
+    }
+    if (!/^\d{6}$/.test(otp.replace(/\s+/g, ''))) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'Please enter the 6-digit email verification OTP.',
+        },
         { status: 400 }
       );
     }
@@ -99,6 +111,16 @@ export async function POST(req: NextRequest) {
         };
       }
 
+      const otpCheck = await verifyAndConsumeEmailOtp({
+        db,
+        email,
+        purpose: 'signup',
+        code: otp,
+      });
+      if (!otpCheck.ok) {
+        return { kind: 'error' as const, status: 400, error: otpCheck.error };
+      }
+
       const now = new Date();
       const passwordHash = await hashPasskeyPbkdf2(password);
       const userDoc: UserAccountDoc = {
@@ -108,6 +130,7 @@ export async function POST(req: NextRequest) {
         organization,
         profileType,
         passwordHash,
+        emailVerified: true,
         event: 'Amdavad Hacks 2027',
         createdAt: now,
         updatedAt: now,
@@ -116,7 +139,6 @@ export async function POST(req: NextRequest) {
 
       await db.collection<UserAccountDoc>('users').insertOne(userDoc);
 
-      // Keep early-bird interest list synced for broadcast emails (avoid duplicates)
       const interestCollection =
         process.env.MONGODB_COLLECTION || 'early_bird_interest';
       const existingLead = await db
@@ -147,6 +169,7 @@ export async function POST(req: NextRequest) {
           phone,
           organization,
           profileType,
+          emailVerified: true,
           event: 'Amdavad Hacks 2027',
           createdAt: now,
           updatedAt: now,
@@ -167,6 +190,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { ok: false, error: outcome.error },
         { status: 409 }
+      );
+    }
+    if (outcome.kind === 'error') {
+      return NextResponse.json(
+        { ok: false, error: outcome.error },
+        { status: outcome.status }
       );
     }
 
