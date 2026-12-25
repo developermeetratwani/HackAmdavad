@@ -180,7 +180,7 @@ export async function GET(req: NextRequest) {
     const data = await loadAuthorizedTeam(req, teamCode, key);
     if (!data) {
       return NextResponse.json(
-        { error: 'Sign in with your Team Code and Leader credentials.' },
+        { error: 'Sign in with your Team Code and registered credentials.' },
         { status: 401 }
       );
     }

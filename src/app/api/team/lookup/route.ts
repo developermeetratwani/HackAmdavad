@@ -7,7 +7,7 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { normalizePhoneDigits, safeReadJson } from '@/lib/validation';
-import { TeamDoc } from '@/types/registration';
+import { ParticipantDoc, TeamDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
 
     const body = await safeReadJson<{
       teamCode?: string;
+      email?: string;
       leaderEmail?: string;
       phoneLast4?: string;
     }>(req);
@@ -31,14 +32,14 @@ export async function POST(req: NextRequest) {
     }
 
     const teamCode = body.teamCode?.trim().toUpperCase();
-    const leaderEmail = body.leaderEmail?.trim().toLowerCase();
+    const email = (body.email ?? body.leaderEmail)?.trim().toLowerCase();
     const phoneLast4 = normalizePhoneDigits(body.phoneLast4 || '').slice(-4);
 
-    if (!teamCode || !leaderEmail || phoneLast4.length !== 4) {
+    if (!teamCode || !email || phoneLast4.length !== 4) {
       return NextResponse.json(
         {
           error:
-            'Please enter Team Code, Leader Email, and the last 4 digits of Leader Phone.',
+            'Please enter Team Code, your registered Email ID, and the last 4 digits of your mobile number.',
         },
         { status: 400 }
       );
@@ -76,9 +77,29 @@ export async function POST(req: NextRequest) {
         .findOne({ teamCode, status: 'confirmed' });
       if (!team) return { found: null } as const;
 
-      const savedEmail = team.leader.email.toLowerCase();
-      const savedLast4 = normalizePhoneDigits(team.leader.phone).slice(-4);
-      if (savedEmail !== leaderEmail || savedLast4 !== phoneLast4) {
+      const leaderEmailMatch = team.leader.email.trim().toLowerCase() === email;
+      const leaderPhoneMatch =
+        normalizePhoneDigits(team.leader.phone).slice(-4) === phoneLast4;
+
+      let matched = leaderEmailMatch && leaderPhoneMatch;
+
+      if (!matched) {
+        const members = await db
+          .collection<ParticipantDoc>('participants')
+          .find({ teamCode: team.teamCode })
+          .toArray();
+
+        matched = members.some((m) => {
+          const emailMatch = m.email.trim().toLowerCase() === email;
+          const phoneMatch =
+            normalizePhoneDigits(m.phone).slice(-4) === phoneLast4 ||
+            normalizePhoneDigits(m.whatsappNumber || '').slice(-4) ===
+              phoneLast4;
+          return emailMatch && phoneMatch;
+        });
+      }
+
+      if (!matched) {
         return { found: null } as const;
       }
 
@@ -95,7 +116,10 @@ export async function POST(req: NextRequest) {
 
     if (!out.found) {
       return NextResponse.json(
-        { error: 'No matching team found with those leader credentials.' },
+        {
+          error:
+            'No matching team member found for that Team Code, email, and mobile number.',
+        },
         { status: 401 }
       );
     }

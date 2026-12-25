@@ -175,7 +175,7 @@ export function DashboardClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           teamCode: lookupTeamCode.trim(),
-          leaderEmail: lookupEmail.trim(),
+          email: lookupEmail.trim(),
           phoneLast4: lookupLast4.trim(),
         }),
       });
@@ -392,7 +392,7 @@ export function DashboardClient({
               />
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest mb-2">
                 <LayoutDashboard className="size-3.5" />
-                Team Leader Portal
+                Team Portal
               </span>
               <h1 className="font-sketch-block text-3xl text-ink-primary">
                 Access Team <span className="text-[#F97316]">Dashboard</span>
@@ -427,19 +427,19 @@ export function DashboardClient({
 
               <div>
                 <label
-                  htmlFor="dash-leader-email"
+                  htmlFor="dash-member-email"
                   className="block text-sm font-bold text-ink-primary mb-1"
                 >
-                  Team Leader Email
+                  Your Email ID
                 </label>
                 <input
-                  id="dash-leader-email"
+                  id="dash-member-email"
                   type="email"
                   required
                   autoComplete="email"
                   value={lookupEmail}
                   onChange={(e) => setLookupEmail(e.target.value)}
-                  placeholder="leader@example.com"
+                  placeholder="you@example.com"
                   className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
               </div>
@@ -449,7 +449,7 @@ export function DashboardClient({
                   htmlFor="dash-phone-last4"
                   className="block text-sm font-bold text-ink-primary mb-1"
                 >
-                  Last 4 Digits of Leader Mobile
+                  Last 4 Digits of Your Mobile
                 </label>
                 <input
                   id="dash-phone-last4"
