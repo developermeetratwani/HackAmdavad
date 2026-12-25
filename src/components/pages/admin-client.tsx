@@ -167,7 +167,6 @@ interface AdminPayment {
   merchantOrderId: string;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
-  phonepeTransactionId?: string | null;
   purpose: string;
   teamCode: string;
   payerName: string;
@@ -3240,12 +3239,9 @@ export function AdminClient() {
                             <tr key={pay.merchantOrderId}>
                               <th scope="row" className="p-3 font-mono text-xs">
                                 <div>{pay.merchantOrderId}</div>
-                                {(pay.razorpayPaymentId ||
-                                  pay.phonepeTransactionId) && (
+                                {pay.razorpayPaymentId && (
                                   <div className="text-[11px] text-ink-muted">
-                                    {pay.razorpayPaymentId
-                                      ? `RZP: ${pay.razorpayPaymentId}`
-                                      : `Legacy: ${pay.phonepeTransactionId}`}
+                                    RZP: {pay.razorpayPaymentId}
                                   </div>
                                 )}
                                 {pay.refundId && (

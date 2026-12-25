@@ -163,7 +163,7 @@ export async function GET(req: NextRequest) {
           payments.map((p) => [
             p.merchantOrderId,
             p.razorpayOrderId || '',
-            p.razorpayPaymentId || p.phonepeTransactionId || '',
+            p.razorpayPaymentId || '',
             p.purpose,
             p.teamCode,
             p.payerName,

@@ -49,7 +49,6 @@ interface DashboardPayment {
   merchantOrderId: string;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
-  phonepeTransactionId?: string | null;
   purpose: string;
   seatsPurchased: number;
   amountInr: number;

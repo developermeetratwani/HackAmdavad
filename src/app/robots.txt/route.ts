@@ -9,7 +9,6 @@ const DISALLOWED_PATHS = [
   '/api/',
   '/dashboard',
   '/portal',
-  '/pay/',
   '/payment/',
   '/ticket/',
   '/verify',

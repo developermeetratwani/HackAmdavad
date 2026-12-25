@@ -13,9 +13,6 @@ export type ParticipationType = 'solo' | 'team';
 export type PaymentModel = 'leader_pays_all' | 'split_per_member';
 export type PaymentGatewayMode = 'razorpay';
 export type RazorpayEnv = 'test' | 'live';
-export type StoredPaymentProviderMode =
-  PaymentGatewayMode | 'simulator' | 'phonepe_v1' | 'phonepe_v2';
-export type StoredPaymentProviderEnv = RazorpayEnv | 'sandbox' | 'production';
 export type EmailProviderMode = 'auto' | 'resend' | 'smtp' | 'preview';
 export type VolunteerDiscountType = 'none' | 'flat_per_seat' | 'percent';
 
@@ -216,7 +213,6 @@ export interface PaymentDoc {
   merchantOrderId: string;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
-  phonepeTransactionId?: string | null;
   purpose: PaymentPurpose;
   teamCode: string;
   payerName: string;
@@ -229,8 +225,8 @@ export interface PaymentDoc {
   referralCode?: string | null;
   amountInr: number;
   amountPaise: number;
-  providerMode: StoredPaymentProviderMode;
-  providerEnv: StoredPaymentProviderEnv;
+  providerMode: PaymentGatewayMode;
+  providerEnv: RazorpayEnv;
   status: PaymentStatus;
   paymentMethodDetail?: string | null;
   checkoutUrl?: string | null;

@@ -52,11 +52,7 @@ export async function GET(req: NextRequest) {
       razorpayPaymentId: ownerOk
         ? result.payment?.razorpayPaymentId || null
         : null,
-      paymentRef: ownerOk
-        ? result.payment?.razorpayPaymentId ||
-          result.payment?.phonepeTransactionId ||
-          null
-        : null,
+      paymentRef: ownerOk ? result.payment?.razorpayPaymentId || null : null,
       purpose: result.payment?.purpose || null,
       amountInr: result.payment?.amountInr || 0,
       seatsPurchased: result.payment?.seatsPurchased || 1,
