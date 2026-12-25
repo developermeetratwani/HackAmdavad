@@ -23,12 +23,14 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import { GoogleMark } from '@/components/auth/oauth-marks';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
 import { StyledName } from '@/components/ui/styled-name';
 import { EVENT_CONFIG } from '@/config/event';
+import { signInWithGoogleFirebase } from '@/lib/firebase-client';
 import {
   VOLUNTEER_AVAILABILITY_OPTIONS,
   VOLUNTEER_FAQS,
@@ -107,6 +109,8 @@ export function VolunteerClient({
   const [loginCode, setLoginCode] = useState(initialCode.toUpperCase());
   const [loginPin, setLoginPin] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [oauthError, setOauthError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Self-signup / application state
@@ -253,6 +257,52 @@ export function VolunteerClient({
       .catch(() => {})
       .finally(() => setSessionLoading(false));
   }, [loadDashboard]);
+
+  const handleVolunteerGoogleLogin = async () => {
+    setGoogleLoading(true);
+    setOauthError(null);
+    setAuthError(null);
+    try {
+      const popup = await signInWithGoogleFirebase();
+      if (!popup.ok) {
+        setOauthError(popup.error);
+        return;
+      }
+      const res = await fetch('/api/volunteers/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: popup.idToken }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        notRegistered?: boolean;
+        email?: string;
+        name?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        if (json.notRegistered && json.email && selfSignupAllowed) {
+          setSignupEmail(json.email);
+          if (json.name && !signupName) {
+            setSignupName(json.name);
+          }
+          setAuthMode('signup');
+          setAuthError(
+            json.error ||
+              'No volunteer account found for this Google email. Complete your application below.'
+          );
+          return;
+        }
+        setOauthError(json.error || 'Could not sign in with Google.');
+        return;
+      }
+      window.location.href = '/volunteer/dashboard';
+    } catch {
+      setOauthError('Network error during Google sign-in.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -421,29 +471,31 @@ export function VolunteerClient({
               <button
                 type="button"
                 onClick={() => {
-                  setAuthMode('signup');
+                  setAuthMode('login');
                   setAuthError(null);
+                  setOauthError(null);
                   document
                     .getElementById('volunteer-portal-card')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F97316] text-white text-xs sm:text-sm font-bold border-2 border-ink-primary/70 shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c]"
+                className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#F97316] text-white text-sm font-extrabold border-2 border-ink-primary/70 shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c]"
               >
-                <UserPlus className="size-4" />
-                <span>Apply as Volunteer</span>
+                <span>Volunteer Login</span>
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setAuthMode('login');
+                  setAuthMode('signup');
                   setAuthError(null);
+                  setOauthError(null);
                   document
                     .getElementById('volunteer-portal-card')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface-card text-ink-primary text-xs sm:text-sm font-bold border-2 border-border-gold cursor-pointer hover:border-[#F97316]"
+                className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-surface-card text-ink-primary text-sm font-extrabold border-2 border-border-gold cursor-pointer hover:border-[#F97316]"
               >
-                <span>Volunteer Sign In →</span>
+                <UserPlus className="size-4" />
+                <span>Apply as Volunteer</span>
               </button>
             </div>
           )}
@@ -892,15 +944,16 @@ export function VolunteerClient({
             <div id="volunteer-portal-card" className="lg:col-span-7">
               <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-lg">
                 {/* Mode Switcher */}
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-page border border-border-subtle mb-6">
+                <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface-page border-2 border-border-subtle mb-6">
                   <button
                     type="button"
                     disabled={!selfSignupAllowed}
                     onClick={() => {
                       setAuthMode('signup');
                       setAuthError(null);
+                      setOauthError(null);
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    className={`min-h-[48px] py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition-all ${
                       !selfSignupAllowed
                         ? 'text-[#A89F91] cursor-not-allowed'
                         : authMode === 'signup'
@@ -908,21 +961,22 @@ export function VolunteerClient({
                           : 'text-ink-secondary hover:text-ink-primary cursor-pointer'
                     }`}
                   >
-                    Join Crew &amp; Get Code
+                    Apply / Join Crew
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setAuthMode('login');
                       setAuthError(null);
+                      setOauthError(null);
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    className={`min-h-[48px] py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold transition-all cursor-pointer ${
                       authMode === 'login'
                         ? 'bg-[#F97316] text-white shadow-sm'
                         : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
-                    Sign In (Code or Email)
+                    Volunteer Login
                   </button>
                 </div>
 
@@ -1185,71 +1239,99 @@ export function VolunteerClient({
                     </Button>
                   </form>
                 ) : (
-                  <form onSubmit={handleLoginSubmit} className="space-y-4">
+                  <div className="space-y-4">
                     <div className="rounded-2xl border border-border-subtle bg-surface-page p-3.5 text-xs text-ink-secondary">
-                      Already registered or received a code from organizers?
-                      Sign in below to copy your{' '}
-                      <code className="font-mono">/r/CODE</code> link and view
-                      live referred team metrics.
+                      Already registered as a volunteer? Sign in with Google or
+                      your registered email/code and password to open your{' '}
+                      <code className="font-mono">/volunteer/dashboard</code>.
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="vol-login-code"
-                        className="block text-xs font-bold text-ink-primary mb-1"
-                      >
-                        Volunteer Code or Registered Email
-                      </label>
-                      <p className="text-[11px] text-ink-muted mb-1.5">
-                        Enter your referral code (e.g. LDCE27) or the email you
-                        applied with.
-                      </p>
-                      <input
-                        id="vol-login-code"
-                        type="text"
-                        required
-                        minLength={3}
-                        maxLength={120}
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        value={loginCode}
-                        onChange={(e) => setLoginCode(e.target.value)}
-                        placeholder="E.g. LDCE2027 or you@college.edu"
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="vol-login-pin"
-                        className="block text-xs font-bold text-ink-primary mb-1"
-                      >
-                        Volunteer Passcode / PIN
-                      </label>
-                      <input
-                        id="vol-login-pin"
-                        type="password"
-                        required
-                        minLength={6}
-                        value={loginPin}
-                        onChange={(e) => setLoginPin(e.target.value)}
-                        placeholder="Minimum 6 characters"
-                        className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
-                      />
-                    </div>
-
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={authSubmitting}
-                      className="w-full py-3.5 font-bold text-sm"
+                    <button
+                      type="button"
+                      disabled={googleLoading || authSubmitting}
+                      onClick={() => void handleVolunteerGoogleLogin()}
+                      className="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
                     >
-                      {authSubmitting
-                        ? 'Signing in...'
-                        : 'Open Volunteer Dashboard'}
-                    </Button>
-                  </form>
+                      <GoogleMark />
+                      <span>
+                        {googleLoading
+                          ? 'Connecting to Google...'
+                          : 'Continue with Google'}
+                      </span>
+                    </button>
+
+                    {oauthError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
+                      >
+                        {oauthError}
+                      </div>
+                    )}
+
+                    <div className="relative flex items-center">
+                      <div className="flex-grow border-t border-border-subtle" />
+                      <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                        or sign in with email or code
+                      </span>
+                      <div className="flex-grow border-t border-border-subtle" />
+                    </div>
+
+                    <form onSubmit={handleLoginSubmit} className="space-y-4">
+                      <div>
+                        <label
+                          htmlFor="vol-login-code"
+                          className="block text-xs font-bold text-ink-primary mb-1"
+                        >
+                          Registered Email or Volunteer Code
+                        </label>
+                        <input
+                          id="vol-login-code"
+                          type="text"
+                          required
+                          minLength={3}
+                          maxLength={120}
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          value={loginCode}
+                          onChange={(e) => setLoginCode(e.target.value)}
+                          placeholder="you@college.edu or LDCE2027"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vol-login-pin"
+                          className="block text-xs font-bold text-ink-primary mb-1"
+                        >
+                          Password / Passcode
+                        </label>
+                        <input
+                          id="vol-login-pin"
+                          type="password"
+                          required
+                          minLength={6}
+                          value={loginPin}
+                          onChange={(e) => setLoginPin(e.target.value)}
+                          placeholder="Minimum 6 characters"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
+                        />
+                      </div>
+
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        disabled={authSubmitting || googleLoading}
+                        className="w-full py-3.5 font-bold text-sm"
+                      >
+                        {authSubmitting
+                          ? 'Signing in...'
+                          : 'Sign In to Volunteer Dashboard'}
+                      </Button>
+                    </form>
+                  </div>
                 )}
               </div>
             </div>

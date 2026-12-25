@@ -4,6 +4,7 @@ import { constantTimeEqual, generateSecureToken } from '@/lib/crypto-utils';
 import { buildWhatsAppInviteUrl } from '@/lib/email';
 import {
   getVerifiedLeaderSessionTeam,
+  getVerifiedUserEmail,
   isHttpsRequest,
   LEADER_COOKIE_NAME,
   setSignedLeaderCookie,
@@ -28,21 +29,37 @@ async function loadAuthorizedTeam(
   key: string | null
 ) {
   return withMongoDb(getDatabaseName(), async (db) => {
-    const cookieTeam = await getVerifiedLeaderSessionTeam(req, db);
-    const normalizedCode = (teamCode || cookieTeam || '').toUpperCase();
-    if (!normalizedCode) return null;
+    const [cookieTeam, userEmail] = await Promise.all([
+      getVerifiedLeaderSessionTeam(req, db),
+      getVerifiedUserEmail(req, db),
+    ]);
+    let normalizedCode = (teamCode || cookieTeam || '').toUpperCase();
+    let team: TeamDoc | null = null;
 
-    const team = await db
-      .collection<TeamDoc>('teams')
-      .findOne({ teamCode: normalizedCode, status: 'confirmed' });
-    if (!team) return null;
+    if (normalizedCode) {
+      team = await db
+        .collection<TeamDoc>('teams')
+        .findOne({ teamCode: normalizedCode, status: 'confirmed' });
+    } else if (userEmail) {
+      team = await db
+        .collection<TeamDoc>('teams')
+        .findOne(
+          { 'leader.email': userEmail, status: 'confirmed' },
+          { sort: { createdAt: -1 } }
+        );
+      normalizedCode = team?.teamCode || '';
+    }
+    if (!team || !normalizedCode) return null;
 
     const cookieMatches = cookieTeam === team.teamCode;
     const keyMatches = Boolean(
       key && constantTimeEqual(team.leaderAccessToken, key)
     );
+    const emailMatches = Boolean(
+      userEmail && team.leader.email.trim().toLowerCase() === userEmail
+    );
 
-    if (!cookieMatches && !keyMatches) {
+    if (!cookieMatches && !keyMatches && !emailMatches) {
       return null;
     }
 
@@ -97,7 +114,7 @@ async function loadAuthorizedTeam(
     });
 
     return {
-      authenticatedViaKey: keyMatches && !cookieMatches,
+      authenticatedViaKey: (keyMatches || emailMatches) && !cookieMatches,
       payload: {
         team: {
           teamCode: team.teamCode,
@@ -232,24 +249,38 @@ export async function PATCH(req: NextRequest) {
     const key = body.key?.trim() || null;
 
     const updated = await withMongoDb(getDatabaseName(), async (db) => {
-      const cookieTeam = await getVerifiedLeaderSessionTeam(req, db);
+      const [cookieTeam, userEmail] = await Promise.all([
+        getVerifiedLeaderSessionTeam(req, db),
+        getVerifiedUserEmail(req, db),
+      ]);
       const effectiveCode = teamCode || cookieTeam || '';
-      if (!effectiveCode) {
+      const team = effectiveCode
+        ? await db
+            .collection<TeamDoc>('teams')
+            .findOne({ teamCode: effectiveCode, status: 'confirmed' })
+        : userEmail
+          ? await db
+              .collection<TeamDoc>('teams')
+              .findOne(
+                { 'leader.email': userEmail, status: 'confirmed' },
+                { sort: { createdAt: -1 } }
+              )
+          : null;
+      if (!team) {
         return {
           ok: false,
           statusCode: 401,
           error: 'Unauthorized team access.',
         };
       }
-
-      const team = await db
-        .collection<TeamDoc>('teams')
-        .findOne({ teamCode: effectiveCode, status: 'confirmed' });
-      const cookieOk = cookieTeam === effectiveCode;
+      const cookieOk = cookieTeam === team.teamCode;
       const keyOk = Boolean(
-        team && key && constantTimeEqual(team.leaderAccessToken, key)
+        key && constantTimeEqual(team.leaderAccessToken, key)
       );
-      if (!team || (!cookieOk && !keyOk)) {
+      const emailOk = Boolean(
+        userEmail && team.leader.email.trim().toLowerCase() === userEmail
+      );
+      if (!cookieOk && !keyOk && !emailOk) {
         return {
           ok: false,
           statusCode: 401,

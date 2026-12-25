@@ -254,15 +254,15 @@ export function VolunteerDashboardClient() {
             </h2>
             <p className="text-sm text-ink-secondary max-w-md mx-auto">
               Only registered volunteers and applicants can open this dashboard.
-              Sign in with your volunteer code and passcode to check your
-              approval status or download your QR code.
+              Sign in with Google or your registered email/code and password to
+              check your approval status or download your QR code.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/volunteer?tab=login"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#F97316] text-white text-sm font-bold shadow-[0_3px_0_0_#171717]"
               >
-                Sign In to Dashboard
+                Volunteer Login
               </Link>
               <Link
                 href="/volunteer?tab=signup"

@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Copy,
   CreditCard,
-  KeyRound,
   Mail,
   MessageCircle,
   PlusCircle,
@@ -18,12 +17,17 @@ import {
   Ticket,
   Users,
 } from 'lucide-react';
+import { GitHubMark, GoogleMark } from '@/components/auth/oauth-marks';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
+import {
+  signInWithGithubFirebase,
+  signInWithGoogleFirebase,
+} from '@/lib/firebase-client';
 
 interface DashboardMember {
   ticketId: string;
@@ -98,12 +102,23 @@ export function DashboardClient({
   const [teamCode, setTeamCode] = useState(initialTeamCode);
   const [accessKey, setAccessKey] = useState(initialKey);
 
-  // Lookup form state
-  const [lookupTeamCode, setLookupTeamCode] = useState(initialTeamCode);
-  const [lookupEmail, setLookupEmail] = useState('');
-  const [lookupLast4, setLookupLast4] = useState('');
-  const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupError, setLookupError] = useState<string | null>(null);
+  // Account sign-in state (Google / GitHub / Email & Password)
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(
+    null
+  );
+  const [oauthError, setOauthError] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [signedInUser, setSignedInUser] = useState<{
+    name: string;
+    email: string;
+    hasTeam: boolean;
+    isLeader: boolean;
+    teamName: string | null;
+    ticketId: string | null;
+  } | null>(null);
 
   // Loaded dashboard state
   const [data, setData] = useState<DashboardData | null>(null);
@@ -134,11 +149,40 @@ export function DashboardClient({
       const json = (await res.json()) as DashboardData & { error?: string };
       if (!res.ok || !json.ok) {
         if (code || key) {
-          setLookupError(json.error || 'Could not load team dashboard.');
+          setLoginError(json.error || 'Could not load team dashboard.');
         }
         setData(null);
+        // Check if signed in with an account that does not lead a confirmed team yet
+        try {
+          const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+          const me = (await meRes.json()) as {
+            authenticated?: boolean;
+            user?: { name?: string; email?: string };
+            registration?: {
+              hasTeam?: boolean;
+              isLeader?: boolean;
+              teamName?: string | null;
+              ticketId?: string | null;
+            };
+          };
+          if (meRes.ok && me.authenticated && me.user?.email) {
+            setSignedInUser({
+              name: me.user.name || me.user.email,
+              email: me.user.email,
+              hasTeam: Boolean(me.registration?.hasTeam),
+              isLeader: Boolean(me.registration?.isLeader),
+              teamName: me.registration?.teamName || null,
+              ticketId: me.registration?.ticketId || null,
+            });
+          } else {
+            setSignedInUser(null);
+          }
+        } catch {
+          setSignedInUser(null);
+        }
       } else {
         setData(json);
+        setSignedInUser(null);
         setTeamCode(json.team.teamCode);
         setProjectTitle(json.team.projectTitle || '');
         setProjectAbstract(json.team.projectAbstract || '');
@@ -146,7 +190,8 @@ export function DashboardClient({
         setTrackId(json.team.trackId || '');
         setMaxTeamSize(json.team.maxTeamSize);
         setAllowSelfPayJoin(json.team.allowSelfPayJoin);
-        setLookupError(null);
+        setLoginError(null);
+        setOauthError(null);
         // Strip sensitive key parameter from browser address bar once HttpOnly cookie is issued
         if (typeof window !== 'undefined' && window.location.search) {
           window.history.replaceState(null, '', '/dashboard');
@@ -154,7 +199,7 @@ export function DashboardClient({
         }
       }
     } catch {
-      setLookupError('Network error while loading dashboard.');
+      setLoginError('Network error while loading dashboard.');
     } finally {
       setLoading(false);
     }
@@ -164,43 +209,75 @@ export function DashboardClient({
     loadDashboard(initialTeamCode, initialKey);
   }, [initialTeamCode, initialKey, loadDashboard]);
 
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLookupLoading(true);
-    setLookupError(null);
+  const handleOAuthLogin = async (provider: 'google' | 'github') => {
+    const label = provider === 'github' ? 'GitHub' : 'Google';
+    setOauthLoading(provider);
+    setOauthError(null);
+    setLoginError(null);
     try {
-      const res = await fetch('/api/team/lookup', {
+      const popup =
+        provider === 'github'
+          ? await signInWithGithubFirebase()
+          : await signInWithGoogleFirebase();
+      if (!popup.ok) {
+        setOauthError(popup.error);
+        return;
+      }
+      const res = await fetch(`/api/auth/${provider}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: popup.idToken }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setOauthError(json.error || `Could not verify ${label} account.`);
+        return;
+      }
+      await loadDashboard('', '');
+    } catch {
+      setOauthError(`Network error during ${label} sign-in.`);
+    } finally {
+      setOauthLoading(null);
+    }
+  };
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginLoading(true);
+    setLoginError(null);
+    setOauthError(null);
+    try {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          teamCode: lookupTeamCode.trim(),
-          email: lookupEmail.trim(),
-          phoneLast4: lookupLast4.trim(),
+          email: loginEmail.trim(),
+          password: loginPassword,
         }),
       });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        teamCode?: string;
-        error?: string;
-      };
-      if (!res.ok || !json.teamCode) {
-        setLookupError(json.error || 'Invalid team credentials.');
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setLoginError(json.error || 'Invalid email or password.');
       } else {
-        setTeamCode(json.teamCode);
-        await loadDashboard(json.teamCode, '');
+        setLoginPassword('');
+        await loadDashboard('', '');
       }
     } catch {
-      setLookupError('Network error during team lookup.');
+      setLoginError('Network error signing in.');
     } finally {
-      setLookupLoading(false);
+      setLoginLoading(false);
     }
   };
 
   const handleSignOut = async () => {
-    await fetch('/api/team', { method: 'DELETE' });
+    await fetch('/api/auth/logout', { method: 'POST' });
     setData(null);
+    setSignedInUser(null);
     setTeamCode('');
     setAccessKey('');
+    setLoginPassword('');
+    setLoginError(null);
+    setOauthError(null);
   };
 
   const handleSaveSettings = async (regenerateInvite = false) => {
@@ -381,9 +458,60 @@ export function DashboardClient({
 
         {loading ? (
           <DashboardSkeleton label="Loading your Team Dashboard..." />
+        ) : !data && signedInUser ? (
+          <div className="max-w-lg mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl text-center space-y-5">
+            <AmdavadLogo
+              className="h-12 w-auto object-contain mx-auto"
+              width={180}
+              height={58}
+            />
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint text-ink-accent text-xs font-bold uppercase tracking-widest">
+              Team Dashboard
+            </span>
+            <h1 className="font-sketch-block text-2xl sm:text-3xl text-ink-primary">
+              Signed in as{' '}
+              <span className="text-[#F97316]">{signedInUser.name}</span>
+            </h1>
+            <p className="text-sm text-ink-secondary">
+              {signedInUser.hasTeam && !signedInUser.isLeader
+                ? `Your account (${signedInUser.email}) is registered as a teammate on ${signedInUser.teamName || 'your team'}. Only the team leader can edit team settings here.`
+                : `No confirmed team is linked to ${signedInUser.email} yet. Register your team to unlock the Team Leader Dashboard.`}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              {signedInUser.ticketId ? (
+                <Link
+                  href={`/ticket/${encodeURIComponent(signedInUser.ticketId)}`}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F97316] text-white text-sm font-bold border-2 border-ink-primary/70 shadow-[0_3px_0_0_#171717]"
+                >
+                  <Ticket className="size-4" />
+                  <span>View My Ticket</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/register"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F97316] text-white text-sm font-bold border-2 border-ink-primary/70 shadow-[0_3px_0_0_#171717]"
+                >
+                  <span>Register a Team (₹99)</span>
+                </Link>
+              )}
+              <Link
+                href="/portal"
+                className="inline-flex items-center justify-center px-5 py-3 rounded-xl border-2 border-border-gold bg-surface-page text-ink-primary text-sm font-bold hover:border-[#F97316]"
+              >
+                Open Hacker Portal
+              </Link>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="text-xs sm:text-sm font-bold text-red-700 dark:text-red-300 hover:underline cursor-pointer"
+            >
+              Sign Out / Switch Account
+            </button>
+          </div>
         ) : !data ? (
-          <div className="max-w-lg mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl">
-            <div className="text-center mb-6">
+          <div className="max-w-lg mx-auto rounded-3xl border-2 border-border-gold bg-surface-card p-7 sm:p-10 shadow-xl space-y-5">
+            <div className="text-center">
               <AmdavadLogo
                 className="h-12 w-auto object-contain mx-auto mb-3"
                 width={180}
@@ -396,47 +524,73 @@ export function DashboardClient({
                 Access Team <span className="text-[#F97316]">Dashboard</span>
               </h1>
               <p className="text-sm text-ink-secondary mt-2">
-                Manage teammates, share your WhatsApp invite link, add paid
-                seats, or download QR tickets.
+                Sign in with Google or your registered email and password to
+                manage teammates, WhatsApp invites, and QR tickets.
               </p>
             </div>
 
-            <form onSubmit={handleLookup} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="dash-team-code"
-                  className="block text-sm font-bold text-ink-primary mb-1"
-                >
-                  Team Code
-                </label>
-                <input
-                  id="dash-team-code"
-                  type="text"
-                  required
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  value={lookupTeamCode}
-                  onChange={(e) => setLookupTeamCode(e.target.value)}
-                  placeholder="AH27-XXXXX"
-                  className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
-                />
-              </div>
+            <div className="space-y-3">
+              <button
+                type="button"
+                disabled={oauthLoading !== null || loginLoading}
+                onClick={() => void handleOAuthLogin('google')}
+                className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
+              >
+                <GoogleMark />
+                <span>
+                  {oauthLoading === 'google'
+                    ? 'Connecting to Google...'
+                    : 'Continue with Google'}
+                </span>
+              </button>
 
+              <button
+                type="button"
+                disabled={oauthLoading !== null || loginLoading}
+                onClick={() => void handleOAuthLogin('github')}
+                className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-[#171717] hover:bg-[#262626] text-[#FFF9F0] text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
+              >
+                <GitHubMark />
+                <span>
+                  {oauthLoading === 'github'
+                    ? 'Connecting to GitHub...'
+                    : 'Continue with GitHub'}
+                </span>
+              </button>
+            </div>
+
+            {oauthError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-xs sm:text-sm font-semibold"
+              >
+                {oauthError}
+              </div>
+            )}
+
+            <div className="relative flex items-center">
+              <div className="flex-grow border-t border-border-subtle" />
+              <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                or sign in with email
+              </span>
+              <div className="flex-grow border-t border-border-subtle" />
+            </div>
+
+            <form onSubmit={handleEmailLogin} className="space-y-4">
               <div>
                 <label
-                  htmlFor="dash-member-email"
+                  htmlFor="dash-login-email"
                   className="block text-sm font-bold text-ink-primary mb-1"
                 >
-                  Your Email ID
+                  Email Address
                 </label>
                 <input
-                  id="dash-member-email"
+                  id="dash-login-email"
                   type="email"
                   required
                   autoComplete="email"
-                  value={lookupEmail}
-                  onChange={(e) => setLookupEmail(e.target.value)}
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
@@ -444,46 +598,55 @@ export function DashboardClient({
 
               <div>
                 <label
-                  htmlFor="dash-phone-last4"
+                  htmlFor="dash-login-password"
                   className="block text-sm font-bold text-ink-primary mb-1"
                 >
-                  Last 4 Digits of Your Mobile
+                  Password
                 </label>
                 <input
-                  id="dash-phone-last4"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  pattern="\d{4}"
+                  id="dash-login-password"
+                  type="password"
                   required
-                  value={lookupLast4}
-                  onChange={(e) => setLookupLast4(e.target.value)}
-                  placeholder="4104"
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter your password"
                   className="w-full px-4 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm"
                 />
               </div>
 
-              {lookupError && (
+              {loginError && (
                 <div
                   role="alert"
                   className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold"
                 >
-                  {lookupError}
+                  {loginError}
                 </div>
               )}
 
               <Button
                 type="submit"
                 variant="primary"
-                disabled={lookupLoading}
-                className="w-full py-3.5 flex items-center justify-center gap-2 font-bold"
+                disabled={loginLoading || oauthLoading !== null}
+                className="w-full py-3.5 min-h-[50px] flex items-center justify-center gap-2 font-bold"
               >
-                <KeyRound className="size-4" />
                 <span>
-                  {lookupLoading ? 'Verifying...' : 'Open Team Dashboard'}
+                  {loginLoading ? 'Signing in...' : 'Sign In to Team Dashboard'}
                 </span>
               </Button>
             </form>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle text-xs sm:text-sm font-semibold">
+              <Link href="/signup" className="text-ink-accent hover:underline">
+                Create free account →
+              </Link>
+              <Link
+                href="/login"
+                className="text-ink-secondary hover:text-ink-accent hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-6">
