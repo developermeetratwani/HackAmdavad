@@ -106,8 +106,18 @@ function DesktopNavbar({
         </Link>
       </div>
 
-      {/* Right: Primary Register CTA */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      {/* Right: Login & Primary Register CTA */}
+      <div className="flex items-center gap-2 shrink-0">
+        <Link
+          href="/login"
+          className={`px-3 py-1.5 rounded-lg border text-[13px] font-bold transition-colors whitespace-nowrap shrink-0 ${
+            isBlackSection
+              ? 'border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
+              : 'border-border-gold text-ink-primary hover:border-[#F97316] hover:text-ink-accent'
+          }`}
+        >
+          Login
+        </Link>
         <Link href="/register" className="shrink-0">
           <Button
             variant="primary"
@@ -230,6 +240,16 @@ function MobileNavDrawer({
       </div>
 
       <div className="pt-8 mt-6 border-t border-border-subtle flex flex-col items-center gap-3 w-full max-w-md mx-auto">
+        <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
+          <Button
+            variant="secondary"
+            className="w-full h-12 flex flex-row items-center justify-center gap-2"
+          >
+            <span className="text-ink-primary font-bold text-sm">
+              Login / Sign Up (Portal)
+            </span>
+          </Button>
+        </Link>
         <Link
           href="/sponsor"
           className="w-full"

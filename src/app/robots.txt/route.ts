@@ -8,6 +8,7 @@ import { SITE_URL } from '@/config/seo';
 const DISALLOWED_PATHS = [
   '/api/',
   '/dashboard',
+  '/portal',
   '/pay/',
   '/payment/',
   '/ticket/',

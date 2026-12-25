@@ -10,6 +10,7 @@ export const LEADER_COOKIE_NAME = 'ah27_leader_session';
 export const PENDING_ORDER_COOKIE_NAME = 'ah27_pending_order';
 export const TICKET_COOKIE_NAME = 'ah27_ticket_session';
 export const VOLUNTEER_COOKIE_NAME = 'ah27_volunteer_session';
+export const USER_COOKIE_NAME = 'ah27_user_session';
 export const REFERRAL_ATTRIBUTION_COOKIE_NAME = 'ah27_ref';
 
 export function isHttpsRequest(req: NextRequest): boolean {
@@ -151,6 +152,42 @@ export async function hasTicketSessionAccess(
     Array.isArray(payload.ticketIds) &&
     payload.ticketIds.includes(ticketId.toUpperCase())
   );
+}
+
+export async function setSignedUserCookie(
+  req: NextRequest,
+  res: NextResponse,
+  db: Db,
+  email: string
+): Promise<void> {
+  const secret = await getSigningSecret(db);
+  const token = await createSignedSessionToken(
+    secret,
+    { role: 'participant_user', email: email.trim().toLowerCase() },
+    60 * 60 * 24 * 30
+  );
+  res.cookies.set(USER_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isHttpsRequest(req),
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+  });
+}
+
+export async function getVerifiedUserEmail(
+  req: NextRequest,
+  db: Db
+): Promise<string | null> {
+  const token = req.cookies.get(USER_COOKIE_NAME)?.value;
+  if (!token) return null;
+  const secret = await getSigningSecret(db);
+  const payload = await verifySignedSessionToken<{
+    role?: string;
+    email?: string;
+  }>(secret, token);
+  if (payload?.role !== 'participant_user' || !payload.email) return null;
+  return payload.email.trim().toLowerCase();
 }
 
 export async function setSignedVolunteerCookie(

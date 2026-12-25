@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          '/(admin|maxcheco|dashboard|ticket|payment|verify|playground)(.*)',
+          '/(admin|maxcheco|dashboard|portal|ticket|payment|verify|playground)(.*)',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
           { key: 'Cache-Control', value: 'no-store, max-age=0' },

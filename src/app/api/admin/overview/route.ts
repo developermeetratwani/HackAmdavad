@@ -7,6 +7,7 @@ import {
   ParticipantDoc,
   PaymentDoc,
   TeamDoc,
+  UserAccountDoc,
 } from '@/types/registration';
 
 export async function GET(req: NextRequest) {
@@ -28,6 +29,7 @@ export async function GET(req: NextRequest) {
         participants,
         payments,
         emailLogs,
+        users,
         interestCount,
         sponsorCount,
       ] = await Promise.all([
@@ -58,6 +60,18 @@ export async function GET(req: NextRequest) {
           .find({})
           .sort({ createdAt: -1 })
           .limit(100)
+          .toArray(),
+        db
+          .collection<UserAccountDoc>('users')
+          .find(
+            {},
+            {
+              projection: {
+                passwordHash: 0,
+              },
+            }
+          )
+          .sort({ createdAt: -1 })
           .toArray(),
         db
           .collection(process.env.MONGODB_COLLECTION || 'early_bird_interest')
@@ -153,6 +167,7 @@ export async function GET(req: NextRequest) {
             .length,
           interestCount,
           sponsorCount,
+          usersCount: users.length,
           tshirtCounts,
           dietaryCounts,
           trackCounts,
@@ -187,6 +202,13 @@ export async function GET(req: NextRequest) {
         participants,
         payments: payments.slice(0, 500),
         emailLogs,
+        users: users.map((u) => ({
+          email: u.email,
+          name: u.name,
+          organization: u.organization || '',
+          profileType: u.profileType || 'college',
+          createdAt: u.createdAt,
+        })),
       };
     });
 

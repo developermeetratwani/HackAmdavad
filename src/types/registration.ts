@@ -360,6 +360,20 @@ export interface SponsorEnquiryDoc {
   updatedAt?: Date;
 }
 
+export interface UserAccountDoc {
+  _id?: string;
+  email: string;
+  name: string;
+  phone?: string;
+  organization?: string;
+  profileType?: ProfileType;
+  passwordHash: string;
+  event: string;
+  createdAt: Date;
+  updatedAt: Date;
+  lastLoginAt?: Date;
+}
+
 export interface SiteIntegrationsSettingsDoc {
   _id: 'integrations_config';
   adminPasskeyHash?: string | null;

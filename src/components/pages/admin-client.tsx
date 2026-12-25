@@ -280,6 +280,15 @@ export function AdminClient() {
   const [participants, setParticipants] = useState<AdminParticipant[]>([]);
   const [payments, setPayments] = useState<AdminPayment[]>([]);
   const [emailLogs, setEmailLogs] = useState<AdminEmailLog[]>([]);
+  const [portalUsers, setPortalUsers] = useState<
+    Array<{
+      email: string;
+      name: string;
+      organization: string;
+      profileType: string;
+      createdAt: string;
+    }>
+  >([]);
   const [volunteers, setVolunteers] = useState<AdminVolunteerRow[]>([]);
   const [interestLeads, setInterestLeads] = useState<AdminInterestLead[]>([]);
   const [sponsorEnquiries, setSponsorEnquiries] = useState<
@@ -406,12 +415,20 @@ export function AdminClient() {
         participants: AdminParticipant[];
         payments: AdminPayment[];
         emailLogs: AdminEmailLog[];
+        users?: Array<{
+          email: string;
+          name: string;
+          organization: string;
+          profileType: string;
+          createdAt: string;
+        }>;
       };
       setStats(ov.stats);
       setTeams(ov.teams);
       setParticipants(ov.participants);
       setPayments(ov.payments);
       setEmailLogs(ov.emailLogs);
+      if (ov.users) setPortalUsers(ov.users);
     }
 
     if (volunteersRes.ok) {
@@ -884,6 +901,72 @@ export function AdminClient() {
             text: `Loaded ${emails.length} unique team leader email${emails.length === 1 ? '' : 's'} (max 50 per send).`,
           }
         : { kind: 'error', text: 'No team leader emails found yet.' }
+    );
+  };
+
+  const handleFillPortalUsers = () => {
+    const emails = Array.from(
+      new Set(
+        portalUsers.map((u) => u.email.trim().toLowerCase()).filter(Boolean)
+      )
+    ).slice(0, 50);
+    setComposeTo(emails.join(', '));
+    setComposeToError(null);
+    setComposeStatus(
+      emails.length > 0
+        ? {
+            kind: 'ok',
+            text: `Loaded ${emails.length} signed-up portal account email${emails.length === 1 ? '' : 's'} (max 50 per send).`,
+          }
+        : { kind: 'error', text: 'No signed-up portal accounts found yet.' }
+    );
+  };
+
+  const handleFillUnpaidSignups = () => {
+    const paidEmails = new Set(
+      participants
+        .filter(
+          (p) =>
+            p.paymentStatus === 'paid' ||
+            p.paymentStatus === 'covered_by_leader'
+        )
+        .map((p) => p.email.trim().toLowerCase())
+    );
+    const unpaid = Array.from(
+      new Set(
+        [
+          ...portalUsers.map((u) => u.email.trim().toLowerCase()),
+          ...interestLeads.map((l) => l.email.trim().toLowerCase()),
+        ].filter((addr) => addr && !paidEmails.has(addr))
+      )
+    ).slice(0, 50);
+    setComposeTo(unpaid.join(', '));
+    setComposeToError(null);
+    setComposeStatus(
+      unpaid.length > 0
+        ? {
+            kind: 'ok',
+            text: `Loaded ${unpaid.length} unpaid signup/lead email${unpaid.length === 1 ? '' : 's'} (max 50 per send).`,
+          }
+        : { kind: 'error', text: 'No unpaid signup or lead emails found.' }
+    );
+  };
+
+  const handleFillInterestLeads = () => {
+    const emails = Array.from(
+      new Set(
+        interestLeads.map((l) => l.email.trim().toLowerCase()).filter(Boolean)
+      )
+    ).slice(0, 50);
+    setComposeTo(emails.join(', '));
+    setComposeToError(null);
+    setComposeStatus(
+      emails.length > 0
+        ? {
+            kind: 'ok',
+            text: `Loaded ${emails.length} early-bird lead email${emails.length === 1 ? '' : 's'} (max 50 per send).`,
+          }
+        : { kind: 'error', text: 'No early-bird lead emails found yet.' }
     );
   };
 
@@ -2831,6 +2914,30 @@ export function AdminClient() {
                     >
                       <ShieldCheck className="size-3.5" />
                       <span>Team Leaders ({teams.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleFillPortalUsers}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                    >
+                      <Users className="size-3.5" />
+                      <span>Signed-Up Users ({portalUsers.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleFillUnpaidSignups}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                    >
+                      <Mail className="size-3.5" />
+                      <span>Unpaid Signups</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleFillInterestLeads}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                    >
+                      <MessageSquareHeart className="size-3.5" />
+                      <span>Early-Bird Leads ({interestLeads.length})</span>
                     </button>
                     <button
                       type="button"
