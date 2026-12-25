@@ -63,6 +63,7 @@ export function AuthClient({
   const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(
     null
   );
+  const [oauthError, setOauthError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -101,6 +102,7 @@ export function AuthClient({
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
+    setOauthError(null);
     setError(null);
     setStatusMsg(null);
     setOtp('');
@@ -111,6 +113,7 @@ export function AuthClient({
   const handleOAuthSignIn = async (provider: 'google' | 'github') => {
     const label = provider === 'github' ? 'GitHub' : 'Google';
     setOauthLoading(provider);
+    setOauthError(null);
     setError(null);
     setStatusMsg(null);
     try {
@@ -119,7 +122,7 @@ export function AuthClient({
           ? await signInWithGithubFirebase()
           : await signInWithGoogleFirebase();
       if (!popup.ok) {
-        setError(popup.error);
+        setOauthError(popup.error);
         return;
       }
       const res = await fetch(`/api/auth/${provider}`, {
@@ -129,12 +132,12 @@ export function AuthClient({
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        setError(json.error || `Could not verify ${label} account.`);
+        setOauthError(json.error || `Could not verify ${label} account.`);
         return;
       }
       router.replace('/portal');
     } catch {
-      setError(`Network error during ${label} sign-in.`);
+      setOauthError(`Network error during ${label} sign-in.`);
     } finally {
       setOauthLoading(null);
     }
@@ -390,6 +393,15 @@ export function AuthClient({
                       </span>
                     </button>
                   </div>
+
+                  {oauthError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
+                    >
+                      {oauthError}
+                    </div>
+                  )}
 
                   <div className="relative flex items-center">
                     <div className="flex-grow border-t border-border-subtle" />

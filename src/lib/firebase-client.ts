@@ -1,7 +1,17 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
-const firebaseConfig = {
+interface FirebaseWebConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+  measurementId: string;
+}
+
+const buildTimeFirebaseConfig: FirebaseWebConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || '',
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() || '',
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() || '',
@@ -12,16 +22,48 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim() || '',
 };
 
+let runtimeConfigPromise: Promise<FirebaseWebConfig | null> | null = null;
+
+function isValidFirebaseConfig(
+  cfg: Partial<FirebaseWebConfig> | null | undefined
+): cfg is FirebaseWebConfig {
+  return Boolean(cfg?.apiKey && cfg?.projectId && cfg?.appId);
+}
+
 export function isFirebaseWebConfigured(): boolean {
-  return Boolean(
-    firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
-  );
+  return isValidFirebaseConfig(buildTimeFirebaseConfig);
 }
 
 export function getFirebaseApp(): FirebaseApp | null {
-  if (!isFirebaseWebConfigured()) return null;
   if (getApps().length > 0) return getApp();
-  return initializeApp(firebaseConfig);
+  if (!isValidFirebaseConfig(buildTimeFirebaseConfig)) return null;
+  return initializeApp(buildTimeFirebaseConfig);
+}
+
+async function resolveFirebaseApp(): Promise<FirebaseApp | null> {
+  const existing = getFirebaseApp();
+  if (existing) return existing;
+  if (typeof window === 'undefined') return null;
+
+  // Fallback for builds where NEXT_PUBLIC_FIREBASE_* weren't inlined at build time (e.g. Cloudflare Git builds)
+  if (!runtimeConfigPromise) {
+    runtimeConfigPromise = fetch('/api/config/public', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: unknown) => {
+        const cfg = (json as { firebaseWebConfig?: FirebaseWebConfig } | null)
+          ?.firebaseWebConfig;
+        return isValidFirebaseConfig(cfg) ? cfg : null;
+      })
+      .catch(() => null);
+  }
+
+  const runtimeConfig = await runtimeConfigPromise;
+  if (!runtimeConfig) {
+    runtimeConfigPromise = null;
+    return null;
+  }
+  if (getApps().length > 0) return getApp();
+  return initializeApp(runtimeConfig);
 }
 
 let analyticsInstance: Analytics | null = null;
@@ -33,7 +75,7 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   if (analyticsInitPromise) return analyticsInitPromise;
 
   analyticsInitPromise = (async () => {
-    const app = getFirebaseApp();
+    const app = await resolveFirebaseApp();
     if (!app) return null;
     try {
       const supported = await isSupported();
@@ -58,7 +100,7 @@ async function signInWithOAuthFirebase(
       error: `${label} sign-in is only available in the browser.`,
     };
   }
-  const app = getFirebaseApp();
+  const app = await resolveFirebaseApp();
   if (!app) {
     return {
       ok: false,
