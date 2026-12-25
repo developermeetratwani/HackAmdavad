@@ -3,7 +3,6 @@
 import React from 'react';
 import { MapPin, Ticket, Trophy } from 'lucide-react';
 
-import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import { EVENT_CONFIG } from '@/config/event';
 import Typography from '../Typography';
@@ -15,15 +14,6 @@ export const HeroMobile = React.memo(() => {
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="text-ink-accent text-xs font-bold font-averta-std tracking-[0.2em] uppercase mb-3">
           {EVENT_CONFIG.format} • {EVENT_CONFIG.location}
-        </div>
-
-        <div data-hero-logo="mobile" className="mb-4">
-          <AmdavadLogo
-            className="h-16 sm:h-20 w-auto object-contain mx-auto drop-shadow-[0_4px_12px_rgba(212,168,83,0.3)]"
-            width={240}
-            height={82}
-            priority
-          />
         </div>
 
         <div className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 p-5 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.25)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]">

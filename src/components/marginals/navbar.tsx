@@ -9,7 +9,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { EVENT_CONFIG } from '@/config/event';
 import { logo, navItems } from '@/config/marginals';
 import Typography from '../Typography';
-import ScrollDockLogo from '../hero/scroll-dock-logo';
 import Button from '../ui/button';
 
 const SCROLL_OFFSET = 80;
@@ -30,11 +29,9 @@ const primaryAnchors = navItems.filter((item) => item.href.startsWith('/#'));
 
 function DesktopNavbar({
   isBlackSection,
-  isHome,
   onNavigate,
 }: {
   isBlackSection: boolean;
-  isHome: boolean;
   onNavigate: (href: string) => void;
 }) {
   const linkColorClass = isBlackSection
@@ -44,13 +41,7 @@ function DesktopNavbar({
   return (
     <div className="hidden xl:flex w-full items-center justify-between gap-4 h-16 flex-nowrap">
       {/* Left: Brand Logo */}
-      <Link
-        href={logo.href}
-        data-nav-logo="desktop"
-        className={`flex items-center shrink-0 focus-visible:!opacity-100 focus-visible:!pointer-events-auto ${
-          isHome ? 'opacity-0 pointer-events-none' : ''
-        }`}
-      >
+      <Link href={logo.href} className="flex items-center shrink-0">
         <Image
           src={logo.src}
           alt={logo.alt}
@@ -137,21 +128,16 @@ function MobileNavbar({
   isOpen,
   setIsOpen,
   isBlackSection,
-  isHome,
 }: {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   isBlackSection: boolean;
-  isHome: boolean;
 }) {
   return (
     <div className="flex xl:hidden w-full items-center justify-between h-14">
       <Link
         href={logo.href}
-        data-nav-logo="mobile"
-        className={`flex items-center shrink-0 focus-visible:!opacity-100 focus-visible:!pointer-events-auto ${
-          isHome && !isOpen ? 'opacity-0 pointer-events-none' : ''
-        }`}
+        className="flex items-center shrink-0"
         onClick={() => setIsOpen(false)}
       >
         <Image
@@ -358,8 +344,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [pathname]);
 
-  const isHome = pathname === '/';
-
   return (
     <>
       <nav
@@ -375,18 +359,15 @@ export default function Navbar() {
         <div className="px-4 sm:px-6 xl:px-8 max-w-[1440px] mx-auto">
           <DesktopNavbar
             isBlackSection={isBlackSection}
-            isHome={isHome}
             onNavigate={handleNavigate}
           />
           <MobileNavbar
             isOpen={isOpen}
             setIsOpen={setIsOpen}
             isBlackSection={isBlackSection}
-            isHome={isHome}
           />
         </div>
       </nav>
-      {isHome && <ScrollDockLogo isMenuOpen={isOpen} />}
       <MobileNavDrawer
         isOpen={isOpen}
         setIsOpen={setIsOpen}

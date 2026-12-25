@@ -3,7 +3,6 @@
 import React from 'react';
 import { MapPin, Ticket, Trophy } from 'lucide-react';
 
-import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import HeroButtons from '@/components/hero/hero-buttons';
 import { EVENT_CONFIG } from '@/config/event';
@@ -11,19 +10,9 @@ import Typography from '../Typography';
 
 export const AmdavadHero = () => {
   return (
-    <div className="relative w-full overflow-hidden pt-10 pb-6 px-[5vw]">
+    <div className="relative w-full overflow-hidden pt-6 pb-6 px-[5vw]">
       <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
         <div className="w-full flex flex-col items-center text-center mx-auto max-w-4xl">
-          {/* Brand Logo */}
-          <div data-hero-logo="desktop" className="mb-4">
-            <AmdavadLogo
-              className="h-20 xl:h-24 w-auto object-contain mx-auto drop-shadow-[0_6px_18px_rgba(212,168,83,0.35)]"
-              width={320}
-              height={110}
-              priority
-            />
-          </div>
-
           {/* Architectural Blueprint Frame with Adaptive Light/Dark Surfaces */}
           <div className="relative isolate w-full pt-8 pb-10 px-7 xl:px-12 border-2 border-border-gold rounded-2xl bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 backdrop-blur-xs shadow-[0_18px_48px_-16px_rgba(249,115,22,0.28)] dark:shadow-[0_22px_58px_-18px_rgba(0,0,0,0.75)]">
             {/* Sidi Saiyyed Ni Jali Tree-of-Life Architectural Filigree */}
