@@ -154,13 +154,14 @@ export async function POST(req: NextRequest) {
 
     const res = NextResponse.redirect(redirectUrl, { status: 303 });
 
-    if (result.merchantOrderId) {
+    // Only grant ownership/session cookies after HMAC-SHA256 verification and order matching succeed
+    if (result.ok && result.merchantOrderId) {
       await withMongoDb(getDatabaseName(), async (db) => {
         await addPendingOrderToCookie(req, res, db, result.merchantOrderId!);
-        if (result.ok && result.ticketId) {
+        if (result.ticketId) {
           await addTicketToSessionCookie(req, res, db, result.ticketId);
         }
-        if (result.ok && result.grantLeader && result.teamCode) {
+        if (result.grantLeader && result.teamCode) {
           await setSignedLeaderCookie(req, res, db, result.teamCode);
         }
       });

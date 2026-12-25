@@ -52,13 +52,21 @@ export interface VerifiedFirebaseUser {
   email: string;
   name: string;
   emailVerified: boolean;
+  provider?: string;
+}
+
+export interface VerifyFirebaseTokenOptions {
+  providerLabel?: string;
+  expectedProvider?: 'google.com' | 'github.com';
 }
 
 export async function verifyFirebaseIdToken(
-  idToken: string
+  idToken: string,
+  options?: VerifyFirebaseTokenOptions
 ): Promise<
   { ok: true; user: VerifiedFirebaseUser } | { ok: false; error: string }
 > {
+  const label = options?.providerLabel || 'OAuth';
   const projectId =
     process.env.FIREBASE_PROJECT_ID?.trim() ||
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() ||
@@ -72,7 +80,7 @@ export async function verifyFirebaseIdToken(
 
   const parts = idToken.split('.');
   if (parts.length !== 3) {
-    return { ok: false, error: 'Malformed Google ID token.' };
+    return { ok: false, error: `Malformed ${label} ID token.` };
   }
 
   let header: { alg?: string; kid?: string };
@@ -85,12 +93,13 @@ export async function verifyFirebaseIdToken(
     email?: string;
     email_verified?: boolean;
     name?: string;
+    firebase?: { sign_in_provider?: string };
   };
   try {
     header = decodeBase64UrlJson(parts[0]);
     payload = decodeBase64UrlJson(parts[1]);
   } catch {
-    return { ok: false, error: 'Unable to parse Google ID token.' };
+    return { ok: false, error: `Unable to parse ${label} ID token.` };
   }
 
   if (header.alg !== 'RS256' || !header.kid) {
@@ -103,15 +112,32 @@ export async function verifyFirebaseIdToken(
     payload.aud !== projectId ||
     !payload.sub ||
     typeof payload.exp !== 'number' ||
-    payload.exp <= nowSec
+    payload.exp <= nowSec ||
+    typeof payload.iat !== 'number' ||
+    payload.iat > nowSec + 300
   ) {
-    return { ok: false, error: 'Google sign-in token is expired or invalid.' };
+    return {
+      ok: false,
+      error: `${label} sign-in token is expired or invalid.`,
+    };
+  }
+
+  const signInProvider = payload.firebase?.sign_in_provider;
+  if (
+    options?.expectedProvider &&
+    signInProvider &&
+    signInProvider !== options.expectedProvider
+  ) {
+    return {
+      ok: false,
+      error: `Invalid sign-in provider for ${label} login.`,
+    };
   }
 
   const keys = await getGoogleJwks();
   const jwk = keys.find((k) => k.kid === header.kid);
   if (!jwk) {
-    return { ok: false, error: 'Unknown Google token signing key.' };
+    return { ok: false, error: 'Unknown Firebase token signing key.' };
   }
 
   const cryptoKey = await crypto.subtle.importKey(
@@ -131,14 +157,14 @@ export async function verifyFirebaseIdToken(
     signedBytes
   );
   if (!valid) {
-    return { ok: false, error: 'Invalid Google ID token signature.' };
+    return { ok: false, error: `Invalid ${label} ID token signature.` };
   }
 
   const email = (payload.email || '').trim().toLowerCase();
   if (!email || !payload.email_verified) {
     return {
       ok: false,
-      error: 'Your Google account must have a verified email address.',
+      error: `Your ${label} account must have a verified email address.`,
     };
   }
 
@@ -151,6 +177,7 @@ export async function verifyFirebaseIdToken(
         .trim()
         .slice(0, 120),
       emailVerified: true,
+      provider: signInProvider,
     },
   };
 }

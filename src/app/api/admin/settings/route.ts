@@ -6,6 +6,7 @@ import {
   SaveIntegrationsPayload,
   saveIntegrationsSettings,
 } from '@/lib/settings';
+import { safeReadJson } from '@/lib/validation';
 
 export async function GET(req: NextRequest) {
   try {
@@ -46,7 +47,13 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as SaveIntegrationsPayload;
+    const body = await safeReadJson<SaveIntegrationsPayload>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
     const result = await withMongoDb(getDatabaseName(), async (db) => {
       if (!(await isAdminAuthenticated(req, db))) {
         return null;

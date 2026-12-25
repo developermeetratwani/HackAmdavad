@@ -5,6 +5,7 @@ import {
   encryptSecret,
   generateSecureToken,
   hashPasskeyPbkdf2,
+  sha256Hex,
   verifyPasskeyHash,
 } from '@/lib/crypto-utils';
 import { inferRazorpayEnv } from '@/lib/razorpay';
@@ -274,8 +275,14 @@ export async function verifyAdminPasskey(
   if (!candidate) return false;
 
   const envKey = process.env.ADMIN_ACCESS_KEY?.trim();
-  if (envKey && constantTimeEqual(candidate, envKey)) {
-    return true;
+  if (envKey) {
+    const [candDigest, envDigest] = await Promise.all([
+      sha256Hex(`ah27-admin-env:${candidate}`),
+      sha256Hex(`ah27-admin-env:${envKey}`),
+    ]);
+    if (constantTimeEqual(candDigest, envDigest)) {
+      return true;
+    }
   }
 
   const doc = await getRawSettingsDoc(db);

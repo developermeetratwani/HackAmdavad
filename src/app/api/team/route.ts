@@ -4,12 +4,18 @@ import { constantTimeEqual, generateSecureToken } from '@/lib/crypto-utils';
 import { buildWhatsAppInviteUrl } from '@/lib/email';
 import {
   getVerifiedLeaderSessionTeam,
+  isHttpsRequest,
   LEADER_COOKIE_NAME,
   setSignedLeaderCookie,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
-import { getBaseUrl } from '@/lib/validation';
+import { getBaseUrl, safeReadJson } from '@/lib/validation';
 import {
   computeVolunteerPricing,
   findActiveVolunteerByCode,
@@ -156,6 +162,21 @@ export async function GET(req: NextRequest) {
     const teamCode = req.nextUrl.searchParams.get('team')?.trim() || '';
     const key = req.nextUrl.searchParams.get('key')?.trim() || null;
 
+    if (key) {
+      const clientIp = getClientIp(req);
+      const retryAfter = await withMongoDb(getDatabaseName(), async (db) => {
+        const rate = await checkRateLimit({
+          db,
+          bucket: 'team_key_auth',
+          identifier: clientIp,
+          max: 25,
+          windowMs: 15 * 60 * 1000,
+        });
+        return rate.allowed ? 0 : rate.retryAfterSec;
+      });
+      if (retryAfter > 0) return rateLimitExceededResponse(retryAfter);
+    }
+
     const data = await loadAuthorizedTeam(req, teamCode, key);
     if (!data) {
       return NextResponse.json(
@@ -189,7 +210,7 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       teamCode?: string;
       key?: string;
       projectTitle?: string;
@@ -199,7 +220,13 @@ export async function PATCH(req: NextRequest) {
       maxTeamSize?: number;
       allowSelfPayJoin?: boolean;
       regenerateInvite?: boolean;
-    };
+    }>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const teamCode = body.teamCode?.trim().toUpperCase() || '';
     const key = body.key?.trim() || null;
@@ -295,11 +322,12 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(LEADER_COOKIE_NAME, '', {
     httpOnly: true,
     sameSite: 'lax',
+    secure: isHttpsRequest(req),
     path: '/',
     maxAge: 0,
   });

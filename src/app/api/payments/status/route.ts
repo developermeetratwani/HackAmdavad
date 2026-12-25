@@ -6,8 +6,14 @@ import {
   setSignedLeaderCookie,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { verifyAndSyncPaymentStatus } from '@/lib/registration-service';
 import { getBaseUrl } from '@/lib/validation';
+import { PaymentDoc } from '@/types/registration';
 
 export async function GET(req: NextRequest) {
   try {
@@ -27,17 +33,76 @@ export async function GET(req: NextRequest) {
     }
 
     const baseUrl = getBaseUrl(req);
+    const clientIp = getClientIp(req);
     const out = await withMongoDb(getDatabaseName(), async (db) => {
+      const rate = await checkRateLimit({
+        db,
+        bucket: 'payment_status',
+        identifier: clientIp,
+        max: 40,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rate.allowed) {
+        return { rateLimited: rate.retryAfterSec } as const;
+      }
+
+      const ownerOk =
+        (await isPendingOrderOwner(req, db, orderId)) ||
+        (await isAdminAuthenticated(req, db));
+
+      if (!ownerOk) {
+        const existing = await db
+          .collection<PaymentDoc>('payments')
+          .findOne({ merchantOrderId: orderId }, { projection: { status: 1 } });
+        if (!existing) {
+          return {
+            notFound: true,
+          } as const;
+        }
+        // Do not call Razorpay API or expose amount/purpose/PII to non-owners
+        return {
+          ownerOk: false as const,
+          status: existing.status,
+        };
+      }
+
       const result = await verifyAndSyncPaymentStatus({
         db,
         merchantOrderId: orderId,
         baseUrl,
       });
-      const ownerOk =
-        (await isPendingOrderOwner(req, db, orderId)) ||
-        (await isAdminAuthenticated(req, db));
-      return { result, ownerOk };
+      return { ownerOk: true as const, result };
     });
+
+    if ('rateLimited' in out && out.rateLimited) {
+      return rateLimitExceededResponse(out.rateLimited);
+    }
+    if ('notFound' in out) {
+      return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
+    }
+    if (!out.ownerOk) {
+      return NextResponse.json({
+        ok: true,
+        status: out.status,
+        merchantOrderId: orderId,
+        razorpayOrderId: null,
+        razorpayPaymentId: null,
+        paymentRef: null,
+        purpose: null,
+        amountInr: 0,
+        seatsPurchased: 0,
+        payerName: '',
+        payerEmail: '',
+        providerMode: 'razorpay',
+        providerEnv: 'live',
+        paymentMethodDetail: null,
+        teamCode: null,
+        ticketId: null,
+        hasSessionAccess: false,
+        hasLeaderAccess: false,
+        error: null,
+      });
+    }
 
     const { result, ownerOk } = out;
     if (!result.ok && result.status === 'NOT_FOUND') {

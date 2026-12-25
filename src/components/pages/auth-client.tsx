@@ -16,7 +16,10 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
-import { signInWithGoogleFirebase } from '@/lib/firebase-client';
+import {
+  signInWithGithubFirebase,
+  signInWithGoogleFirebase,
+} from '@/lib/firebase-client';
 import { ProfileType } from '@/types/registration';
 
 type AuthMode = 'login' | 'signup' | 'reset';
@@ -44,6 +47,18 @@ function GoogleMark() {
   );
 }
 
+function GitHubMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0 fill-current"
+      aria-hidden="true"
+    >
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.13-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+    </svg>
+  );
+}
+
 export function AuthClient({
   initialMode = 'login',
 }: {
@@ -53,7 +68,9 @@ export function AuthClient({
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -99,31 +116,35 @@ export function AuthClient({
     setResendCooldown(0);
   };
 
-  const handleGoogleSignIn = async () => {
-    setGoogleLoading(true);
+  const handleOAuthSignIn = async (provider: 'google' | 'github') => {
+    const label = provider === 'github' ? 'GitHub' : 'Google';
+    setOauthLoading(provider);
     setError(null);
     setStatusMsg(null);
     try {
-      const popup = await signInWithGoogleFirebase();
+      const popup =
+        provider === 'github'
+          ? await signInWithGithubFirebase()
+          : await signInWithGoogleFirebase();
       if (!popup.ok) {
         setError(popup.error);
         return;
       }
-      const res = await fetch('/api/auth/google', {
+      const res = await fetch(`/api/auth/${provider}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken: popup.idToken }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        setError(json.error || 'Could not verify Google account.');
+        setError(json.error || `Could not verify ${label} account.`);
         return;
       }
       router.replace('/portal');
     } catch {
-      setError('Network error during Google sign-in.');
+      setError(`Network error during ${label} sign-in.`);
     } finally {
-      setGoogleLoading(false);
+      setOauthLoading(null);
     }
   };
 
@@ -342,24 +363,42 @@ export function AuthClient({
             </div>
           ) : (
             <div className="space-y-5">
-              {/* Google Sign-In / Sign-Up Button */}
+              {/* Google & GitHub Sign-In / Sign-Up Buttons */}
               {mode !== 'reset' && (
                 <>
-                  <button
-                    type="button"
-                    disabled={googleLoading || submitting}
-                    onClick={() => void handleGoogleSignIn()}
-                    className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
-                  >
-                    <GoogleMark />
-                    <span>
-                      {googleLoading
-                        ? 'Connecting to Google...'
-                        : mode === 'signup'
-                          ? 'Sign up with Google'
-                          : 'Continue with Google'}
-                    </span>
-                  </button>
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      disabled={oauthLoading !== null || submitting}
+                      onClick={() => void handleOAuthSignIn('google')}
+                      className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
+                    >
+                      <GoogleMark />
+                      <span>
+                        {oauthLoading === 'google'
+                          ? 'Connecting to Google...'
+                          : mode === 'signup'
+                            ? 'Sign up with Google'
+                            : 'Continue with Google'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={oauthLoading !== null || submitting}
+                      onClick={() => void handleOAuthSignIn('github')}
+                      className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-[#171717] hover:bg-[#262626] text-[#FFF9F0] text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
+                    >
+                      <GitHubMark />
+                      <span>
+                        {oauthLoading === 'github'
+                          ? 'Connecting to GitHub...'
+                          : mode === 'signup'
+                            ? 'Sign up with GitHub'
+                            : 'Continue with GitHub'}
+                      </span>
+                    </button>
+                  </div>
 
                   <div className="relative flex items-center">
                     <div className="flex-grow border-t border-border-subtle" />
@@ -608,7 +647,7 @@ export function AuthClient({
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={submitting || googleLoading}
+                  disabled={submitting || oauthLoading !== null}
                   className="w-full min-h-[54px] py-3.5 flex items-center justify-center gap-2 text-base font-extrabold"
                 >
                   {mode === 'signup' ? (

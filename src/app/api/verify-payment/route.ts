@@ -4,6 +4,11 @@ import {
   setSignedLeaderCookie,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { verifyRazorpayPaymentSignature } from '@/lib/razorpay';
 import { finalizeConfirmedPayment } from '@/lib/registration-service';
 import { getEffectiveIntegrations } from '@/lib/settings';
@@ -46,8 +51,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (!/^[a-fA-F0-9]{64}$/.test(signature)) {
+    return NextResponse.json(
+      {
+        verified: false,
+        error: 'Malformed payment signature.',
+      },
+      { status: 400 }
+    );
+  }
+
   try {
     const baseUrl = getBaseUrl(req);
+    const clientIp = getClientIp(req);
 
     if (!process.env.MONGODB_URI) {
       const result = await verifyRazorpayPaymentSignature({
@@ -86,6 +102,21 @@ export async function POST(req: NextRequest) {
     }
 
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
+      const rate = await checkRateLimit({
+        db,
+        bucket: 'verify_payment',
+        identifier: clientIp,
+        max: 25,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rate.allowed) {
+        return {
+          statusCode: 429,
+          retryAfter: rate.retryAfterSec,
+          body: { verified: false, error: 'Too many requests.' },
+        };
+      }
+
       const cfg = await getEffectiveIntegrations(db);
       const sigResult = await verifyRazorpayPaymentSignature(
         { orderId, paymentId, signature },
@@ -201,6 +232,14 @@ export async function POST(req: NextRequest) {
         },
       };
     });
+
+    if (
+      outcome.statusCode === 429 &&
+      'retryAfter' in outcome &&
+      typeof outcome.retryAfter === 'number'
+    ) {
+      return rateLimitExceededResponse(outcome.retryAfter);
+    }
 
     const res = NextResponse.json(outcome.body, { status: outcome.statusCode });
 

@@ -6,7 +6,7 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { normalizePhoneDigits } from '@/lib/validation';
+import { normalizePhoneDigits, safeReadJson } from '@/lib/validation';
 import { TeamDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
@@ -18,11 +18,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       teamCode?: string;
       leaderEmail?: string;
       phoneLast4?: string;
-    };
+    }>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const teamCode = body.teamCode?.trim().toUpperCase();
     const leaderEmail = body.leaderEmail?.trim().toLowerCase();
@@ -40,15 +46,29 @@ export async function POST(req: NextRequest) {
 
     const clientIp = getClientIp(req);
     const out = await withMongoDb(getDatabaseName(), async (db) => {
-      const rate = await checkRateLimit({
-        db,
-        bucket: 'team_lookup',
-        identifier: `${clientIp}:${teamCode}`,
-        max: 10,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
-        return { rateLimited: rate.retryAfterSec } as const;
+      const [ipRate, rate] = await Promise.all([
+        checkRateLimit({
+          db,
+          bucket: 'team_lookup_ip',
+          identifier: clientIp,
+          max: 25,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: 'team_lookup',
+          identifier: `${clientIp}:${teamCode}`,
+          max: 10,
+          windowMs: 15 * 60 * 1000,
+        }),
+      ]);
+      if (!ipRate.allowed || !rate.allowed) {
+        return {
+          rateLimited: Math.max(
+            ipRate.allowed ? 0 : ipRate.retryAfterSec,
+            rate.allowed ? 0 : rate.retryAfterSec
+          ),
+        } as const;
       }
 
       const team = await db

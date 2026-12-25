@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
         }
 
         const refundAmountPaise =
-          typeof refundEntity?.amount === 'number' && refundEntity.amount >= 0
+          typeof refundEntity?.amount === 'number' && refundEntity.amount > 0
             ? refundEntity.amount
             : payment.amountPaise;
 

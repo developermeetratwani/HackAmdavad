@@ -58,10 +58,12 @@ export async function hmacSha256Hex(
 }
 
 export function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  const maxLen = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i += 1) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
   }
   return diff === 0;
 }
@@ -131,7 +133,13 @@ export async function verifyPasskeyHash(
     const parts = storedHash.split('$');
     if (parts.length !== 4) return false;
     const iterations = Number(parts[1]);
-    if (!Number.isFinite(iterations) || iterations < 10_000) return false;
+    if (
+      !Number.isFinite(iterations) ||
+      iterations < 10_000 ||
+      iterations > 1_000_000
+    ) {
+      return false;
+    }
     const salt = fromBase64(parts[2]);
     const saltBuffer = new Uint8Array(salt).buffer;
     const expectedB64 = parts[3];
@@ -264,8 +272,9 @@ export async function verifySignedSessionToken<
     const raw = new TextDecoder().decode(fromBase64Url(encoded));
     const parsed = JSON.parse(raw) as T & { exp?: number };
     if (
-      typeof parsed.exp === 'number' &&
-      parsed.exp < Math.floor(Date.now() / 1000)
+      typeof parsed.exp !== 'number' ||
+      !Number.isFinite(parsed.exp) ||
+      parsed.exp <= Math.floor(Date.now() / 1000)
     ) {
       return null;
     }

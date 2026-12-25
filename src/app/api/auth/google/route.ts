@@ -39,7 +39,24 @@ export async function POST(req: NextRequest) {
     }
 
     const clientIp = getClientIp(req);
-    const verified = await verifyFirebaseIdToken(idToken);
+    const rateCheck = await withMongoDb(getDatabaseName(), async (db) => {
+      await ensureRegistrationIndexes(db);
+      return checkRateLimit({
+        db,
+        bucket: 'user_google_auth',
+        identifier: clientIp,
+        max: 20,
+        windowMs: 15 * 60 * 1000,
+      });
+    });
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.retryAfterSec);
+    }
+
+    const verified = await verifyFirebaseIdToken(idToken, {
+      providerLabel: 'Google',
+      expectedProvider: 'google.com',
+    });
     if (!verified.ok) {
       return NextResponse.json(
         { ok: false, error: verified.error },
@@ -50,22 +67,6 @@ export async function POST(req: NextRequest) {
     const { email, name } = verified.user;
 
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
-      await ensureRegistrationIndexes(db);
-
-      const rate = await checkRateLimit({
-        db,
-        bucket: 'user_google_auth',
-        identifier: clientIp,
-        max: 20,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
-        return {
-          kind: 'rate_limited' as const,
-          retryAfter: rate.retryAfterSec,
-        };
-      }
-
       const now = new Date();
       const existing = await db
         .collection<UserAccountDoc>('users')
@@ -142,10 +143,6 @@ export async function POST(req: NextRequest) {
         leaderTeamCode: matchingTeam?.teamCode || null,
       };
     });
-
-    if (outcome.kind === 'rate_limited') {
-      return rateLimitExceededResponse(outcome.retryAfter);
-    }
 
     const res = NextResponse.json({ ok: true, user: outcome.user });
     clearLeaderAndCheckoutCookies(req, res);

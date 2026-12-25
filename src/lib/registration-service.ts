@@ -303,7 +303,21 @@ export async function claimPrepaidTeamSeat(opts: {
     updatedAt: new Date(),
   };
 
-  await db.collection<ParticipantDoc>('participants').insertOne(participantDoc);
+  try {
+    await db
+      .collection<ParticipantDoc>('participants')
+      .insertOne(participantDoc);
+  } catch (err) {
+    // Roll back claimed seat increment if insert fails (e.g. duplicate race)
+    await db
+      .collection<TeamDoc>('teams')
+      .updateOne(
+        { teamCode: updatedTeam.teamCode, claimedSeats: { $gt: 0 } },
+        { $inc: { claimedSeats: -1 }, $set: { updatedAt: new Date() } }
+      )
+      .catch(() => {});
+    throw err;
+  }
   const cfg = await getEffectiveIntegrations(db);
   const seatLabelPrice =
     updatedTeam.paidSeats > 0 && updatedTeam.totalPaidAmountInr > 0

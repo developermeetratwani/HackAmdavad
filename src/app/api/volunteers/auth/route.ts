@@ -13,6 +13,7 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
+import { safeReadJson } from '@/lib/validation';
 import { normalizeVolunteerCode } from '@/lib/volunteers';
 import { VolunteerDoc } from '@/types/registration';
 
@@ -58,13 +59,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       action?: 'login' | 'logout';
       code?: string;
       email?: string;
       identifier?: string;
       pin?: string;
-    };
+    }>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     if (body.action === 'logout') {
       const res = NextResponse.json({ ok: true, authenticated: false });

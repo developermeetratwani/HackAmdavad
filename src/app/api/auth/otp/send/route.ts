@@ -61,17 +61,29 @@ export async function POST(req: NextRequest) {
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
       await ensureRegistrationIndexes(db);
 
-      const rate = await checkRateLimit({
-        db,
-        bucket: `auth_otp_${purpose}`,
-        identifier: `${clientIp}:${email}`,
-        max: 5,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
+      const [ipRate, rate] = await Promise.all([
+        checkRateLimit({
+          db,
+          bucket: 'auth_otp_ip',
+          identifier: clientIp,
+          max: 12,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: `auth_otp_${purpose}`,
+          identifier: `${clientIp}:${email}`,
+          max: 5,
+          windowMs: 15 * 60 * 1000,
+        }),
+      ]);
+      if (!ipRate.allowed || !rate.allowed) {
         return {
           statusCode: 429,
-          retryAfterSec: rate.retryAfterSec,
+          retryAfterSec: Math.max(
+            ipRate.allowed ? 0 : ipRate.retryAfterSec,
+            rate.allowed ? 0 : rate.retryAfterSec
+          ),
           payload: {
             ok: false,
             error: 'Too many OTP requests. Try again later.',

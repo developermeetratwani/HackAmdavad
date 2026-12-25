@@ -36,8 +36,25 @@ export async function GET(
     const { ticketId } = await context.params;
     const normalizedTicketId = ticketId.trim().toUpperCase();
     const key = req.nextUrl.searchParams.get('key')?.trim() || '';
+    const clientIp = getClientIp(req);
 
     const data = await withMongoDb(getDatabaseName(), async (db) => {
+      if (key) {
+        const rate = await checkRateLimit({
+          db,
+          bucket: 'ticket_key_view',
+          identifier: clientIp,
+          max: 40,
+          windowMs: 15 * 60 * 1000,
+        });
+        if (!rate.allowed) {
+          return {
+            status: 429 as const,
+            retryAfter: rate.retryAfterSec,
+          };
+        }
+      }
+
       const participant = await db
         .collection<ParticipantDoc>('participants')
         .findOne({ ticketId: normalizedTicketId });
@@ -164,6 +181,9 @@ export async function GET(
       };
     });
 
+    if (data.status === 429 && 'retryAfter' in data && data.retryAfter) {
+      return rateLimitExceededResponse(data.retryAfter);
+    }
     if (data.status === 404) {
       return NextResponse.json({ error: 'Ticket not found.' }, { status: 404 });
     }

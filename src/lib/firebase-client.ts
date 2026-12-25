@@ -48,13 +48,14 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   return analyticsInitPromise;
 }
 
-export async function signInWithGoogleFirebase(): Promise<
-  { ok: true; idToken: string } | { ok: false; error: string }
-> {
+async function signInWithOAuthFirebase(
+  providerKind: 'google' | 'github'
+): Promise<{ ok: true; idToken: string } | { ok: false; error: string }> {
+  const label = providerKind === 'github' ? 'GitHub' : 'Google';
   if (typeof window === 'undefined') {
     return {
       ok: false,
-      error: 'Google sign-in is only available in the browser.',
+      error: `${label} sign-in is only available in the browser.`,
     };
   }
   const app = getFirebaseApp();
@@ -66,11 +67,26 @@ export async function signInWithGoogleFirebase(): Promise<
   }
 
   try {
-    const { getAuth, GoogleAuthProvider, signInWithPopup, signOut } =
-      await import('firebase/auth');
+    const {
+      getAuth,
+      GithubAuthProvider,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+    } = await import('firebase/auth');
     const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+    const provider =
+      providerKind === 'github'
+        ? (() => {
+            const p = new GithubAuthProvider();
+            p.addScope('user:email');
+            return p;
+          })()
+        : (() => {
+            const p = new GoogleAuthProvider();
+            p.setCustomParameters({ prompt: 'select_account' });
+            return p;
+          })();
     const cred = await signInWithPopup(auth, provider);
     const idToken = await cred.user.getIdToken(true);
     // Server session uses our HttpOnly cookie; clear Firebase client auth state cleanly
@@ -85,7 +101,14 @@ export async function signInWithGoogleFirebase(): Promise<
       code === 'auth/popup-closed-by-user' ||
       code === 'auth/cancelled-popup-request'
     ) {
-      return { ok: false, error: 'Google sign-in window was closed.' };
+      return { ok: false, error: `${label} sign-in window was closed.` };
+    }
+    if (code === 'auth/account-exists-with-different-credential') {
+      return {
+        ok: false,
+        error:
+          'An account with this email already exists using another sign-in method (such as Google or Email + Password). Please sign in with that method instead.',
+      };
     }
     if (
       code === 'auth/configuration-not-found' ||
@@ -93,8 +116,7 @@ export async function signInWithGoogleFirebase(): Promise<
     ) {
       return {
         ok: false,
-        error:
-          'Google Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → Google for project hack-a6687, or use Email + OTP below.',
+        error: `${label} Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → ${label} for project hack-a6687, or use Email + OTP below.`,
       };
     }
     if (code === 'auth/unauthorized-domain') {
@@ -109,7 +131,19 @@ export async function signInWithGoogleFirebase(): Promise<
       error:
         err instanceof Error
           ? err.message
-          : 'Unable to complete Google sign-in right now.',
+          : `Unable to complete ${label} sign-in right now.`,
     };
   }
+}
+
+export async function signInWithGoogleFirebase(): Promise<
+  { ok: true; idToken: string } | { ok: false; error: string }
+> {
+  return signInWithOAuthFirebase('google');
+}
+
+export async function signInWithGithubFirebase(): Promise<
+  { ok: true; idToken: string } | { ok: false; error: string }
+> {
+  return signInWithOAuthFirebase('github');
 }

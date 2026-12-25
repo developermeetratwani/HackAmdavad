@@ -4,6 +4,11 @@ import { hashPasskeyPbkdf2, verifyPasskeyHash } from '@/lib/crypto-utils';
 import { generateQrCodeDataUrl } from '@/lib/email';
 import { getVerifiedVolunteerCode } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import {
   getBaseUrl,
@@ -237,6 +242,20 @@ export async function PATCH(req: NextRequest) {
             error: 'Current passcode is required to set a new passcode.',
           };
         }
+        const pinRate = await checkRateLimit({
+          db,
+          bucket: 'volunteer_pin_change',
+          identifier: `${getClientIp(req)}:${code}`,
+          max: 8,
+          windowMs: 15 * 60 * 1000,
+        });
+        if (!pinRate.allowed) {
+          return {
+            ok: false,
+            status: 429,
+            retryAfterSec: pinRate.retryAfterSec,
+          };
+        }
         const pinOk = await verifyPasskeyHash(
           body.currentPin.trim(),
           volunteer.pinHash
@@ -261,6 +280,14 @@ export async function PATCH(req: NextRequest) {
 
       return { ok: true, status: 200, volunteer: updated };
     });
+
+    if (
+      result.status === 429 &&
+      'retryAfterSec' in result &&
+      typeof result.retryAfterSec === 'number'
+    ) {
+      return rateLimitExceededResponse(result.retryAfterSec);
+    }
 
     if (!result.ok || !result.volunteer) {
       return NextResponse.json(

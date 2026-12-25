@@ -5,8 +5,13 @@ import {
   getVerifiedLeaderSessionTeam,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from '@/lib/rate-limit';
 import { initiateAddSeatsCheckout } from '@/lib/registration-service';
-import { getBaseUrl } from '@/lib/validation';
+import { getBaseUrl, safeReadJson } from '@/lib/validation';
 import { TeamDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
@@ -18,18 +23,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = await safeReadJson<{
       teamCode?: string;
       key?: string;
       extraSeats?: number;
-    };
+    }>(req);
+    if (!body) {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
 
     const teamCode = body.teamCode?.trim().toUpperCase() || '';
     const key = body.key?.trim() || null;
-    const extraSeats = Number(body.extraSeats || 1);
+    const rawExtra = Number(body.extraSeats ?? 1);
+    if (!Number.isFinite(rawExtra) || rawExtra < 1) {
+      return NextResponse.json(
+        { error: 'Invalid extraSeats count.' },
+        { status: 400 }
+      );
+    }
+    const extraSeats = Math.round(rawExtra);
     const baseUrl = getBaseUrl(req);
+    const clientIp = getClientIp(req);
 
     const result = await withMongoDb(getDatabaseName(), async (db) => {
+      const rate = await checkRateLimit({
+        db,
+        bucket: 'team_add_seats',
+        identifier: clientIp,
+        max: 8,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rate.allowed) {
+        return {
+          ok: false as const,
+          statusCode: 429 as const,
+          retryAfterSec: rate.retryAfterSec,
+        };
+      }
       const cookieTeam = await getVerifiedLeaderSessionTeam(req, db);
       const effectiveCode = teamCode || cookieTeam || '';
       if (!effectiveCode) {
@@ -62,6 +95,10 @@ export async function POST(req: NextRequest) {
         baseUrl,
       });
     });
+
+    if ('retryAfterSec' in result) {
+      return rateLimitExceededResponse(result.retryAfterSec);
+    }
 
     if (!result.ok || !result.merchantOrderId) {
       return NextResponse.json(

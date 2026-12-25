@@ -73,31 +73,33 @@ export function validateParticipantInput(
     return { ok: false, error: `${label} details are required.` };
   }
 
-  const fullName = raw.fullName?.trim() || '';
-  const email = raw.email?.trim().toLowerCase() || '';
-  const phone = raw.phone?.trim() || '';
-  const whatsappNumber = raw.whatsappNumber?.trim() || phone;
+  const fullName = raw.fullName?.trim().slice(0, 120) || '';
+  const email = raw.email?.trim().toLowerCase().slice(0, 180) || '';
+  const phone = raw.phone?.trim().slice(0, 24) || '';
+  const whatsappNumber = raw.whatsappNumber?.trim().slice(0, 24) || phone;
   const gender = raw.gender || 'prefer-not-to-say';
   const profileType = raw.profileType || 'college';
-  const organization = raw.organization?.trim() || '';
-  const degreeOrRole = raw.degreeOrRole?.trim() || '';
-  const graduationYear = raw.graduationYear?.trim() || '';
-  const city = raw.city?.trim() || '';
-  const state = raw.state?.trim() || '';
+  const organization = raw.organization?.trim().slice(0, 180) || '';
+  const degreeOrRole = raw.degreeOrRole?.trim().slice(0, 120) || '';
+  const graduationYear = raw.graduationYear?.trim().slice(0, 16) || '';
+  const city = raw.city?.trim().slice(0, 80) || '';
+  const state = raw.state?.trim().slice(0, 80) || '';
   const githubUrl = normalizeOptionalUrl(raw.githubUrl);
   const linkedinUrl = normalizeOptionalUrl(raw.linkedinUrl);
   const portfolioUrl = normalizeOptionalUrl(raw.portfolioUrl);
   const skills = Array.isArray(raw.skills)
     ? raw.skills
-        .map((s) => String(s).trim())
+        .map((s) => String(s).trim().slice(0, 40))
         .filter(Boolean)
         .slice(0, 8)
     : [];
   const experienceLevel = raw.experienceLevel || 'first-time';
   const tshirtSize = raw.tshirtSize || 'L';
   const dietaryPreference = raw.dietaryPreference || 'veg';
-  const emergencyContactName = raw.emergencyContactName?.trim() || '';
-  const emergencyContactPhone = raw.emergencyContactPhone?.trim() || '';
+  const emergencyContactName =
+    raw.emergencyContactName?.trim().slice(0, 120) || '';
+  const emergencyContactPhone =
+    raw.emergencyContactPhone?.trim().slice(0, 24) || '';
   const agreedCodeOfConduct = Boolean(raw.agreedCodeOfConduct);
   const agreedTerms = Boolean(raw.agreedTerms);
 
@@ -267,9 +269,9 @@ export function validateTeamRegistrationInput(
       seatsToPayNow,
       teamName,
       trackId: validTrack.id,
-      projectTitle: raw.projectTitle?.trim() || '',
-      projectAbstract: raw.projectAbstract?.trim() || '',
-      techStack: raw.techStack?.trim() || '',
+      projectTitle: raw.projectTitle?.trim().slice(0, 120) || '',
+      projectAbstract: raw.projectAbstract?.trim().slice(0, 1200) || '',
+      techStack: raw.techStack?.trim().slice(0, 200) || '',
       referralCode:
         raw.referralCode?.trim().toUpperCase().replace(/\s+/g, '') || '',
       leader: leaderCheck.data,

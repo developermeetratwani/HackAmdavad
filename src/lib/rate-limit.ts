@@ -52,38 +52,59 @@ export async function checkRateLimit(opts: {
   const nextReset = new Date(now.getTime() + windowMs);
 
   const collection = db.collection<RateLimitDoc>('rate_limits');
-  const existing = await collection.findOne({ _id: keyId });
-
-  if (!existing || existing.resetAt <= now) {
-    await collection.updateOne(
-      { _id: keyId },
-      {
-        $set: {
-          count: 1,
-          resetAt: nextReset,
-        },
-      },
-      { upsert: true }
+  try {
+    const resetDoc = await collection.findOneAndUpdate(
+      { _id: keyId, resetAt: { $lte: now } },
+      { $set: { count: 1, resetAt: nextReset } },
+      { returnDocument: 'after' }
     );
+    if (resetDoc) {
+      return { allowed: true, retryAfterSec: 0 };
+    }
+
+    const incremented = await collection.findOneAndUpdate(
+      { _id: keyId, resetAt: { $gt: now } },
+      { $inc: { count: 1 } },
+      { returnDocument: 'after' }
+    );
+    if (incremented) {
+      const retryAfterSec = Math.max(
+        1,
+        Math.ceil(
+          (new Date(incremented.resetAt).getTime() - now.getTime()) / 1000
+        )
+      );
+      return {
+        allowed: incremented.count <= max,
+        retryAfterSec,
+      };
+    }
+
+    await collection.insertOne({ _id: keyId, count: 1, resetAt: nextReset });
     return { allowed: true, retryAfterSec: 0 };
+  } catch (err) {
+    // Handle concurrent first-insert race atomically via increment retry
+    const isDup =
+      err &&
+      typeof err === 'object' &&
+      'code' in err &&
+      (err as { code?: number }).code === 11000;
+    if (!isDup) throw err;
+    const retry = await collection.findOneAndUpdate(
+      { _id: keyId },
+      { $inc: { count: 1 } },
+      { returnDocument: 'after' }
+    );
+    if (!retry) return { allowed: true, retryAfterSec: 0 };
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((new Date(retry.resetAt).getTime() - now.getTime()) / 1000)
+    );
+    return {
+      allowed: retry.count <= max,
+      retryAfterSec,
+    };
   }
-
-  const updated = await collection.findOneAndUpdate(
-    { _id: keyId, resetAt: { $gt: now } },
-    { $inc: { count: 1 } },
-    { returnDocument: 'after' }
-  );
-
-  const count = updated?.count ?? existing.count + 1;
-  const retryAfterSec = Math.max(
-    1,
-    Math.ceil((existing.resetAt.getTime() - now.getTime()) / 1000)
-  );
-
-  return {
-    allowed: count <= max,
-    retryAfterSec,
-  };
 }
 
 export function rateLimitExceededResponse(retryAfterSec: number) {
