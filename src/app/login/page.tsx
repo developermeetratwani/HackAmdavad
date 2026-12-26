@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { AuthClient } from '@/components/pages/auth-client';
 import { createPageMetadata } from '@/config/seo';
+import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
+import { USER_COOKIE_NAME } from '@/lib/leader-auth';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Sign In',
@@ -10,6 +15,15 @@ export const metadata: Metadata = createPageMetadata({
   noIndex: true,
 });
 
-export default function LoginPage() {
-  return <AuthClient initialMode="login" />;
+export default async function LoginPage() {
+  const cookieStore = await cookies();
+  const hasSessionCookie = Boolean(cookieStore.get(USER_COOKIE_NAME)?.value);
+  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
+  return (
+    <AuthClient
+      initialMode="login"
+      hasSessionCookie={hasSessionCookie}
+      initialFirebaseWebConfig={initialFirebaseWebConfig}
+    />
+  );
 }

@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '@/lib/firebase-jwt';
 import { setSignedVolunteerCookie } from '@/lib/leader-auth';
-import {
-  ensureRegistrationIndexes,
-  getDatabaseName,
-  withMongoDb,
-} from '@/lib/mongodb';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import {
   checkRateLimit,
   getClientIp,
@@ -32,21 +28,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const clientIp = getClientIp(req);
-    const rateCheck = await withMongoDb(getDatabaseName(), async (db) => {
-      await ensureRegistrationIndexes(db);
-      return checkRateLimit({
-        db,
-        bucket: 'volunteer_google_auth',
-        identifier: clientIp,
-        max: 20,
-        windowMs: 15 * 60 * 1000,
-      });
-    });
-    if (!rateCheck.allowed) {
-      return rateLimitExceededResponse(rateCheck.retryAfterSec);
-    }
-
     const verified = await verifyFirebaseIdToken(idToken, {
       providerLabel: 'Google',
       expectedProvider: 'google.com',
@@ -59,13 +40,41 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, name } = verified.user;
-    const volunteer = await withMongoDb(getDatabaseName(), (db) =>
-      db
-        .collection<VolunteerDoc>('volunteers')
-        .findOne({ email }, { sort: { active: -1, updatedAt: -1 } })
-    );
+    const clientIp = getClientIp(req);
+    const cookieJar = NextResponse.json({ ok: true });
 
-    if (!volunteer) {
+    const outcome = await withMongoDb(getDatabaseName(), async (db) => {
+      const rateCheck = await checkRateLimit({
+        db,
+        bucket: 'volunteer_google_auth',
+        identifier: clientIp,
+        max: 20,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rateCheck.allowed) {
+        return {
+          kind: 'rate_limited' as const,
+          retryAfterSec: rateCheck.retryAfterSec,
+        };
+      }
+
+      const volunteer = await db
+        .collection<VolunteerDoc>('volunteers')
+        .findOne({ email }, { sort: { active: -1, updatedAt: -1 } });
+
+      if (!volunteer) {
+        return { kind: 'not_found' as const };
+      }
+
+      await setSignedVolunteerCookie(req, cookieJar, db, volunteer.code);
+      return { kind: 'ok' as const, code: volunteer.code };
+    });
+
+    if (outcome.kind === 'rate_limited') {
+      return rateLimitExceededResponse(outcome.retryAfterSec);
+    }
+
+    if (outcome.kind === 'not_found') {
       return NextResponse.json(
         {
           ok: false,
@@ -82,11 +91,9 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({
       ok: true,
       authenticated: true,
-      code: volunteer.code,
+      code: outcome.code,
     });
-    await withMongoDb(getDatabaseName(), (db) =>
-      setSignedVolunteerCookie(req, res, db, volunteer.code)
-    );
+    cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
     return res;
   } catch (err) {
     console.error('Volunteer Google auth error:', err);

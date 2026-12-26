@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { VolunteerClient } from '@/components/pages/volunteer-client';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
+import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 import { buildSubpageJsonLd, buildVolunteerProgramNode } from '@/lib/schema';
 
 const pageTitle = 'Volunteer & Campus Ambassador Program';
@@ -25,6 +26,7 @@ export default async function VolunteerPage(props: {
 }) {
   const sp = await props.searchParams;
   const initialTab = sp.tab === 'login' ? 'login' : 'signup';
+  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
 
   return (
     <>
@@ -38,7 +40,11 @@ export default async function VolunteerPage(props: {
           extraNodes: [buildVolunteerProgramNode()],
         })}
       />
-      <VolunteerClient initialCode={sp.code || ''} initialTab={initialTab} />
+      <VolunteerClient
+        initialCode={sp.code || ''}
+        initialTab={initialTab}
+        initialFirebaseWebConfig={initialFirebaseWebConfig}
+      />
     </>
   );
 }

@@ -53,11 +53,17 @@ export interface VerifiedFirebaseUser {
   name: string;
   emailVerified: boolean;
   provider?: string;
+  githubNumericId?: string;
 }
 
 export interface VerifyFirebaseTokenOptions {
   providerLabel?: string;
   expectedProvider?: 'google.com' | 'github.com';
+  /**
+   * Only set true when the calling route performs authoritative upstream
+   * verification against the provider API bound to `githubNumericId`.
+   */
+  allowUnverifiedEmailForGithubCheck?: boolean;
 }
 
 export async function verifyFirebaseIdToken(
@@ -93,7 +99,10 @@ export async function verifyFirebaseIdToken(
     email?: string;
     email_verified?: boolean;
     name?: string;
-    firebase?: { sign_in_provider?: string };
+    firebase?: {
+      sign_in_provider?: string;
+      identities?: Record<string, unknown>;
+    };
   };
   try {
     header = decodeBase64UrlJson(parts[0]);
@@ -161,7 +170,18 @@ export async function verifyFirebaseIdToken(
   }
 
   const email = (payload.email || '').trim().toLowerCase();
-  if (!email || !payload.email_verified) {
+  const emailVerified = payload.email_verified === true;
+  const githubIdentities = payload.firebase?.identities?.['github.com'];
+  const githubNumericId =
+    Array.isArray(githubIdentities) && githubIdentities.length > 0
+      ? String(githubIdentities[0]).trim()
+      : undefined;
+
+  const allowGithubProviderCheck =
+    Boolean(options?.allowUnverifiedEmailForGithubCheck) &&
+    signInProvider === 'github.com';
+
+  if (!allowGithubProviderCheck && (!email || !emailVerified)) {
     return {
       ok: false,
       error: `Your ${label} account must have a verified email address.`,
@@ -176,8 +196,9 @@ export async function verifyFirebaseIdToken(
       name: (payload.name || email.split('@')[0] || 'Hacker')
         .trim()
         .slice(0, 120),
-      emailVerified: true,
+      emailVerified,
       provider: signInProvider,
+      githubNumericId,
     },
   };
 }

@@ -1,15 +1,9 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
-
-interface FirebaseWebConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId: string;
-  appId: string;
-  measurementId: string;
-}
+import {
+  isValidFirebaseConfig,
+  type FirebaseWebConfig,
+} from '@/lib/firebase-config';
 
 const buildTimeFirebaseConfig: FirebaseWebConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || '',
@@ -22,48 +16,132 @@ const buildTimeFirebaseConfig: FirebaseWebConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim() || '',
 };
 
-let runtimeConfigPromise: Promise<FirebaseWebConfig | null> | null = null;
+type FirebaseAuthModule = typeof import('firebase/auth');
 
-function isValidFirebaseConfig(
-  cfg: Partial<FirebaseWebConfig> | null | undefined
-): cfg is FirebaseWebConfig {
-  return Boolean(cfg?.apiKey && cfg?.projectId && cfg?.appId);
+interface PreloadedAuthBundle {
+  app: FirebaseApp;
+  auth: ReturnType<FirebaseAuthModule['getAuth']>;
+  mod: FirebaseAuthModule;
+}
+
+let runtimeFirebaseConfig: FirebaseWebConfig | null = null;
+let runtimeConfigPromise: Promise<FirebaseWebConfig | null> | null = null;
+let preloadedAuthBundle: PreloadedAuthBundle | null = null;
+let preloadAuthPromise: Promise<PreloadedAuthBundle | null> | null = null;
+
+export function setRuntimeFirebaseConfig(
+  cfg: FirebaseWebConfig | null | undefined
+): void {
+  if (isValidFirebaseConfig(cfg)) {
+    runtimeFirebaseConfig = cfg;
+  }
+}
+
+function getImmediateFirebaseConfig(): FirebaseWebConfig | null {
+  if (isValidFirebaseConfig(buildTimeFirebaseConfig)) {
+    return buildTimeFirebaseConfig;
+  }
+  if (isValidFirebaseConfig(runtimeFirebaseConfig)) {
+    return runtimeFirebaseConfig;
+  }
+  return null;
 }
 
 export function isFirebaseWebConfigured(): boolean {
-  return isValidFirebaseConfig(buildTimeFirebaseConfig);
+  return getImmediateFirebaseConfig() !== null;
 }
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (getApps().length > 0) return getApp();
-  if (!isValidFirebaseConfig(buildTimeFirebaseConfig)) return null;
-  return initializeApp(buildTimeFirebaseConfig);
+  const cfg = getImmediateFirebaseConfig();
+  if (!cfg) return null;
+  return initializeApp(cfg);
 }
 
-async function resolveFirebaseApp(): Promise<FirebaseApp | null> {
+async function resolveFirebaseApp(
+  hintConfig?: FirebaseWebConfig | null
+): Promise<FirebaseApp | null> {
+  if (hintConfig) {
+    setRuntimeFirebaseConfig(hintConfig);
+  }
   const existing = getFirebaseApp();
   if (existing) return existing;
   if (typeof window === 'undefined') return null;
 
-  // Fallback for builds where NEXT_PUBLIC_FIREBASE_* weren't inlined at build time (e.g. Cloudflare Git builds)
+  // Fast zero-MongoDB endpoint fallback when NEXT_PUBLIC_FIREBASE_* weren't inlined at build time
   if (!runtimeConfigPromise) {
-    runtimeConfigPromise = fetch('/api/config/public', { cache: 'no-store' })
+    runtimeConfigPromise = fetch('/api/config/public?only=firebase')
       .then((res) => (res.ok ? res.json() : null))
       .then((json: unknown) => {
         const cfg = (json as { firebaseWebConfig?: FirebaseWebConfig } | null)
           ?.firebaseWebConfig;
-        return isValidFirebaseConfig(cfg) ? cfg : null;
+        if (isValidFirebaseConfig(cfg)) {
+          runtimeFirebaseConfig = cfg;
+          return cfg;
+        }
+        return null;
       })
       .catch(() => null);
   }
 
-  const runtimeConfig = await runtimeConfigPromise;
-  if (!runtimeConfig) {
+  const resolvedConfig = await runtimeConfigPromise;
+  if (!resolvedConfig) {
     runtimeConfigPromise = null;
     return null;
   }
   if (getApps().length > 0) return getApp();
-  return initializeApp(runtimeConfig);
+  return initializeApp(resolvedConfig);
+}
+
+function initOrGetFastAuth(
+  app: FirebaseApp,
+  mod: FirebaseAuthModule
+): ReturnType<FirebaseAuthModule['getAuth']> {
+  try {
+    // inMemoryPersistence skips IndexedDB startup I/O (our session uses HttpOnly cookies)
+    // and passing browserPopupRedirectResolver warms up the hidden auth iframe immediately.
+    return mod.initializeAuth(app, {
+      persistence: mod.inMemoryPersistence,
+      popupRedirectResolver: mod.browserPopupRedirectResolver,
+    });
+  } catch {
+    return mod.getAuth(app);
+  }
+}
+
+/**
+ * Eagerly initializes FirebaseApp, downloads the firebase/auth chunk, and
+ * mounts Firebase's popup resolver iframe before the user clicks Sign In, so
+ * signInWithPopup() runs synchronously inside the click gesture with zero lag.
+ */
+export function preloadFirebaseAuth(
+  hintConfig?: FirebaseWebConfig | null
+): Promise<PreloadedAuthBundle | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (hintConfig) {
+    setRuntimeFirebaseConfig(hintConfig);
+  }
+  if (preloadedAuthBundle) return Promise.resolve(preloadedAuthBundle);
+  if (preloadAuthPromise) return preloadAuthPromise;
+
+  preloadAuthPromise = (async () => {
+    const [app, mod] = await Promise.all([
+      resolveFirebaseApp(hintConfig),
+      import('firebase/auth'),
+    ]);
+    if (!app) {
+      preloadAuthPromise = null;
+      return null;
+    }
+    const auth = initOrGetFastAuth(app, mod);
+    preloadedAuthBundle = { app, auth, mod };
+    return preloadedAuthBundle;
+  })().catch(() => {
+    preloadAuthPromise = null;
+    return null;
+  });
+
+  return preloadAuthPromise;
 }
 
 let analyticsInstance: Analytics | null = null;
@@ -90,102 +168,138 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   return analyticsInitPromise;
 }
 
-async function signInWithOAuthFirebase(
+export type OAuthPopupResult =
+  | { ok: true; idToken: string; githubAccessToken?: string }
+  | { ok: false; error: string };
+
+function mapFirebaseAuthError(err: unknown, label: string): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code)
+      : '';
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request'
+  ) {
+    return `${label} sign-in window was closed.`;
+  }
+  if (code === 'auth/popup-blocked') {
+    return `Your browser blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use Email + Password below.`;
+  }
+  if (code === 'auth/account-exists-with-different-credential') {
+    return 'An account with this email already exists using another sign-in method (such as Google or Email + Password). Please sign in with that method instead.';
+  }
+  if (
+    code === 'auth/configuration-not-found' ||
+    code === 'auth/operation-not-allowed'
+  ) {
+    return `${label} Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → ${label} for project hack-a6687, or use Email + OTP below.`;
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'This domain is not authorized in Firebase Auth. Add amdavadhacks.com under Authentication → Settings → Authorized domains.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return `Network error connecting to ${label}. Check your internet connection or disable ad/tracker blockers for firebaseapp.com and try again.`;
+  }
+  if (code === 'auth/web-storage-unsupported') {
+    return 'Browser storage is blocked. Enable cookies/storage for this site or try Email + OTP below.';
+  }
+  if (code === 'auth/internal-error') {
+    return `${label} sign-in encountered an authentication error. Try again or use Email + Password below.`;
+  }
+  return err instanceof Error
+    ? err.message
+    : `Unable to complete ${label} sign-in right now.`;
+}
+
+function buildProvider(
+  mod: FirebaseAuthModule,
   providerKind: 'google' | 'github'
-): Promise<{ ok: true; idToken: string } | { ok: false; error: string }> {
+) {
+  if (providerKind === 'github') {
+    const p = new mod.GithubAuthProvider();
+    p.addScope('user:email');
+    p.setCustomParameters({ allow_signup: 'true' });
+    return p;
+  }
+  const p = new mod.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return p;
+}
+
+async function completePopupCredential(
+  bundle: PreloadedAuthBundle,
+  providerKind: 'google' | 'github',
+  popupPromise: ReturnType<FirebaseAuthModule['signInWithPopup']>
+): Promise<OAuthPopupResult> {
+  const label = providerKind === 'github' ? 'GitHub' : 'Google';
+  try {
+    const cred = await popupPromise;
+    const githubAccessToken =
+      providerKind === 'github'
+        ? bundle.mod.GithubAuthProvider.credentialFromResult(cred)
+            ?.accessToken || undefined
+        : undefined;
+    // Token is freshly minted by signInWithPopup; avoid forcing a redundant refresh round-trip.
+    const idToken = await cred.user.getIdToken(false);
+    // Clear in-memory Firebase client state without blocking navigation.
+    void bundle.mod.signOut(bundle.auth).catch(() => {});
+    return { ok: true, idToken, githubAccessToken };
+  } catch (err) {
+    return { ok: false, error: mapFirebaseAuthError(err, label) };
+  }
+}
+
+export function signInWithOAuthFirebase(
+  providerKind: 'google' | 'github',
+  hintConfig?: FirebaseWebConfig | null
+): Promise<OAuthPopupResult> {
   const label = providerKind === 'github' ? 'GitHub' : 'Google';
   if (typeof window === 'undefined') {
-    return {
+    return Promise.resolve({
       ok: false,
       error: `${label} sign-in is only available in the browser.`,
-    };
-  }
-  const app = await resolveFirebaseApp();
-  if (!app) {
-    return {
-      ok: false,
-      error: 'Firebase Web config is not set up on this environment yet.',
-    };
+    });
   }
 
-  try {
-    const {
-      getAuth,
-      GithubAuthProvider,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-    } = await import('firebase/auth');
-    const auth = getAuth(app);
-    const provider =
-      providerKind === 'github'
-        ? (() => {
-            const p = new GithubAuthProvider();
-            p.addScope('user:email');
-            return p;
-          })()
-        : (() => {
-            const p = new GoogleAuthProvider();
-            p.setCustomParameters({ prompt: 'select_account' });
-            return p;
-          })();
-    const cred = await signInWithPopup(auth, provider);
-    const idToken = await cred.user.getIdToken(true);
-    // Server session uses our HttpOnly cookie; clear Firebase client auth state cleanly
-    await signOut(auth).catch(() => {});
-    return { ok: true, idToken };
-  } catch (err) {
-    const code =
-      err && typeof err === 'object' && 'code' in err
-        ? String((err as { code?: unknown }).code)
-        : '';
-    if (
-      code === 'auth/popup-closed-by-user' ||
-      code === 'auth/cancelled-popup-request'
-    ) {
-      return { ok: false, error: `${label} sign-in window was closed.` };
-    }
-    if (code === 'auth/account-exists-with-different-credential') {
-      return {
-        ok: false,
-        error:
-          'An account with this email already exists using another sign-in method (such as Google or Email + Password). Please sign in with that method instead.',
-      };
-    }
-    if (
-      code === 'auth/configuration-not-found' ||
-      code === 'auth/operation-not-allowed'
-    ) {
-      return {
-        ok: false,
-        error: `${label} Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → ${label} for project hack-a6687, or use Email + OTP below.`,
-      };
-    }
-    if (code === 'auth/unauthorized-domain') {
-      return {
-        ok: false,
-        error:
-          'This domain is not authorized in Firebase Auth. Add amdavadhacks.com under Authentication → Settings → Authorized domains.',
-      };
-    }
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : `Unable to complete ${label} sign-in right now.`,
-    };
+  // Hot synchronous path: zero awaits before signInWithPopup preserves user activation!
+  if (preloadedAuthBundle) {
+    const bundle = preloadedAuthBundle;
+    const provider = buildProvider(bundle.mod, providerKind);
+    const popupPromise = bundle.mod.signInWithPopup(
+      bundle.auth,
+      provider,
+      bundle.mod.browserPopupRedirectResolver
+    );
+    return completePopupCredential(bundle, providerKind, popupPromise);
   }
+
+  // Cold fallback (if user clicked within milliseconds of initial HTML paint)
+  return preloadFirebaseAuth(hintConfig).then((bundle) => {
+    if (!bundle) {
+      return {
+        ok: false,
+        error: 'Firebase Web config is not set up on this environment yet.',
+      };
+    }
+    const provider = buildProvider(bundle.mod, providerKind);
+    const popupPromise = bundle.mod.signInWithPopup(
+      bundle.auth,
+      provider,
+      bundle.mod.browserPopupRedirectResolver
+    );
+    return completePopupCredential(bundle, providerKind, popupPromise);
+  });
 }
 
-export async function signInWithGoogleFirebase(): Promise<
-  { ok: true; idToken: string } | { ok: false; error: string }
-> {
-  return signInWithOAuthFirebase('google');
+export function signInWithGoogleFirebase(
+  hintConfig?: FirebaseWebConfig | null
+): Promise<OAuthPopupResult> {
+  return signInWithOAuthFirebase('google', hintConfig);
 }
 
-export async function signInWithGithubFirebase(): Promise<
-  { ok: true; idToken: string } | { ok: false; error: string }
-> {
-  return signInWithOAuthFirebase('github');
+export function signInWithGithubFirebase(
+  hintConfig?: FirebaseWebConfig | null
+): Promise<OAuthPopupResult> {
+  return signInWithOAuthFirebase('github', hintConfig);
 }

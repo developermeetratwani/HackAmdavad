@@ -1,39 +1,24 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { inferRazorpayEnv } from '@/lib/razorpay';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import { MAX_TEAM_SIZE, TICKET_PRICE_INR } from '@/types/registration';
 
-function readPublicFirebaseWebConfig() {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || '';
-  const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() || '';
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() || '';
-  const storageBucket =
-    process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim() || '';
-  const messagingSenderId =
-    process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() || '';
-  const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim() || '';
-  const measurementId =
-    process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim() || '';
-
-  if (!apiKey || !projectId || !appId) {
-    return null;
-  }
-
-  return {
-    apiKey,
-    authDomain,
-    projectId,
-    storageBucket,
-    messagingSenderId,
-    appId,
-    measurementId,
-  };
-}
-
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const firebaseWebConfig = readPublicFirebaseWebConfig();
+    if (req.nextUrl.searchParams.get('only') === 'firebase') {
+      return NextResponse.json(
+        { ok: true, firebaseWebConfig },
+        {
+          headers: {
+            'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+          },
+        }
+      );
+    }
+
     if (!process.env.MONGODB_URI) {
       const publicKeyId =
         process.env.RAZORPAY_KEY_ID?.trim() ||

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { DashboardClient } from '@/components/pages/dashboard-client';
 import { createPageMetadata } from '@/config/seo';
+import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Team Leader Dashboard',
@@ -15,6 +16,7 @@ export default async function DashboardPage(props: {
   searchParams: Promise<{ team?: string; key?: string }>;
 }) {
   const sp = await props.searchParams;
+  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
   return (
     <>
       <Script
@@ -24,6 +26,7 @@ export default async function DashboardPage(props: {
       <DashboardClient
         initialTeamCode={sp.team || ''}
         initialKey={sp.key || ''}
+        initialFirebaseWebConfig={initialFirebaseWebConfig}
       />
     </>
   );

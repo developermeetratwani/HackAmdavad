@@ -7,11 +7,7 @@ import {
   setSignedLeaderCookie,
   setSignedUserCookie,
 } from '@/lib/leader-auth';
-import {
-  ensureRegistrationIndexes,
-  getDatabaseName,
-  withMongoDb,
-} from '@/lib/mongodb';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import {
   checkRateLimit,
   getClientIp,
@@ -38,21 +34,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const clientIp = getClientIp(req);
-    const rateCheck = await withMongoDb(getDatabaseName(), async (db) => {
-      await ensureRegistrationIndexes(db);
-      return checkRateLimit({
-        db,
-        bucket: 'user_google_auth',
-        identifier: clientIp,
-        max: 20,
-        windowMs: 15 * 60 * 1000,
-      });
-    });
-    if (!rateCheck.allowed) {
-      return rateLimitExceededResponse(rateCheck.retryAfterSec);
-    }
-
+    // Verify Firebase RS256 signature BEFORE opening any MongoDB connection
     const verified = await verifyFirebaseIdToken(idToken, {
       providerLabel: 'Google',
       expectedProvider: 'google.com',
@@ -65,93 +47,130 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, name } = verified.user;
+    const clientIp = getClientIp(req);
+    const cookieJar = NextResponse.json({ ok: true });
 
+    // Single MongoDB connection for rate limit, user upsert, team lookup, and cookie signing
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
+      const rateCheck = await checkRateLimit({
+        db,
+        bucket: 'user_google_auth',
+        identifier: clientIp,
+        max: 20,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!rateCheck.allowed) {
+        return {
+          kind: 'rate_limited' as const,
+          retryAfterSec: rateCheck.retryAfterSec,
+        };
+      }
+
       const now = new Date();
-      const existing = await db
-        .collection<UserAccountDoc>('users')
-        .findOne({ email });
+      const interestCollection =
+        process.env.MONGODB_COLLECTION || 'early_bird_interest';
+
+      const [existing, existingLead, matchingTeam] = await Promise.all([
+        db.collection<UserAccountDoc>('users').findOne({ email }),
+        db.collection(interestCollection).findOne({ email }),
+        db
+          .collection<TeamDoc>('teams')
+          .findOne({ 'leader.email': email, status: 'confirmed' }),
+      ]);
+
+      const resolvedName = existing?.name || name;
+      const writes: Promise<unknown>[] = [];
 
       if (!existing) {
         const randomPasswordHash = await hashPasskeyPbkdf2(
           generateSecureToken(24)
         );
-        await db.collection<UserAccountDoc>('users').insertOne({
-          email,
-          name,
-          phone: '',
-          organization: '',
-          profileType: 'college',
-          passwordHash: randomPasswordHash,
-          emailVerified: true,
-          event: 'Amdavad Hacks 2027',
-          createdAt: now,
-          updatedAt: now,
-          lastLoginAt: now,
-        });
+        writes.push(
+          db.collection<UserAccountDoc>('users').insertOne({
+            email,
+            name: resolvedName,
+            phone: '',
+            organization: '',
+            profileType: 'college',
+            passwordHash: randomPasswordHash,
+            emailVerified: true,
+            event: 'Amdavad Hacks 2027',
+            createdAt: now,
+            updatedAt: now,
+            lastLoginAt: now,
+          })
+        );
       } else {
-        await db.collection<UserAccountDoc>('users').updateOne(
-          { email },
-          {
-            $set: {
-              emailVerified: true,
-              lastLoginAt: now,
-              updatedAt: now,
-              ...(!existing.name ? { name } : {}),
-            },
-          }
+        writes.push(
+          db.collection<UserAccountDoc>('users').updateOne(
+            { email },
+            {
+              $set: {
+                emailVerified: true,
+                lastLoginAt: now,
+                updatedAt: now,
+                ...(!existing.name ? { name: resolvedName } : {}),
+              },
+            }
+          )
         );
       }
 
-      const interestCollection =
-        process.env.MONGODB_COLLECTION || 'early_bird_interest';
-      const existingLead = await db
-        .collection(interestCollection)
-        .findOne({ email });
       if (!existingLead) {
-        await db.collection(interestCollection).insertOne({
-          name: existing?.name || name,
-          email,
-          profileType: existing?.profileType || 'college',
-          organization: existing?.organization || 'Not specified',
-          professionRole: '',
-          event: 'Amdavad Hacks 2027',
-          source: 'google_signup',
-          status: 'new',
-          createdAt: now,
-        });
+        writes.push(
+          db.collection(interestCollection).insertOne({
+            name: resolvedName,
+            email,
+            profileType: existing?.profileType || 'college',
+            organization: existing?.organization || 'Not specified',
+            professionRole: '',
+            event: 'Amdavad Hacks 2027',
+            source: 'google_signup',
+            status: 'new',
+            createdAt: now,
+          })
+        );
       }
 
-      const matchingTeam = await db
-        .collection<TeamDoc>('teams')
-        .findOne({ 'leader.email': email, status: 'confirmed' });
-
-      await Promise.allSettled([
-        syncDocumentToFirestore('users', email.replace(/[^a-z0-9._-]/g, '_'), {
+      const syncPromise = syncDocumentToFirestore(
+        'users',
+        email.replace(/[^a-z0-9._-]/g, '_'),
+        {
           email,
-          name: existing?.name || name,
+          name: resolvedName,
           emailVerified: true,
           authProvider: 'google',
           event: 'Amdavad Hacks 2027',
           updatedAt: now,
-        }),
+        }
+      );
+
+      clearLeaderAndCheckoutCookies(req, cookieJar);
+      const cookieWrites = [
+        setSignedUserCookie(req, cookieJar, db, email),
+        ...(matchingTeam?.teamCode
+          ? [setSignedLeaderCookie(req, cookieJar, db, matchingTeam.teamCode)]
+          : []),
+      ];
+
+      await Promise.all([
+        Promise.all(writes),
+        Promise.all(cookieWrites),
+        Promise.allSettled([syncPromise]),
       ]);
 
       return {
         kind: 'ok' as const,
-        user: { email, name: existing?.name || name },
-        leaderTeamCode: matchingTeam?.teamCode || null,
+        user: { email, name: resolvedName },
       };
     });
 
+    if (outcome.kind === 'rate_limited') {
+      return rateLimitExceededResponse(outcome.retryAfterSec);
+    }
+
     const res = NextResponse.json({ ok: true, user: outcome.user });
-    clearLeaderAndCheckoutCookies(req, res);
-    await withMongoDb(getDatabaseName(), async (db) => {
-      await setSignedUserCookie(req, res, db, outcome.user.email);
-      if (outcome.leaderTeamCode) {
-        await setSignedLeaderCookie(req, res, db, outcome.leaderTeamCode);
-      }
-    });
+    cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
     return res;
   } catch (err) {
     console.error('Google auth error:', err);

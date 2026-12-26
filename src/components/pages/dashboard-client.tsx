@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { preconnect } from 'react-dom';
 import Link from 'next/link';
 import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
@@ -24,7 +25,9 @@ import { openRazorpayOrderModal } from '@/components/registration/razorpay-check
 import Button from '@/components/ui/button';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
+import type { FirebaseWebConfig } from '@/lib/firebase-config';
 import {
+  preloadFirebaseAuth,
   signInWithGithubFirebase,
   signInWithGoogleFirebase,
 } from '@/lib/firebase-client';
@@ -95,10 +98,20 @@ interface DashboardData {
 export function DashboardClient({
   initialTeamCode,
   initialKey,
+  initialFirebaseWebConfig = null,
 }: {
   initialTeamCode: string;
   initialKey: string;
+  initialFirebaseWebConfig?: FirebaseWebConfig | null;
 }) {
+  if (initialFirebaseWebConfig?.authDomain) {
+    preconnect(`https://${initialFirebaseWebConfig.authDomain}`);
+  }
+  preconnect('https://identitytoolkit.googleapis.com');
+  preconnect('https://apis.google.com');
+  preconnect('https://accounts.google.com');
+  preconnect('https://github.com');
+
   const [teamCode, setTeamCode] = useState(initialTeamCode);
   const [accessKey, setAccessKey] = useState(initialKey);
 
@@ -206,19 +219,24 @@ export function DashboardClient({
   }, []);
 
   useEffect(() => {
+    void preloadFirebaseAuth(initialFirebaseWebConfig);
+  }, [initialFirebaseWebConfig]);
+
+  useEffect(() => {
     loadDashboard(initialTeamCode, initialKey);
   }, [initialTeamCode, initialKey, loadDashboard]);
 
   const handleOAuthLogin = async (provider: 'google' | 'github') => {
     const label = provider === 'github' ? 'GitHub' : 'Google';
+    const popupPromise =
+      provider === 'github'
+        ? signInWithGithubFirebase(initialFirebaseWebConfig)
+        : signInWithGoogleFirebase(initialFirebaseWebConfig);
     setOauthLoading(provider);
     setOauthError(null);
     setLoginError(null);
     try {
-      const popup =
-        provider === 'github'
-          ? await signInWithGithubFirebase()
-          : await signInWithGoogleFirebase();
+      const popup = await popupPromise;
       if (!popup.ok) {
         setOauthError(popup.error);
         return;
@@ -226,7 +244,14 @@ export function DashboardClient({
       const res = await fetch(`/api/auth/${provider}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken: popup.idToken }),
+        body: JSON.stringify(
+          provider === 'github'
+            ? {
+                idToken: popup.idToken,
+                githubAccessToken: popup.githubAccessToken,
+              }
+            : { idToken: popup.idToken }
+        ),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
@@ -533,6 +558,12 @@ export function DashboardClient({
               <button
                 type="button"
                 disabled={oauthLoading !== null || loginLoading}
+                onPointerEnter={() =>
+                  void preloadFirebaseAuth(initialFirebaseWebConfig)
+                }
+                onFocus={() =>
+                  void preloadFirebaseAuth(initialFirebaseWebConfig)
+                }
                 onClick={() => void handleOAuthLogin('google')}
                 className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
               >
@@ -547,6 +578,12 @@ export function DashboardClient({
               <button
                 type="button"
                 disabled={oauthLoading !== null || loginLoading}
+                onPointerEnter={() =>
+                  void preloadFirebaseAuth(initialFirebaseWebConfig)
+                }
+                onFocus={() =>
+                  void preloadFirebaseAuth(initialFirebaseWebConfig)
+                }
                 onClick={() => void handleOAuthLogin('github')}
                 className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-[#171717] hover:bg-[#262626] text-[#FFF9F0] text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
               >

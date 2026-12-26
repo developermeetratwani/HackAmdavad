@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { preconnect } from 'react-dom';
 import Link from 'next/link';
 import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
@@ -30,7 +31,11 @@ import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
 import { StyledName } from '@/components/ui/styled-name';
 import { EVENT_CONFIG } from '@/config/event';
-import { signInWithGoogleFirebase } from '@/lib/firebase-client';
+import type { FirebaseWebConfig } from '@/lib/firebase-config';
+import {
+  preloadFirebaseAuth,
+  signInWithGoogleFirebase,
+} from '@/lib/firebase-client';
 import {
   VOLUNTEER_AVAILABILITY_OPTIONS,
   VOLUNTEER_FAQS,
@@ -96,10 +101,19 @@ const AVAILABILITY_LABELS: Record<VolunteerAvailability, string> = {
 export function VolunteerClient({
   initialCode = '',
   initialTab = 'signup',
+  initialFirebaseWebConfig = null,
 }: {
   initialCode?: string;
   initialTab?: AuthMode;
+  initialFirebaseWebConfig?: FirebaseWebConfig | null;
 }) {
+  if (initialFirebaseWebConfig?.authDomain) {
+    preconnect(`https://${initialFirebaseWebConfig.authDomain}`);
+  }
+  preconnect('https://identitytoolkit.googleapis.com');
+  preconnect('https://apis.google.com');
+  preconnect('https://accounts.google.com');
+
   const [sessionLoading, setSessionLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [selfSignupAllowed, setSelfSignupAllowed] = useState(true);
@@ -233,6 +247,10 @@ export function VolunteerClient({
   }, []);
 
   useEffect(() => {
+    void preloadFirebaseAuth(initialFirebaseWebConfig);
+  }, [initialFirebaseWebConfig]);
+
+  useEffect(() => {
     fetch('/api/volunteers/auth', { cache: 'no-store' })
       .then(
         (r) =>
@@ -259,11 +277,12 @@ export function VolunteerClient({
   }, [loadDashboard]);
 
   const handleVolunteerGoogleLogin = async () => {
+    const popupPromise = signInWithGoogleFirebase(initialFirebaseWebConfig);
     setGoogleLoading(true);
     setOauthError(null);
     setAuthError(null);
     try {
-      const popup = await signInWithGoogleFirebase();
+      const popup = await popupPromise;
       if (!popup.ok) {
         setOauthError(popup.error);
         return;
@@ -1249,6 +1268,12 @@ export function VolunteerClient({
                     <button
                       type="button"
                       disabled={googleLoading || authSubmitting}
+                      onPointerEnter={() =>
+                        void preloadFirebaseAuth(initialFirebaseWebConfig)
+                      }
+                      onFocus={() =>
+                        void preloadFirebaseAuth(initialFirebaseWebConfig)
+                      }
                       onClick={() => void handleVolunteerGoogleLogin()}
                       className="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
                     >

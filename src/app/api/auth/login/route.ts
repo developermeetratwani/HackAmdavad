@@ -45,6 +45,7 @@ export async function POST(req: NextRequest) {
     }
 
     const clientIp = getClientIp(req);
+    const cookieJar = NextResponse.json({ ok: true });
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
       const rate = await checkRateLimit({
         db,
@@ -72,16 +73,25 @@ export async function POST(req: NextRequest) {
         return { kind: 'invalid' as const };
       }
 
-      await db
-        .collection<UserAccountDoc>('users')
-        .updateOne(
-          { email },
-          { $set: { lastLoginAt: new Date(), updatedAt: new Date() } }
-        );
+      const [, matchingTeam] = await Promise.all([
+        db
+          .collection<UserAccountDoc>('users')
+          .updateOne(
+            { email },
+            { $set: { lastLoginAt: new Date(), updatedAt: new Date() } }
+          ),
+        db
+          .collection<TeamDoc>('teams')
+          .findOne({ 'leader.email': email, status: 'confirmed' }),
+      ]);
 
-      const matchingTeam = await db
-        .collection<TeamDoc>('teams')
-        .findOne({ 'leader.email': email, status: 'confirmed' });
+      clearLeaderAndCheckoutCookies(req, cookieJar);
+      await Promise.all([
+        setSignedUserCookie(req, cookieJar, db, user.email),
+        matchingTeam?.teamCode
+          ? setSignedLeaderCookie(req, cookieJar, db, matchingTeam.teamCode)
+          : Promise.resolve(),
+      ]);
 
       return {
         kind: 'ok' as const,
@@ -92,7 +102,6 @@ export async function POST(req: NextRequest) {
           organization: user.organization || '',
           profileType: user.profileType || 'college',
         },
-        leaderTeamCode: matchingTeam?.teamCode || null,
       };
     });
 
@@ -107,13 +116,7 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json({ ok: true, user: outcome.user });
-    clearLeaderAndCheckoutCookies(req, res);
-    await withMongoDb(getDatabaseName(), async (db) => {
-      await setSignedUserCookie(req, res, db, outcome.user.email);
-      if (outcome.leaderTeamCode) {
-        await setSignedLeaderCookie(req, res, db, outcome.leaderTeamCode);
-      }
-    });
+    cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
     return res;
   } catch (err) {
     console.error('User login error:', err);
