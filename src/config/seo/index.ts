@@ -90,11 +90,11 @@ export const metaDataObject: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/logo.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/amdavad-avatar.png?v=2', type: 'image/png', sizes: '512x512' },
+      { url: '/favicon.ico?v=2', sizes: '48x48' },
     ],
-    shortcut: '/logo.svg',
-    apple: '/amdavad-avatar.png',
+    shortcut: '/amdavad-avatar.png?v=2',
+    apple: '/amdavad-avatar.png?v=2',
   },
 };
 

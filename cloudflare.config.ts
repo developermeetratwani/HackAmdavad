@@ -34,7 +34,7 @@ export default defineConfig({
         '!/amdavad-logo.webp',
         '!/amdavad-logo.png',
         '!/logo.png',
-        '!/logo.svg',
+        '!/favicon.ico',
         '!/amdavad-avatar.png',
         '!/pagebreak.svg',
         '!/hamburger.svg',
