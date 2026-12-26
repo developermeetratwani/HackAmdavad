@@ -8,6 +8,7 @@ import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import {
   createEmptyParticipant,
+  EmailAvailabilityStatus,
   ParticipantFields,
 } from '@/components/registration/participant-fields';
 import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
@@ -52,11 +53,8 @@ export function RegisterClient({
     (t) => t.id === initialTrackId
   )
     ? initialTrackId
-    : tracksConfig.tracks[0]?.id || 'ai';
-  const [trackId, setTrackId] = useState(validInitialTrack);
-  const [projectTitle, setProjectTitle] = useState('');
-  const [projectAbstract, setProjectAbstract] = useState('');
-  const [techStack, setTechStack] = useState('');
+    : 'open-innovation';
+  const trackId = validInitialTrack;
   const [leader, setLeader] = useState<ParticipantFormInput>(
     createEmptyParticipant
   );
@@ -75,7 +73,55 @@ export function RegisterClient({
   const [referralMessage, setReferralMessage] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [checkingStep, setCheckingStep] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<EmailAvailabilityStatus>({});
   const [error, setError] = useState<string | null>(null);
+
+  const checkAvailability = async (payload: {
+    email?: string;
+    teamName?: string;
+  }) => {
+    const res = await fetch('/api/register/check-availability', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      emailAvailable?: boolean;
+      emailMessage?: string;
+      teamNameAvailable?: boolean;
+      teamNameMessage?: string;
+    };
+    return { ok: res.ok && data.ok !== false, data };
+  };
+
+  const handleLeaderEmailBlur = async (rawEmail: string) => {
+    const email = rawEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailStatus({});
+      return;
+    }
+    setEmailStatus({ checking: true });
+    try {
+      const { ok, data } = await checkAvailability({ email });
+      if (ok && data.emailAvailable === false) {
+        setEmailStatus({
+          checking: false,
+          available: false,
+          message:
+            data.emailMessage ||
+            'This email is already registered. Please use a different email.',
+        });
+      } else if (ok) {
+        setEmailStatus({ checking: false, available: true });
+      } else {
+        setEmailStatus({});
+      }
+    } catch {
+      setEmailStatus({});
+    }
+  };
 
   const validateReferralCode = async (rawCode: string) => {
     const clean = rawCode.trim().toUpperCase().replace(/\s+/g, '');
@@ -179,17 +225,34 @@ export function RegisterClient({
     }, 30);
   };
 
-  const handleStep1Continue = () => {
-    if (teamName.trim().length < 2) {
+  const handleStep1Continue = async () => {
+    const trimmedName = teamName.trim();
+    if (trimmedName.length < 2) {
       setError(
         'Please enter a Team / Solo Hacker name (at least 2 characters).'
       );
       return;
     }
+    setError(null);
+    setCheckingStep(true);
+    try {
+      const { ok, data } = await checkAvailability({ teamName: trimmedName });
+      if (ok && data.teamNameAvailable === false) {
+        setError(
+          data.teamNameMessage ||
+            'This team name is already taken. Please choose another name.'
+        );
+        return;
+      }
+    } catch {
+      // Allow moving forward if availability endpoint briefly hiccups; server re-validates on submit
+    } finally {
+      setCheckingStep(false);
+    }
     goToStep(2);
   };
 
-  const handleStep2Continue = (e: React.FormEvent) => {
+  const handleStep2Continue = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formRef.current && !formRef.current.checkValidity()) {
       formRef.current.reportValidity();
@@ -198,6 +261,42 @@ export function RegisterClient({
       ) as HTMLElement | null;
       firstInvalid?.focus();
       return;
+    }
+    if (!/^\d{10}$/.test(leader.phone)) {
+      setError('Mobile number must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (!/^\d{10}$/.test(leader.whatsappNumber)) {
+      setError('WhatsApp number must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (!/^\d{10}$/.test(leader.emergencyContactPhone)) {
+      setError(
+        'Emergency contact phone must be exactly 10 digits (numbers only).'
+      );
+      return;
+    }
+
+    setError(null);
+    setCheckingStep(true);
+    setEmailStatus({ checking: true });
+    try {
+      const { ok, data } = await checkAvailability({
+        email: leader.email.trim().toLowerCase(),
+      });
+      if (ok && data.emailAvailable === false) {
+        const msg =
+          data.emailMessage ||
+          'This email is already registered for Amdavad Hacks 2027. Sign in at /dashboard or use a different email.';
+        setEmailStatus({ checking: false, available: false, message: msg });
+        setError(msg);
+        return;
+      }
+      setEmailStatus({ checking: false, available: true });
+    } catch {
+      setEmailStatus({});
+    } finally {
+      setCheckingStep(false);
     }
     goToStep(3);
   };
@@ -217,9 +316,9 @@ export function RegisterClient({
           seatsToPayNow,
           teamName: teamName.trim(),
           trackId,
-          projectTitle: projectTitle.trim(),
-          projectAbstract: projectAbstract.trim(),
-          techStack: techStack.trim(),
+          projectTitle: '',
+          projectAbstract: '',
+          techStack: '',
           referralCode: appliedReferral ? appliedReferral.code : '',
           leader,
         }),
@@ -361,7 +460,7 @@ export function RegisterClient({
           >
             <ol className="grid grid-cols-3 gap-2 sm:gap-4">
               {[
-                { id: 1 as const, label: '1. Team & Track' },
+                { id: 1 as const, label: '1. Team & Mode' },
                 { id: 2 as const, label: '2. Leader Profile' },
                 { id: 3 as const, label: '3. Razorpay Checkout' },
               ].map((item) => {
@@ -421,7 +520,7 @@ export function RegisterClient({
                     tabIndex={-1}
                     className="font-averta-std font-extrabold text-2xl text-ink-primary focus:outline-none"
                   >
-                    Step 1: Participation Type, Team &amp; Track
+                    Step 1: Participation Type &amp; Team
                   </h2>
 
                   {/* Solo vs Team */}
@@ -574,64 +673,38 @@ export function RegisterClient({
                     </div>
                   )}
 
-                  {/* Team Name & Track */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="teamName"
-                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
-                      >
-                        {participationType === 'solo'
-                          ? 'Solo Hacker / Handle Name'
-                          : 'Team Name'}{' '}
-                        <span className="text-[#F97316]">*</span>
-                      </label>
-                      <p className="text-xs text-ink-muted mb-1.5">
-                        Unique identifier shown on leaderboards &amp; tickets
-                      </p>
-                      <input
-                        id="teamName"
-                        name="teamName"
-                        type="text"
-                        required
-                        minLength={2}
-                        maxLength={60}
-                        value={teamName}
-                        onChange={(e) => setTeamName(e.target.value)}
-                        placeholder={
-                          participationType === 'solo'
-                            ? 'e.g., AmdavadBuilder'
-                            : 'e.g., Stepwell Innovators'
-                        }
-                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="trackId"
-                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
-                      >
-                        Innovation Track{' '}
-                        <span className="text-[#F97316]">*</span>
-                      </label>
-                      <p className="text-xs text-ink-muted mb-1.5">
-                        You can refine your track later in Team Dashboard
-                      </p>
-                      <select
-                        id="trackId"
-                        name="trackId"
-                        value={trackId}
-                        onChange={(e) => setTrackId(e.target.value)}
-                        className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
-                      >
-                        {tracksConfig.tracks.map((track) => (
-                          <option key={track.id} value={track.id}>
-                            {track.title} — {track.subtitle}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                  {/* Team Name */}
+                  <div>
+                    <label
+                      htmlFor="teamName"
+                      className="block font-averta-std text-sm font-bold text-ink-primary mb-1"
+                    >
+                      {participationType === 'solo'
+                        ? 'Solo Hacker / Handle Name'
+                        : 'Team Name'}{' '}
+                      <span className="text-[#F97316]">*</span>
+                    </label>
+                    <p className="text-xs text-ink-muted mb-1.5">
+                      Unique identifier shown on leaderboards &amp; tickets. You
+                      can pick a specific track &amp; add your project idea
+                      later in Team Dashboard.
+                    </p>
+                    <input
+                      id="teamName"
+                      name="teamName"
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={60}
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder={
+                        participationType === 'solo'
+                          ? 'e.g., AmdavadBuilder'
+                          : 'e.g., Stepwell Innovators'
+                      }
+                      className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
+                    />
                   </div>
 
                   {/* Volunteer Referral / Coupon Code */}
@@ -708,67 +781,6 @@ export function RegisterClient({
                     )}
                   </div>
 
-                  {/* Optional Project Idea */}
-                  <div className="space-y-4 pt-2 border-t border-border-subtle">
-                    <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                      Optional Project Pitch (Can be updated anytime before
-                      Round 1)
-                    </p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="projectTitle"
-                          className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
-                        >
-                          Project Idea Title
-                        </label>
-                        <input
-                          id="projectTitle"
-                          type="text"
-                          maxLength={120}
-                          value={projectTitle}
-                          onChange={(e) => setProjectTitle(e.target.value)}
-                          placeholder="e.g., Vernacular AI Citizen Assistant"
-                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="techStack"
-                          className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
-                        >
-                          Planned Tech Stack
-                        </label>
-                        <input
-                          id="techStack"
-                          type="text"
-                          maxLength={200}
-                          value={techStack}
-                          onChange={(e) => setTechStack(e.target.value)}
-                          placeholder="e.g., Next.js, Python, MongoDB, TensorFlow"
-                          className="w-full px-3.5 py-3 min-h-[48px] rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="projectAbstract"
-                        className="block font-averta-std text-sm font-bold text-ink-primary mb-1.5"
-                      >
-                        Short Problem Statement / Idea Summary
-                      </label>
-                      <textarea
-                        id="projectAbstract"
-                        rows={3}
-                        maxLength={1200}
-                        value={projectAbstract}
-                        onChange={(e) => setProjectAbstract(e.target.value)}
-                        placeholder="Briefly describe what problem you want to tackle..."
-                        className="w-full px-3.5 py-3 rounded-xl border-2 border-border-subtle bg-surface-input text-ink-primary focus:outline-none focus:border-[#F97316] text-base sm:text-sm"
-                      />
-                    </div>
-                  </div>
-
                   {error && (
                     <div
                       role="alert"
@@ -781,10 +793,13 @@ export function RegisterClient({
                   <div className="flex justify-end">
                     <Button
                       variant="primary"
-                      onClick={handleStep1Continue}
+                      disabled={checkingStep}
+                      onClick={() => void handleStep1Continue()}
                       className="py-3 px-7 font-bold"
                     >
-                      Continue to Leader Profile
+                      {checkingStep
+                        ? 'Checking...'
+                        : 'Continue to Leader Profile'}
                     </Button>
                   </div>
                 </div>
@@ -812,18 +827,25 @@ export function RegisterClient({
                       onClick={() => goToStep(1)}
                       className="text-sm font-semibold text-ink-accent hover:underline cursor-pointer"
                     >
-                      ← Edit Team &amp; Track
+                      ← Edit Team
                     </button>
                   </div>
 
                   <ParticipantFields
                     value={leader}
-                    onChange={setLeader}
+                    onChange={(next) => {
+                      if (next.email !== leader.email) {
+                        setEmailStatus({});
+                      }
+                      setLeader(next);
+                    }}
                     roleLabel={
                       participationType === 'solo'
                         ? 'Participant'
                         : 'Team Leader'
                     }
+                    emailStatus={emailStatus}
+                    onEmailBlur={(em) => void handleLeaderEmailBlur(em)}
                   />
 
                   {error && (
@@ -847,9 +869,12 @@ export function RegisterClient({
                     <Button
                       variant="primary"
                       type="submit"
+                      disabled={checkingStep}
                       className="py-3 px-7 font-bold"
                     >
-                      Review &amp; Proceed to Payment
+                      {checkingStep
+                        ? 'Checking email...'
+                        : 'Review & Proceed to Payment'}
                     </Button>
                   </div>
                 </form>
@@ -894,13 +919,11 @@ export function RegisterClient({
                           Track
                         </p>
                         <p className="font-bold text-ink-primary text-base">
-                          {selectedTrack?.title}
+                          {selectedTrack?.title || 'Open Innovation'}
                         </p>
-                        {projectTitle && (
-                          <p className="text-xs text-ink-secondary truncate">
-                            Idea: {projectTitle}
-                          </p>
-                        )}
+                        <p className="text-xs text-ink-secondary">
+                          Editable anytime in Team Dashboard
+                        </p>
                       </div>
                       <div>
                         <p className="text-xs uppercase font-bold text-ink-muted">

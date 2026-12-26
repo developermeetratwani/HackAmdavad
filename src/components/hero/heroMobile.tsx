@@ -70,7 +70,7 @@ export const HeroMobile = React.memo(() => {
                 ₹99 / Person (Online Round) • Teams 1–4
               </span>
 
-              <p className="font-averta-std text-[11px] text-ink-secondary mt-1 px-3 py-1.5 rounded-xl bg-surface-hero-top/75 backdrop-blur-[2px] leading-relaxed">
+              <p className="font-averta-std text-[11px] text-ink-secondary mt-1 px-3 py-1.5 rounded-xl bg-surface-hero-top/92 leading-relaxed">
                 <strong className="text-ink-accent">Note:</strong> ₹99 is for
                 the Online Round. If shortlisted for the Offline Finale, an
                 additional{' '}

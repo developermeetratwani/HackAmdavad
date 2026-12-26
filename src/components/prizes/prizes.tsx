@@ -65,7 +65,7 @@ export default function Prizes() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
-          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#171717]/80 border border-[#D4A853]/65 text-[#E5BC66] text-xs font-bold uppercase tracking-[0.2em] mb-4 backdrop-blur-xs">
+          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#171717]/92 border border-[#D4A853]/65 text-[#E5BC66] text-xs font-bold uppercase tracking-[0.2em] mb-4">
             {prizeHeader.availabilityLabel} • {prizeHeader.declarationStatus}
           </span>
 
@@ -84,7 +84,7 @@ export default function Prizes() {
             </p>
           </div>
 
-          <p className="font-averta-std text-sm sm:text-base text-[#E8D5B5] max-w-xl mx-auto mt-4 px-4 py-1.5 rounded-xl bg-[#171717]/65 backdrop-blur-[2px] drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+          <p className="font-averta-std text-sm sm:text-base text-[#E8D5B5] max-w-xl mx-auto mt-4 px-4 py-1.5 rounded-xl bg-[#171717]/88">
             Specific prize tiers, gift packages, and track awards will be
             declared later. Stay tuned for official announcements.
           </p>

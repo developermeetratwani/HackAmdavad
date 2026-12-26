@@ -9,7 +9,14 @@ import {
 } from '@/types/registration';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^[+\d][\d\s()-]{7,18}$/;
+const STRICT_PHONE_REGEX = /^(?:\+?91[\s-]?)?0?(\d{10})$/;
+
+export function extractStrict10DigitPhone(phone: string): string | null {
+  const cleaned = phone.trim().replace(/[\s-]/g, '');
+  if (!cleaned) return null;
+  const match = STRICT_PHONE_REGEX.exec(cleaned);
+  return match ? match[1] : null;
+}
 
 const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
 
@@ -115,19 +122,18 @@ export function validateParticipantInput(
       error: `Please enter a valid ${label.toLowerCase()} email address.`,
     };
   }
-  if (!PHONE_REGEX.test(phone) || normalizePhoneDigits(phone).length < 10) {
+  const phoneDigits = extractStrict10DigitPhone(phone);
+  if (!phoneDigits) {
     return {
       ok: false,
-      error: `Please enter a valid 10-digit mobile number for ${label.toLowerCase()}.`,
+      error: `Please enter an exact 10-digit numeric mobile number for ${label.toLowerCase()} (digits only, no letters).`,
     };
   }
-  if (
-    !PHONE_REGEX.test(whatsappNumber) ||
-    normalizePhoneDigits(whatsappNumber).length < 10
-  ) {
+  const whatsappDigits = extractStrict10DigitPhone(whatsappNumber);
+  if (!whatsappDigits) {
     return {
       ok: false,
-      error: `Please enter a valid 10-digit WhatsApp number for ${label.toLowerCase()}.`,
+      error: `Please enter an exact 10-digit numeric WhatsApp number for ${label.toLowerCase()} (digits only, no letters).`,
     };
   }
   if (!['college', 'school', 'professional'].includes(profileType)) {
@@ -148,6 +154,16 @@ export function validateParticipantInput(
       error: 'Please enter your degree/branch, grade, or role.',
     };
   }
+  if (
+    profileType !== 'professional' &&
+    graduationYear &&
+    !/^\d{4}$/.test(graduationYear)
+  ) {
+    return {
+      ok: false,
+      error: 'Please enter a valid 4-digit graduation year (digits only).',
+    };
+  }
   if (!city || !state) {
     return { ok: false, error: 'Please enter your city and state.' };
   }
@@ -157,14 +173,12 @@ export function validateParticipantInput(
   if (!DIETARY_OPTIONS.some((d) => d.id === dietaryPreference)) {
     return { ok: false, error: 'Please select a dietary preference.' };
   }
-  if (
-    !emergencyContactName ||
-    normalizePhoneDigits(emergencyContactPhone).length < 10
-  ) {
+  const emergencyPhoneDigits = extractStrict10DigitPhone(emergencyContactPhone);
+  if (!emergencyContactName || !emergencyPhoneDigits) {
     return {
       ok: false,
       error:
-        'Please provide an emergency contact name and 10-digit phone number.',
+        'Please provide an emergency contact name and exact 10-digit numeric phone number.',
     };
   }
   if (!agreedCodeOfConduct || !agreedTerms) {
@@ -180,8 +194,8 @@ export function validateParticipantInput(
     data: {
       fullName,
       email,
-      phone,
-      whatsappNumber,
+      phone: phoneDigits,
+      whatsappNumber: whatsappDigits,
       gender,
       profileType,
       organization,
@@ -197,7 +211,7 @@ export function validateParticipantInput(
       tshirtSize,
       dietaryPreference,
       emergencyContactName,
-      emergencyContactPhone,
+      emergencyContactPhone: emergencyPhoneDigits,
       agreedCodeOfConduct,
       agreedTerms,
     },
@@ -251,7 +265,7 @@ export function validateTeamRegistrationInput(
     };
   }
 
-  const trackId = raw.trackId?.trim() || '';
+  const trackId = raw.trackId?.trim() || 'open-innovation';
   const validTrack = tracksConfig.tracks.find((t) => t.id === trackId);
   if (!validTrack) {
     return { ok: false, error: 'Please select a valid innovation track.' };

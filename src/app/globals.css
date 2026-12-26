@@ -31,8 +31,8 @@
   --surface-hero-top-dark: #201c17;
   --surface-hero-bottom-light: #ffedd5;
   --surface-hero-bottom-dark: #2b1d12;
-  --surface-nav-light: rgba(255, 249, 240, 0.94);
-  --surface-nav-dark: rgba(19, 17, 15, 0.92);
+  --surface-nav-light: rgba(255, 249, 240, 0.98);
+  --surface-nav-dark: rgba(19, 17, 15, 0.97);
 
   --ink-primary-light: #171717;
   --ink-primary-dark: #f7f0e4;
@@ -586,16 +586,7 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
-/* Defer offscreen layout/paint for below-the-fold homepage sections */
-#format,
-#rules,
-#prizes,
-#sponsors,
-#team,
-#faqs {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
-}
+/* Keep natural flow so scroll-linked progress measurements never jump mid-scroll */
 
 /* Smooth top-to-bottom cascade reveal for /register */
 @keyframes ah-cascade-in {

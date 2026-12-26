@@ -343,11 +343,11 @@ export default function Navbar() {
     <>
       <nav
         aria-label="Main navigation"
-        className={`fixed top-0 left-0 w-full z-[60] border-b backdrop-blur-md transition-colors duration-300 ${
+        className={`fixed top-0 left-0 w-full z-[60] border-b transition-colors duration-200 ${
           isOpen
             ? 'bg-surface-page border-border-subtle'
             : isBlackSection
-              ? 'bg-[#0C0B0A]/92 border-[#D4A853]/30'
+              ? 'bg-[#0C0B0A]/97 border-[#D4A853]/30'
               : 'bg-surface-nav border-border-subtle/85'
         }`}
       >

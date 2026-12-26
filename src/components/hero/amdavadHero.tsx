@@ -13,7 +13,7 @@ export const AmdavadHero = () => {
       <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
         <div className="w-full flex flex-col items-center text-center mx-auto max-w-4xl">
           {/* Architectural Blueprint Frame with Adaptive Light/Dark Surfaces */}
-          <div className="relative isolate w-full pt-8 pb-10 px-7 xl:px-12 border-2 border-border-gold rounded-2xl bg-gradient-to-b from-surface-hero-top/95 to-surface-hero-bottom/80 backdrop-blur-xs shadow-[0_18px_48px_-16px_rgba(249,115,22,0.28)] dark:shadow-[0_22px_58px_-18px_rgba(0,0,0,0.75)]">
+          <div className="relative isolate w-full pt-8 pb-10 px-7 xl:px-12 border-2 border-border-gold rounded-2xl bg-gradient-to-b from-surface-hero-top/98 to-surface-hero-bottom/94 shadow-[0_18px_48px_-16px_rgba(249,115,22,0.28)] dark:shadow-[0_22px_58px_-18px_rgba(0,0,0,0.75)]">
             {/* Sidi Saiyyed Ni Jali Tree-of-Life Architectural Filigree */}
             <div
               aria-hidden="true"
@@ -105,7 +105,7 @@ export const AmdavadHero = () => {
                 </span>
               </div>
 
-              <p className="inline-block font-averta-std text-xs xl:text-[13px] text-ink-secondary mt-3 px-4 py-1.5 rounded-xl bg-surface-hero-top/75 backdrop-blur-[2px] max-w-2xl mx-auto leading-relaxed">
+              <p className="inline-block font-averta-std text-xs xl:text-[13px] text-ink-secondary mt-3 px-4 py-1.5 rounded-xl bg-surface-hero-top/92 max-w-2xl mx-auto leading-relaxed">
                 <strong className="text-ink-accent">Fee Note:</strong> ₹99
                 covers the Online Qualifier round. Teams shortlisted for the
                 Offline Grand Finale pay an additional{' '}

@@ -9,6 +9,7 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import {
   createEmptyParticipant,
+  EmailAvailabilityStatus,
   ParticipantFields,
 } from '@/components/registration/participant-fields';
 import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
@@ -145,6 +146,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [emailStatus, setEmailStatus] = useState<EmailAvailabilityStatus>({});
   const [claimedTicket, setClaimedTicket] = useState<{
     ticketId: string;
     qrSignature: string;
@@ -171,6 +173,42 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
       .finally(() => setLoading(false));
   }, [inviteCode]);
 
+  const handleMemberEmailBlur = async (rawEmail: string) => {
+    const email = rawEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailStatus({});
+      return;
+    }
+    setEmailStatus({ checking: true });
+    try {
+      const res = await fetch('/api/register/check-availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        emailAvailable?: boolean;
+        emailMessage?: string;
+      };
+      if (res.ok && data.ok && data.emailAvailable === false) {
+        setEmailStatus({
+          checking: false,
+          available: false,
+          message:
+            data.emailMessage ||
+            'This email is already registered. Please use a different email.',
+        });
+      } else if (res.ok && data.ok) {
+        setEmailStatus({ checking: false, available: true });
+      } else {
+        setEmailStatus({});
+      }
+    } catch {
+      setEmailStatus({});
+    }
+  };
+
   const handleJoinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!team) return;
@@ -181,6 +219,13 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
         ':invalid'
       ) as HTMLElement | null;
       firstInvalid?.focus();
+      return;
+    }
+    if (emailStatus.available === false) {
+      setSubmitError(
+        emailStatus.message ||
+          'This email is already registered. Please use a different email.'
+      );
       return;
     }
 
@@ -444,8 +489,15 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
 
                   <ParticipantFields
                     value={member}
-                    onChange={setMember}
+                    onChange={(next) => {
+                      if (next.email !== member.email) {
+                        setEmailStatus({});
+                      }
+                      setMember(next);
+                    }}
                     roleLabel="Teammate"
+                    emailStatus={emailStatus}
+                    onEmailBlur={(em) => void handleMemberEmailBlur(em)}
                   />
 
                   {submitError && (

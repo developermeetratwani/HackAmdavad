@@ -12,10 +12,29 @@ import {
   TshirtSize,
 } from '@/types/registration';
 
+export interface EmailAvailabilityStatus {
+  checking?: boolean;
+  available?: boolean;
+  message?: string | null;
+}
+
 interface ParticipantFieldsProps {
   value: ParticipantFormInput;
   onChange: (next: ParticipantFormInput) => void;
   roleLabel?: string;
+  emailStatus?: EmailAvailabilityStatus;
+  onEmailBlur?: (email: string) => void;
+}
+
+export function sanitizePhoneInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits.slice(0, 10);
 }
 
 const INPUT_CLASS =
@@ -52,6 +71,8 @@ export function ParticipantFields({
   value,
   onChange,
   roleLabel = 'Participant',
+  emailStatus,
+  onEmailBlur,
 }: ParticipantFieldsProps) {
   const uid = useId();
 
@@ -148,9 +169,36 @@ export function ParticipantFields({
               enterKeyHint="next"
               value={value.email}
               onChange={(e) => update('email', e.target.value)}
+              onBlur={() => onEmailBlur?.(value.email)}
+              aria-invalid={emailStatus?.available === false ? true : undefined}
               placeholder="you@example.com"
-              className={INPUT_CLASS}
+              className={`${INPUT_CLASS} ${
+                emailStatus?.available === false
+                  ? '!border-red-500 bg-red-50/40 dark:bg-red-950/30'
+                  : emailStatus?.available === true
+                    ? '!border-green-500'
+                    : ''
+              }`}
             />
+            {emailStatus?.checking && (
+              <p className="text-xs font-semibold text-ink-muted mt-1">
+                Checking email availability...
+              </p>
+            )}
+            {!emailStatus?.checking && emailStatus?.available === false && (
+              <p
+                role="alert"
+                className="text-xs font-semibold text-red-700 dark:text-red-300 mt-1"
+              >
+                {emailStatus.message ||
+                  'This email is already registered. Please use a different email.'}
+              </p>
+            )}
+            {!emailStatus?.checking && emailStatus?.available === true && (
+              <p className="text-xs font-semibold text-green-700 dark:text-green-300 mt-1">
+                Email available
+              </p>
+            )}
           </div>
 
           <div>
@@ -164,19 +212,22 @@ export function ParticipantFields({
               </span>
             </label>
             <p className="text-xs text-ink-muted mb-1.5">
-              10-digit Indian mobile (used for Razorpay &amp; check-in)
+              Exact 10 digits only (numbers only, no +91 or letters)
             </p>
             <input
               id={`${uid}-phone`}
               name="phone"
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               required
-              autoComplete="tel"
+              minLength={10}
+              maxLength={10}
+              pattern="[0-9]{10}"
+              autoComplete="tel-national"
               enterKeyHint="next"
               value={value.phone}
               onChange={(e) => {
-                const nextPhone = e.target.value;
+                const nextPhone = sanitizePhoneInput(e.target.value);
                 onChange({
                   ...value,
                   phone: nextPhone,
@@ -187,9 +238,15 @@ export function ParticipantFields({
                       : value.whatsappNumber,
                 });
               }}
-              placeholder="+91 98765 43210"
+              placeholder="9876543210"
+              title="Enter an exact 10-digit numeric mobile number"
               className={INPUT_CLASS}
             />
+            {value.phone.length > 0 && value.phone.length < 10 && (
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
+                {value.phone.length}/10 digits entered
+              </p>
+            )}
           </div>
 
           <div>
@@ -212,21 +269,33 @@ export function ParticipantFields({
               </button>
             </div>
             <p className="text-xs text-ink-muted mb-1.5">
-              For team updates &amp; hackathon announcements
+              Exact 10 digits only for team updates &amp; announcements
             </p>
             <input
               id={`${uid}-whatsapp`}
               name="whatsappNumber"
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               required
-              autoComplete="tel"
+              minLength={10}
+              maxLength={10}
+              pattern="[0-9]{10}"
+              autoComplete="tel-national"
               enterKeyHint="next"
               value={value.whatsappNumber}
-              onChange={(e) => update('whatsappNumber', e.target.value)}
-              placeholder="+91 98765 43210"
+              onChange={(e) =>
+                update('whatsappNumber', sanitizePhoneInput(e.target.value))
+              }
+              placeholder="9876543210"
+              title="Enter an exact 10-digit numeric WhatsApp number"
               className={INPUT_CLASS}
             />
+            {value.whatsappNumber.length > 0 &&
+              value.whatsappNumber.length < 10 && (
+                <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
+                  {value.whatsappNumber.length}/10 digits entered
+                </p>
+              )}
           </div>
         </div>
 
@@ -365,12 +434,31 @@ export function ParticipantFields({
               id={`${uid}-graduationYear`}
               name="graduationYear"
               type="text"
+              inputMode={
+                value.profileType === 'professional' ? 'text' : 'numeric'
+              }
+              maxLength={value.profileType === 'professional' ? 16 : 4}
+              pattern={
+                value.profileType === 'professional' ? undefined : '[0-9]{4}'
+              }
               value={value.graduationYear}
-              onChange={(e) => update('graduationYear', e.target.value)}
+              onChange={(e) =>
+                update(
+                  'graduationYear',
+                  value.profileType === 'professional'
+                    ? e.target.value
+                    : e.target.value.replace(/\D/g, '').slice(0, 4)
+                )
+              }
               placeholder={
                 value.profileType === 'professional'
                   ? 'e.g., 2 years'
                   : 'e.g., 2027'
+              }
+              title={
+                value.profileType === 'professional'
+                  ? undefined
+                  : 'Enter a 4-digit graduation year'
               }
               className={INPUT_CLASS}
             />
@@ -672,13 +760,28 @@ export function ParticipantFields({
               id={`${uid}-emergencyPhone`}
               name="emergencyContactPhone"
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               required
+              minLength={10}
+              maxLength={10}
+              pattern="[0-9]{10}"
               value={value.emergencyContactPhone}
-              onChange={(e) => update('emergencyContactPhone', e.target.value)}
-              placeholder="+91 98765 43210"
+              onChange={(e) =>
+                update(
+                  'emergencyContactPhone',
+                  sanitizePhoneInput(e.target.value)
+                )
+              }
+              placeholder="9876543210"
+              title="Enter an exact 10-digit numeric emergency contact phone number"
               className={INPUT_CLASS}
             />
+            {value.emergencyContactPhone.length > 0 &&
+              value.emergencyContactPhone.length < 10 && (
+                <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
+                  {value.emergencyContactPhone.length}/10 digits entered
+                </p>
+              )}
           </div>
         </div>
       </fieldset>

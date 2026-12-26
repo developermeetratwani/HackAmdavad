@@ -106,7 +106,7 @@ export default function Footer() {
               <h3 className="font-averta-std font-bold text-ink-primary uppercase tracking-wider text-xs mb-4">
                 Sponsorship &amp; General Enquiries
               </h3>
-              <div className="rounded-xl bg-surface-card/90 border border-border-gold/60 p-4 mb-5 space-y-2 backdrop-blur-xs">
+              <div className="rounded-xl bg-surface-card/96 border border-border-gold/60 p-4 mb-5 space-y-2">
                 <p className="text-xs font-semibold text-ink-muted mb-1">
                   Organizer Contacts
                 </p>
