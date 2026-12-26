@@ -138,8 +138,11 @@ export async function applyRazorpayRefundToDb(
   const idx = existingEntries.findIndex((r) => r.refundId === refundId);
   const existingEntry = idx >= 0 ? existingEntries[idx] : null;
 
-  // Don't regress a processed refund back to pending/created on out-of-order webhooks
-  if (existingEntry?.status === 'processed' && status === 'pending') {
+  // Don't regress a processed refund back to pending or failed on out-of-order webhooks
+  if (
+    existingEntry?.status === 'processed' &&
+    (status === 'pending' || status === 'failed')
+  ) {
     const totals = getPaymentRefundTotals({ refunds: existingEntries });
     return {
       duplicate: true,

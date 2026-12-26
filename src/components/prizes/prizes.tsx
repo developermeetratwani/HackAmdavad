@@ -34,34 +34,34 @@ export default function Prizes() {
         transition={sectionTransition()}
         className="relative isolate overflow-hidden rounded-3xl border-2 border-[#D4A853] bg-[#171717] px-8 pt-9 pb-12 sm:px-12 sm:pt-12 sm:pb-14 text-center shadow-[0_20px_50px_-15px_rgba(249,115,22,0.3)] mb-12"
       >
-        {/* Recolored Sidi Saiyyed ki Jaali Tree-of-Life Backdrop */}
+        {/* Recolored Sidi Saiyyed ki Jaali Tree-of-Life Backdrop — anchored flush bottom, unclipped on phone */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           {/* Soft warm golden-hour backlight behind the arch */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 68% 82% at 50% 60%, rgba(251,146,60,0.14) 0%, rgba(247,227,181,0.06) 46%, transparent 82%)',
+                'radial-gradient(ellipse 68% 78% at 50% 75%, rgba(251,146,60,0.13) 0%, rgba(247,227,181,0.05) 48%, transparent 82%)',
             }}
           />
-          <div className="absolute inset-0 flex items-center sm:items-end justify-center px-2 pt-2 pb-1.5 opacity-[0.26]">
+          <div
+            className="absolute inset-x-0 bottom-0 h-[76%] sm:h-[88%] flex items-end justify-center px-3 opacity-[0.12] sm:opacity-[0.16]"
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)',
+            }}
+          >
             <SidiSaiyyedJali
-              className="w-[106%] sm:w-auto sm:h-full max-w-none sm:max-w-full"
+              className="w-[92%] max-w-[350px] sm:w-auto sm:max-w-[90%] sm:h-full"
               strokeColor="#F7E3B5"
               accentColor="#FDBA74"
             />
           </div>
-          {/* Light touch dark scrim directly behind white heading for crisp legibility */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 46% 38% at 50% 45%, rgba(23,23,23,0.18) 0%, rgba(23,23,23,0) 100%)',
-            }}
-          />
         </div>
 
         <div className="relative z-10 flex flex-col items-center">

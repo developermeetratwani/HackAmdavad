@@ -8,6 +8,7 @@ import { ArrowLeft } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { EVENT_CONFIG } from '@/config/event';
 import type { FirebaseWebConfig } from '@/lib/firebase-config';
 import {
@@ -159,12 +160,16 @@ export function AuthClient({
             : { idToken: popup.idToken }
         ),
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        redirectTo?: string;
+      };
       if (!res.ok || !json.ok) {
         setOauthError(json.error || `Could not verify ${label} account.`);
         return;
       }
-      router.replace('/portal');
+      router.replace(json.redirectTo || '/portal');
     } catch {
       setOauthError(`Network error during ${label} sign-in.`);
     } finally {
@@ -233,12 +238,16 @@ export function AuthClient({
             profileType,
           }),
         });
-        const json = (await res.json()) as { ok?: boolean; error?: string };
+        const json = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          redirectTo?: string;
+        };
         if (!res.ok || !json.ok) {
           setError(json.error || 'Could not create your account.');
           return;
         }
-        router.replace('/portal');
+        router.replace(json.redirectTo || '/portal');
       } catch {
         setError('Network error creating account.');
       } finally {
@@ -263,12 +272,16 @@ export function AuthClient({
             newPassword: password,
           }),
         });
-        const json = (await res.json()) as { ok?: boolean; error?: string };
+        const json = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          redirectTo?: string;
+        };
         if (!res.ok || !json.ok) {
           setError(json.error || 'Could not reset password.');
           return;
         }
-        router.replace('/portal');
+        router.replace(json.redirectTo || '/portal');
       } catch {
         setError('Network error resetting password.');
       } finally {
@@ -285,12 +298,16 @@ export function AuthClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        redirectTo?: string;
+      };
       if (!res.ok || !json.ok) {
         setError(json.error || 'Invalid email or password.');
         return;
       }
-      router.replace('/portal');
+      router.replace(json.redirectTo || '/portal');
     } catch {
       setError('Network error. Please try again.');
     } finally {
@@ -677,6 +694,10 @@ export function AuthClient({
                   >
                     {error}
                   </div>
+                )}
+
+                {mode === 'signup' && (
+                  <DpdpConsentCheckbox id="auth-dpdp-consent" />
                 )}
 
                 <Button

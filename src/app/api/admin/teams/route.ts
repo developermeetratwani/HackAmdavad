@@ -71,7 +71,10 @@ export async function PATCH(req: NextRequest) {
         setPayload.trackId = track.id;
         setPayload.trackTitle = track.title;
       }
-      if (typeof body.maxTeamSize === 'number') {
+      if (
+        typeof body.maxTeamSize === 'number' &&
+        Number.isFinite(body.maxTeamSize)
+      ) {
         const clamped = Math.min(
           cfg.maxTeamSize,
           Math.max(

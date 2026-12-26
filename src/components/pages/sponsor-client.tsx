@@ -10,6 +10,7 @@ import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { StyledName } from '@/components/ui/styled-name';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { EVENT_CONFIG } from '@/config/event';
 import { SPONSOR_TIERS } from '@/config/sponsors';
 
@@ -57,9 +58,12 @@ export function SponsorClient() {
 
   return (
     <main className="min-h-screen bg-surface-page pt-20 pb-16 px-4 sm:px-8 relative overflow-hidden">
-      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
+      <div
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-[0.07] sm:opacity-[0.10]"
+        aria-hidden="true"
+      >
         <SidiSaiyyedJali
-          className="w-[540px] h-auto"
+          className="w-[min(88vw,340px)] sm:w-[500px] h-auto"
           strokeColor="#D4A853"
           accentColor="#F97316"
           animate={false}
@@ -347,6 +351,11 @@ export function SponsorClient() {
                     {error}
                   </div>
                 )}
+
+                <DpdpConsentCheckbox
+                  id="sponsor-dpdp-consent"
+                  includeMinorNotice={false}
+                />
 
                 <Button
                   type="submit"

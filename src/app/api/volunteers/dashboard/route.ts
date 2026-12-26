@@ -169,6 +169,13 @@ export async function PATCH(req: NextRequest) {
       if (!volunteer) {
         return { ok: false, status: 404, error: 'Volunteer not found.' };
       }
+      if (volunteer.approvalStatus === 'rejected') {
+        return {
+          ok: false,
+          status: 403,
+          error: 'This volunteer application has been deactivated.',
+        };
+      }
 
       const updates: Partial<VolunteerDoc> = {
         updatedAt: new Date(),

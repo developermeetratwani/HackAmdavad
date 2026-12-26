@@ -14,6 +14,7 @@ import {
 } from '@/components/registration/participant-fields';
 import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { EVENT_CONFIG } from '@/config/event';
 import { ParticipantFormInput } from '@/types/registration';
 
@@ -508,6 +509,8 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                       {submitError}
                     </div>
                   )}
+
+                  <DpdpConsentCheckbox id="join-dpdp-consent" />
 
                   <div className="flex justify-end">
                     <Button

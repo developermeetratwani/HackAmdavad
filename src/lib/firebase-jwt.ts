@@ -134,8 +134,7 @@ export async function verifyFirebaseIdToken(
   const signInProvider = payload.firebase?.sign_in_provider;
   if (
     options?.expectedProvider &&
-    signInProvider &&
-    signInProvider !== options.expectedProvider
+    (!signInProvider || signInProvider !== options.expectedProvider)
   ) {
     return {
       ok: false,

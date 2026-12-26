@@ -1,19 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  clearLeaderAndCheckoutCookies,
-  isHttpsRequest,
-  USER_COOKIE_NAME,
-} from '@/lib/leader-auth';
+import { revokeUserAuthSession } from '@/lib/leader-auth';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 
 export async function POST(req: NextRequest) {
   const res = NextResponse.json({ ok: true, authenticated: false });
-  res.cookies.set(USER_COOKIE_NAME, '', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: isHttpsRequest(req),
-    path: '/',
-    maxAge: 0,
-  });
-  clearLeaderAndCheckoutCookies(req, res);
+  if (process.env.MONGODB_URI) {
+    await withMongoDb(getDatabaseName(), (db) =>
+      revokeUserAuthSession(req, res, db)
+    ).catch(async () => {
+      await revokeUserAuthSession(req, res);
+    });
+  } else {
+    await revokeUserAuthSession(req, res);
+  }
   return res;
 }

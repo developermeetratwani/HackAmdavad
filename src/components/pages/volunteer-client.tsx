@@ -29,6 +29,7 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { StyledName } from '@/components/ui/styled-name';
 import { EVENT_CONFIG } from '@/config/event';
 import type { FirebaseWebConfig } from '@/lib/firebase-config';
@@ -431,9 +432,12 @@ export function VolunteerClient({
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       {/* Subtle Heritage Jali Watermark */}
-      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
+      <div
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-[0.07] sm:opacity-[0.10]"
+        aria-hidden="true"
+      >
         <SidiSaiyyedJali
-          className="w-[540px] h-auto"
+          className="w-[min(88vw,340px)] sm:w-[500px] h-auto"
           strokeColor="#D4A853"
           accentColor="#F97316"
           animate={false}
@@ -1242,6 +1246,8 @@ export function VolunteerClient({
                         className="w-full px-3.5 py-2.5 rounded-xl border-2 border-border-subtle text-sm focus:border-[#F97316] focus:outline-none resize-none"
                       />
                     </div>
+
+                    <DpdpConsentCheckbox id="volunteer-dpdp-consent" />
 
                     <Button
                       type="submit"

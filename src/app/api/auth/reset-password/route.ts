@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
 import {
   clearLeaderAndCheckoutCookies,
-  setSignedLeaderCookie,
-  setSignedUserCookie,
+  issueUserAuthCookies,
+  revokeAllUserSessions,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { verifyAndConsumeEmailOtp } from '@/lib/otp';
@@ -12,11 +12,17 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { TeamDoc, UserAccountDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { ok: false, error: 'Database not configured.' },
@@ -25,9 +31,9 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await safeReadJson<{
-      email?: string;
-      otp?: string;
-      newPassword?: string;
+      email?: unknown;
+      otp?: unknown;
+      newPassword?: unknown;
     }>(req);
 
     if (!body) {
@@ -37,9 +43,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const email = body.email?.trim().toLowerCase() || '';
-    const otp = body.otp?.trim() || '';
-    const newPassword = body.newPassword || '';
+    const email =
+      typeof body.email === 'string'
+        ? body.email.trim().toLowerCase().slice(0, 180)
+        : '';
+    const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
+    const newPassword =
+      typeof body.newPassword === 'string' ? body.newPassword : '';
 
     if (!email || !otp || !newPassword) {
       return NextResponse.json(
@@ -50,26 +60,46 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < 6 || newPassword.length > 256) {
       return NextResponse.json(
-        { ok: false, error: 'New password must be at least 6 characters.' },
+        { ok: false, error: 'New password must be 6–256 characters.' },
         { status: 400 }
       );
     }
 
     const clientIp = getClientIp(req);
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
-      const rate = await checkRateLimit({
-        db,
-        bucket: 'user_reset_password',
-        identifier: `${clientIp}:${email}`,
-        max: 10,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
+      const [ipRate, rate, globalEmailRate] = await Promise.all([
+        checkRateLimit({
+          db,
+          bucket: 'user_reset_ip',
+          identifier: clientIp,
+          max: 15,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: 'user_reset_password',
+          identifier: `${clientIp}:${email}`,
+          max: 10,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: 'user_reset_global',
+          identifier: email,
+          max: 8,
+          windowMs: 60 * 60 * 1000,
+        }),
+      ]);
+      if (!ipRate.allowed || !rate.allowed || !globalEmailRate.allowed) {
         return {
           kind: 'rate_limited' as const,
-          retryAfter: rate.retryAfterSec,
+          retryAfter: Math.max(
+            ipRate.allowed ? 0 : ipRate.retryAfterSec,
+            rate.allowed ? 0 : rate.retryAfterSec,
+            globalEmailRate.allowed ? 0 : globalEmailRate.retryAfterSec
+          ),
         };
       }
 
@@ -112,11 +142,22 @@ export async function POST(req: NextRequest) {
         .collection<TeamDoc>('teams')
         .findOne({ 'leader.email': email, status: 'confirmed' });
 
+      await revokeAllUserSessions(db, email);
+
+      const leaderTeamCode = matchingTeam?.teamCode || null;
+      const cookieJar = NextResponse.json({ ok: true });
+      clearLeaderAndCheckoutCookies(req, cookieJar);
+      await issueUserAuthCookies(req, cookieJar, db, {
+        email: user.email,
+        leaderTeamCode,
+      });
+
       return {
         kind: 'ok' as const,
         email: user.email,
         name: user.name,
-        leaderTeamCode: matchingTeam?.teamCode || null,
+        redirectTo: leaderTeamCode ? '/dashboard' : '/portal',
+        cookies: cookieJar.cookies.getAll(),
       };
     });
 
@@ -133,14 +174,9 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({
       ok: true,
       user: { email: outcome.email, name: outcome.name },
+      redirectTo: outcome.redirectTo,
     });
-    clearLeaderAndCheckoutCookies(req, res);
-    await withMongoDb(getDatabaseName(), async (db) => {
-      await setSignedUserCookie(req, res, db, outcome.email);
-      if (outcome.leaderTeamCode) {
-        await setSignedLeaderCookie(req, res, db, outcome.leaderTeamCode);
-      }
-    });
+    outcome.cookies.forEach((c) => res.cookies.set(c));
     return res;
   } catch (err) {
     console.error('Password reset error:', err);

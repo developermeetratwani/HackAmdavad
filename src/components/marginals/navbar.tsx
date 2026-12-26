@@ -30,13 +30,27 @@ const primaryAnchors = navItems.filter((item) => item.href.startsWith('/#'));
 function DesktopNavbar({
   isBlackSection,
   onNavigate,
+  uiAuthState,
 }: {
   isBlackSection: boolean;
   onNavigate: (href: string) => void;
+  uiAuthState: 'guest' | 'user' | 'leader';
 }) {
   const linkColorClass = isBlackSection
     ? 'text-[#F7F0E4] hover:text-[#FB923C]'
     : 'text-ink-primary hover:text-ink-accent';
+  const accountHref =
+    uiAuthState === 'leader'
+      ? '/dashboard'
+      : uiAuthState === 'user'
+        ? '/portal'
+        : '/login';
+  const accountLabel =
+    uiAuthState === 'leader'
+      ? 'My Dashboard'
+      : uiAuthState === 'user'
+        ? 'My Portal'
+        : 'Login';
 
   return (
     <div className="hidden xl:flex w-full items-center justify-between gap-4 h-16 flex-nowrap">
@@ -97,17 +111,17 @@ function DesktopNavbar({
         </Link>
       </div>
 
-      {/* Right: Login & Primary Register CTA */}
+      {/* Right: Login / Account & Primary Register CTA */}
       <div className="flex items-center gap-2.5 shrink-0">
         <Link
-          href="/login"
+          href={accountHref}
           className={`inline-flex items-center justify-center h-10 px-5 rounded-lg border-2 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
             isBlackSection
               ? 'border-[#D4A853] bg-white/10 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
               : 'border-border-gold bg-surface-card text-ink-primary hover:border-[#F97316] hover:text-ink-accent shadow-xs'
           }`}
         >
-          Login
+          {accountLabel}
         </Link>
         <Link href="/register" className="shrink-0">
           <Button
@@ -174,11 +188,25 @@ function MobileNavDrawer({
   isOpen,
   setIsOpen,
   onNavigate,
+  uiAuthState,
 }: {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   onNavigate: (href: string) => void;
+  uiAuthState: 'guest' | 'user' | 'leader';
 }) {
+  const accountHref =
+    uiAuthState === 'leader'
+      ? '/dashboard'
+      : uiAuthState === 'user'
+        ? '/portal'
+        : '/login';
+  const accountLabel =
+    uiAuthState === 'leader'
+      ? 'Open Team Dashboard'
+      : uiAuthState === 'user'
+        ? 'Open My Portal'
+        : 'Login / Sign Up';
   return (
     /* Rendered outside <nav> because backdrop-blur creates a containing block that clips fixed children */
     <div
@@ -225,13 +253,17 @@ function MobileNavDrawer({
       </div>
 
       <div className="pt-8 mt-6 border-t border-border-subtle flex flex-col items-center gap-3 w-full max-w-md mx-auto">
-        <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
+        <Link
+          href={accountHref}
+          className="w-full"
+          onClick={() => setIsOpen(false)}
+        >
           <Button
             variant="secondary"
             className="w-full h-12 border-2 border-border-gold flex flex-row items-center justify-center"
           >
             <span className="text-ink-primary font-bold text-base">
-              Login / Sign Up
+              {accountLabel}
             </span>
           </Button>
         </Link>
@@ -266,8 +298,16 @@ function MobileNavDrawer({
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isBlackSection, setIsBlackSection] = useState(false);
+  const [uiAuthState, setUiAuthState] = useState<'guest' | 'user' | 'leader'>(
+    'guest'
+  );
   const pathname = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)ah27_ui_auth=(leader|user)/);
+    setUiAuthState(match ? (match[1] as 'leader' | 'user') : 'guest');
+  }, [pathname]);
 
   const handleNavigate = (href: string) => {
     if (href.startsWith('/#')) {
@@ -347,7 +387,7 @@ export default function Navbar() {
           isOpen
             ? 'bg-surface-page border-border-subtle'
             : isBlackSection
-              ? 'bg-[#0C0B0A]/97 border-[#D4A853]/30'
+              ? 'bg-[#0C0B0A] border-[#D4A853]/35'
               : 'bg-surface-nav border-border-subtle/85'
         }`}
       >
@@ -355,6 +395,7 @@ export default function Navbar() {
           <DesktopNavbar
             isBlackSection={isBlackSection}
             onNavigate={handleNavigate}
+            uiAuthState={uiAuthState}
           />
           <MobileNavbar
             isOpen={isOpen}
@@ -367,6 +408,7 @@ export default function Navbar() {
         isOpen={isOpen}
         setIsOpen={setIsOpen}
         onNavigate={handleNavigate}
+        uiAuthState={uiAuthState}
       />
     </>
   );

@@ -24,25 +24,25 @@ export const AmdavadHero = () => {
                 className="absolute inset-0"
                 style={{
                   background:
-                    'radial-gradient(ellipse 70% 82% at 50% 60%, rgba(249,115,22,0.08) 0%, rgba(212,168,83,0.06) 48%, transparent 82%)',
+                    'radial-gradient(ellipse 68% 76% at 50% 72%, rgba(249,115,22,0.08) 0%, rgba(212,168,83,0.05) 48%, transparent 82%)',
                 }}
               />
-              {/* Exact Sidi Saiyyed ki Jaali in balanced sandstone-gold & warm saffron */}
-              <div className="absolute inset-0 flex items-end justify-center px-2 pt-1 pb-1 opacity-[0.24] dark:opacity-[0.26]">
+              {/* Anchored flush to bottom sill with vertical fade so heading and finial never collide */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-[84%] flex items-end justify-center px-4 opacity-[0.13] dark:opacity-[0.15]"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 62%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 62%, transparent 100%)',
+                }}
+              >
                 <SidiSaiyyedJali
-                  className="h-full w-auto max-w-full"
+                  className="h-full w-auto max-w-[92%]"
                   strokeColor="#D4A853"
                   accentColor="#F97316"
                 />
               </div>
-              {/* Gentle center scrim so AMDAVAD HACKS 2027 stays crisp while the Jaali remains clearly visible */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 48% 40% at 50% 32%, color-mix(in oklab, var(--surface-hero-top) 24%, transparent) 0%, transparent 100%)',
-                }}
-              />
             </div>
 
             {/* Corner Sandstone & Orange Diamond Accents */}

@@ -15,6 +15,7 @@ interface RazorpayWebhookPayload {
         id?: string;
         order_id?: string;
         amount?: number;
+        currency?: string;
         status?: string;
         method?: string;
         error_description?: string | null;
@@ -194,12 +195,17 @@ export async function POST(req: NextRequest) {
           };
         }
         if (
-          typeof paymentEntity.amount === 'number' &&
-          paymentEntity.amount !== paymentDoc.amountPaise
+          typeof paymentEntity.amount !== 'number' ||
+          paymentEntity.amount !== paymentDoc.amountPaise ||
+          (paymentEntity.currency && paymentEntity.currency !== 'INR')
         ) {
           return {
             statusCode: 200,
-            body: { ok: true, ignored: true, reason: 'Amount mismatch' },
+            body: {
+              ok: true,
+              ignored: true,
+              reason: 'Amount or currency mismatch',
+            },
           };
         }
         const finalized = await finalizeConfirmedPayment({

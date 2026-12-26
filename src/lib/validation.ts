@@ -18,7 +18,11 @@ export function extractStrict10DigitPhone(phone: string): string | null {
   return match ? match[1] : null;
 }
 
-const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
+const ALLOWED_BASE_HOSTS = new Set([
+  'amdavadhacks.com',
+  'www.amdavadhacks.com',
+  'amdavad-hacks.developermeetratwani.workers.dev',
+]);
 
 export function getBaseUrl(req?: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -26,14 +30,51 @@ export function getBaseUrl(req?: NextRequest): string {
     return configured.replace(/\/$/, '');
   }
   if (req) {
-    const rawHost = req.headers.get('host')?.trim() || '';
-    if (SAFE_HOST_REGEX.test(rawHost)) {
-      const proto =
-        req.headers.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-      return `${proto}://${rawHost}`;
+    const rawHost = (req.headers.get('host') || '').trim().toLowerCase();
+    if (ALLOWED_BASE_HOSTS.has(rawHost)) {
+      return `https://${rawHost}`;
+    }
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(rawHost)
+    ) {
+      return `http://${rawHost}`;
     }
   }
-  return 'http://localhost:3000';
+  return process.env.NODE_ENV === 'production'
+    ? 'https://amdavadhacks.com'
+    : 'http://localhost:3000';
+}
+
+/**
+ * Verifies same-origin browser request headers to mitigate login CSRF.
+ * Non-browser clients without Origin/Sec-Fetch-Site are allowed when calling
+ * JSON APIs; browsers always send Origin/Sec-Fetch-Site on cross-site POSTs.
+ */
+export function isCrossSiteBrowserRequest(req: NextRequest): boolean {
+  const secFetchSite = req.headers.get('sec-fetch-site')?.toLowerCase();
+  if (secFetchSite === 'cross-site') {
+    return true;
+  }
+  const origin = req.headers.get('origin')?.trim();
+  if (!origin) return false;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    if (ALLOWED_BASE_HOSTS.has(originHost)) return false;
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(originHost)
+    ) {
+      return false;
+    }
+    const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (configured && new URL(configured).host.toLowerCase() === originHost) {
+      return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
 }
 
 export function normalizePhoneDigits(phone: string): string {

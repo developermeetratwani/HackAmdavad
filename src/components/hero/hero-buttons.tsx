@@ -19,15 +19,18 @@ export function scrollToSection(sectionId: string) {
 }
 
 const UNIFORM_BTN_CLASS =
-  'w-[276px] h-14 px-4 flex flex-row items-center justify-center gap-2.5 whitespace-nowrap';
+  'w-full sm:w-[240px] lg:w-[252px] h-14 px-4 flex flex-row items-center justify-center gap-2.5 whitespace-nowrap';
 
 export default function HeroButtons() {
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   return (
     <>
-      <div className="relative z-40 flex flex-wrap justify-center items-center gap-4 mt-6 px-4">
-        <Link href="/register" className="inline-block">
+      <div className="relative z-40 w-full flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-3.5 sm:gap-4 mt-6 px-2 sm:px-4">
+        <Link
+          href="/register"
+          className="w-full max-w-[320px] sm:w-auto inline-block"
+        >
           <Button variant="primary" className={UNIFORM_BTN_CLASS}>
             <span className="text-white text-[15px] font-semibold">
               Register Now (₹99)
@@ -37,7 +40,7 @@ export default function HeroButtons() {
 
         <Button
           variant="secondary"
-          className={UNIFORM_BTN_CLASS}
+          className={`${UNIFORM_BTN_CLASS} max-w-[320px] sm:max-w-none`}
           onClick={() => modalRef.current?.showModal()}
         >
           <span className="text-[#171717] text-[15px] font-semibold">
@@ -45,7 +48,10 @@ export default function HeroButtons() {
           </span>
         </Button>
 
-        <Link href="/sponsor" className="inline-block">
+        <Link
+          href="/sponsor"
+          className="w-full max-w-[320px] sm:w-auto inline-block"
+        >
           <Button variant="secondary" className={UNIFORM_BTN_CLASS}>
             <span className="text-[#171717] text-[15px] font-semibold">
               Become a Sponsor

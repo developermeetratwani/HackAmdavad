@@ -5,6 +5,7 @@ import {
   sha256Hex,
 } from '@/lib/crypto-utils';
 import { EmailDispatchResult, sendAuthOtpEmail } from '@/lib/email';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { EmailOtpDoc } from '@/types/registration';
 
 export const OTP_TTL_MS = 10 * 60 * 1000;
@@ -45,25 +46,20 @@ export async function issueEmailOtp(opts: {
   const now = new Date();
   const col = db.collection<EmailOtpDoc>('email_otps');
 
-  const recent = await col.findOne(
-    {
-      email,
-      purpose,
-      createdAt: { $gte: new Date(Date.now() - OTP_COOLDOWN_MS) },
-    },
-    { sort: { createdAt: -1 } }
-  );
-  if (recent) {
-    const elapsedMs = Date.now() - new Date(recent.createdAt).getTime();
-    const retryAfterSec = Math.max(
-      1,
-      Math.ceil((OTP_COOLDOWN_MS - elapsedMs) / 1000)
-    );
+  // Atomic per-email+purpose cooldown (prevents parallel duplicate email sends)
+  const cooldown = await checkRateLimit({
+    db,
+    bucket: `otp_cooldown_${purpose}`,
+    identifier: email,
+    max: 1,
+    windowMs: OTP_COOLDOWN_MS,
+  });
+  if (!cooldown.allowed) {
     return {
       ok: false,
       statusCode: 429,
-      retryAfterSec,
-      error: `Please wait ${retryAfterSec}s before requesting another code.`,
+      retryAfterSec: cooldown.retryAfterSec,
+      error: `Please wait ${cooldown.retryAfterSec}s before requesting another code.`,
     };
   }
 
@@ -128,36 +124,28 @@ export async function verifyAndConsumeEmailOtp(opts: {
   }
 
   const col = opts.db.collection<EmailOtpDoc>('email_otps');
-  const record = await col.findOne(
-    { email, purpose: opts.purpose, consumed: false },
-    { sort: { createdAt: -1 } }
+  const now = new Date();
+
+  // Atomically claim one verification attempt on an unconsumed, unexpired OTP
+  const record = await col.findOneAndUpdate(
+    {
+      email,
+      purpose: opts.purpose,
+      consumed: false,
+      expiresAt: { $gt: now },
+      attempts: { $lt: OTP_MAX_ATTEMPTS },
+    },
+    { $inc: { attempts: 1 } },
+    { sort: { createdAt: -1 }, returnDocument: 'after' }
   );
 
   if (!record) {
     return {
       ok: false,
-      error: 'No active verification code found. Please request a new code.',
+      error:
+        'No active verification code found (expired or max attempts reached). Please request a new code.',
     };
   }
-
-  if (new Date(record.expiresAt).getTime() <= Date.now()) {
-    await col.updateOne({ _id: record._id }, { $set: { consumed: true } });
-    return {
-      ok: false,
-      error: 'This verification code has expired. Please request a new code.',
-    };
-  }
-
-  if (record.attempts >= (record.maxAttempts || OTP_MAX_ATTEMPTS)) {
-    await col.updateOne({ _id: record._id }, { $set: { consumed: true } });
-    return {
-      ok: false,
-      error: 'Too many invalid attempts. Please request a new code.',
-    };
-  }
-
-  // Increment attempts before comparison to prevent parallel brute force
-  await col.updateOne({ _id: record._id }, { $inc: { attempts: 1 } });
 
   const expectedHash = await computeOtpHash(
     email,
@@ -167,9 +155,24 @@ export async function verifyAndConsumeEmailOtp(opts: {
   );
 
   if (!constantTimeEqual(expectedHash, record.otpHash)) {
+    if (record.attempts >= (record.maxAttempts || OTP_MAX_ATTEMPTS)) {
+      await col.updateOne({ _id: record._id }, { $set: { consumed: true } });
+    }
     return { ok: false, error: 'Invalid 6-digit verification code.' };
   }
 
-  await col.updateOne({ _id: record._id }, { $set: { consumed: true } });
+  // Atomically consume so parallel requests cannot reuse the same OTP
+  const consumed = await col.findOneAndUpdate(
+    { _id: record._id, consumed: false },
+    { $set: { consumed: true } },
+    { returnDocument: 'after' }
+  );
+  if (!consumed) {
+    return {
+      ok: false,
+      error: 'This verification code has already been used.',
+    };
+  }
+
   return { ok: true };
 }

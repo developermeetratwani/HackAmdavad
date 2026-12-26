@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { openCookiePreferences } from '@/components/ui/cookie-consent';
 import { StyledName } from '@/components/ui/styled-name';
 import { FOOTER_INFO, navItems, SOCIALS } from '@/config/marginals';
 
@@ -31,7 +32,7 @@ export default function Footer() {
                 aria-hidden="true"
                 width={1600}
                 height={520}
-                className="w-full h-36 sm:h-48 md:h-56 object-cover object-bottom opacity-20 dark:invert dark:opacity-15 dark:sepia block"
+                className="w-full h-24 sm:h-36 md:h-44 object-cover object-bottom opacity-[0.08] sm:opacity-[0.11] dark:invert dark:opacity-[0.08] dark:sepia block"
                 loading="lazy"
               />
             </div>
@@ -172,8 +173,35 @@ export default function Footer() {
 
         <GujaratiPattern className="w-full h-5 my-4 opacity-75" />
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted text-center sm:text-left">
           <p>{FOOTER_INFO.copyright}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-semibold">
+            <Link
+              href="/privacy"
+              className="hover:text-ink-accent transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              className="hover:text-ink-accent transition-colors"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/refund-policy"
+              className="hover:text-ink-accent transition-colors"
+            >
+              Refund Policy
+            </Link>
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="hover:text-ink-accent transition-colors cursor-pointer"
+            >
+              Cookie Preferences
+            </button>
+          </div>
           <p>{FOOTER_INFO.attribution}</p>
         </div>
       </div>

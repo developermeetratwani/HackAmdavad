@@ -13,7 +13,7 @@ import {
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
 import { getEffectiveIntegrations } from '@/lib/settings';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { normalizeVolunteerCode } from '@/lib/volunteers';
 import { VolunteerDoc } from '@/types/registration';
 
@@ -52,6 +52,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { error: 'Database not configured.' },
@@ -85,17 +91,15 @@ export async function POST(req: NextRequest) {
       return res;
     }
 
-    const rawIdentifier = (
-      body.identifier ||
-      body.code ||
-      body.email ||
-      ''
-    ).trim();
+    const rawIdentifier =
+      typeof (body.identifier ?? body.code ?? body.email) === 'string'
+        ? String(body.identifier ?? body.code ?? body.email).trim()
+        : '';
     const isEmailLogin = rawIdentifier.includes('@');
     const lookupEmail = isEmailLogin ? rawIdentifier.toLowerCase() : '';
     const code = isEmailLogin ? '' : normalizeVolunteerCode(rawIdentifier);
-    const pin = body.pin?.trim() || '';
-    if ((!code && !lookupEmail) || !pin) {
+    const pin = typeof body.pin === 'string' ? body.pin.trim() : '';
+    if ((!code && !lookupEmail) || !pin || pin.length > 256) {
       return NextResponse.json(
         { error: 'Volunteer code (or email) and passcode are required.' },
         { status: 400 }
@@ -105,17 +109,29 @@ export async function POST(req: NextRequest) {
     const clientIp = getClientIp(req);
     const rateId = lookupEmail || code;
     const out = await withMongoDb(getDatabaseName(), async (db) => {
-      const rate = await checkRateLimit({
-        db,
-        bucket: 'volunteer_auth',
-        identifier: `${clientIp}:${rateId}`,
-        max: 10,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
+      const [ipRate, rate] = await Promise.all([
+        checkRateLimit({
+          db,
+          bucket: 'volunteer_auth_ip',
+          identifier: clientIp,
+          max: 20,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: 'volunteer_auth',
+          identifier: `${clientIp}:${rateId}`,
+          max: 10,
+          windowMs: 15 * 60 * 1000,
+        }),
+      ]);
+      if (!ipRate.allowed || !rate.allowed) {
         return {
           kind: 'rate_limited' as const,
-          retryAfter: rate.retryAfterSec,
+          retryAfter: Math.max(
+            ipRate.allowed ? 0 : ipRate.retryAfterSec,
+            rate.allowed ? 0 : rate.retryAfterSec
+          ),
         };
       }
 

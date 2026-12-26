@@ -10,8 +10,17 @@ import {
  * signed per draft-ietf-webbotauth-httpsig-protocol when WEB_BOT_AUTH_PRIVATE_JWK
  * is configured as a Worker secret.
  */
+const ALLOWED_AUTHORITIES = new Set([
+  'amdavadhacks.com',
+  'www.amdavadhacks.com',
+  'amdavad-hacks.developermeetratwani.workers.dev',
+]);
+
 export async function GET(req: NextRequest) {
-  const authority = req.headers.get('host') || 'amdavadhacks.com';
+  const rawHost = (req.headers.get('host') || '').trim().toLowerCase();
+  const authority = ALLOWED_AUTHORITIES.has(rawHost)
+    ? rawHost
+    : 'amdavadhacks.com';
   const sigHeaders = await signDirectoryResponseHeaders(
     authority,
     process.env.WEB_BOT_AUTH_PRIVATE_JWK
@@ -23,7 +32,8 @@ export async function GET(req: NextRequest) {
   return new NextResponse(WEB_BOT_AUTH_JWKS_JSON, {
     status: 200,
     headers: {
-      'Content-Type': 'application/http-message-signatures-directory+json; charset=utf-8',
+      'Content-Type':
+        'application/http-message-signatures-directory+json; charset=utf-8',
       'Cache-Control': 'public, max-age=300',
       'Access-Control-Allow-Origin': '*',
       ...sigHeaders,

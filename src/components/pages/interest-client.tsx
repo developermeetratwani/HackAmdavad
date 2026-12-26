@@ -9,6 +9,7 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { EVENT_CONFIG } from '@/config/event';
 
 type ProfileType = 'college' | 'school' | 'professional';
@@ -71,9 +72,12 @@ export function InterestClient() {
   return (
     <main className="min-h-screen bg-surface-page pt-20 pb-14 px-4 sm:px-8 relative overflow-hidden">
       {/* Subtle Heritage Jali Watermark */}
-      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
+      <div
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-[0.07] sm:opacity-[0.10]"
+        aria-hidden="true"
+      >
         <SidiSaiyyedJali
-          className="w-[520px] h-auto"
+          className="w-[min(88vw,340px)] sm:w-[480px] h-auto"
           strokeColor="#D4A853"
           accentColor="#F97316"
           animate={false}
@@ -258,6 +262,8 @@ export function InterestClient() {
                   {error}
                 </div>
               )}
+
+              <DpdpConsentCheckbox id="interest-dpdp-consent" />
 
               <Button
                 type="submit"

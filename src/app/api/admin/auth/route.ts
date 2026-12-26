@@ -17,7 +17,7 @@ import {
   setupInitialAdminPasskey,
   verifyAdminPasskey,
 } from '@/lib/settings';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 
 export async function GET(req: NextRequest) {
   try {
@@ -56,6 +56,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { error: 'Database not configured.' },
@@ -78,7 +84,7 @@ export async function POST(req: NextRequest) {
       const res = NextResponse.json({ ok: true, authenticated: false });
       res.cookies.set(ADMIN_COOKIE_NAME, '', {
         httpOnly: true,
-        sameSite: 'lax',
+        sameSite: 'strict',
         secure: isHttpsRequest(req),
         path: '/',
         maxAge: 0,
@@ -86,7 +92,7 @@ export async function POST(req: NextRequest) {
       return res;
     }
 
-    const passkey = body.passkey?.trim() || '';
+    const passkey = typeof body.passkey === 'string' ? body.passkey.trim() : '';
     if (!passkey) {
       return NextResponse.json(
         { error: 'Passkey is required.' },
@@ -138,7 +144,7 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({ ok: true, authenticated: true });
     res.cookies.set(ADMIN_COOKIE_NAME, result.cookieToken, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: 'strict',
       secure: isHttpsRequest(req),
       path: '/',
       maxAge: 60 * 60 * 12,

@@ -90,33 +90,37 @@ export async function getSigningSecret(db: Db): Promise<string> {
   if (fromEnv) return fromEnv;
 
   const existing = await getRawSettingsDoc(db);
-  if (existing?.signingSecret) return existing.signingSecret;
+  if (!existing?.signingSecret) {
+    const generated = generateSecureToken(32);
+    await db
+      .collection<SiteIntegrationsSettingsDoc>('site_settings')
+      .updateOne(
+        { _id: 'integrations_config', signingSecret: { $exists: false } },
+        {
+          $setOnInsert: {
+            _id: 'integrations_config',
+            paymentMode: 'razorpay',
+            razorpayEnv: inferRazorpayEnv(process.env.RAZORPAY_KEY_ID),
+            emailProvider: 'auto',
+            registrationOpen: true,
+            ticketPriceInr: TICKET_PRICE_INR,
+            maxTeamSize: MAX_TEAM_SIZE,
+            eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
+            venueText:
+              'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
+            signingSecret: generated,
+            updatedAt: new Date(),
+          },
+        },
+        { upsert: true }
+      )
+      .catch(() => {});
 
-  const generated = generateSecureToken(32);
-  await db.collection<SiteIntegrationsSettingsDoc>('site_settings').updateOne(
-    { _id: 'integrations_config' },
-    {
-      $setOnInsert: {
-        _id: 'integrations_config',
-        paymentMode: 'razorpay',
-        razorpayEnv: inferRazorpayEnv(process.env.RAZORPAY_KEY_ID),
-        emailProvider: 'auto',
-        registrationOpen: true,
-        ticketPriceInr: TICKET_PRICE_INR,
-        maxTeamSize: MAX_TEAM_SIZE,
-        eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
-        venueText:
-          'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
-      },
-      $set: {
-        signingSecret: generated,
-        updatedAt: new Date(),
-      },
-    },
-    { upsert: true }
-  );
-
-  return generated;
+    const reread = await getRawSettingsDoc(db);
+    if (reread?.signingSecret) return reread.signingSecret;
+    return generated;
+  }
+  return existing.signingSecret;
 }
 
 async function getEncryptionMasterKey(db: Db): Promise<string> {
@@ -280,9 +284,8 @@ export async function verifyAdminPasskey(
       sha256Hex(`ah27-admin-env:${candidate}`),
       sha256Hex(`ah27-admin-env:${envKey}`),
     ]);
-    if (constantTimeEqual(candDigest, envDigest)) {
-      return true;
-    }
+    // Never fall back to a stale MongoDB hash once ADMIN_ACCESS_KEY is configured
+    return constantTimeEqual(candDigest, envDigest);
   }
 
   const doc = await getRawSettingsDoc(db);
@@ -337,7 +340,7 @@ export async function setupInitialAdminPasskey(
 
   const hash = await hashPasskeyPbkdf2(clean);
   await db.collection<SiteIntegrationsSettingsDoc>('site_settings').updateOne(
-    { _id: 'integrations_config' },
+    { _id: 'integrations_config', adminPasskeyHash: { $exists: false } },
     {
       $setOnInsert: {
         _id: 'integrations_config',
@@ -390,7 +393,9 @@ export async function saveIntegrationsSettings(
 ): Promise<MaskedIntegrationsConfig> {
   const existing = await getRawSettingsDoc(db);
   const masterKey = await getEncryptionMasterKey(db);
-  const clearSet = new Set(input.clearSecrets || []);
+  const clearSet = new Set(
+    Array.isArray(input.clearSecrets) ? input.clearSecrets : []
+  );
 
   const nextSet: Partial<SiteIntegrationsSettingsDoc> = {
     paymentMode: 'razorpay',
@@ -418,7 +423,14 @@ export async function saveIntegrationsSettings(
     );
   }
 
-  if (input.emailProvider) nextSet.emailProvider = input.emailProvider;
+  if (
+    input.emailProvider === 'auto' ||
+    input.emailProvider === 'resend' ||
+    input.emailProvider === 'smtp' ||
+    input.emailProvider === 'preview'
+  ) {
+    nextSet.emailProvider = input.emailProvider;
+  }
   if (typeof input.emailFrom === 'string' && input.emailFrom.trim()) {
     nextSet.emailFrom = input.emailFrom.trim();
   }
@@ -454,10 +466,18 @@ export async function saveIntegrationsSettings(
   if (typeof input.allowVolunteerSelfSignup === 'boolean') {
     nextSet.allowVolunteerSelfSignup = input.allowVolunteerSelfSignup;
   }
-  if (typeof input.ticketPriceInr === 'number' && input.ticketPriceInr > 0) {
+  if (
+    typeof input.ticketPriceInr === 'number' &&
+    Number.isFinite(input.ticketPriceInr) &&
+    input.ticketPriceInr >= 1 &&
+    input.ticketPriceInr <= 100_000
+  ) {
     nextSet.ticketPriceInr = Math.round(input.ticketPriceInr);
   }
-  if (typeof input.maxTeamSize === 'number') {
+  if (
+    typeof input.maxTeamSize === 'number' &&
+    Number.isFinite(input.maxTeamSize)
+  ) {
     nextSet.maxTeamSize = Math.min(
       MAX_TEAM_SIZE,
       Math.max(1, Math.round(input.maxTeamSize))

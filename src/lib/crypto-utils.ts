@@ -287,3 +287,115 @@ export async function verifySignedSessionToken<
 export function utf8ToBase64(input: string): string {
   return toBase64(encoder.encode(input));
 }
+
+export const JWT_ISSUER = 'https://amdavadhacks.com';
+export const JWT_AUDIENCE = 'amdavad-hacks-web';
+
+async function hmacSha256Base64Url(
+  secret: string,
+  message: string
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return toBase64Url(new Uint8Array(sig));
+}
+
+/**
+ * Mints a standards-compliant RFC 7519 HS256 JWT (`header.payload.signature`)
+ * using Web Crypto HMAC-SHA256.
+ */
+export async function signJwtHs256(
+  secret: string,
+  payload: Record<string, unknown>,
+  ttlSeconds = 60 * 60 * 2
+): Promise<string> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const fullPayload = {
+    ...payload,
+    iss: JWT_ISSUER,
+    aud: JWT_AUDIENCE,
+    iat: nowSec,
+    nbf: nowSec,
+    exp: nowSec + ttlSeconds,
+    jti: generateSecureToken(12),
+  };
+  const headerB64 = toBase64Url(encoder.encode(JSON.stringify(header)));
+  const payloadB64 = toBase64Url(encoder.encode(JSON.stringify(fullPayload)));
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const sigB64 = await hmacSha256Base64Url(secret, signingInput);
+  return `${signingInput}.${sigB64}`;
+}
+
+export interface JwtClaims {
+  iss?: string;
+  aud?: string;
+  sub?: string;
+  iat?: number;
+  nbf?: number;
+  exp?: number;
+  jti?: string;
+  role?: string;
+  sid?: string;
+  teamCode?: string | null;
+  [key: string]: unknown;
+}
+
+/**
+ * Strictly verifies an RFC 7519 HS256 JWT (rejects `alg: "none"`, wrong issuer,
+ * wrong audience, tampered signatures, or expired/not-yet-valid tokens).
+ */
+export async function verifyJwtHs256<T extends JwtClaims = JwtClaims>(
+  secret: string,
+  token: string | undefined | null
+): Promise<T | null> {
+  if (!token || !secret) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [headerB64, payloadB64, sigB64] = parts;
+  if (!headerB64 || !payloadB64 || !sigB64) return null;
+
+  let header: { alg?: string; typ?: string };
+  try {
+    header = JSON.parse(new TextDecoder().decode(fromBase64Url(headerB64))) as {
+      alg?: string;
+      typ?: string;
+    };
+  } catch {
+    return null;
+  }
+  if (header.alg !== 'HS256' || header.typ !== 'JWT') return null;
+
+  const expectedSig = await hmacSha256Base64Url(
+    secret,
+    `${headerB64}.${payloadB64}`
+  );
+  if (!constantTimeEqual(sigB64, expectedSig)) return null;
+
+  try {
+    const parsed = JSON.parse(
+      new TextDecoder().decode(fromBase64Url(payloadB64))
+    ) as T;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (
+      parsed.iss !== JWT_ISSUER ||
+      parsed.aud !== JWT_AUDIENCE ||
+      typeof parsed.exp !== 'number' ||
+      !Number.isFinite(parsed.exp) ||
+      parsed.exp <= nowSec ||
+      (typeof parsed.nbf === 'number' && parsed.nbf > nowSec + 30) ||
+      (typeof parsed.iat === 'number' && parsed.iat > nowSec + 30)
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}

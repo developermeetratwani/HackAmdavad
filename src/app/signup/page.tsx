@@ -1,9 +1,19 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { AuthClient } from '@/components/pages/auth-client';
 import { createPageMetadata } from '@/config/seo';
+import { verifyJwtHs256 } from '@/lib/crypto-utils';
 import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
-import { USER_COOKIE_NAME } from '@/lib/leader-auth';
+import {
+  ACCESS_JWT_COOKIE_NAME,
+  hasAnyUserAuthCookie,
+  REFRESH_TOKEN_COOKIE_NAME,
+  USER_COOKIE_NAME,
+} from '@/lib/leader-auth';
+import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { getSigningSecret } from '@/lib/settings';
+import type { TeamDoc } from '@/types/registration';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,14 +25,51 @@ export const metadata: Metadata = createPageMetadata({
   noIndex: true,
 });
 
-export default async function SignupPage() {
+async function resolveSignedInRedirect(): Promise<string | null> {
   const cookieStore = await cookies();
-  const hasSessionCookie = Boolean(cookieStore.get(USER_COOKIE_NAME)?.value);
+  if (!hasAnyUserAuthCookie(cookieStore) || !process.env.MONGODB_URI) {
+    return null;
+  }
+  const accessJwt = cookieStore.get(ACCESS_JWT_COOKIE_NAME)?.value;
+  const hasRefresh = Boolean(cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value);
+  const hasLegacy = Boolean(cookieStore.get(USER_COOKIE_NAME)?.value);
+  try {
+    return await withMongoDb(getDatabaseName(), async (db) => {
+      if (accessJwt) {
+        const secret = await getSigningSecret(db);
+        const claims = await verifyJwtHs256(secret, accessJwt);
+        if (
+          claims?.role === 'participant_user' &&
+          typeof claims.sub === 'string'
+        ) {
+          if (claims.teamCode) return '/dashboard';
+          const confirmed = await db
+            .collection<TeamDoc>('teams')
+            .findOne(
+              { 'leader.email': claims.sub, status: 'confirmed' },
+              { projection: { teamCode: 1 } }
+            );
+          return confirmed?.teamCode ? '/dashboard' : '/portal';
+        }
+      }
+      if (hasRefresh || hasLegacy) return '/portal';
+      return null;
+    });
+  } catch {
+    return null;
+  }
+}
+
+export default async function SignupPage() {
+  const redirectTo = await resolveSignedInRedirect();
+  if (redirectTo) {
+    redirect(redirectTo);
+  }
   const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
   return (
     <AuthClient
       initialMode="signup"
-      hasSessionCookie={hasSessionCookie}
+      hasSessionCookie={false}
       initialFirebaseWebConfig={initialFirebaseWebConfig}
     />
   );

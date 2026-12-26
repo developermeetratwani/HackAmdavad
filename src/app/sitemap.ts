@@ -48,6 +48,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     {
+      url: canonicalUrl('/privacy'),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    },
+    {
+      url: canonicalUrl('/terms'),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    },
+    {
+      url: canonicalUrl('/refund-policy'),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    },
+    {
       url: canonicalUrl('/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf'),
       lastModified: now,
       changeFrequency: 'monthly',

@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getVerifiedUserEmail } from '@/lib/leader-auth';
+import {
+  ACCESS_JWT_COOKIE_NAME,
+  getVerifiedUserEmail,
+  REFRESH_TOKEN_COOKIE_NAME,
+  refreshUserSessionCookies,
+} from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import {
@@ -18,11 +23,27 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const cookieJar = NextResponse.json({ ok: true });
+    let refreshedCookies = false;
+
     const payload = await withMongoDb(getDatabaseName(), async (db) => {
-      const [email, cfg] = await Promise.all([
+      const [verifiedEmail, cfg] = await Promise.all([
         getVerifiedUserEmail(req, db),
         getEffectiveIntegrations(db),
       ]);
+      let email = verifiedEmail;
+
+      // Silently rotate access JWT if expired/missing while refresh cookie is valid
+      if (
+        !req.cookies.get(ACCESS_JWT_COOKIE_NAME)?.value &&
+        req.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value
+      ) {
+        const refreshed = await refreshUserSessionCookies(req, cookieJar, db);
+        if (refreshed) {
+          email = refreshed.email;
+          refreshedCookies = true;
+        }
+      }
 
       const eventMeta = {
         eventDatesText: cfg.eventDatesText,
@@ -137,7 +158,11 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    return NextResponse.json(payload);
+    const res = NextResponse.json(payload);
+    if (refreshedCookies) {
+      cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
+    }
+    return res;
   } catch (err) {
     console.error('Auth me error:', err);
     return NextResponse.json(

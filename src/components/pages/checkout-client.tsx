@@ -124,11 +124,11 @@ export function CheckoutClient() {
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
       <div
-        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15"
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-[0.07] sm:opacity-[0.10]"
         aria-hidden="true"
       >
         <SidiSaiyyedJali
-          className="w-[540px] h-auto"
+          className="w-[min(88vw,340px)] sm:w-[500px] h-auto"
           strokeColor="#D4A853"
           accentColor="#F97316"
           animate={false}

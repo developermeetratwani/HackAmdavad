@@ -92,7 +92,10 @@ export async function POST(req: NextRequest) {
       body.discountType === 'flat_per_seat' || body.discountType === 'percent'
         ? body.discountType
         : 'none';
-    const discountValue = Math.max(0, Number(body.discountValue || 0));
+    const rawDiscount = Number(body.discountValue ?? 0);
+    const discountValue = Number.isFinite(rawDiscount)
+      ? Math.max(0, Math.min(10000, rawDiscount))
+      : 0;
 
     if (!isValidVolunteerCode(code)) {
       return NextResponse.json(
@@ -248,7 +251,10 @@ export async function PATCH(req: NextRequest) {
         updates.discountType = body.discountType;
       }
       if (body.discountValue !== undefined) {
-        updates.discountValue = Math.max(0, Number(body.discountValue) || 0);
+        const parsed = Number(body.discountValue);
+        if (Number.isFinite(parsed)) {
+          updates.discountValue = Math.max(0, Math.min(10000, parsed));
+        }
       }
       if (body.newPin?.trim()) {
         if (body.newPin.trim().length < 6) {

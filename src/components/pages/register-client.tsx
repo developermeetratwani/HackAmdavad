@@ -13,6 +13,7 @@ import {
 } from '@/components/registration/participant-fields';
 import { openRazorpayOrderModal } from '@/components/registration/razorpay-checkout-button';
 import Button from '@/components/ui/button';
+import { DpdpConsentCheckbox } from '@/components/ui/dpdp-consent-checkbox';
 import { EVENT_CONFIG } from '@/config/event';
 import { tracksConfig } from '@/config/tracks';
 import {
@@ -75,6 +76,7 @@ export function RegisterClient({
   const [submitting, setSubmitting] = useState(false);
   const [checkingStep, setCheckingStep] = useState(false);
   const [emailStatus, setEmailStatus] = useState<EmailAvailabilityStatus>({});
+  const [dpdpConsent, setDpdpConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const checkAvailability = async (payload: {
@@ -303,6 +305,12 @@ export function RegisterClient({
 
   const handlePayNow = async () => {
     setError(null);
+    if (!dpdpConsent) {
+      setError(
+        'Please accept the Privacy Policy & Terms consent checkbox before proceeding to payment.'
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/register/initiate', {
@@ -389,9 +397,12 @@ export function RegisterClient({
 
   return (
     <main className="min-h-screen bg-surface-page pt-24 pb-16 px-4 sm:px-8 relative overflow-hidden">
-      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-15">
+      <div
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 opacity-[0.07] sm:opacity-[0.10]"
+        aria-hidden="true"
+      >
         <SidiSaiyyedJali
-          className="w-[540px] h-auto"
+          className="w-[min(88vw,340px)] sm:w-[500px] h-auto"
           strokeColor="#D4A853"
           accentColor="#F97316"
           animate={false}
@@ -999,6 +1010,12 @@ export function RegisterClient({
                       </p>
                     </div>
                   </div>
+
+                  <DpdpConsentCheckbox
+                    id="register-dpdp-consent"
+                    checked={dpdpConsent}
+                    onChange={setDpdpConsent}
+                  />
 
                   {error && (
                     <div

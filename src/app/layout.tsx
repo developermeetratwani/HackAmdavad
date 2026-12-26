@@ -1,7 +1,6 @@
 import './globals.css';
 
 import type { Metadata } from 'next';
-import Script from 'next/script';
 
 import HOC from '@/components/hoc/hoc';
 import { metaDataObject } from '@/config/seo';
@@ -44,29 +43,12 @@ export default function RootLayout({
           title="Sitemap"
           href="/sitemap.xml"
         />
-        {gaMeasurementId && (
-          <>
-            <Script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${gaMeasurementId}');
-              `}
-            </Script>
-          </>
-        )}
       </head>
       <body
         suppressHydrationWarning
         className={`${avertaStd.variable} ${grutchShaded.variable} ${sketchBlock.variable} ${wcRoughTrad.variable} ${allura.variable} antialiased`}
       >
-        <HOC>{children}</HOC>
+        <HOC gaMeasurementId={gaMeasurementId}>{children}</HOC>
       </body>
     </html>
   );

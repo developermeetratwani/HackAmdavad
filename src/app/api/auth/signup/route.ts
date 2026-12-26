@@ -3,8 +3,7 @@ import { hashPasskeyPbkdf2 } from '@/lib/crypto-utils';
 import { syncDocumentToFirestore } from '@/lib/firebase-sync';
 import {
   clearLeaderAndCheckoutCookies,
-  setSignedLeaderCookie,
-  setSignedUserCookie,
+  issueUserAuthCookies,
 } from '@/lib/leader-auth';
 import {
   ensureRegistrationIndexes,
@@ -17,13 +16,19 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { ProfileType, TeamDoc, UserAccountDoc } from '@/types/registration';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { ok: false, error: 'Database not configured.' },
@@ -32,13 +37,13 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await safeReadJson<{
-      name?: string;
-      email?: string;
-      password?: string;
-      otp?: string;
-      phone?: string;
-      organization?: string;
-      profileType?: string;
+      name?: unknown;
+      email?: unknown;
+      password?: unknown;
+      otp?: unknown;
+      phone?: unknown;
+      organization?: unknown;
+      profileType?: unknown;
     }>(req);
 
     if (!body) {
@@ -48,12 +53,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const name = body.name?.trim().slice(0, 120) || '';
-    const email = body.email?.trim().toLowerCase().slice(0, 180) || '';
-    const password = body.password || '';
-    const otp = body.otp?.trim() || '';
-    const phone = body.phone?.trim().slice(0, 24) || '';
-    const organization = body.organization?.trim().slice(0, 180) || '';
+    const name =
+      typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
+    const email =
+      typeof body.email === 'string'
+        ? body.email.trim().toLowerCase().slice(0, 180)
+        : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
+    const phone =
+      typeof body.phone === 'string' ? body.phone.trim().slice(0, 24) : '';
+    const organization =
+      typeof body.organization === 'string'
+        ? body.organization.trim().slice(0, 180)
+        : '';
     const profileType: ProfileType =
       body.profileType === 'school' || body.profileType === 'professional'
         ? body.profileType
@@ -71,9 +84,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (password.length < 6) {
+    if (password.length < 6 || password.length > 256) {
       return NextResponse.json(
-        { ok: false, error: 'Password must be at least 6 characters.' },
+        { ok: false, error: 'Password must be 6–256 characters.' },
         { status: 400 }
       );
     }
@@ -204,16 +217,20 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json(
-      { ok: true, user: outcome.user },
+      {
+        ok: true,
+        user: outcome.user,
+        redirectTo: outcome.leaderTeamCode ? '/dashboard' : '/portal',
+      },
       { status: 201 }
     );
     clearLeaderAndCheckoutCookies(req, res);
-    await withMongoDb(getDatabaseName(), async (db) => {
-      await setSignedUserCookie(req, res, db, outcome.user.email);
-      if (outcome.leaderTeamCode) {
-        await setSignedLeaderCookie(req, res, db, outcome.leaderTeamCode);
-      }
-    });
+    await withMongoDb(getDatabaseName(), (db) =>
+      issueUserAuthCookies(req, res, db, {
+        email: outcome.user.email,
+        leaderTeamCode: outcome.leaderTeamCode,
+      })
+    );
     return res;
   } catch (err) {
     console.error('User signup error:', err);

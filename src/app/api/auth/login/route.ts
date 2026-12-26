@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyPasskeyHash } from '@/lib/crypto-utils';
 import {
   clearLeaderAndCheckoutCookies,
-  setSignedLeaderCookie,
-  setSignedUserCookie,
+  issueUserAuthCookies,
 } from '@/lib/leader-auth';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
 import {
@@ -11,11 +10,17 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { TeamDoc, UserAccountDoc } from '@/types/registration';
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { ok: false, error: 'Database not configured.' },
@@ -24,8 +29,8 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await safeReadJson<{
-      email?: string;
-      password?: string;
+      email?: unknown;
+      password?: unknown;
     }>(req);
 
     if (!body) {
@@ -35,9 +40,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const email = body.email?.trim().toLowerCase() || '';
-    const password = body.password || '';
-    if (!email || !password) {
+    const email =
+      typeof body.email === 'string'
+        ? body.email.trim().toLowerCase().slice(0, 180)
+        : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!email || !password || password.length > 256) {
       return NextResponse.json(
         { ok: false, error: 'Email and password are required.' },
         { status: 400 }
@@ -47,17 +55,29 @@ export async function POST(req: NextRequest) {
     const clientIp = getClientIp(req);
     const cookieJar = NextResponse.json({ ok: true });
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
-      const rate = await checkRateLimit({
-        db,
-        bucket: 'user_login',
-        identifier: `${clientIp}:${email}`,
-        max: 12,
-        windowMs: 15 * 60 * 1000,
-      });
-      if (!rate.allowed) {
+      const [ipRate, rate] = await Promise.all([
+        checkRateLimit({
+          db,
+          bucket: 'user_login_ip',
+          identifier: clientIp,
+          max: 25,
+          windowMs: 15 * 60 * 1000,
+        }),
+        checkRateLimit({
+          db,
+          bucket: 'user_login',
+          identifier: `${clientIp}:${email}`,
+          max: 12,
+          windowMs: 15 * 60 * 1000,
+        }),
+      ]);
+      if (!ipRate.allowed || !rate.allowed) {
         return {
           kind: 'rate_limited' as const,
-          retryAfter: rate.retryAfterSec,
+          retryAfter: Math.max(
+            ipRate.allowed ? 0 : ipRate.retryAfterSec,
+            rate.allowed ? 0 : rate.retryAfterSec
+          ),
         };
       }
 
@@ -85,16 +105,16 @@ export async function POST(req: NextRequest) {
           .findOne({ 'leader.email': email, status: 'confirmed' }),
       ]);
 
+      const leaderTeamCode = matchingTeam?.teamCode || null;
       clearLeaderAndCheckoutCookies(req, cookieJar);
-      await Promise.all([
-        setSignedUserCookie(req, cookieJar, db, user.email),
-        matchingTeam?.teamCode
-          ? setSignedLeaderCookie(req, cookieJar, db, matchingTeam.teamCode)
-          : Promise.resolve(),
-      ]);
+      await issueUserAuthCookies(req, cookieJar, db, {
+        email: user.email,
+        leaderTeamCode,
+      });
 
       return {
         kind: 'ok' as const,
+        redirectTo: leaderTeamCode ? '/dashboard' : '/portal',
         user: {
           email: user.email,
           name: user.name,
@@ -115,7 +135,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const res = NextResponse.json({ ok: true, user: outcome.user });
+    const res = NextResponse.json({
+      ok: true,
+      user: outcome.user,
+      redirectTo: outcome.redirectTo,
+    });
     cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
     return res;
   } catch (err) {

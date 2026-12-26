@@ -10,13 +10,19 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { UserAccountDoc } from '@/types/registration';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { ok: false, error: 'Database not configured.' },
@@ -25,9 +31,9 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await safeReadJson<{
-      email?: string;
-      name?: string;
-      purpose?: string;
+      email?: unknown;
+      name?: unknown;
+      purpose?: unknown;
     }>(req);
 
     if (!body) {
@@ -37,8 +43,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const email = body.email?.trim().toLowerCase().slice(0, 180) || '';
-    const name = body.name?.trim().slice(0, 120) || '';
+    const email =
+      typeof body.email === 'string'
+        ? body.email.trim().toLowerCase().slice(0, 180)
+        : '';
+    const name =
+      typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
     const purpose: 'signup' | 'reset' | null =
       body.purpose === 'signup' || body.purpose === 'reset'
         ? body.purpose
@@ -61,7 +71,7 @@ export async function POST(req: NextRequest) {
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
       await ensureRegistrationIndexes(db);
 
-      const [ipRate, rate] = await Promise.all([
+      const [ipRate, rate, globalEmailRate] = await Promise.all([
         checkRateLimit({
           db,
           bucket: 'auth_otp_ip',
@@ -76,13 +86,21 @@ export async function POST(req: NextRequest) {
           max: 5,
           windowMs: 15 * 60 * 1000,
         }),
+        checkRateLimit({
+          db,
+          bucket: `auth_otp_global_${purpose}`,
+          identifier: email,
+          max: 5,
+          windowMs: 60 * 60 * 1000,
+        }),
       ]);
-      if (!ipRate.allowed || !rate.allowed) {
+      if (!ipRate.allowed || !rate.allowed || !globalEmailRate.allowed) {
         return {
           statusCode: 429,
           retryAfterSec: Math.max(
             ipRate.allowed ? 0 : ipRate.retryAfterSec,
-            rate.allowed ? 0 : rate.retryAfterSec
+            rate.allowed ? 0 : rate.retryAfterSec,
+            globalEmailRate.allowed ? 0 : globalEmailRate.retryAfterSec
           ),
           payload: {
             ok: false,

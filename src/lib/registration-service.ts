@@ -90,7 +90,8 @@ export async function initiateTeamRegistration(opts: {
     return {
       ok: false,
       statusCode: 409,
-      error: `Email ${input.leader.email} is already registered under Team ${existingParticipant.teamCode} (Ticket ${existingParticipant.ticketId}). Visit your dashboard or ticket page instead.`,
+      error:
+        'This email address is already registered for Amdavad Hacks 2027. Sign in at /login or use a different email.',
     };
   }
 
@@ -221,7 +222,8 @@ export async function claimPrepaidTeamSeat(opts: {
     return {
       ok: false,
       statusCode: 409,
-      error: `Email ${member.email} is already registered on Team ${existingParticipant.teamCode} (Ticket ${existingParticipant.ticketId}).`,
+      error:
+        'This email address is already registered for Amdavad Hacks 2027. Sign in at /login or use a different email.',
     };
   }
 
@@ -379,7 +381,8 @@ export async function initiateSelfPayMemberJoin(opts: {
     return {
       ok: false,
       statusCode: 409,
-      error: `Email ${member.email} is already registered (Ticket ${existingParticipant.ticketId}).`,
+      error:
+        'This email address is already registered for Amdavad Hacks 2027. Sign in at /login or use a different email.',
     };
   }
 
@@ -509,6 +512,13 @@ export async function initiateAddSeatsCheckout(opts: {
 }): Promise<InitiateCheckoutResult> {
   const { db, team, extraSeats } = opts;
   const cfg = await getEffectiveIntegrations(db);
+  if (!cfg.registrationOpen) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: 'Registrations are currently closed.',
+    };
+  }
 
   if (extraSeats < 1 || team.paidSeats + extraSeats > cfg.maxTeamSize) {
     return {

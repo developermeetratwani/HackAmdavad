@@ -31,8 +31,8 @@
   --surface-hero-top-dark: #201c17;
   --surface-hero-bottom-light: #ffedd5;
   --surface-hero-bottom-dark: #2b1d12;
-  --surface-nav-light: rgba(255, 249, 240, 0.98);
-  --surface-nav-dark: rgba(19, 17, 15, 0.97);
+  --surface-nav-light: #fff9f0;
+  --surface-nav-dark: #13110f;
 
   --ink-primary-light: #171717;
   --ink-primary-dark: #f7f0e4;
