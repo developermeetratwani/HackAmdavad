@@ -64,6 +64,6 @@ export const questions: Question[] = [
     question:
       'Who organizes Amdavad Hacks 2027 and how can sponsors reach out?',
     answer:
-      'Organized by an independent student-led team in Ahmedabad: Poonam Sahijwani (Co-Founder & Executive Director), Utkarsh Barad (Spokesperson, SDE-2, Founder of Udaanworks & 7× Hackathon Winner), Kavyaan Peswani (Checo) (+91 97270 43255), Meet Ratwani (Max) (+91 87348 24104), and Marketing Lead Jayesh Rajpalani (Jack). Partners can email sponsors@amdavadhacks.com or apply on /sponsor.',
+      'Organized by an independent student-led team in Ahmedabad: Poonam Sahijwani (Co-Founder & Executive Director), Utkarsh Barad (Spokesperson, SDE-2, Founder of Udaanworks & 7× Hackathon Winner), Kavyaan Peswani (Checo) (+91 97270 43255), Meet Ratwani (Max) (+91 87348 24104), Darshil Talreja (Student Outreach & Media Coordinator), and Marketing Lead Jayesh Rajpalani (Jack). Partners can email sponsors@amdavadhacks.com or apply on /sponsor.',
   },
 ];
