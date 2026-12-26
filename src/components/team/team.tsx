@@ -105,6 +105,7 @@ function TeamStampCard({
     stampColor.toUpperCase() === '#D4A853';
   const stampTextClass = isLightStamp ? 'text-[#171717]' : 'text-white';
   const isKavyaan = organizer.id === 'kavyaan-peswani';
+  const isUtkarsh = organizer.id === 'utkarsh-barad';
 
   useEffect(() => {
     if (!organizer.image) return;
@@ -244,7 +245,7 @@ function TeamStampCard({
                   fill
                   sizes="(max-width: 768px) 90vw, 380px"
                   className={
-                    isKavyaan
+                    isKavyaan || isUtkarsh
                       ? 'object-cover object-center'
                       : 'object-cover object-top'
                   }
@@ -259,7 +260,7 @@ function TeamStampCard({
                     alt=""
                     aria-hidden="true"
                     className={`team-dither-top ${
-                      isKavyaan ? '!object-center' : ''
+                      isKavyaan || isUtkarsh ? '!object-center' : ''
                     }`}
                   />
                 )}
@@ -331,6 +332,7 @@ function MemberProfileModal({
   const stampColor = member?.stampColor || '#F97316';
   const paragraphs = member ? member.bio.split('\n\n').filter(Boolean) : [];
   const isKavyaan = member?.id === 'kavyaan-peswani';
+  const isUtkarsh = member?.id === 'utkarsh-barad';
 
   return (
     <AnimatePresence>
@@ -388,7 +390,7 @@ function MemberProfileModal({
                       fill
                       sizes="220px"
                       className={
-                        isKavyaan
+                        isKavyaan || isUtkarsh
                           ? 'object-cover object-center'
                           : 'object-cover object-top'
                       }
@@ -482,14 +484,27 @@ export default function OrganizingTeam() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
-        {organizersData.map((organizer, idx) => (
-          <TeamStampCard
-            key={organizer.id}
-            organizer={organizer}
-            index={idx}
-            onSelect={setSelectedMember}
-          />
-        ))}
+        {organizersData.map((organizer, idx) => {
+          const isOrphanLast =
+            organizersData.length % 2 === 1 &&
+            idx === organizersData.length - 1;
+          return (
+            <div
+              key={organizer.id}
+              className={
+                isOrphanLast
+                  ? 'md:col-span-2 md:w-[calc(50%-1rem)] md:mx-auto'
+                  : undefined
+              }
+            >
+              <TeamStampCard
+                organizer={organizer}
+                index={idx}
+                onSelect={setSelectedMember}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Volunteer & Campus Ambassador Crew CTA */}

@@ -44,7 +44,7 @@ export const AGENT_SKILLS: AgentSkillDefinition[] = [
       '- **Sponsorship Brochure PDF:** `https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf`',
       '- **Event Brochure PDF:** `https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf`',
       '- **Direct Email:** `sponsors@amdavadhacks.com`',
-      '- **Organizers:** Meet Ratwani (Max) `meet@amdavadhacks.com`, Kavyaan Peswani (Checo) `kavyaan@amdavadhacks.com`, Poonam Sahijwani `poonam@amdavadhacks.com`, Jayesh Rajpalani (Jack) `team@amdavadhacks.com`.',
+      '- **Organizers:** Poonam Sahijwani `poonam@amdavadhacks.com`, Utkarsh Barad (Spokesperson — SDE-2, Founder of Udaanworks, 7× Hackathon Winner, Top 0.02% in India), Kavyaan Peswani (Checo) `kavyaan@amdavadhacks.com`, Meet Ratwani (Max) `meet@amdavadhacks.com`, Jayesh Rajpalani (Jack) `team@amdavadhacks.com`.',
       '- Never claim unannounced sponsors are confirmed.',
       '',
       '## Volunteers & Campus Ambassadors',
