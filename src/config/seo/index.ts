@@ -22,11 +22,16 @@ const title = {
 
 export const defaultKeywords = [
   'Amdavad Hacks 2027',
+  'Ahmedabad Hacks 2027',
   'Hackathon India 2027',
   'Student Hackathon 2027',
   'Online Hackathon India',
   'College Hackathon India',
   'Ahmedabad Hackathon 2027',
+  'Hackathon near me Ahmedabad',
+  'Hackathons in Ahmedabad 2027',
+  'Upcoming Hackathon Gujarat 2027',
+  'AI Hackathon Ahmedabad',
   'Gujarat Hackathon',
   'Coding Competition India',
   'Engineering Student Hackathon',
@@ -80,6 +85,15 @@ export const metaDataObject: Metadata = {
     description,
     locale: 'en_IN',
     type: 'website',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: `${EVENT_CONFIG.name} — ${EVENT_CONFIG.tagline} Hybrid Hackathon in Ahmedabad, Gujarat.`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
@@ -87,6 +101,7 @@ export const metaDataObject: Metadata = {
     creator: '@AMDAVAD_HACKS',
     title: `${EVENT_CONFIG.name} | ${EVENT_CONFIG.tagline}`,
     description,
+    images: ['/twitter-image'],
   },
   icons: {
     icon: [

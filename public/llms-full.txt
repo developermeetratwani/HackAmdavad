@@ -3,7 +3,7 @@
 > Amdavad Hacks 2027 is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India ("Where Heritage Meets Innovation. From Amdavad to the World.").
 
 ## 1. Event Summary
-- **Official Name:** Amdavad Hacks 2027
+- **Official Name:** Amdavad Hacks 2027 (also searched as Ahmedabad Hacks 2027 / Hacks Amdavad)
 - **Primary Tagline:** Where Heritage Meets Innovation.
 - **Secondary Tagline:** From Amdavad to the World.
 - **Location:** Ahmedabad, Gujarat, India (23.0225° N, 72.5714° E; exact venue: Coming Soon)

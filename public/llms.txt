@@ -3,7 +3,7 @@
 > Amdavad Hacks 2027 ("Where Heritage Meets Innovation. From Amdavad to the World.") is an independent, student-led hybrid hackathon in Ahmedabad, Gujarat, India featuring a two-stage format (Round 1 Online Qualifier and Round 2 Onsite Grand Finale in Ahmedabad), 8 proposed innovation tracks, ₹99/person online qualifier tickets via Razorpay (solo & teams of 1–4), WhatsApp teammate invites, instant QR confirmation tickets, and grand prizes worth up to ₹15+ Lakhs.
 
 ## Key Facts
-- **Event Name:** Amdavad Hacks 2027
+- **Event Name:** Amdavad Hacks 2027 (also known as Ahmedabad Hacks 2027 / Hacks Amdavad)
 - **Format:** 2-Stage Hybrid Hackathon (Round 1: Online Qualifier; Round 2: Onsite Grand Finale)
 - **Location:** Ahmedabad, Gujarat, India (Coordinates: 23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** Coming Soon

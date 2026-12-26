@@ -75,7 +75,18 @@ export function buildOrganizationNode() {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: EVENT_CONFIG.shortName,
-    alternateName: [EVENT_CONFIG.name, 'Hacks Amdavad'],
+    alternateName: [
+      EVENT_CONFIG.name,
+      'Hacks Amdavad',
+      'Ahmedabad Hacks',
+      'Ahmedabad Hacks 2027',
+    ],
+    knowsAbout: [
+      'Student Hackathons in Ahmedabad',
+      'Hybrid Hackathons in India',
+      'Gujarat Developer Community',
+      ...tracksConfig.tracks.map((track) => track.title),
+    ],
     url: SITE_URL,
     email: 'hello@amdavadhacks.com',
     areaServed: {
