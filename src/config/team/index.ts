@@ -26,6 +26,7 @@ export const organizersData: Organizer[] = [
     staffCode: 'STAFF : 27-02',
     stampColor: '#B91C1C',
     image: '/team/utkarsh.webp',
+    email: 'spokesperson@amdavadhacks.com',
     bio: 'Spokesperson for Amdavad Hacks 2027, Software Development Engineer II (SDE-2), Founder of Udaanworks, and a 7× Hackathon Winner ranked in the Top 0.02% in India.\n\nBringing battle-tested engineering leadership, startup-building perspective, and a standout competitive hackathon track record to represent Amdavad Hacks — inspiring student builders, connecting with industry partners, and championing Ahmedabad’s growing developer community across both rounds.',
   },
   {
@@ -35,7 +36,7 @@ export const organizersData: Organizer[] = [
     stampRole: 'CO-FOUNDER & ORGANIZER',
     staffCode: 'STAFF : 27-03',
     stampColor: '#EA580C',
-    image: '/team/kavyaan-kart.webp',
+    image: '/team/kavyaan-pro.webp',
     phone: '+91 97270 43255',
     email: 'kavyaan@amdavadhacks.com',
     bio: 'Co-Founder & Organizer shaping the vision, community partnerships, and participant experience for Amdavad Hacks 2027.\n\nDedicated to uniting campuses, developer communities, and innovation ecosystems across Gujarat and beyond — fostering a welcoming, ambitious builder culture where heritage meets frontier technology.',
@@ -60,6 +61,7 @@ export const organizersData: Organizer[] = [
     staffCode: 'STAFF : 27-05',
     stampColor: '#0F766E',
     image: '/team/darshil.webp',
+    email: 'darshil@amdavadhacks.com',
     bio: 'Student Outreach & Media Coordinator driving campus engagement, student community growth, and media storytelling across Amdavad Hacks 2027.\n\nCoordinating college outreach drives, content pipelines, and social media coverage to connect student builders, designers, and first-time hackers across Gujarat and India with Ahmedabad’s flagship hybrid hackathon.',
   },
   {
