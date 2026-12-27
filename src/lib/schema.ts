@@ -39,8 +39,10 @@ export function buildOrganizationNode() {
   const contactPoint = [
     {
       '@type': 'ContactPoint',
-      telephone: formatPhoneForSchema(EVENT_CONFIG.contact.phone),
-      email: 'sponsors@amdavadhacks.com',
+      ...(EVENT_CONFIG.contact.phoneHref.startsWith('tel:')
+        ? { telephone: formatPhoneForSchema(EVENT_CONFIG.contact.phone) }
+        : {}),
+      email: 'poonam@amdavadhacks.com',
       contactType: 'sponsorships and general enquiries',
       name: EVENT_CONFIG.contact.primaryName,
       areaServed: 'IN',
@@ -57,6 +59,19 @@ export function buildOrganizationNode() {
             email: 'kavyaan@amdavadhacks.com',
             contactType: 'sponsorships and general enquiries',
             name: EVENT_CONFIG.contact.secondaryName,
+            areaServed: 'IN',
+            availableLanguage: ['en', 'hi', 'gu'],
+          },
+        ]
+      : []),
+    ...(EVENT_CONFIG.contact.tertiaryPhone && EVENT_CONFIG.contact.tertiaryName
+      ? [
+          {
+            '@type': 'ContactPoint',
+            telephone: formatPhoneForSchema(EVENT_CONFIG.contact.tertiaryPhone),
+            email: 'sponsors@amdavadhacks.com',
+            contactType: 'sponsorships and general enquiries',
+            name: EVENT_CONFIG.contact.tertiaryName,
             areaServed: 'IN',
             availableLanguage: ['en', 'hi', 'gu'],
           },

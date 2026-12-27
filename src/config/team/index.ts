@@ -15,6 +15,7 @@ export const organizersData: Organizer[] = [
     staffCode: 'STAFF : 27-01',
     stampColor: '#1E8E3E',
     image: '/team/poonam.webp',
+    phone: '+91 79842 71795',
     email: 'poonam@amdavadhacks.com',
     bio: 'Co-Founder & Executive Director providing trusted guidance, operational oversight, and institutional coordination for Amdavad Hacks 2027.\n\nEnsuring a safe, well-structured, and professionally managed hackathon environment for every student innovator, mentor, sponsor, and venue partner across both rounds.',
   },

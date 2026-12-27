@@ -369,7 +369,7 @@ export async function sendConfirmationTicketEmail(
                       </div>`
                     : ''
               }`,
-    footerHtml: `Event Venue &amp; Dates: ${escapeHtml(cfg.venueText)} • ${escapeHtml(cfg.eventDatesText)}.<br />Questions? Call ${escapeHtml(EVENT_CONFIG.contact.primaryName)} (${escapeHtml(EVENT_CONFIG.contact.phone)}).`,
+    footerHtml: `Event Venue &amp; Dates: ${escapeHtml(cfg.venueText)} • ${escapeHtml(cfg.eventDatesText)}.<br />Questions? Reach ${escapeHtml(EVENT_CONFIG.contact.primaryName)} (${escapeHtml(EVENT_CONFIG.contact.phone)}).`,
   });
 
   const textBody = [

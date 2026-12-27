@@ -139,6 +139,21 @@ export default function Footer() {
                     </span>
                   </a>
                 )}
+                {FOOTER_INFO.tertiaryContactPhone && (
+                  <a
+                    href={FOOTER_INFO.tertiaryContactHref}
+                    className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                  >
+                    <span className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span>
+                        <StyledName name={FOOTER_INFO.tertiaryContactName} />
+                      </span>
+                      <span className="whitespace-nowrap">
+                        {FOOTER_INFO.tertiaryContactPhone}
+                      </span>
+                    </span>
+                  </a>
+                )}
               </div>
 
               <h3 className="font-averta-std font-bold text-ink-primary uppercase tracking-wider text-xs mb-2.5">

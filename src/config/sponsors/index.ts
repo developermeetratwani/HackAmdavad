@@ -13,6 +13,9 @@ export const sponsorshipConfig = {
   secondaryContactName: EVENT_CONFIG.contact.secondaryName,
   secondaryContactPhone: EVENT_CONFIG.contact.secondaryPhone,
   secondaryContactHref: EVENT_CONFIG.contact.secondaryPhoneHref,
+  tertiaryContactName: EVENT_CONFIG.contact.tertiaryName,
+  tertiaryContactPhone: EVENT_CONFIG.contact.tertiaryPhone,
+  tertiaryContactHref: EVENT_CONFIG.contact.tertiaryPhoneHref,
 };
 
 export const SPONSOR_TIERS: SponsorTierConfig[] = [

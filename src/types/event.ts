@@ -91,6 +91,9 @@ export interface EventConfig {
     secondaryName?: string;
     secondaryPhone?: string;
     secondaryPhoneHref?: string;
+    tertiaryName?: string;
+    tertiaryPhone?: string;
+    tertiaryPhoneHref?: string;
     sponsorshipNote: string;
   };
   futureIntegrations: FutureIntegrationConfig;

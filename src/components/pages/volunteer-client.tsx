@@ -943,7 +943,9 @@ export function VolunteerClient({
                     href={EVENT_CONFIG.contact.phoneHref}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F97316] text-white font-semibold text-xs sm:text-sm hover:brightness-105 transition-all"
                   >
-                    <PhoneCall className="size-4" />
+                    {EVENT_CONFIG.contact.phoneHref.startsWith('tel:') && (
+                      <PhoneCall className="size-4" />
+                    )}
                     <span>
                       <StyledName
                         name={EVENT_CONFIG.contact.primaryName}
@@ -961,6 +963,18 @@ export function VolunteerClient({
                       <span>
                         <StyledName name={EVENT_CONFIG.contact.secondaryName} />
                         : {EVENT_CONFIG.contact.secondaryPhone}
+                      </span>
+                    </a>
+                  )}
+                  {EVENT_CONFIG.contact.tertiaryPhone && (
+                    <a
+                      href={EVENT_CONFIG.contact.tertiaryPhoneHref}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                    >
+                      <PhoneCall className="size-4 text-[#D4A853]" />
+                      <span>
+                        <StyledName name={EVENT_CONFIG.contact.tertiaryName} />:{' '}
+                        {EVENT_CONFIG.contact.tertiaryPhone}
                       </span>
                     </a>
                   )}

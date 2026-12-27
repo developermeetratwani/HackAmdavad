@@ -31,7 +31,7 @@ export const SidiSaiyyedJali: React.FC<SidiSaiyyedJaliProps> = ({
   const shouldAnimate = animate && !prefersReducedMotion;
 
   const maskStyle: React.CSSProperties = {
-    background: `linear-gradient(to top var(--in-oklab), ${strokeColor} 0%, ${accentColor} 100%)`,
+    background: `linear-gradient(to top, ${strokeColor} 0%, ${accentColor} 100%)`,
     WebkitMaskImage: JALI_MASK_URL,
     maskImage: JALI_MASK_URL,
     WebkitMaskRepeat: 'no-repeat',
@@ -43,6 +43,8 @@ export const SidiSaiyyedJali: React.FC<SidiSaiyyedJaliProps> = ({
     ...style,
   };
 
+  const hasCustomSize = Boolean(style?.maskSize || style?.WebkitMaskSize);
+
   return (
     <motion.div
       aria-hidden={decorative ? true : undefined}
@@ -50,7 +52,7 @@ export const SidiSaiyyedJali: React.FC<SidiSaiyyedJaliProps> = ({
       aria-label={
         decorative ? undefined : 'Sidi Saiyyed Ni Jali Tree of Life latticework'
       }
-      className={`aspect-[1040/708] shrink-0 select-none ${className}`}
+      className={`${hasCustomSize ? '' : 'aspect-[1040/708] '}shrink-0 select-none ${className}`}
       style={maskStyle}
       initial={shouldAnimate ? { opacity: 0, scale: 0.98 } : undefined}
       animate={shouldAnimate ? { opacity: 1, scale: 1 } : undefined}

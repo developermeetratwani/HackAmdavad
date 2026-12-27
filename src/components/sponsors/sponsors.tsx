@@ -60,31 +60,52 @@ export const Sponsors = () => {
               </Button>
             </Link>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 w-full max-w-4xl">
               <a
                 href={sponsorshipConfig.contactHref}
-                className="flex items-center justify-center px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
+                className="flex flex-col items-center justify-center gap-0.5 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
               >
                 <span className="leading-snug">
                   <StyledName
                     name={sponsorshipConfig.contactName}
                     nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
                   />
-                  : {sponsorshipConfig.contactPhone}
+                </span>
+                <span className="text-xs font-medium text-[#E8D5B5] whitespace-nowrap">
+                  {sponsorshipConfig.contactPhone}
                 </span>
               </a>
 
               {sponsorshipConfig.secondaryContactPhone && (
                 <a
                   href={sponsorshipConfig.secondaryContactHref}
-                  className="flex items-center justify-center px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
+                  className="flex flex-col items-center justify-center gap-0.5 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
                 >
                   <span className="leading-snug">
                     <StyledName
                       name={sponsorshipConfig.secondaryContactName}
                       nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
                     />
-                    : {sponsorshipConfig.secondaryContactPhone}
+                  </span>
+                  <span className="text-xs font-medium text-[#E8D5B5] whitespace-nowrap">
+                    {sponsorshipConfig.secondaryContactPhone}
+                  </span>
+                </a>
+              )}
+
+              {sponsorshipConfig.tertiaryContactPhone && (
+                <a
+                  href={sponsorshipConfig.tertiaryContactHref}
+                  className="flex flex-col items-center justify-center gap-0.5 px-4 py-3 rounded-xl bg-[#13110F] border border-[#D4A853]/50 text-[#F7F0E4] hover:border-[#F97316] hover:text-[#FB923C] transition-colors text-xs sm:text-sm font-semibold"
+                >
+                  <span className="leading-snug">
+                    <StyledName
+                      name={sponsorshipConfig.tertiaryContactName}
+                      nicknameClassName="font-cursive-script text-[1.4em] font-normal text-[#FB923C] ml-1 inline-block leading-none tracking-normal"
+                    />
+                  </span>
+                  <span className="text-xs font-medium text-[#E8D5B5] whitespace-nowrap">
+                    {sponsorshipConfig.tertiaryContactPhone}
                   </span>
                 </a>
               )}

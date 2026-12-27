@@ -71,6 +71,9 @@ export const FOOTER_INFO = {
   secondaryContactName: EVENT_CONFIG.contact.secondaryName,
   secondaryContactPhone: EVENT_CONFIG.contact.secondaryPhone,
   secondaryContactHref: EVENT_CONFIG.contact.secondaryPhoneHref,
+  tertiaryContactName: EVENT_CONFIG.contact.tertiaryName,
+  tertiaryContactPhone: EVENT_CONFIG.contact.tertiaryPhone,
+  tertiaryContactHref: EVENT_CONFIG.contact.tertiaryPhoneHref,
   copyright: `© ${EVENT_CONFIG.year} ${EVENT_CONFIG.shortName}. All rights reserved.`,
   attribution: 'Where Heritage Meets Innovation • Ahmedabad, Gujarat, India',
 };

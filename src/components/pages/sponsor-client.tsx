@@ -125,7 +125,7 @@ export function SponsorClient() {
                 Let’s Build Together
               </h2>
               <p className="font-averta-std text-sm text-[#E8D5B5] leading-relaxed mb-4">
-                Select any sponsorship tier below to pre-fill the form, or call{' '}
+                Select any sponsorship tier below to pre-fill the form, or reach{' '}
                 <span className="font-semibold text-white">
                   <StyledName name={EVENT_CONFIG.contact.primaryName} />
                 </span>{' '}
@@ -152,6 +152,17 @@ export function SponsorClient() {
                     <span>
                       <StyledName name={EVENT_CONFIG.contact.secondaryName} />:{' '}
                       {EVENT_CONFIG.contact.secondaryPhone}
+                    </span>
+                  </a>
+                )}
+                {EVENT_CONFIG.contact.tertiaryPhone && (
+                  <a
+                    href={EVENT_CONFIG.contact.tertiaryPhoneHref}
+                    className="inline-flex items-center px-4 py-2 rounded-full bg-[#24211E] border border-border-gold text-[#FFF9F0] font-semibold text-xs sm:text-sm hover:border-[#F97316] transition-all"
+                  >
+                    <span>
+                      <StyledName name={EVENT_CONFIG.contact.tertiaryName} />:{' '}
+                      {EVENT_CONFIG.contact.tertiaryPhone}
                     </span>
                   </a>
                 )}

@@ -11,31 +11,26 @@ export const HeroMobile = React.memo(() => {
   return (
     <div className="relative w-full overflow-hidden px-4 pt-6 pb-6">
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="text-ink-accent text-xs font-bold font-averta-std tracking-[0.2em] uppercase mb-3">
-          {EVENT_CONFIG.format} • {EVENT_CONFIG.location}
-        </div>
-
         <div className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top to-surface-hero-bottom/85 px-5 pt-6 pb-6 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.22)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]">
-          {/* Sidi Saiyyed Ni Jali — anchored flush to bottom, unclipped, single GPU mask */}
+          {/* Sidi Saiyyed Ni Jali — covers the full hero card edge-to-edge including the upper section */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-center px-3 opacity-[0.11] dark:opacity-[0.13]">
+            <div className="absolute inset-0 flex items-center justify-center opacity-[0.22] dark:opacity-[0.26]">
               <SidiSaiyyedJali
-                className="w-[92%] max-w-[330px] h-auto"
+                className="w-full h-full"
                 strokeColor="#D4A853"
                 accentColor="#F97316"
                 animate={false}
+                style={{
+                  WebkitMaskSize: '100% 100%',
+                  maskSize: '100% 100%',
+                  WebkitMaskPosition: 'center bottom',
+                  maskPosition: 'center bottom',
+                }}
               />
             </div>
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, var(--surface-hero-top) 0%, color-mix(in oklab, var(--surface-hero-top) 48%, transparent) 44%, transparent 88%)',
-              }}
-            />
           </div>
 
           <div className="relative z-10">
@@ -49,12 +44,12 @@ export const HeroMobile = React.memo(() => {
             </p>
 
             <div className="flex flex-col items-center gap-2.5">
-              <div className="inline-flex items-center px-5 py-2.5 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_10px_24px_-8px_rgba(249,115,22,0.55)]">
-                <div className="text-center leading-none">
-                  <span className="block font-averta-std text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5BC66] mb-0.5">
+              <div className="inline-flex items-center px-6 py-3 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_10px_24px_-8px_rgba(249,115,22,0.55)]">
+                <div className="text-center leading-tight">
+                  <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.18em] text-[#E5BC66] mb-0.5">
                     Prizes Worth Up To
                   </span>
-                  <span className="block font-averta-std font-black text-xl sm:text-2xl text-[#FB923C] tracking-tight">
+                  <span className="block font-averta-std font-extrabold text-2xl sm:text-3xl text-[#FB923C] tracking-normal">
                     ₹15+ LAKHS
                   </span>
                 </div>

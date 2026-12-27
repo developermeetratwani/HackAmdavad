@@ -202,7 +202,7 @@ export default function PrivacyPolicyPage() {
               </a>
             </p>
             <p>
-              Phone: {EVENT_CONFIG.contact.primaryName} (
+              Contact: {EVENT_CONFIG.contact.primaryName} (
               <a
                 href={EVENT_CONFIG.contact.phoneHref}
                 className="text-ink-accent underline"

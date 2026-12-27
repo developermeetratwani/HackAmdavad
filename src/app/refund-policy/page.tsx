@@ -107,7 +107,7 @@ export default function RefundPolicyPage() {
             >
               team@amdavadhacks.com
             </a>{' '}
-            or call {EVENT_CONFIG.contact.primaryName} at{' '}
+            or reach {EVENT_CONFIG.contact.primaryName} at{' '}
             <a
               href={EVENT_CONFIG.contact.phoneHref}
               className="text-ink-accent underline"

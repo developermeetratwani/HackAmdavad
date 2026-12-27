@@ -47,19 +47,25 @@ export default function Prizes() {
                 'radial-gradient(ellipse 68% 78% at 50% 75%, rgba(251,146,60,0.13) 0%, rgba(247,227,181,0.05) 48%, transparent 82%)',
             }}
           />
-          <div className="absolute inset-x-0 bottom-0 h-[76%] sm:h-[88%] flex items-end justify-center px-3 opacity-[0.12] sm:opacity-[0.16]">
+          <div className="absolute inset-0 flex items-center justify-center opacity-[0.18] sm:opacity-[0.22]">
             <SidiSaiyyedJali
-              className="w-[92%] max-w-[350px] sm:w-auto sm:max-w-[90%] sm:h-full"
+              className="w-full h-full"
               strokeColor="#F7E3B5"
               accentColor="#FDBA74"
               animate={false}
+              style={{
+                WebkitMaskSize: '100% 100%',
+                maskSize: '100% 100%',
+                WebkitMaskPosition: 'center bottom',
+                maskPosition: 'center bottom',
+              }}
             />
           </div>
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to bottom, #171717 0%, rgba(23,23,23,0.45) 45%, rgba(23,23,23,0) 88%)',
+                'linear-gradient(to bottom, rgba(23,23,23,0.45) 0%, rgba(23,23,23,0.18) 50%, rgba(23,23,23,0.1) 100%)',
             }}
           />
         </div>
@@ -78,9 +84,8 @@ export default function Prizes() {
             <p className="font-averta-std text-xs font-bold uppercase tracking-[0.22em] text-[#E5BC66] mb-1">
               Total Gifts &amp; Rewards Worth Up To
             </p>
-            <p className="font-grutch-shaded text-[clamp(2.5rem,7vw,4.8rem)] leading-none text-[#FB923C] tracking-wide">
-              <span className="font-averta-std font-extrabold mr-1">₹</span>
-              15+ LAKHS
+            <p className="font-averta-std font-extrabold text-[clamp(2.4rem,7vw,4.5rem)] leading-none text-[#FB923C] tracking-tight">
+              ₹15+ LAKHS
             </p>
           </div>
 

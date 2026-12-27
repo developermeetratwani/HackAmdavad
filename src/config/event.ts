@@ -18,12 +18,15 @@ export const EVENT_CONFIG: EventConfig = {
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
   registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via Razorpay)',
   contact: {
-    primaryName: 'Meet Ratwani (Max)',
-    phone: '+91 87348 24104',
-    phoneHref: 'tel:+918734824104',
+    primaryName: 'Poonam Sahijwani',
+    phone: '+91 79842 71795',
+    phoneHref: 'tel:+917984271795',
     secondaryName: 'Kavyaan Peswani (Checo)',
     secondaryPhone: '+91 97270 43255',
     secondaryPhoneHref: 'tel:+919727043255',
+    tertiaryName: 'Meet Ratwani (Max)',
+    tertiaryPhone: '+91 87348 24104',
+    tertiaryPhoneHref: 'tel:+918734824104',
     sponsorshipNote:
       'Interested in partnering with Amdavad Hacks 2027? Reach out to our organizing team directly.',
   },

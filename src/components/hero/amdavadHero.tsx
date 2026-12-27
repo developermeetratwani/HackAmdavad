@@ -79,12 +79,12 @@ export const AmdavadHero = () => {
 
               {/* Prominent ₹15+ Lakhs Prize Pool Spotlight */}
               <div className="flex justify-center mb-4">
-                <div className="inline-flex items-center px-6 py-3 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_12px_32px_-8px_rgba(249,115,22,0.55)]">
-                  <div className="text-center leading-none">
-                    <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-1">
+                <div className="inline-flex items-center px-7 py-3.5 rounded-2xl bg-[#171717] border-2 border-[#D4A853] shadow-[0_12px_32px_-8px_rgba(249,115,22,0.55)]">
+                  <div className="text-center leading-tight">
+                    <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-0.5">
                       Grand Prizes Worth Up To
                     </span>
-                    <span className="block font-averta-std font-black text-2xl xl:text-3xl text-[#FB923C] tracking-tight">
+                    <span className="block font-averta-std font-extrabold text-3xl xl:text-4xl text-[#FB923C] tracking-normal">
                       ₹15+ LAKHS
                     </span>
                   </div>
