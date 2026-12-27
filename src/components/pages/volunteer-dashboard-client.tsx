@@ -216,7 +216,7 @@ export function VolunteerDashboardClient() {
               </p>
               <p className="text-base sm:text-lg font-extrabold mt-0.5">
                 {data?.eventDatesText ||
-                  'Coming Soon (2-Stage Hybrid Hackathon)'}
+                  'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon'}
               </p>
               <p className="text-xs sm:text-sm text-[#E8D5B5] flex items-center gap-1.5 mt-1">
                 <MapPin className="size-3.5 text-[#F97316]" />

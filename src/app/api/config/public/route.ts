@@ -35,7 +35,8 @@ export async function GET(req: NextRequest) {
         razorpayEnv: inferRazorpayEnv(publicKeyId),
         razorpayKeyId: publicKeyId,
         firebaseWebConfig,
-        eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
+        eventDatesText:
+          'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
         venueText:
           'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
         prizePoolLabel: DEFAULT_PRIZE_POOL_LABEL,

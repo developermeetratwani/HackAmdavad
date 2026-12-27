@@ -181,6 +181,21 @@ export function buildHomeJsonLd() {
         image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/amdavad-logo.png`],
         eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
+        subEvent: [
+          {
+            '@type': 'Event',
+            name: `${EVENT_CONFIG.name} — Round 1: Online Qualifier`,
+            startDate: '2027-04-17',
+            endDate: '2027-04-18',
+            eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+            eventStatus: 'https://schema.org/EventScheduled',
+            location: {
+              '@type': 'VirtualLocation',
+              url: SITE_URL,
+            },
+            organizer: { '@id': ORG_ID },
+          },
+        ],
         location: [
           {
             '@type': 'VirtualLocation',

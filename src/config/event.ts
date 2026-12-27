@@ -14,7 +14,9 @@ export const EVENT_CONFIG: EventConfig = {
   location: 'Ahmedabad, Gujarat, India',
   format: 'Hybrid Hackathon',
   prizePoolHeadline: 'Prizes Worth Up to ₹15+ Lakhs',
-  datesStatus: 'Coming Soon',
+  datesStatus:
+    'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
+  startDateIso: '2027-04-17',
   venueStatus: 'Coming Soon — Ahmedabad, Gujarat',
   registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via Razorpay)',
   contact: {

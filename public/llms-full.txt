@@ -7,7 +7,7 @@
 - **Primary Tagline:** Where Heritage Meets Innovation.
 - **Secondary Tagline:** From Amdavad to the World.
 - **Location:** Ahmedabad, Gujarat, India (23.0225° N, 72.5714° E; exact venue: Coming Soon)
-- **Dates:** Coming Soon
+- **Dates:** Round 1 (Online Qualifier): 17–18 April 2027 | Round 2 (Onsite Grand Finale, Ahmedabad): Coming Soon
 - **Format:** 2-Stage Hybrid Hackathon (Round 1 Online Qualifier + Round 2 Onsite Grand Finale)
 - **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
 - **Offline Grand Finale Fee Note:** Fees for shortlisted teams advancing from Round 1 will be declared later.
@@ -33,7 +33,7 @@
 
 ## 4. Timeline Milestones
 1. **Registrations Open (₹99 / Person):** Now live at https://amdavadhacks.com/register via Razorpay.
-2. **Online Qualifier (Round 1):** Remote GitHub repository, architecture brief, and 3-minute prototype demo submission (dates coming soon).
+2. **Online Qualifier (Round 1):** Remote GitHub repository, architecture brief, and 3-minute prototype demo submission (17–18 April 2027).
 3. **Finalist Shortlist:** Selected teams notified via email and WhatsApp.
 4. **Onsite Grand Finale (Round 2):** In-person build sprint and jury demos in Ahmedabad (venue announcing soon).
 5. **Winners & Awards:** Closing ceremony celebrating track winners and prizes worth up to ₹15+ Lakhs.
@@ -81,6 +81,6 @@ Enquire online at https://amdavadhacks.com/sponsor or contact:
 - **How much does Amdavad Hacks 2027 cost?** ₹99 per person for the Online Qualifier round via Razorpay (UPI, Cards, Wallet, NetBanking). Fees for shortlisted teams invited to the Offline Grand Finale will be declared later.
 - **How do I register?** Visit https://amdavadhacks.com/register, choose Solo (1) or Team (2–4), pay via Razorpay, and get instant QR confirmation tickets by email plus a 1-tap WhatsApp invite link for teammates.
 - **Is solo participation allowed, and what is the team size limit?** Yes — solo participation (1 person = ₹99) and teams of 2–4 members are allowed. Leaders can prepay all seats or let teammates pay ₹99 individually via the invite link.
-- **Where and when is Amdavad Hacks 2027?** Ahmedabad, Gujarat, India. Exact event dates and the onsite Grand Finale venue will be announced soon.
+- **Where and when is Amdavad Hacks 2027?** Round 1 (Online Qualifier) is on 17–18 April 2027 (remote across India). Round 2 (Onsite Grand Finale) is in Ahmedabad, Gujarat, India — exact Round 2 dates and venue will be announced soon.
 - **How can companies sponsor Amdavad Hacks 2027?** Submit an enquiry at https://amdavadhacks.com/sponsor, download the Sponsorship Brochure at https://amdavadhacks.com/brochures/Amdavad-Hacks-2027-Sponsorship-Brochure.pdf, or email sponsors@amdavadhacks.com.
 - **What are the official email addresses for Amdavad Hacks 2027?** `hello@amdavadhacks.com` (general), `tickets@amdavadhacks.com` (tickets & support), `sponsors@amdavadhacks.com` (partnerships), `team@amdavadhacks.com` (core team), `contact@amdavadhacks.com` (enquiries).

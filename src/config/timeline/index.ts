@@ -20,7 +20,7 @@ export const timelineData: { events: TimelineMilestone[] } = {
     {
       eventNumber: 2,
       title: 'Online Qualifier (Round 1)',
-      duration: 'Dates: Coming Soon • Remote',
+      duration: '17–18 April 2027 • Remote',
       description:
         'Submit your GitHub repository, architecture brief, and a 3-minute prototype demo video for remote evaluation across your chosen track.',
       className:

@@ -193,7 +193,7 @@ export async function POST(req: NextRequest) {
           version: '1.0.0',
         },
         instructions:
-          'Read-only Amdavad Hacks 2027 event information server. Dates and exact Ahmedabad venue are Coming Soon; do not fabricate them.',
+          'Read-only Amdavad Hacks 2027 event information server. Round 1 (Online Qualifier) is 17–18 April 2027. Round 2 (Onsite Grand Finale) dates and exact Ahmedabad venue are Coming Soon; do not fabricate them.',
       });
 
     case 'ping':

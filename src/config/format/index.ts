@@ -9,7 +9,7 @@ export const formatConfig = {
       roundNumber: 1,
       title: 'Online Qualifier',
       mode: 'Virtual / Remote',
-      dateStatus: 'Coming Soon',
+      dateStatus: '17–18 April 2027',
       location: 'Online Submission & Pitching',
       description:
         'Submit your idea, architecture, and early prototype remotely. Shortlisted teams advance to Ahmedabad.',

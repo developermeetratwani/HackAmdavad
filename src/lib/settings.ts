@@ -111,7 +111,8 @@ export async function getSigningSecret(db: Db): Promise<string> {
             registrationOpen: true,
             ticketPriceInr: TICKET_PRICE_INR,
             maxTeamSize: MAX_TEAM_SIZE,
-            eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
+            eventDatesText:
+              'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
             venueText:
               'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
             signingSecret: generated,
@@ -212,7 +213,8 @@ export async function getEffectiveIntegrations(
       Math.max(1, doc?.maxTeamSize || MAX_TEAM_SIZE)
     ),
     eventDatesText:
-      doc?.eventDatesText || 'Coming Soon (2-Stage Hybrid Hackathon)',
+      doc?.eventDatesText ||
+      'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
     venueText:
       doc?.venueText ||
       'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
@@ -358,7 +360,8 @@ export async function setupInitialAdminPasskey(
         registrationOpen: true,
         ticketPriceInr: TICKET_PRICE_INR,
         maxTeamSize: MAX_TEAM_SIZE,
-        eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
+        eventDatesText:
+          'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
         venueText:
           'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
       },
@@ -512,7 +515,8 @@ export async function saveIntegrationsSettings(
     ticketPriceInr: existing?.ticketPriceInr || TICKET_PRICE_INR,
     maxTeamSize: existing?.maxTeamSize || MAX_TEAM_SIZE,
     eventDatesText:
-      existing?.eventDatesText || 'Coming Soon (2-Stage Hybrid Hackathon)',
+      existing?.eventDatesText ||
+      'Round 1 (Online): 17–18 April 2027 • Round 2 (Onsite): Coming Soon',
     venueText:
       existing?.venueText ||
       'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
