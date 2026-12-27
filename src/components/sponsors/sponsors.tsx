@@ -56,7 +56,7 @@ export const Sponsors = () => {
             <Link href="/sponsor">
               <Button
                 variant="primary"
-                className="h-12 px-8 flex items-center justify-center border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853,inset_0_0_0_2px_#FB923C]"
+                className="h-12 px-8 flex items-center justify-center"
               >
                 <span className="font-semibold text-white text-base">
                   {sponsorshipConfig.ctaLabel}
