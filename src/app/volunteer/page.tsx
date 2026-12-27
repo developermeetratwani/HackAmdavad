@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { VolunteerClient } from '@/components/pages/volunteer-client';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { createPageMetadata } from '@/config/seo';
+import { getDirectOAuthStatus } from '@/lib/direct-oauth';
 import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 import { buildSubpageJsonLd, buildVolunteerProgramNode } from '@/lib/schema';
 
@@ -21,12 +22,17 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
+export const dynamic = 'force-dynamic';
+
 export default async function VolunteerPage(props: {
   searchParams: Promise<{ code?: string; tab?: string }>;
 }) {
   const sp = await props.searchParams;
   const initialTab = sp.tab === 'login' ? 'login' : 'signup';
-  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
+  const directOAuthProviders = getDirectOAuthStatus();
+  const initialFirebaseWebConfig = directOAuthProviders.google
+    ? null
+    : readPublicFirebaseWebConfig();
 
   return (
     <>
@@ -44,6 +50,7 @@ export default async function VolunteerPage(props: {
         initialCode={sp.code || ''}
         initialTab={initialTab}
         initialFirebaseWebConfig={initialFirebaseWebConfig}
+        directOAuthProviders={directOAuthProviders}
       />
     </>
   );

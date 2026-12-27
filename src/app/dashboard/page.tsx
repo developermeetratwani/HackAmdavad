@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { DashboardClient } from '@/components/pages/dashboard-client';
 import { createPageMetadata } from '@/config/seo';
+import { getDirectOAuthStatus } from '@/lib/direct-oauth';
 import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 
 export const metadata: Metadata = createPageMetadata({
@@ -12,11 +13,17 @@ export const metadata: Metadata = createPageMetadata({
   noIndex: true,
 });
 
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardPage(props: {
   searchParams: Promise<{ team?: string; key?: string }>;
 }) {
   const sp = await props.searchParams;
-  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
+  const directOAuthProviders = getDirectOAuthStatus();
+  const initialFirebaseWebConfig =
+    directOAuthProviders.google && directOAuthProviders.github
+      ? null
+      : readPublicFirebaseWebConfig();
   return (
     <>
       <Script
@@ -27,6 +34,7 @@ export default async function DashboardPage(props: {
         initialTeamCode={sp.team || ''}
         initialKey={sp.key || ''}
         initialFirebaseWebConfig={initialFirebaseWebConfig}
+        directOAuthProviders={directOAuthProviders}
       />
     </>
   );

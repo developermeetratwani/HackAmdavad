@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { AuthClient } from '@/components/pages/auth-client';
 import { createPageMetadata } from '@/config/seo';
 import { verifyJwtHs256 } from '@/lib/crypto-utils';
+import { getDirectOAuthStatus } from '@/lib/direct-oauth';
 import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 import {
   ACCESS_JWT_COOKIE_NAME,
@@ -65,12 +66,17 @@ export default async function SignupPage() {
   if (redirectTo) {
     redirect(redirectTo);
   }
-  const initialFirebaseWebConfig = readPublicFirebaseWebConfig();
+  const directOAuthProviders = getDirectOAuthStatus();
+  const initialFirebaseWebConfig =
+    directOAuthProviders.google && directOAuthProviders.github
+      ? null
+      : readPublicFirebaseWebConfig();
   return (
     <AuthClient
       initialMode="signup"
       hasSessionCookie={false}
       initialFirebaseWebConfig={initialFirebaseWebConfig}
+      directOAuthProviders={directOAuthProviders}
     />
   );
 }

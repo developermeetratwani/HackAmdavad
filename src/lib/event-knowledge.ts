@@ -27,7 +27,7 @@ export function getEventOverview() {
     onlineQualifierFee:
       '₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)',
     offlineGrandFinaleFeeNote:
-      'Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs.',
+      'Fees for shortlisted teams in the Offline Grand Finale will be declared later.',
     teamSize:
       'Solo (1 person) or Teams of 2–4 builders (cross-college allowed)',
     rounds: formatConfig.rounds.map((r) => ({
@@ -128,7 +128,7 @@ export function getRegistrationInfo() {
       onlineQualifier:
         '₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)',
       offlineGrandFinaleNote:
-        'Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs.',
+        'Fees for shortlisted teams in the Offline Grand Finale will be declared later.',
     },
     teamSize:
       'Solo (1 person) or Teams of 2–4 builders (cross-college welcome)',
@@ -189,7 +189,7 @@ export function answerQuestion(prompt: string): string {
   if (
     /\b(fee|price|cost|register|ticket|join|team|razorpay|upi|solo)\b/.test(q)
   ) {
-    return `Registration is open at ${canonicalUrl('/register')}. Online Qualifier fee is ₹99 per person via Razorpay (Solo or Teams of 2–4; cross-college welcome). Shortlisted Round 2 finalists pay an additional ₹300–₹500 (approx.) depending on final event costs. Teammates can join at ${canonicalUrl('/join')}. Support: tickets@amdavadhacks.com.`;
+    return `Registration is open at ${canonicalUrl('/register')}. Online Qualifier fee is ₹99 per person via Razorpay (Solo or Teams of 2–4; cross-college welcome). Fees for shortlisted teams in the Offline Grand Finale will be declared later. Teammates can join at ${canonicalUrl('/join')}. Support: tickets@amdavadhacks.com.`;
   }
 
   if (

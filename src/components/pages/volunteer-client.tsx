@@ -37,6 +37,7 @@ import {
   preloadFirebaseAuth,
   signInWithGoogleFirebase,
 } from '@/lib/firebase-client';
+import { mapOAuthErrorCode, type DirectOAuthStatus } from '@/lib/oauth-shared';
 import {
   VOLUNTEER_AVAILABILITY_OPTIONS,
   VOLUNTEER_FAQS,
@@ -103,16 +104,20 @@ export function VolunteerClient({
   initialCode = '',
   initialTab = 'signup',
   initialFirebaseWebConfig = null,
+  directOAuthProviders = { google: false, github: false },
 }: {
   initialCode?: string;
   initialTab?: AuthMode;
   initialFirebaseWebConfig?: FirebaseWebConfig | null;
+  directOAuthProviders?: DirectOAuthStatus;
 }) {
-  if (initialFirebaseWebConfig?.authDomain) {
+  if (!directOAuthProviders.google && initialFirebaseWebConfig?.authDomain) {
     preconnect(`https://${initialFirebaseWebConfig.authDomain}`);
   }
-  preconnect('https://identitytoolkit.googleapis.com');
-  preconnect('https://apis.google.com');
+  if (!directOAuthProviders.google) {
+    preconnect('https://identitytoolkit.googleapis.com');
+    preconnect('https://apis.google.com');
+  }
   preconnect('https://accounts.google.com');
 
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -125,6 +130,7 @@ export function VolunteerClient({
   const [loginPin, setLoginPin] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [oauthSlowHint, setOauthSlowHint] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -248,8 +254,40 @@ export function VolunteerClient({
   }, []);
 
   useEffect(() => {
-    void preloadFirebaseAuth(initialFirebaseWebConfig);
-  }, [initialFirebaseWebConfig]);
+    if (!directOAuthProviders.google) {
+      void preloadFirebaseAuth(initialFirebaseWebConfig);
+    }
+  }, [initialFirebaseWebConfig, directOAuthProviders.google]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('oauth_error');
+    const mapped = mapOAuthErrorCode(code);
+    if (mapped) {
+      setOauthError(mapped);
+      if (code === 'volunteer_not_found' && selfSignupAllowed) {
+        setAuthMode('signup');
+        setAuthError(mapped);
+      }
+      params.delete('oauth_error');
+      const nextQuery = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`
+      );
+    }
+  }, [selfSignupAllowed]);
+
+  useEffect(() => {
+    if (!googleLoading || directOAuthProviders.google) {
+      setOauthSlowHint(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setOauthSlowHint(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [googleLoading, directOAuthProviders.google]);
 
   useEffect(() => {
     fetch('/api/volunteers/auth', { cache: 'no-store' })
@@ -278,10 +316,19 @@ export function VolunteerClient({
   }, [loadDashboard]);
 
   const handleVolunteerGoogleLogin = async () => {
-    const popupPromise = signInWithGoogleFirebase(initialFirebaseWebConfig);
-    setGoogleLoading(true);
     setOauthError(null);
     setAuthError(null);
+
+    if (directOAuthProviders.google) {
+      setGoogleLoading(true);
+      window.location.assign(
+        '/api/auth/oauth/google?intent=volunteer&next=/volunteer/dashboard'
+      );
+      return;
+    }
+
+    const popupPromise = signInWithGoogleFirebase(initialFirebaseWebConfig);
+    setGoogleLoading(true);
     try {
       const popup = await popupPromise;
       if (!popup.ok) {
@@ -1274,12 +1321,16 @@ export function VolunteerClient({
                     <button
                       type="button"
                       disabled={googleLoading || authSubmitting}
-                      onPointerEnter={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
-                      onFocus={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
+                      onPointerEnter={() => {
+                        if (!directOAuthProviders.google) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
+                      onFocus={() => {
+                        if (!directOAuthProviders.google) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
                       onClick={() => void handleVolunteerGoogleLogin()}
                       className="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
                     >
@@ -1290,6 +1341,17 @@ export function VolunteerClient({
                           : 'Continue with Google'}
                       </span>
                     </button>
+
+                    {oauthSlowHint && googleLoading && (
+                      <div
+                        role="status"
+                        className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/70 px-4 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200"
+                      >
+                        If a blank popup stays open in Brave or Opera, lower
+                        Shields / tracker blocking for amdavadhacks.com, or sign
+                        in with your Email / Volunteer Code below.
+                      </div>
+                    )}
 
                     {oauthError && (
                       <div

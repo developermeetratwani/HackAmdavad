@@ -181,10 +181,10 @@ function mapFirebaseAuthError(err: unknown, label: string): string {
     code === 'auth/popup-closed-by-user' ||
     code === 'auth/cancelled-popup-request'
   ) {
-    return `${label} sign-in popup could not complete (window closed or blocked by Brave Shields / ad blocker). In Brave, turn Shields OFF for amdavadhacks.com and try again, or use Email + OTP below.`;
+    return `${label} sign-in popup could not complete (closed or blocked by browser shields in Brave, Opera, or ad blockers). Lower Shields / tracker blocking for amdavadhacks.com and retry, or use Email + OTP below.`;
   }
   if (code === 'auth/popup-blocked') {
-    return `Your browser blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use Email + Password below.`;
+    return `Your browser (Chrome, Opera, Brave, or Safari) blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use Email + OTP below.`;
   }
   if (code === 'auth/account-exists-with-different-credential') {
     return 'An account with this email already exists using another sign-in method (such as Google or Email + Password). Please sign in with that method instead.';

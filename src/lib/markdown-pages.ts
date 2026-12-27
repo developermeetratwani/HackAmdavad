@@ -91,7 +91,7 @@ ${aboutConfig.description}
 - **Location:** ${EVENT_CONFIG.location} (23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** ${EVENT_CONFIG.datesStatus}
 - **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
-- **Offline Grand Finale Fee Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
+- **Offline Grand Finale Fee Note:** Fees for shortlisted teams in the Offline Grand Finale will be declared later
 - **Team Size:** Solo (1 person) or Teams of 2–4 builders (cross-college allowed)
 - **Prize Pool:** ${prizeHeader.headline}
 - **Official Website:** ${SITE_URL}
@@ -151,7 +151,7 @@ export function renderMarkdownForPath(pathname: string): string | null {
 > Online Qualifier registration is open at ${canonicalUrl('/register')}.
 
 - **Fee:** ₹99 per person via Razorpay (UPI, Cards, Wallet, NetBanking)
-- **Offline Grand Finale Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
+- **Offline Grand Finale Note:** Fees for shortlisted teams in the Offline Grand Finale will be declared later
 - **Team Size:** Solo (1 person) or Teams of 2–4 builders (cross-college welcome)
 - **Instant Confirmation:** Signed QR E-Ticket emailed from \`tickets@amdavadhacks.com\` + 1-tap WhatsApp teammate invite link
 - **Tracks:** ${tracksConfig.tracks.map((t) => t.title).join(', ')}

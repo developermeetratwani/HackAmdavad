@@ -107,12 +107,12 @@ export const AmdavadHero = () => {
 
               <p className="inline-block font-averta-std text-xs xl:text-[13px] text-ink-secondary mt-3 px-4 py-1.5 rounded-xl bg-surface-hero-top/92 max-w-2xl mx-auto leading-relaxed">
                 <strong className="text-ink-accent">Fee Note:</strong> ₹99
-                covers the Online Qualifier round. Teams shortlisted for the
-                Offline Grand Finale pay an additional{' '}
+                covers the Online Qualifier round. Fees for shortlisted teams in
+                the Offline Grand Finale{' '}
                 <strong className="text-ink-primary">
-                  ₹300–₹500 (approx.)
-                </strong>{' '}
-                depending on final event costs.
+                  will be declared later
+                </strong>
+                .
               </p>
             </div>
           </div>

@@ -8,7 +8,7 @@
 - **Location:** Ahmedabad, Gujarat, India (Coordinates: 23.0225° N, 72.5714° E; exact venue: Coming Soon)
 - **Dates:** Coming Soon
 - **Online Qualifier Fee:** ₹99 per person via Razorpay (UPI, Wallet, Cards, NetBanking)
-- **Offline Grand Finale Fee Note:** Shortlisted finalists pay an additional ₹300–₹500 (approx.) depending on final event costs
+- **Offline Grand Finale Fee Note:** Fees for shortlisted teams in the Offline Grand Finale will be declared later
 - **Team Size:** Solo (1 person) or Teams of 2–4 members (cross-college allowed; WhatsApp / invite-link onboarding)
 - **Prize Pool:** Grand prizes, curated gifts, developer hardware, software/cloud credits, and verified certificates worth up to ₹15+ Lakhs
 - **Judging Criteria:** Technical Execution & Prototype (30%), Innovation & Originality (25%), Real-World Impact & Feasibility (25%), UI/UX & Jury Presentation (20%)

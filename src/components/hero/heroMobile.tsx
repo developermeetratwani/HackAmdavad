@@ -73,12 +73,12 @@ export const HeroMobile = React.memo(() => {
 
               <p className="font-averta-std text-[11px] text-ink-secondary mt-1 px-3 py-1.5 rounded-xl bg-surface-hero-top/92 leading-relaxed">
                 <strong className="text-ink-accent">Note:</strong> ₹99 is for
-                the Online Round. If shortlisted for the Offline Finale, an
-                additional{' '}
+                the Online Round. Fees for shortlisted teams in the Offline
+                Finale{' '}
                 <strong className="text-ink-primary">
-                  ₹300–₹500 (approx.)
-                </strong>{' '}
-                applies depending on final costs.
+                  will be declared later
+                </strong>
+                .
               </p>
             </div>
           </div>

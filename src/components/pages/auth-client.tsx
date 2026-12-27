@@ -16,6 +16,7 @@ import {
   signInWithGithubFirebase,
   signInWithGoogleFirebase,
 } from '@/lib/firebase-client';
+import { mapOAuthErrorCode, type DirectOAuthStatus } from '@/lib/oauth-shared';
 import { ProfileType } from '@/types/registration';
 
 type AuthMode = 'login' | 'signup' | 'reset';
@@ -60,17 +61,23 @@ export function AuthClient({
   initialEmail = '',
   hasSessionCookie = false,
   initialFirebaseWebConfig = null,
+  directOAuthProviders = { google: false, github: false },
 }: {
   initialMode?: 'login' | 'signup' | 'reset';
   initialEmail?: string;
   hasSessionCookie?: boolean;
   initialFirebaseWebConfig?: FirebaseWebConfig | null;
+  directOAuthProviders?: DirectOAuthStatus;
 }) {
-  if (initialFirebaseWebConfig?.authDomain) {
+  const needsFirebaseFallback =
+    !directOAuthProviders.google || !directOAuthProviders.github;
+  if (needsFirebaseFallback && initialFirebaseWebConfig?.authDomain) {
     preconnect(`https://${initialFirebaseWebConfig.authDomain}`);
   }
-  preconnect('https://identitytoolkit.googleapis.com');
-  preconnect('https://apis.google.com');
+  if (needsFirebaseFallback) {
+    preconnect('https://identitytoolkit.googleapis.com');
+    preconnect('https://apis.google.com');
+  }
   preconnect('https://accounts.google.com');
   preconnect('https://github.com');
 
@@ -81,6 +88,7 @@ export function AuthClient({
   const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(
     null
   );
+  const [oauthSlowHint, setOauthSlowHint] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [emailAlreadyUsed, setEmailAlreadyUsed] = useState(false);
@@ -100,8 +108,36 @@ export function AuthClient({
   const [profileType, setProfileType] = useState<ProfileType>('college');
 
   useEffect(() => {
-    void preloadFirebaseAuth(initialFirebaseWebConfig);
-  }, [initialFirebaseWebConfig]);
+    if (needsFirebaseFallback) {
+      void preloadFirebaseAuth(initialFirebaseWebConfig);
+    }
+  }, [initialFirebaseWebConfig, needsFirebaseFallback]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('oauth_error');
+    const mapped = mapOAuthErrorCode(code);
+    if (mapped) {
+      setOauthError(mapped);
+      params.delete('oauth_error');
+      const nextQuery = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!oauthLoading || directOAuthProviders[oauthLoading]) {
+      setOauthSlowHint(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setOauthSlowHint(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [oauthLoading, directOAuthProviders]);
 
   useEffect(() => {
     if (!hasSessionCookie) return;
@@ -137,15 +173,24 @@ export function AuthClient({
 
   const handleOAuthSignIn = async (provider: 'google' | 'github') => {
     const label = provider === 'github' ? 'GitHub' : 'Google';
-    // Fire popup synchronously inside click handler before any await!
+    setOauthError(null);
+    setError(null);
+    setStatusMsg(null);
+
+    if (directOAuthProviders[provider]) {
+      setOauthLoading(provider);
+      window.location.assign(
+        `/api/auth/oauth/${provider}?intent=user&next=/portal`
+      );
+      return;
+    }
+
+    // Legacy Firebase popup fallback (fires synchronously inside click gesture)
     const popupPromise =
       provider === 'github'
         ? signInWithGithubFirebase(initialFirebaseWebConfig)
         : signInWithGoogleFirebase(initialFirebaseWebConfig);
     setOauthLoading(provider);
-    setOauthError(null);
-    setError(null);
-    setStatusMsg(null);
     try {
       const popup = await popupPromise;
       if (!popup.ok) {
@@ -419,12 +464,16 @@ export function AuthClient({
                     <button
                       type="button"
                       disabled={oauthLoading !== null || submitting}
-                      onPointerEnter={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
-                      onFocus={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
+                      onPointerEnter={() => {
+                        if (!directOAuthProviders.google) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
+                      onFocus={() => {
+                        if (!directOAuthProviders.google) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
                       onClick={() => void handleOAuthSignIn('google')}
                       className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-surface-page hover:border-[#F97316] text-ink-primary text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
                     >
@@ -441,12 +490,16 @@ export function AuthClient({
                     <button
                       type="button"
                       disabled={oauthLoading !== null || submitting}
-                      onPointerEnter={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
-                      onFocus={() =>
-                        void preloadFirebaseAuth(initialFirebaseWebConfig)
-                      }
+                      onPointerEnter={() => {
+                        if (!directOAuthProviders.github) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
+                      onFocus={() => {
+                        if (!directOAuthProviders.github) {
+                          void preloadFirebaseAuth(initialFirebaseWebConfig);
+                        }
+                      }}
                       onClick={() => void handleOAuthSignIn('github')}
                       className="w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-border-gold bg-[#171717] hover:bg-[#262626] text-[#FFF9F0] text-sm sm:text-base font-bold flex items-center justify-center gap-3 cursor-pointer shadow-xs transition-all disabled:opacity-60"
                     >
@@ -460,6 +513,17 @@ export function AuthClient({
                       </span>
                     </button>
                   </div>
+
+                  {oauthSlowHint && oauthLoading && (
+                    <div
+                      role="status"
+                      className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/70 px-4 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200"
+                    >
+                      If a blank popup stays open in Brave or Opera, lower
+                      Shields / tracker blocking for amdavadhacks.com, or sign
+                      in with Email + OTP below.
+                    </div>
+                  )}
 
                   {oauthError && (
                     <div

@@ -61,9 +61,8 @@ export default function TermsPage() {
             </li>
             <li>
               <strong>Round 2 (Onsite Grand Finale):</strong> Shortlisted
-              finalist teams will be notified of exact finale venue, dates, and
-              any separate confirmation fee (approx. ₹300–₹500 per finalist
-              depending on final event costs).
+              finalist teams will be notified of the exact finale venue, dates,
+              and fees (to be declared later).
             </li>
             <li>
               Providing inaccurate identity details, duplicate accounts, or
