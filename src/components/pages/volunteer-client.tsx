@@ -327,7 +327,10 @@ export function VolunteerClient({
       return;
     }
 
-    const popupPromise = signInWithGoogleFirebase(initialFirebaseWebConfig);
+    const popupPromise = signInWithGoogleFirebase(
+      initialFirebaseWebConfig,
+      'Email / Volunteer Code + Password'
+    );
     setGoogleLoading(true);
     try {
       const popup = await popupPromise;
@@ -1361,9 +1364,10 @@ export function VolunteerClient({
                         role="status"
                         className="rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/70 px-4 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200"
                       >
-                        If a blank popup stays open in Brave or Opera, lower
-                        Shields / tracker blocking for amdavadhacks.com, or sign
-                        in with your Email / Volunteer Code below.
+                        If the Google popup stays blank or blocked, allow popups
+                        for amdavadhacks.com (or lower Shields in Brave /
+                        Opera), or sign in with your Email / Volunteer Code and
+                        Password below.
                       </div>
                     )}
 

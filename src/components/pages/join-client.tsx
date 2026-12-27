@@ -460,7 +460,7 @@ export function JoinTeamClient({ inviteCode }: { inviteCode: string }) {
                     {(team.discountPerSeatInr ?? 0) > 0 &&
                       team.referralCode && (
                         <span className="block text-xs font-bold text-[#16A34A] mt-1">
-                          Referral coupon {team.referralCode} applied: saving ₹
+                          Coupon {team.referralCode} applied: saving ₹
                           {team.discountPerSeatInr} off standard ₹
                           {team.baseTicketPriceInr}!
                         </span>

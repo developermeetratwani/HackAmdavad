@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     const code = normalizeVolunteerCode(rawCode);
     if (!isValidVolunteerCode(code)) {
       return NextResponse.json(
-        { valid: false, error: 'Enter a valid 3–20 character referral code.' },
+        { valid: false, error: 'Enter a valid 3–20 character coupon code.' },
         { status: 400 }
       );
     }
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error('Volunteer validate error:', err);
     return NextResponse.json(
-      { valid: false, error: 'Unable to verify referral code.' },
+      { valid: false, error: 'Unable to verify coupon code.' },
       { status: 500 }
     );
   }

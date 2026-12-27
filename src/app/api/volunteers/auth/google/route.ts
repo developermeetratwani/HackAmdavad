@@ -7,11 +7,21 @@ import {
   getClientIp,
   rateLimitExceededResponse,
 } from '@/lib/rate-limit';
-import { safeReadJson } from '@/lib/validation';
+import { isCrossSiteBrowserRequest, safeReadJson } from '@/lib/validation';
 import { VolunteerDoc } from '@/types/registration';
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function POST(req: NextRequest) {
   try {
+    if (isCrossSiteBrowserRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: 'Cross-site request blocked.' },
+        { status: 403 }
+      );
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json(
         { ok: false, error: 'Database not configured.' },
@@ -41,7 +51,6 @@ export async function POST(req: NextRequest) {
 
     const { email, name } = verified.user;
     const clientIp = getClientIp(req);
-    const cookieJar = NextResponse.json({ ok: true });
 
     const outcome = await withMongoDb(getDatabaseName(), async (db) => {
       const rateCheck = await checkRateLimit({
@@ -60,14 +69,22 @@ export async function POST(req: NextRequest) {
 
       const volunteer = await db
         .collection<VolunteerDoc>('volunteers')
-        .findOne({ email }, { sort: { active: -1, updatedAt: -1 } });
+        .findOne(
+          { email: { $regex: `^${escapeRegex(email)}$`, $options: 'i' } },
+          { sort: { active: -1, updatedAt: -1 } }
+        );
 
       if (!volunteer) {
         return { kind: 'not_found' as const };
       }
 
-      await setSignedVolunteerCookie(req, cookieJar, db, volunteer.code);
-      return { kind: 'ok' as const, code: volunteer.code };
+      const okRes = NextResponse.json({
+        ok: true,
+        authenticated: true,
+        code: volunteer.code,
+      });
+      await setSignedVolunteerCookie(req, okRes, db, volunteer.code);
+      return { kind: 'ok' as const, res: okRes };
     });
 
     if (outcome.kind === 'rate_limited') {
@@ -88,13 +105,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const res = NextResponse.json({
-      ok: true,
-      authenticated: true,
-      code: outcome.code,
-    });
-    cookieJar.cookies.getAll().forEach((c) => res.cookies.set(c));
-    return res;
+    return outcome.res;
   } catch (err) {
     console.error('Volunteer Google auth error:', err);
     return NextResponse.json(

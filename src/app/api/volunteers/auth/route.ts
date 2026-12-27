@@ -135,13 +135,17 @@ export async function POST(req: NextRequest) {
         };
       }
 
+      const escapedEmail = lookupEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const volunteer = isEmailLogin
-        ? await db
-            .collection<VolunteerDoc>('volunteers')
-            .findOne(
-              { email: lookupEmail },
-              { sort: { active: -1, updatedAt: -1 } }
-            )
+        ? await db.collection<VolunteerDoc>('volunteers').findOne(
+            {
+              email: {
+                $regex: `^${escapedEmail}$`,
+                $options: 'i',
+              },
+            },
+            { sort: { active: -1, updatedAt: -1 } }
+          )
         : await db.collection<VolunteerDoc>('volunteers').findOne({ code });
       if (!volunteer) {
         return { kind: 'invalid' as const };

@@ -150,7 +150,7 @@ export function RegisterClient({
       };
       if (!res.ok || !data.valid || !data.code) {
         setAppliedReferral(null);
-        setReferralMessage(data.error || 'Invalid referral code.');
+        setReferralMessage(data.error || 'Invalid coupon code.');
       } else {
         setAppliedReferral({
           code: data.code,
@@ -718,21 +718,15 @@ export function RegisterClient({
                     />
                   </div>
 
-                  {/* Volunteer Referral / Coupon Code */}
+                  {/* Optional Coupon Code */}
                   <div className="rounded-2xl bg-surface-page border-2 border-border-subtle p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="referralCode"
                         className="font-averta-std text-sm font-bold text-ink-primary"
                       >
-                        Volunteer Referral / Coupon Code (Optional)
+                        Coupon Code (Optional)
                       </label>
-                      <Link
-                        href="/volunteer"
-                        className="text-xs font-semibold text-ink-accent hover:underline"
-                      >
-                        Are you a Volunteer? Get your link →
-                      </Link>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <input
@@ -745,7 +739,7 @@ export function RegisterClient({
                         onChange={(e) =>
                           setReferralInput(e.target.value.toUpperCase())
                         }
-                        placeholder="e.g., MEET27"
+                        placeholder="Enter coupon code"
                         className="flex-1 min-w-[160px] px-3.5 py-2.5 min-h-[44px] rounded-xl border-2 border-border-subtle bg-surface-card text-sm font-mono uppercase"
                       />
                       <Button
@@ -773,16 +767,11 @@ export function RegisterClient({
                     </div>
                     {appliedReferral && (
                       <p className="text-xs font-semibold text-green-800 dark:text-green-200 bg-green-50 dark:bg-green-950/50 border border-green-200 rounded-lg px-3 py-2">
-                        ✓ Code <strong>{appliedReferral.code}</strong> applied —
-                        Referred by{' '}
-                        <strong>{appliedReferral.volunteerName}</strong>
-                        {appliedReferral.organization
-                          ? ` (${appliedReferral.organization})`
-                          : ''}
-                        .{' '}
+                        ✓ Coupon code <strong>{appliedReferral.code}</strong>{' '}
+                        applied
                         {appliedReferral.discountPerSeatInr > 0
-                          ? `Discount: ₹${appliedReferral.discountPerSeatInr} off per ticket!`
-                          : 'Your registration supports this volunteer.'}
+                          ? ` — ₹${appliedReferral.discountPerSeatInr} off per ticket!`
+                          : '.'}
                       </p>
                     )}
                     {referralMessage && (
@@ -1079,14 +1068,10 @@ export function RegisterClient({
                       {seatsToPayNow} × ₹{unitPriceAfterDiscount}
                     </span>
                   </div>
-                  {appliedReferral && (
+                  {appliedReferral && totalDiscountInr > 0 && (
                     <div className="flex justify-between text-green-800 dark:text-green-200">
-                      <span>Referral ({appliedReferral.code})</span>
-                      <span className="font-bold">
-                        {totalDiscountInr > 0
-                          ? `-₹${totalDiscountInr}`
-                          : 'Tracked ✓'}
-                      </span>
+                      <span>Coupon ({appliedReferral.code})</span>
+                      <span className="font-bold">-₹{totalDiscountInr}</span>
                     </div>
                   )}
                   {participationType === 'team' && (

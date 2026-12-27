@@ -115,10 +115,19 @@ export async function GET(req: NextRequest) {
       }
 
       if (intent === 'volunteer') {
+        const escapedEmail = verified.email.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          '\\$&'
+        );
         const volunteer = await db
           .collection<VolunteerDoc>('volunteers')
           .findOne(
-            { email: verified.email },
+            {
+              email: {
+                $regex: `^${escapedEmail}$`,
+                $options: 'i',
+              },
+            },
             { sort: { active: -1, updatedAt: -1 } }
           );
         if (!volunteer) {

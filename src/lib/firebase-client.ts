@@ -223,7 +223,11 @@ function extractPendingLinkHint(
   }
 }
 
-function mapFirebaseAuthError(err: unknown, label: string): string {
+function mapFirebaseAuthError(
+  err: unknown,
+  label: string,
+  fallbackMethodLabel = 'Email + OTP'
+): string {
   const code =
     err && typeof err === 'object' && 'code' in err
       ? String((err as { code?: unknown }).code)
@@ -232,10 +236,10 @@ function mapFirebaseAuthError(err: unknown, label: string): string {
     code === 'auth/popup-closed-by-user' ||
     code === 'auth/cancelled-popup-request'
   ) {
-    return `${label} sign-in popup could not complete (closed or blocked by browser shields in Brave, Opera, or ad blockers). Lower Shields / tracker blocking for amdavadhacks.com and retry, or use Email + OTP below.`;
+    return `${label} sign-in popup could not complete (closed or blocked by browser shields in Brave, Opera, or ad blockers). Lower Shields / tracker blocking for amdavadhacks.com and retry, or use ${fallbackMethodLabel} below.`;
   }
   if (code === 'auth/popup-blocked') {
-    return `Your browser (Chrome, Opera, Brave, or Safari) blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use Email + OTP below.`;
+    return `Your browser (Chrome, Opera, Brave, or Safari) blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use ${fallbackMethodLabel} below.`;
   }
   if (code === 'auth/account-exists-with-different-credential') {
     return 'An account with this email already exists using another sign-in method (such as Google or Email + Password). Please sign in with that method instead.';
@@ -244,7 +248,7 @@ function mapFirebaseAuthError(err: unknown, label: string): string {
     code === 'auth/configuration-not-found' ||
     code === 'auth/operation-not-allowed'
   ) {
-    return `${label} Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → ${label} for project hack-a6687, or use Email + OTP below.`;
+    return `${label} Sign-In is not enabled in Firebase Console yet. Enable Authentication → Sign-in method → ${label} for project hack-a6687, or use ${fallbackMethodLabel} below.`;
   }
   if (code === 'auth/unauthorized-domain') {
     return 'This domain is not authorized in Firebase Auth. Add amdavadhacks.com under Authentication → Settings → Authorized domains.';
@@ -253,10 +257,10 @@ function mapFirebaseAuthError(err: unknown, label: string): string {
     return `Network error connecting to ${label}. Check your internet connection or disable ad/tracker blockers for firebaseapp.com and try again.`;
   }
   if (code === 'auth/web-storage-unsupported') {
-    return 'Browser storage is blocked. Enable cookies/storage for this site or try Email + OTP below.';
+    return `Browser storage is blocked. Enable cookies/storage for this site or try ${fallbackMethodLabel} below.`;
   }
   if (code === 'auth/internal-error') {
-    return `${label} sign-in encountered an authentication error. Try again or use Email + Password below.`;
+    return `${label} sign-in encountered an authentication error. Try again or use ${fallbackMethodLabel} below.`;
   }
   return err instanceof Error
     ? err.message
@@ -281,7 +285,8 @@ function buildProvider(
 async function completePopupCredential(
   bundle: PreloadedAuthBundle,
   providerKind: 'google' | 'github',
-  popupPromise: ReturnType<FirebaseAuthModule['signInWithPopup']>
+  popupPromise: ReturnType<FirebaseAuthModule['signInWithPopup']>,
+  fallbackMethodLabel?: string
 ): Promise<OAuthPopupResult> {
   const label = providerKind === 'github' ? 'GitHub' : 'Google';
   try {
@@ -331,13 +336,17 @@ async function completePopupCredential(
         };
       }
     }
-    return { ok: false, error: mapFirebaseAuthError(err, label) };
+    return {
+      ok: false,
+      error: mapFirebaseAuthError(err, label, fallbackMethodLabel),
+    };
   }
 }
 
 export function signInWithOAuthFirebase(
   providerKind: 'google' | 'github',
-  hintConfig?: FirebaseWebConfig | null
+  hintConfig?: FirebaseWebConfig | null,
+  fallbackMethodLabel?: string
 ): Promise<OAuthPopupResult> {
   const label = providerKind === 'github' ? 'GitHub' : 'Google';
   if (typeof window === 'undefined') {
@@ -356,7 +365,12 @@ export function signInWithOAuthFirebase(
       provider,
       bundle.mod.browserPopupRedirectResolver
     );
-    return completePopupCredential(bundle, providerKind, popupPromise);
+    return completePopupCredential(
+      bundle,
+      providerKind,
+      popupPromise,
+      fallbackMethodLabel
+    );
   }
 
   // Cold fallback (if user clicked within milliseconds of initial HTML paint)
@@ -373,14 +387,20 @@ export function signInWithOAuthFirebase(
       provider,
       bundle.mod.browserPopupRedirectResolver
     );
-    return completePopupCredential(bundle, providerKind, popupPromise);
+    return completePopupCredential(
+      bundle,
+      providerKind,
+      popupPromise,
+      fallbackMethodLabel
+    );
   });
 }
 
 export function signInWithGoogleFirebase(
-  hintConfig?: FirebaseWebConfig | null
+  hintConfig?: FirebaseWebConfig | null,
+  fallbackMethodLabel?: string
 ): Promise<OAuthPopupResult> {
-  return signInWithOAuthFirebase('google', hintConfig);
+  return signInWithOAuthFirebase('google', hintConfig, fallbackMethodLabel);
 }
 
 export function signInWithGithubFirebase(
