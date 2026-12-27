@@ -799,9 +799,16 @@ export function ParticipantFields({
           />
           <span>
             I agree to follow the{' '}
-            <strong>Amdavad Hacks 2027 Code of Conduct</strong> and maintain an
-            inclusive, respectful, plagiarism-free hacking environment.{' '}
-            <span className="text-[#F97316]">*</span>
+            <a
+              href="/code-of-conduct"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-ink-accent underline underline-offset-2"
+            >
+              Amdavad Hacks 2027 Code of Conduct
+            </a>{' '}
+            and maintain an inclusive, respectful, plagiarism-free hacking
+            environment. <span className="text-[#F97316]">*</span>
           </span>
         </label>
 
@@ -814,9 +821,10 @@ export function ParticipantFields({
             className="mt-0.5 size-4 accent-[#F97316] shrink-0"
           />
           <span>
-            I confirm that the above details are accurate and acknowledge the{' '}
-            <strong>₹99/person registration ticket</strong> policy for Round 1
-            &amp; Round 2. <span className="text-[#F97316]">*</span>
+            I confirm that the above details are accurate and acknowledge that
+            the <strong>₹99/person ticket covers Round 1 (Online)</strong>; fees
+            for shortlisted Round 2 finalists will be declared later.{' '}
+            <span className="text-[#F97316]">*</span>
           </span>
         </label>
       </fieldset>

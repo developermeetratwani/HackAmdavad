@@ -81,7 +81,14 @@ export default function TermsPage() {
             Harassment, discrimination, plagiarism, submitting pre-built private
             projects as new hackathon work, or attempting unauthorized security
             testing against our platform or other teams is strictly prohibited
-            and may result in immediate removal.
+            and may result in immediate removal. Read the full{' '}
+            <Link
+              href="/code-of-conduct"
+              className="text-ink-accent font-semibold underline"
+            >
+              Code of Conduct
+            </Link>
+            .
           </p>
         </section>
 
@@ -133,6 +140,12 @@ export default function TermsPage() {
             className="text-ink-accent hover:underline"
           >
             Refund Policy →
+          </Link>
+          <Link
+            href="/code-of-conduct"
+            className="text-ink-accent hover:underline"
+          >
+            Code of Conduct →
           </Link>
         </div>
       </article>

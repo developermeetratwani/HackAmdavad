@@ -84,11 +84,8 @@ export const AmdavadHero = () => {
                     <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-1">
                       Grand Prizes Worth Up To
                     </span>
-                    <span className="block font-grutch-shaded text-2xl xl:text-3xl text-[#FB923C] tracking-wide">
-                      <span className="font-averta-std font-extrabold mr-0.5">
-                        ₹
-                      </span>
-                      15+ LAKHS
+                    <span className="block font-averta-std font-black text-2xl xl:text-3xl text-[#FB923C] tracking-tight">
+                      ₹15+ LAKHS
                     </span>
                   </div>
                 </div>

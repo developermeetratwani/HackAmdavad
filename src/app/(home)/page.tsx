@@ -54,12 +54,9 @@ export default function Home() {
 
         <div className="bg-on-black">
           <Sponsors />
-          <ScrollMarquee />
           <OrganizingTeam />
           <FaqList />
         </div>
-
-        <ScrollMarquee />
       </main>
       <AsciiLogger />
     </>

@@ -367,7 +367,7 @@ export function PortalClient() {
                 href="/register"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                <span className="block font-averta-std font-black text-2xl leading-none text-[#F97316]">
                   01
                 </span>
                 <h3 className="font-bold text-base text-ink-primary">
@@ -383,7 +383,7 @@ export function PortalClient() {
                 href="/dashboard"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                <span className="block font-averta-std font-black text-2xl leading-none text-[#F97316]">
                   02
                 </span>
                 <h3 className="font-bold text-base text-ink-primary">
@@ -399,7 +399,7 @@ export function PortalClient() {
                 href="/join"
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 hover:border-[#F97316] transition-colors space-y-2"
               >
-                <span className="block font-sketch-block text-2xl leading-none text-[#F97316]">
+                <span className="block font-averta-std font-black text-2xl leading-none text-[#F97316]">
                   03
                 </span>
                 <h3 className="font-bold text-base text-ink-primary">

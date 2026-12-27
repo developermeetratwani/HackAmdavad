@@ -54,11 +54,8 @@ export const HeroMobile = React.memo(() => {
                   <span className="block font-averta-std text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5BC66] mb-0.5">
                     Prizes Worth Up To
                   </span>
-                  <span className="block font-grutch-shaded text-xl sm:text-2xl text-[#FB923C] tracking-wide">
-                    <span className="font-averta-std font-extrabold mr-0.5">
-                      ₹
-                    </span>
-                    15+ LAKHS
+                  <span className="block font-averta-std font-black text-xl sm:text-2xl text-[#FB923C] tracking-tight">
+                    ₹15+ LAKHS
                   </span>
                 </div>
               </div>

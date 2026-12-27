@@ -65,6 +65,13 @@ export default function RefundPolicyPage() {
               case-by-case by the organizing team.
             </li>
             <li>
+              <strong>Event Postponement by Organizers:</strong> If Amdavad
+              Hacks 2027 is postponed to a later date, your confirmed ticket
+              automatically transfers to the rescheduled dates. Participants
+              unable to attend the new dates may request a full refund within 14
+              days of the reschedule announcement.
+            </li>
+            <li>
               <strong>Event Cancellation by Organizers:</strong> If Amdavad
               Hacks 2027 is permanently cancelled by the organizers, affected
               paid participants will receive a full refund of the ticket fee
@@ -117,6 +124,12 @@ export default function RefundPolicyPage() {
           </Link>
           <Link href="/terms" className="text-ink-accent hover:underline">
             Terms &amp; Conditions →
+          </Link>
+          <Link
+            href="/code-of-conduct"
+            className="text-ink-accent hover:underline"
+          >
+            Code of Conduct →
           </Link>
         </div>
       </article>

@@ -104,7 +104,7 @@ export default function Prizes() {
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="font-sketch-block text-2xl leading-none text-[#F97316]">
+                <span className="font-averta-std font-black text-2xl leading-none text-[#F97316]">
                   0{idx + 1}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border-gold/60 text-[11px] font-semibold text-ink-accent uppercase tracking-wider">

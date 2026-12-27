@@ -1,8 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { sectionTransition } from '@/lib/motion';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
@@ -24,6 +22,18 @@ export function SponsorClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tierParam = new URLSearchParams(window.location.search).get('tier');
+    if (!tierParam) return;
+    const matched = SPONSOR_TIERS.find(
+      (item) => item.id.toLowerCase() === tierParam.trim().toLowerCase()
+    );
+    if (matched) {
+      setTier(matched.title);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,12 +196,7 @@ export function SponsorClient() {
           </div>
 
           {/* Right: Sponsor Enquiry Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={sectionTransition()}
-            className="lg:col-span-7 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.25)]"
-          >
+          <div className="lg:col-span-7 rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-9 shadow-[0_20px_50px_-18px_rgba(249,115,22,0.25)]">
             {submitted ? (
               <div className="text-center py-10 px-4 rounded-2xl bg-surface-page border-2 border-border-gold">
                 <div className="w-14 h-14 rounded-full bg-[#F97316] text-white flex items-center justify-center mx-auto mb-4">
@@ -371,7 +376,7 @@ export function SponsorClient() {
                 </Button>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </main>

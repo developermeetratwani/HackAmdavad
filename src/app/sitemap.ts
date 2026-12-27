@@ -66,6 +66,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
     {
+      url: canonicalUrl('/code-of-conduct'),
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    },
+    {
       url: canonicalUrl('/brochures/Amdavad-Hacks-2027-Event-Brochure.pdf'),
       lastModified: now,
       changeFrequency: 'monthly',

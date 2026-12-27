@@ -52,7 +52,7 @@ function MobileMilestoneItem({
         style={{ borderColor: nodeBorder, backgroundColor: nodeBg }}
         className="absolute left-1 sm:left-2 top-3 z-20 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 shadow-sm transition-all duration-300"
       >
-        <span className="font-sketch-block text-sm sm:text-base font-bold text-[#F97316] leading-none">
+        <span className="font-averta-std font-black text-sm sm:text-base text-[#F97316] leading-none">
           {event.eventNumber}
         </span>
       </motion.div>
@@ -128,7 +128,7 @@ export function MobileTimeline() {
         {/* Floating Amdavad Logo Tracker that travels along the progress line */}
         <motion.div
           style={{ top: progressHeight }}
-          className="absolute left-[1px] sm:left-[5px] -translate-y-1/2 z-30 pointer-events-none"
+          className="absolute left-[1px] sm:left-[5px] -translate-y-1/2 z-10 pointer-events-none"
         >
           <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-[#FFF9F0] border-2 border-[#F97316] shadow-[0_0_16px_rgba(249,115,22,0.7)]">
             <span className="absolute inset-0 rounded-full bg-[#F97316]/25 animate-ping" />

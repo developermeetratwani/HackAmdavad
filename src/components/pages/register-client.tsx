@@ -1124,7 +1124,11 @@ export function RegisterClient({
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="size-4 text-[#F97316] shrink-0" />
-                    <span>Round 1 Online + Round 2 Onsite (Ahmedabad)</span>
+                    <span>
+                      Covers Round 1 Online Qualifier (shortlisted Round 2
+                      Onsite Finale fee — per person or per team — will be
+                      declared later)
+                    </span>
                   </li>
                 </ul>
               </div>

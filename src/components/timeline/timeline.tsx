@@ -270,7 +270,7 @@ function MobileCurvyTimeline() {
               y: markerY,
               opacity: markerReady,
             }}
-            className="pointer-events-none absolute top-0 left-0 -ml-4 -mt-4 z-30 w-8 h-8 rounded-full bg-surface-card border-2 border-[#F97316] shadow-[0_0_16px_rgba(249,115,22,0.55)] flex items-center justify-center"
+            className="pointer-events-none absolute top-0 left-0 -ml-4 -mt-4 z-10 w-8 h-8 rounded-full bg-surface-card border-2 border-[#F97316] shadow-[0_0_16px_rgba(249,115,22,0.55)] flex items-center justify-center"
           >
             <Image
               src="/amdavad-logo.webp"
@@ -306,7 +306,7 @@ function MobileCurvyTimeline() {
                         : 'bg-surface-card border-border-gold text-ink-gold'
                     }`}
                   >
-                    <span className="font-sketch-block text-sm leading-none">
+                    <span className="font-averta-std font-black text-sm leading-none">
                       {event.eventNumber}
                     </span>
                   </div>
@@ -325,7 +325,7 @@ function MobileCurvyTimeline() {
                     </h3>
                     <span
                       aria-hidden="true"
-                      className={`font-sketch-block text-2xl leading-none shrink-0 ${
+                      className={`font-averta-std font-black text-2xl leading-none shrink-0 ${
                         isReached ? 'text-[#F97316]' : 'text-ink-gold'
                       }`}
                     >

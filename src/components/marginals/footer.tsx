@@ -194,6 +194,12 @@ export default function Footer() {
             >
               Refund Policy
             </Link>
+            <Link
+              href="/code-of-conduct"
+              className="hover:text-ink-accent transition-colors"
+            >
+              Code of Conduct
+            </Link>
             <button
               type="button"
               onClick={openCookiePreferences}

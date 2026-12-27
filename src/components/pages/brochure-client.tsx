@@ -1,6 +1,4 @@
-'use client';
-
-import { Typography } from '@/components';
+import Typography from '@/components/Typography';
 import { brochures } from '@/config/brochure';
 
 export function BrochureClient() {
@@ -97,6 +95,7 @@ export function BrochureClient() {
                       }
                       className="w-full h-full rounded-lg"
                       title={brochure.title}
+                      loading="lazy"
                       allow="autoplay"
                     />
                   )}

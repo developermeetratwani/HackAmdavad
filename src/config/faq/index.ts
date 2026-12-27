@@ -23,7 +23,7 @@ export const questions: Question[] = [
   {
     question: 'What is the registration fee and how do I register?',
     answer:
-      'Tickets are ₹99 per person, payable securely via Razorpay (UPI, Cards, Wallet, NetBanking). Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
+      'The Round 1 Online Qualifier ticket is ₹99 per person, payable securely via Razorpay (UPI, Cards, Wallet, NetBanking). Fees for teams shortlisted for the Round 2 Onsite Grand Finale — including whether billed per person or per team — will be declared later. Visit /register to register solo or as a team, receive your QR Confirmation Ticket by email, and invite teammates via WhatsApp or direct link.',
   },
   {
     question: 'Is solo participation allowed, and what is the team size limit?',

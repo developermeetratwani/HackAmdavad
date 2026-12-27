@@ -584,7 +584,7 @@ export function VolunteerClient({
                 key={perk.id}
                 className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm hover:border-[#D4A853] transition-colors"
               >
-                <span className="block font-sketch-block text-2xl leading-none text-[#F97316] mb-3">
+                <span className="block font-averta-std font-black text-2xl leading-none text-[#F97316] mb-3">
                   0{idx + 1}
                 </span>
                 <h3 className="font-bold text-sm text-ink-primary mb-1">
