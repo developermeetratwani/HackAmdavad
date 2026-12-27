@@ -12,7 +12,7 @@ export const formatConfig = {
       dateStatus: 'Coming Soon',
       location: 'Online Submission & Pitching',
       description:
-        'Teams submit their problem statement, architectural approach, and early prototype or proof of concept remotely. Shortlisted teams advance to the Grand Finale in Ahmedabad.',
+        'Submit your idea, architecture, and early prototype remotely. Shortlisted teams advance to Ahmedabad.',
       highlights: [
         'Open to college & engineering students across India',
         'Remote submission & evaluation',
@@ -26,7 +26,7 @@ export const formatConfig = {
       dateStatus: 'Coming Soon',
       location: 'Ahmedabad, Gujarat, India (Venue Coming Soon)',
       description:
-        'Qualified finalists gather in Ahmedabad for an intense, high-energy build sprint, live mentorship, hardware/software prototyping, and final jury demos.',
+        'Join finalists in Ahmedabad for live mentoring, building, and final jury demos.',
       highlights: [
         'In-person collaboration & mentoring',
         'Live project demonstrations to jury',

@@ -466,8 +466,44 @@ function MemberProfileModal({
   );
 }
 
-export default function OrganizingTeam() {
+export default function OrganizingTeam({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const [selectedMember, setSelectedMember] = useState<Organizer | null>(null);
+
+  if (compact) {
+    return (
+      <section
+        id="team"
+        className="py-14 md:py-16 px-4 sm:px-8 max-w-4xl mx-auto text-center"
+      >
+        <div className="rounded-2xl border-2 border-[#D4A853]/70 bg-[#1F1B18] px-6 py-8 sm:px-10 shadow-lg space-y-4">
+          <h2 className="font-wc-rough-trad font-normal text-[#F7F0E4] text-[clamp(2.4rem,4.5vw,4rem)] leading-none">
+            {teamConfig.heading}
+          </h2>
+          <p className="text-[#E8D5B5] font-averta-std max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+            Built by an independent student-led team in Ahmedabad.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link
+              href="/about"
+              className="inline-flex items-center justify-center px-6 py-2.5 rounded bg-[#F97316] text-white border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853,inset_0_0_0_2px_#FB923C] text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
+            >
+              Meet the Organizers →
+            </Link>
+            <Link
+              href="/volunteer"
+              className="text-xs sm:text-sm font-semibold text-[#E5BC66] hover:text-[#FB923C] underline underline-offset-4 transition-colors px-2"
+            >
+              Join as Volunteer →
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

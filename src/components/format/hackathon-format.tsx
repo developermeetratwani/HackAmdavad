@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { cardTransition, SECTION_VIEWPORT } from '@/lib/motion';
 import { formatConfig } from '@/config/format';
+import { tracksConfig } from '@/config/tracks';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 
 export default function HackathonFormat() {
@@ -134,6 +136,24 @@ export default function HackathonFormat() {
             </motion.div>
           );
         })}
+      </div>
+
+      {/* Compact Proposed Tracks Strip — keeps all 8 tracks visible using existing pill style */}
+      <div className="mt-10 text-center space-y-3">
+        <p className="font-averta-std text-xs font-bold uppercase tracking-[0.2em] text-ink-gold">
+          8 Proposed Tracks
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {tracksConfig.tracks.map((track) => (
+            <Link
+              key={track.id}
+              href={`/guide#tracks`}
+              className="px-3.5 py-1.5 rounded-full bg-surface-card border border-border-gold/70 text-xs sm:text-sm font-semibold text-ink-primary hover:border-[#F97316] hover:text-ink-accent transition-colors"
+            >
+              {track.title}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -12,7 +12,6 @@ import { AmdavadLogo } from '@/components/artwork/AmdavadLogo';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { TextReveal } from '@/components/ui/text-reveal';
 import { aboutConfig } from '@/config/about';
-import { EVENT_CONFIG } from '@/config/event';
 
 const About: React.FC = () => {
   return (
@@ -50,115 +49,62 @@ const About: React.FC = () => {
           </div>
         </motion.div>
 
-        <div className="w-full flex flex-col items-center justify-center rounded-2xl border-2 border-border-gold/80 bg-surface-card p-6 sm:p-9 shadow-[0_10px_30px_-15px_rgba(249,115,22,0.22)] dark:shadow-[0_14px_34px_-14px_rgba(0,0,0,0.65)] mb-8">
+        {/* Merged About + At a Glance Card */}
+        <div className="w-full rounded-2xl border-2 border-border-gold/80 bg-surface-card p-6 sm:p-9 shadow-[0_10px_30px_-15px_rgba(249,115,22,0.22)] dark:shadow-[0_14px_34px_-14px_rgba(0,0,0,0.65)] space-y-6">
           <TextReveal>{aboutConfig.description}</TextReveal>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {aboutConfig.highlights.map((item, idx) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={SECTION_VIEWPORT}
-              transition={cardTransition(idx)}
-              className="rounded-xl border-2 border-border-subtle bg-surface-card p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.38)] cursor-default"
-            >
-              <p className="text-xs font-bold uppercase tracking-widest text-ink-gold mb-1.5">
-                {item.label}
-              </p>
-              <p className="font-averta-std font-bold text-ink-primary text-sm sm:text-base">
-                <HighlightPrizeText text={item.value} />
-              </p>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Quick-Reference Event Summary */}
-        <div className="mt-7 rounded-2xl border-2 border-border-subtle bg-surface-card p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col gap-4 mb-5 pb-5 border-b border-border-subtle">
-            <div>
-              <h3 className="font-averta-std font-bold text-ink-primary text-lg sm:text-xl">
-                {EVENT_CONFIG.name} at a Glance
-              </h3>
-              <p className="font-averta-std text-xs sm:text-sm text-ink-secondary">
-                Key details for student innovators, partners, and organizers
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href="/register"
-                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {aboutConfig.highlights.map((item, idx) => (
+              <motion.div
+                key={item.label}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SECTION_VIEWPORT}
+                transition={cardTransition(idx)}
+                className="rounded-xl border-2 border-border-subtle bg-surface-card p-5 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#F97316] hover:shadow-[0_14px_34px_-8px_rgba(249,115,22,0.38)] cursor-default"
               >
-                Register Now (₹99)
-              </Link>
-              <Link
-                href="/join"
-                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
-              >
-                Join Team
-              </Link>
-              <Link
-                href="/sponsor"
-                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
-              >
-                Partner With Us
-              </Link>
-              <Link
-                href="/volunteer"
-                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
-              >
-                Volunteer Crew
-              </Link>
-              <Link
-                href="/brochure"
-                className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
-              >
-                Event Brochures
-              </Link>
-            </div>
+                <p className="text-xs font-bold uppercase tracking-widest text-ink-gold mb-1.5">
+                  {item.label}
+                </p>
+                <p className="font-averta-std font-bold text-ink-primary text-sm sm:text-base">
+                  <HighlightPrizeText text={item.value} />
+                </p>
+              </motion.div>
+            ))}
           </div>
 
-          <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-            <div>
-              <dt className="font-bold text-ink-primary">
-                What is Amdavad Hacks 2027?
-              </dt>
-              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
-                An independent, student-led {EVENT_CONFIG.format.toLowerCase()}{' '}
-                in {EVENT_CONFIG.location} combining an Online Qualifier with an
-                Onsite Grand Finale.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold text-ink-primary">
-                Tracks &amp; Problem Statements
-              </dt>
-              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
-                8 proposed tracks — AI, FinTech, EdTech, HealthTech,
-                Sustainability, Smart Cities, Cybersecurity, and Open Innovation
-                — with final problem statements announcing soon.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold text-ink-primary">Prizes &amp; Perks</dt>
-              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
-                <HighlightPrizeText text={EVENT_CONFIG.prizePoolHeadline} /> —
-                curated gifts, tech products, merchandise, software credits, and
-                verified certificates.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-bold text-ink-primary">
-                Tickets &amp; Team Size
-              </dt>
-              <dd className="text-ink-secondary mt-0.5 leading-relaxed">
-                {EVENT_CONFIG.registrationFeeStatus}. Venue:{' '}
-                {EVENT_CONFIG.venueStatus} ({EVENT_CONFIG.datesStatus}).
-              </dd>
-            </div>
-          </dl>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-border-subtle">
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
+            >
+              Register Now (₹99)
+            </Link>
+            <Link
+              href="/join"
+              className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+            >
+              Join Team
+            </Link>
+            <Link
+              href="/sponsor"
+              className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+            >
+              Partner With Us
+            </Link>
+            <Link
+              href="/volunteer"
+              className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+            >
+              Volunteer Crew
+            </Link>
+            <Link
+              href="/brochure"
+              className="inline-flex items-center justify-center px-4 py-2 rounded bg-[#FFF9F0] text-[#171717] border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] active:translate-y-0.5 transition-transform duration-150"
+            >
+              Event Brochures
+            </Link>
+          </div>
         </div>
       </div>
     </section>

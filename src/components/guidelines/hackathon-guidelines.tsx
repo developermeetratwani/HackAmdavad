@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   cardTransition,
@@ -14,7 +15,73 @@ import {
 } from '@/config/guidelines';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 
-export default function HackathonGuidelines() {
+export default function HackathonGuidelines({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
+  if (compact) {
+    const eligibility = eligibilityAndRules[0];
+    return (
+      <section
+        id="rules"
+        className="pt-8 md:pt-10 pb-14 md:pb-16 px-4 sm:px-8 max-w-5xl mx-auto"
+      >
+        <div className="text-center mb-8">
+          <h2 className="font-wc-rough-trad font-normal text-[#F97316] text-[clamp(2.4rem,4.8vw,4.5rem)] leading-none mb-3">
+            {guidelinesHeader.heading}
+          </h2>
+          <p className="text-ink-secondary font-averta-std max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+            Quick eligibility snapshot — view the full rulebook, judging
+            weights, and Live Crowd Voting details in our guide.
+          </p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SECTION_VIEWPORT}
+          transition={sectionTransition()}
+          className="rounded-2xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 shadow-sm space-y-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-surface-elevated border border-border-gold/70 text-[11px] font-bold uppercase tracking-wider text-ink-accent mb-2">
+                {eligibility.badge}
+              </span>
+              <h3 className="font-averta-std font-extrabold text-lg sm:text-xl text-ink-primary">
+                {eligibility.title}
+              </h3>
+            </div>
+            <Link
+              href="/guide"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded bg-[#F97316] text-white border-2 border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150 whitespace-nowrap"
+            >
+              View Full Rules &amp; Judging Criteria →
+            </Link>
+          </div>
+
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
+            {eligibility.points.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rotate-45 bg-[#F97316] shrink-0 mt-2"
+                />
+                <span>
+                  <HighlightPrizeText text={point} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </section>
+    );
+  }
+
   return (
     <section
       id="rules"

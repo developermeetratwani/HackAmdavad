@@ -45,17 +45,17 @@ export default function Home() {
         <Hero />
         <About />
         <HackathonFormat />
-        <HackathonGuidelines />
+        <HackathonGuidelines compact />
 
         <ScrollMarquee />
 
-        <Prizes />
+        <Prizes compact />
         <Timeline />
 
         <div className="bg-on-black">
-          <Sponsors />
+          <Sponsors compact />
           <OrganizingTeam />
-          <FaqList />
+          <FaqList compact />
         </div>
       </main>
       <AsciiLogger />

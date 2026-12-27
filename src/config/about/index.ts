@@ -5,7 +5,7 @@ export const aboutConfig = {
   tagline: EVENT_CONFIG.tagline,
   secondaryTagline: EVENT_CONFIG.secondaryTagline,
   description:
-    'Amdavad Hacks 2027 is an independent, student-led hybrid hackathon and coding competition in Ahmedabad, Gujarat, inviting college and engineering students across India to move from an online qualifier to an onsite grand finale where heritage meets innovation.',
+    'An independent, student-led hybrid hackathon in Ahmedabad combining an Online Qualifier with an Onsite Grand Finale — built for college and engineering students across India.',
   highlights: [
     {
       label: 'Format',

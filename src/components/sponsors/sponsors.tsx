@@ -13,7 +13,66 @@ import Button from '@/components/ui/button';
 import { StyledName } from '@/components/ui/styled-name';
 import { SPONSOR_TIERS, sponsorshipConfig } from '@/config/sponsors';
 
-export const Sponsors = () => {
+export const Sponsors = ({ compact = false }: { compact?: boolean }) => {
+  if (compact) {
+    return (
+      <section
+        id="sponsors"
+        className="py-16 md:py-20 relative overflow-x-clip text-[#F7F0E4]"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 text-center">
+          <div className="flex flex-col items-center justify-center mb-8">
+            <AmdavadLogo
+              className="h-16 sm:h-20 w-auto object-contain mb-3 drop-shadow-[0_6px_18px_rgba(249,115,22,0.35)]"
+              width={240}
+              height={82}
+            />
+            <h2 className="font-normal font-wc-rough-trad text-[#F7F0E4] text-[clamp(2.6rem,5vw,4.5rem)] leading-none">
+              {sponsorshipConfig.heading}
+            </h2>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SECTION_VIEWPORT}
+            transition={sectionTransition()}
+            className="rounded-2xl border-2 border-[#D4A853] bg-[#1F1B18] p-7 sm:p-10 text-center shadow-[0_14px_42px_-16px_rgba(249,115,22,0.32)] space-y-5"
+          >
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/40 text-xs font-semibold uppercase tracking-widest">
+              Official Partner Lineup Coming Soon
+            </span>
+
+            <p className="font-averta-std text-[#D9CBB6] text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+              Confirmed partner logos will appear here as partnerships are
+              announced. View all 8 sponsorship tiers and partnership packages
+              on our sponsor page.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <Link href="/sponsor">
+                <Button
+                  variant="primary"
+                  className="h-12 px-8 flex items-center justify-center border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853,inset_0_0_0_2px_#FB923C]"
+                >
+                  <span className="font-semibold text-white text-base">
+                    Become a Partner
+                  </span>
+                </Button>
+              </Link>
+              <Link
+                href="/brochure"
+                className="text-xs sm:text-sm font-semibold text-[#E5BC66] hover:text-[#FB923C] underline underline-offset-4 transition-colors"
+              >
+                View Brochures →
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id="sponsors"

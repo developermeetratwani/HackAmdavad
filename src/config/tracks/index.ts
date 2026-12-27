@@ -18,7 +18,7 @@ export const tracksConfig: {
       title: 'Artificial Intelligence',
       subtitle: 'Intelligent Systems & ML',
       description:
-        'Build applied AI, generative models, computer vision, and agentic workflows solving real-world bottlenecks.',
+        'Applied AI, generative models, computer vision, and agentic workflows.',
       iconName: 'brain',
       accentColor: '#F97316',
     },
@@ -27,7 +27,7 @@ export const tracksConfig: {
       title: 'FinTech',
       subtitle: 'Digital Finance & Inclusion',
       description:
-        'Reimagine payments, financial literacy, MSME credit, fraud prevention, and accessible wealth tools.',
+        'Payments, financial literacy, MSME credit, and fraud prevention.',
       iconName: 'landmark',
       accentColor: '#D4A853',
     },
@@ -36,7 +36,7 @@ export const tracksConfig: {
       title: 'EdTech',
       subtitle: 'Future of Learning',
       description:
-        'Create adaptive learning platforms, vernacular skill-building tools, and interactive classrooms for every learner.',
+        'Adaptive learning, vernacular skilling, and interactive classrooms.',
       iconName: 'graduation-cap',
       accentColor: '#F97316',
     },
@@ -45,7 +45,7 @@ export const tracksConfig: {
       title: 'HealthTech',
       subtitle: 'Care & Diagnostics',
       description:
-        'Design telehealth solutions, preventive diagnostics, mental wellness tools, and accessible clinical workflows.',
+        'Telehealth, preventive diagnostics, and accessible clinical workflows.',
       iconName: 'heart-pulse',
       accentColor: '#D4A853',
     },
@@ -54,7 +54,7 @@ export const tracksConfig: {
       title: 'Sustainability',
       subtitle: 'Climate & Clean Energy',
       description:
-        'Engineer solutions for water conservation, clean energy, waste reduction, and sustainable urban living.',
+        'Water conservation, clean energy, waste reduction, and green cities.',
       iconName: 'leaf',
       accentColor: '#F97316',
     },
@@ -63,7 +63,7 @@ export const tracksConfig: {
       title: 'Smart Cities',
       subtitle: 'Urban Mobility & Heritage',
       description:
-        'Transform civic infrastructure, public transit, heritage preservation, and citizen services for modern cities.',
+        'Civic infrastructure, public transit, and heritage preservation.',
       iconName: 'building-2',
       accentColor: '#D4A853',
     },
@@ -72,7 +72,7 @@ export const tracksConfig: {
       title: 'Cybersecurity',
       subtitle: 'Trust, Privacy & Defense',
       description:
-        'Strengthen digital resilience with threat detection, privacy-preserving systems, and secure-by-design tooling.',
+        'Threat detection, privacy systems, and secure-by-design tooling.',
       iconName: 'shield-check',
       accentColor: '#F97316',
     },
@@ -80,8 +80,7 @@ export const tracksConfig: {
       id: 'open-innovation',
       title: 'Open Innovation',
       subtitle: 'Unbounded Creativity',
-      description:
-        'Have a bold idea that spans multiple domains or invents a new category? Build it in the Open Innovation track.',
+      description: 'Cross-domain or original ideas that invent a new category.',
       iconName: 'sparkles',
       accentColor: '#D4A853',
     },

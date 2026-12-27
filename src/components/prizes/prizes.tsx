@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   cardTransition,
@@ -12,7 +13,7 @@ import { usePrizePool } from '@/components/providers/prize-pool-provider';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { prizeHeader, rewardHighlights } from '@/config/prizes';
 
-export default function Prizes() {
+export default function Prizes({ compact = false }: { compact?: boolean }) {
   const { prizePoolLabel } = usePrizePool();
   return (
     <section
@@ -103,46 +104,57 @@ export default function Prizes() {
             Specific prize tiers, gift packages, and track awards will be
             declared later. Stay tuned for official announcements.
           </p>
+
+          {compact && (
+            <Link
+              href="/rewards"
+              className="mt-6 inline-flex items-center justify-center px-6 py-2.5 rounded bg-[#F97316] text-white border-2 border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853,inset_0_0_0_2px_#FB923C] text-xs sm:text-sm font-bold hover:brightness-105 active:translate-y-0.5 transition-transform duration-150"
+            >
+              View All Prizes &amp; Rewards →
+            </Link>
+          )}
         </div>
       </motion.div>
 
       {/* Balanced 4-column Reward Highlights Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {rewardHighlights.map((reward, idx) => (
-          <motion.div
-            key={reward.id}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={SECTION_VIEWPORT}
-            transition={cardTransition(idx)}
-            className="group rounded-2xl border-2 border-border-subtle bg-surface-card p-6 flex flex-col justify-between shadow-sm hover:border-[#F97316] hover:-translate-y-1 transition-all duration-300"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="font-averta-std font-black text-2xl leading-none text-[#F97316]">
-                  0{idx + 1}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border-gold/60 text-[11px] font-semibold text-ink-accent uppercase tracking-wider">
-                  {reward.badge}
-                </span>
+      {!compact && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {rewardHighlights.map((reward, idx) => (
+            <motion.div
+              key={reward.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SECTION_VIEWPORT}
+              transition={cardTransition(idx)}
+              className="group rounded-2xl border-2 border-border-subtle bg-surface-card p-6 flex flex-col justify-between shadow-sm hover:border-[#F97316] hover:-translate-y-1 transition-all duration-300"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="font-averta-std font-black text-2xl leading-none text-[#F97316]">
+                    0{idx + 1}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border-gold/60 text-[11px] font-semibold text-ink-accent uppercase tracking-wider">
+                    {reward.badge}
+                  </span>
+                </div>
+
+                <h3 className="font-averta-std font-bold text-ink-primary text-lg mb-2 leading-snug">
+                  {reward.title}
+                </h3>
+
+                <p className="font-averta-std text-ink-secondary text-sm leading-relaxed">
+                  <HighlightPrizeText text={reward.description} />
+                </p>
               </div>
 
-              <h3 className="font-averta-std font-bold text-ink-primary text-lg mb-2 leading-snug">
-                {reward.title}
-              </h3>
-
-              <p className="font-averta-std text-ink-secondary text-sm leading-relaxed">
-                <HighlightPrizeText text={reward.description} />
-              </p>
-            </div>
-
-            <div className="mt-5 pt-3 border-t border-border-subtle flex items-center justify-between text-xs font-semibold text-ink-gold">
-              <span>Status</span>
-              <span className="text-ink-accent">Declared Later</span>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+              <div className="mt-5 pt-3 border-t border-border-subtle flex items-center justify-between text-xs font-semibold text-ink-gold">
+                <span>Status</span>
+                <span className="text-ink-accent">Declared Later</span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
