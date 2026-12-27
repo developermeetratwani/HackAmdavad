@@ -15,6 +15,7 @@ import {
   preloadFirebaseAuth,
   signInWithGithubFirebase,
   signInWithGoogleFirebase,
+  type OAuthLinkHint,
 } from '@/lib/firebase-client';
 import { mapOAuthErrorCode, type DirectOAuthStatus } from '@/lib/oauth-shared';
 import { ProfileType } from '@/types/registration';
@@ -90,6 +91,9 @@ export function AuthClient({
   );
   const [oauthSlowHint, setOauthSlowHint] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
+  const [oauthLinkHint, setOauthLinkHint] = useState<OAuthLinkHint | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [emailAlreadyUsed, setEmailAlreadyUsed] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -163,6 +167,7 @@ export function AuthClient({
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setOauthError(null);
+    setOauthLinkHint(null);
     setError(null);
     setEmailAlreadyUsed(false);
     setStatusMsg(null);
@@ -174,6 +179,7 @@ export function AuthClient({
   const handleOAuthSignIn = async (provider: 'google' | 'github') => {
     const label = provider === 'github' ? 'GitHub' : 'Google';
     setOauthError(null);
+    setOauthLinkHint(null);
     setError(null);
     setStatusMsg(null);
 
@@ -195,6 +201,7 @@ export function AuthClient({
       const popup = await popupPromise;
       if (!popup.ok) {
         setOauthError(popup.error);
+        setOauthLinkHint(popup.linkHint || null);
         return;
       }
       const res = await fetch(`/api/auth/${provider}`, {
@@ -528,9 +535,30 @@ export function AuthClient({
                   {oauthError && (
                     <div
                       role="alert"
-                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
+                      className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300 space-y-2.5"
                     >
-                      {oauthError}
+                      <p>{oauthError}</p>
+                      {oauthLinkHint && (
+                        <button
+                          type="button"
+                          disabled={oauthLoading !== null || submitting}
+                          onClick={() =>
+                            void handleOAuthSignIn(
+                              oauthLinkHint.suggestedProvider
+                            )
+                          }
+                          className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-[#F97316] hover:bg-[#ea580c] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                        >
+                          Sign in with{' '}
+                          {oauthLinkHint.suggestedProvider === 'github'
+                            ? 'GitHub'
+                            : 'Google'}{' '}
+                          &amp; Link{' '}
+                          {oauthLinkHint.pendingProvider === 'github'
+                            ? 'GitHub'
+                            : 'Google'}
+                        </button>
+                      )}
                     </div>
                   )}
 

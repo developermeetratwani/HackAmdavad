@@ -30,6 +30,7 @@ import {
   preloadFirebaseAuth,
   signInWithGithubFirebase,
   signInWithGoogleFirebase,
+  type OAuthLinkHint,
 } from '@/lib/firebase-client';
 import { mapOAuthErrorCode, type DirectOAuthStatus } from '@/lib/oauth-shared';
 
@@ -131,6 +132,9 @@ export function DashboardClient({
   );
   const [oauthSlowHint, setOauthSlowHint] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
+  const [oauthLinkHint, setOauthLinkHint] = useState<OAuthLinkHint | null>(
+    null
+  );
   const [loginError, setLoginError] = useState<string | null>(null);
   const [signedInUser, setSignedInUser] = useState<{
     name: string;
@@ -265,6 +269,7 @@ export function DashboardClient({
   const handleOAuthLogin = async (provider: 'google' | 'github') => {
     const label = provider === 'github' ? 'GitHub' : 'Google';
     setOauthError(null);
+    setOauthLinkHint(null);
     setLoginError(null);
 
     if (directOAuthProviders[provider]) {
@@ -284,6 +289,7 @@ export function DashboardClient({
       const popup = await popupPromise;
       if (!popup.ok) {
         setOauthError(popup.error);
+        setOauthLinkHint(popup.linkHint || null);
         return;
       }
       const res = await fetch(`/api/auth/${provider}`, {
@@ -663,9 +669,28 @@ export function DashboardClient({
             {oauthError && (
               <div
                 role="alert"
-                className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-xs sm:text-sm font-semibold"
+                className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 text-red-700 dark:text-red-300 px-4 py-3 text-xs sm:text-sm font-semibold space-y-2.5"
               >
-                {oauthError}
+                <p>{oauthError}</p>
+                {oauthLinkHint && (
+                  <button
+                    type="button"
+                    disabled={oauthLoading !== null || loginLoading}
+                    onClick={() =>
+                      void handleOAuthLogin(oauthLinkHint.suggestedProvider)
+                    }
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-[#F97316] hover:bg-[#ea580c] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                  >
+                    Sign in with{' '}
+                    {oauthLinkHint.suggestedProvider === 'github'
+                      ? 'GitHub'
+                      : 'Google'}{' '}
+                    &amp; Link{' '}
+                    {oauthLinkHint.pendingProvider === 'github'
+                      ? 'GitHub'
+                      : 'Google'}
+                  </button>
+                )}
               </div>
             )}
 

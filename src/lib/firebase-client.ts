@@ -168,9 +168,60 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   return analyticsInitPromise;
 }
 
+export interface OAuthLinkHint {
+  email?: string;
+  pendingProvider: 'google' | 'github';
+  suggestedProvider: 'google' | 'github';
+}
+
 export type OAuthPopupResult =
   | { ok: true; idToken: string; githubAccessToken?: string }
-  | { ok: false; error: string };
+  | { ok: false; error: string; linkHint?: OAuthLinkHint };
+
+let pendingLinkCredential: {
+  pendingProvider: 'google' | 'github';
+  suggestedProvider: 'google' | 'github';
+  credential: import('firebase/auth').AuthCredential;
+  email?: string;
+} | null = null;
+
+function extractPendingLinkHint(
+  mod: FirebaseAuthModule,
+  err: unknown,
+  providerKind: 'google' | 'github'
+): OAuthLinkHint | undefined {
+  try {
+    const firebaseErr = err as { customData?: { email?: unknown } };
+    const cred =
+      providerKind === 'github'
+        ? mod.GithubAuthProvider.credentialFromError(
+            err as Parameters<
+              FirebaseAuthModule['GithubAuthProvider']['credentialFromError']
+            >[0]
+          )
+        : mod.GoogleAuthProvider.credentialFromError(
+            err as Parameters<
+              FirebaseAuthModule['GoogleAuthProvider']['credentialFromError']
+            >[0]
+          );
+    if (!cred) return undefined;
+    const email =
+      typeof firebaseErr?.customData?.email === 'string'
+        ? firebaseErr.customData.email.trim().toLowerCase()
+        : undefined;
+    const suggestedProvider: 'google' | 'github' =
+      providerKind === 'github' ? 'google' : 'github';
+    pendingLinkCredential = {
+      pendingProvider: providerKind,
+      suggestedProvider,
+      credential: cred,
+      email,
+    };
+    return { email, pendingProvider: providerKind, suggestedProvider };
+  } catch {
+    return undefined;
+  }
+}
 
 function mapFirebaseAuthError(err: unknown, label: string): string {
   const code =
@@ -235,6 +286,21 @@ async function completePopupCredential(
   const label = providerKind === 'github' ? 'GitHub' : 'Google';
   try {
     const cred = await popupPromise;
+    // Complete automatic provider linking if the user previously hit
+    // auth/account-exists-with-different-credential with the other provider.
+    if (
+      pendingLinkCredential &&
+      pendingLinkCredential.suggestedProvider === providerKind
+    ) {
+      const target = pendingLinkCredential;
+      pendingLinkCredential = null;
+      const signedInEmail = (cred.user.email || '').trim().toLowerCase();
+      if (!target.email || !signedInEmail || signedInEmail === target.email) {
+        await bundle.mod
+          .linkWithCredential(cred.user, target.credential)
+          .catch(() => {});
+      }
+    }
     const githubAccessToken =
       providerKind === 'github'
         ? bundle.mod.GithubAuthProvider.credentialFromResult(cred)
@@ -246,6 +312,25 @@ async function completePopupCredential(
     void bundle.mod.signOut(bundle.auth).catch(() => {});
     return { ok: true, idToken, githubAccessToken };
   } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code === 'auth/account-exists-with-different-credential') {
+      const linkHint = extractPendingLinkHint(bundle.mod, err, providerKind);
+      if (linkHint) {
+        const pendingLabel =
+          linkHint.pendingProvider === 'github' ? 'GitHub' : 'Google';
+        const suggestedLabel =
+          linkHint.suggestedProvider === 'github' ? 'GitHub' : 'Google';
+        const emailSuffix = linkHint.email ? ` (${linkHint.email})` : '';
+        return {
+          ok: false,
+          linkHint,
+          error: `This email${emailSuffix} is already registered using ${suggestedLabel} (or Email + Password). Click below to sign in with ${suggestedLabel} and automatically link ${pendingLabel} — next time both will work.`,
+        };
+      }
+    }
     return { ok: false, error: mapFirebaseAuthError(err, label) };
   }
 }
