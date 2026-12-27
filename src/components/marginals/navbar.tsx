@@ -115,10 +115,10 @@ function DesktopNavbar({
       <div className="flex items-center gap-2.5 shrink-0">
         <Link
           href={accountHref}
-          className={`inline-flex items-center justify-center h-10 px-5 rounded-lg border-2 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center justify-center h-10 px-5 rounded border-2 text-sm font-bold transition-transform active:translate-y-0.5 duration-150 whitespace-nowrap shrink-0 ${
             isBlackSection
-              ? 'border-[#D4A853] bg-white/10 text-[#F7F0E4] hover:border-[#FB923C] hover:text-[#FB923C]'
-              : 'border-border-gold bg-surface-card text-ink-primary hover:border-[#F97316] hover:text-ink-accent shadow-xs'
+              ? 'border-[#D4A853] bg-[#1F1B18] text-[#F7F0E4] shadow-[0px_4px_0px_0px_#D4A853] hover:text-[#FB923C]'
+              : 'border-[#171717] bg-[#FFF9F0] text-[#171717] shadow-[0px_4px_0px_0px_#171717] hover:bg-[#FFEDD5]'
           }`}
         >
           {accountLabel}
@@ -260,7 +260,7 @@ function MobileNavDrawer({
         >
           <Button
             variant="secondary"
-            className="w-full h-12 border-2 border-border-gold flex flex-row items-center justify-center"
+            className="w-full h-12 flex flex-row items-center justify-center"
           >
             <span className="text-ink-primary font-bold text-base">
               {accountLabel}
