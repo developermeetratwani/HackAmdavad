@@ -9,10 +9,12 @@ interface SidiSaiyyedJaliProps {
   accentColor?: string;
   animate?: boolean;
   decorative?: boolean;
+  variant?: 'arch' | 'portrait';
   style?: React.CSSProperties;
 }
 
 const JALI_MASK_URL = "url('/sidi-saiyyed-jali.webp')";
+const JALI_PORTRAIT_MASK_URL = "url('/sidi-saiyyed-jali-portrait.webp')";
 
 /**
  * Exact architectural filigree of Ahmedabad's iconic Sidi Saiyyed Ni Jali
@@ -25,15 +27,18 @@ export const SidiSaiyyedJali: React.FC<SidiSaiyyedJaliProps> = ({
   accentColor = '#F97316',
   animate = true,
   decorative = true,
+  variant = 'arch',
   style,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const shouldAnimate = animate && !prefersReducedMotion;
+  const maskUrl =
+    variant === 'portrait' ? JALI_PORTRAIT_MASK_URL : JALI_MASK_URL;
 
   const maskStyle: React.CSSProperties = {
     background: `linear-gradient(to top, ${strokeColor} 0%, ${accentColor} 100%)`,
-    WebkitMaskImage: JALI_MASK_URL,
-    maskImage: JALI_MASK_URL,
+    WebkitMaskImage: maskUrl,
+    maskImage: maskUrl,
     WebkitMaskRepeat: 'no-repeat',
     maskRepeat: 'no-repeat',
     WebkitMaskPosition: 'center bottom',
@@ -52,7 +57,7 @@ export const SidiSaiyyedJali: React.FC<SidiSaiyyedJaliProps> = ({
       aria-label={
         decorative ? undefined : 'Sidi Saiyyed Ni Jali Tree of Life latticework'
       }
-      className={`${hasCustomSize ? '' : 'aspect-[1040/708] '}shrink-0 select-none ${className}`}
+      className={`${hasCustomSize ? '' : variant === 'portrait' ? 'aspect-[1040/1260] ' : 'aspect-[1040/708] '}shrink-0 select-none ${className}`}
       style={maskStyle}
       initial={shouldAnimate ? { opacity: 0, scale: 0.98 } : undefined}
       animate={shouldAnimate ? { opacity: 1, scale: 1 } : undefined}

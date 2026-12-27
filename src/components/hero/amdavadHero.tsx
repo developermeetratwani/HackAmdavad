@@ -84,19 +84,18 @@ export const AmdavadHero = () => {
                     <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.2em] text-[#E5BC66] mb-0.5">
                       Grand Prizes Worth Up To
                     </span>
-                    <span className="block font-averta-std font-extrabold text-3xl xl:text-4xl text-[#FB923C] tracking-normal">
-                      ₹15+ LAKHS
+                    <span className="block font-grutch-shaded text-2xl xl:text-3xl text-[#FB923C] tracking-wide">
+                      <span className="font-averta-std font-extrabold mr-0.5">
+                        ₹
+                      </span>
+                      15+ LAKHS
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Secondary Badges: Location & Entry Fee */}
+              {/* Secondary Badge: Entry Fee */}
               <div className="flex flex-wrap items-center justify-center gap-3 mb-2">
-                <span className="inline-flex items-center px-4 py-2 rounded-full bg-surface-card text-ink-primary border-2 border-border-gold font-averta-std font-semibold text-sm xl:text-base">
-                  {EVENT_CONFIG.location}
-                </span>
-
                 <span className="inline-flex items-center px-4 py-2 rounded-full bg-surface-tint text-ink-accent border border-[#F97316]/45 font-averta-std font-bold text-xs xl:text-sm">
                   ₹99 / Person (Online Round) • Solo &amp; Teams (1–4)
                 </span>

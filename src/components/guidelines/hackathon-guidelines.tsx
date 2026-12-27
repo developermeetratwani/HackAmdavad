@@ -130,6 +130,28 @@ export default function HackathonGuidelines() {
             </div>
           ))}
         </div>
+
+        {/* Standout Crowd Voting Spotlight */}
+        <div className="mx-6 sm:mx-9 mb-6 sm:mb-9 rounded-2xl border-2 border-[#F97316] bg-gradient-to-r from-[#171717] via-[#241B15] to-[#171717] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_12px_30px_-14px_rgba(249,115,22,0.55)]">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#F97316]/20 border border-[#F97316]/60 text-[#FB923C] text-[11px] font-bold uppercase tracking-widest">
+              First-of-Its-Kind • Community Choice
+            </span>
+            <h4 className="font-averta-std font-extrabold text-lg sm:text-xl text-[#F7F0E4]">
+              Live Crowd Voting
+            </h4>
+            <p className="font-averta-std text-xs sm:text-sm text-[#E8D5B5] leading-relaxed max-w-2xl">
+              We are bringing{' '}
+              <strong className="text-[#FB923C]">Crowd Voting</strong> to
+              Amdavad Hacks 2027 — letting participants and the community vote
+              live for standout projects alongside our official jury panel.
+              Exact voting format &amp; rules will be announced before Round 1.
+            </p>
+          </div>
+          <span className="shrink-0 self-start sm:self-center inline-flex items-center px-4 py-2 rounded-xl bg-[#F97316] text-white font-averta-std text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm">
+            Crowd Voting
+          </span>
+        </div>
       </motion.div>
     </section>
   );

@@ -78,7 +78,17 @@ export function BrochureClient() {
               </div>
 
               <div className="bg-surface-page p-6 border-t border-border-subtle">
-                <div className="aspect-[8.5/11] bg-surface-card rounded-lg border border-border-subtle flex items-center justify-center">
+                <div className="md:hidden rounded-lg border border-border-subtle bg-surface-card p-6 text-center space-y-2">
+                  <p className="font-averta-std font-bold text-sm text-ink-primary">
+                    {brochure.comingSoon ? 'Coming Soon' : 'Official PDF Deck'}
+                  </p>
+                  <p className="font-averta-std text-xs text-ink-secondary">
+                    {brochure.comingSoon
+                      ? 'This brochure will be published soon.'
+                      : 'Tap View PDF or Download above to open cleanly on mobile.'}
+                  </p>
+                </div>
+                <div className="hidden md:flex aspect-[8.5/11] bg-surface-card rounded-lg border border-border-subtle items-center justify-center">
                   {brochure.comingSoon ? (
                     <div className="text-center p-8">
                       <Typography.H3 className="text-[#D4A853] font-sketch-block font-normal">

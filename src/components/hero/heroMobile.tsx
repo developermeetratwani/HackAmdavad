@@ -12,20 +12,21 @@ export const HeroMobile = React.memo(() => {
     <div className="relative w-full overflow-hidden px-4 pt-6 pb-6">
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top to-surface-hero-bottom/85 px-5 pt-6 pb-6 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.22)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]">
-          {/* Sidi Saiyyed Ni Jali — covers the full hero card edge-to-edge including the upper section */}
+          {/* Sidi Saiyyed Ni Jali — native upright portrait frame (no stretching) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <div className="absolute inset-0 flex items-center justify-center opacity-[0.22] dark:opacity-[0.26]">
+            <div className="absolute inset-0 flex items-center justify-center opacity-[0.18] dark:opacity-[0.22]">
               <SidiSaiyyedJali
+                variant="portrait"
                 className="w-full h-full"
                 strokeColor="#D4A853"
                 accentColor="#F97316"
                 animate={false}
                 style={{
-                  WebkitMaskSize: '100% 100%',
-                  maskSize: '100% 100%',
+                  WebkitMaskSize: 'cover',
+                  maskSize: 'cover',
                   WebkitMaskPosition: 'center bottom',
                   maskPosition: 'center bottom',
                 }}
@@ -49,15 +50,14 @@ export const HeroMobile = React.memo(() => {
                   <span className="block font-averta-std text-[11px] font-bold uppercase tracking-[0.18em] text-[#E5BC66] mb-0.5">
                     Prizes Worth Up To
                   </span>
-                  <span className="block font-averta-std font-extrabold text-2xl sm:text-3xl text-[#FB923C] tracking-normal">
-                    ₹15+ LAKHS
+                  <span className="block font-grutch-shaded text-xl sm:text-2xl text-[#FB923C] tracking-wide">
+                    <span className="font-averta-std font-extrabold mr-0.5">
+                      ₹
+                    </span>
+                    15+ LAKHS
                   </span>
                 </div>
               </div>
-
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-card border-2 border-border-gold text-ink-primary font-medium text-xs">
-                {EVENT_CONFIG.location}
-              </span>
 
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tint border border-[#F97316]/40 text-ink-accent font-bold text-xs">
                 ₹99 / Person (Online Round) • Teams 1–4

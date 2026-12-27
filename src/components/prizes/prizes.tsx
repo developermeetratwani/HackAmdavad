@@ -47,18 +47,25 @@ export default function Prizes() {
                 'radial-gradient(ellipse 68% 78% at 50% 75%, rgba(251,146,60,0.13) 0%, rgba(247,227,181,0.05) 48%, transparent 82%)',
             }}
           />
-          <div className="absolute inset-0 flex items-center justify-center opacity-[0.18] sm:opacity-[0.22]">
+          <div className="absolute inset-0 flex items-center justify-center opacity-[0.16] sm:opacity-[0.20]">
             <SidiSaiyyedJali
-              className="w-full h-full"
+              variant="portrait"
+              className="w-full h-full sm:hidden"
               strokeColor="#F7E3B5"
               accentColor="#FDBA74"
               animate={false}
               style={{
-                WebkitMaskSize: '100% 100%',
-                maskSize: '100% 100%',
+                WebkitMaskSize: 'cover',
+                maskSize: 'cover',
                 WebkitMaskPosition: 'center bottom',
                 maskPosition: 'center bottom',
               }}
+            />
+            <SidiSaiyyedJali
+              className="hidden sm:block h-full w-auto max-w-[92%]"
+              strokeColor="#F7E3B5"
+              accentColor="#FDBA74"
+              animate={false}
             />
           </div>
           <div
@@ -84,8 +91,9 @@ export default function Prizes() {
             <p className="font-averta-std text-xs font-bold uppercase tracking-[0.22em] text-[#E5BC66] mb-1">
               Total Gifts &amp; Rewards Worth Up To
             </p>
-            <p className="font-averta-std font-extrabold text-[clamp(2.4rem,7vw,4.5rem)] leading-none text-[#FB923C] tracking-tight">
-              ₹15+ LAKHS
+            <p className="font-grutch-shaded text-[clamp(2.5rem,7vw,4.8rem)] leading-none text-[#FB923C] tracking-wide">
+              <span className="font-averta-std font-extrabold mr-1">₹</span>
+              15+ LAKHS
             </p>
           </div>
 

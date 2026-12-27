@@ -58,7 +58,7 @@ export const questions: Question[] = [
   {
     question: 'When and where will Round 2 take place?',
     answer:
-      'Confirmed Round 1 & Round 2 dates and the exact Ahmedabad venue will be announced soon and emailed directly to all registered participants.',
+      'Round 2 (Onsite Grand Finale) will take place in Ahmedabad, Gujarat, India. Confirmed Round 1 & Round 2 dates and the exact venue will be announced soon and emailed directly to all registered participants.',
   },
   {
     question:

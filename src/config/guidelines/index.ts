@@ -85,6 +85,7 @@ export const eligibilityAndRules: GuidelineCard[] = [
       'Instant QR Confirmation Ticket + Email Pass and Team Dashboard access.',
       'Verified digital certificates of participation, qualification, and merit.',
       'Onsite Grand Finale finalists receive mentorship, refreshments, workspace access & official swag.',
+      'Vote live for standout builds through our first-of-its-kind Crowd Voting alongside the official jury.',
       'Chance to win Grand Prizes worth up to ₹15+ Lakhs, tech hardware, and cloud/API credits.',
     ],
   },

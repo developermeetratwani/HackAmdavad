@@ -141,7 +141,38 @@ export const Sponsors = () => {
               Download Brochure →
             </Link>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile stacked comparison rows (zero horizontal scroll) */}
+          <div className="md:hidden divide-y divide-[#D4A853]/20">
+            {SPONSOR_TIERS.map((tier) => (
+              <div key={tier.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-averta-std font-bold text-[#F7F0E4] text-base leading-snug">
+                      {tier.title}
+                    </p>
+                    <p className="font-averta-std text-[11px] font-semibold text-[#E5BC66]">
+                      Starting Price: On Request
+                    </p>
+                  </div>
+                  <Link
+                    href={`/sponsor?tier=${encodeURIComponent(tier.id)}`}
+                    className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#F97316]/15 border border-[#F97316]/50 text-xs font-bold text-[#FB923C] hover:bg-[#F97316] hover:text-white transition-colors"
+                  >
+                    Enquire →
+                  </Link>
+                </div>
+                <p className="font-averta-std text-xs text-[#D9CBB6] leading-relaxed">
+                  {tier.description}
+                </p>
+                <p className="font-averta-std text-[11px] text-[#E8D5B5]">
+                  Audience: Pan-India students &amp; builders
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop 5-column comparison table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[680px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#D4A853]/25 bg-[#13110F] text-[11px] font-bold uppercase tracking-wider text-[#E5BC66]">

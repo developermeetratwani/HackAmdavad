@@ -13,17 +13,17 @@ const marqueeItems: MarqueeItem[] = [
     text: 'where heritage meets innovation',
     direction: 'left',
     durationSec: 28,
-    className: 'flex items-center h-14',
+    className: 'flex items-center h-12 sm:h-14',
     wrapperClassName:
-      'w-full bg-[#141210] text-[#F7F0E4] border-y border-[#D4A853]/45 relative z-10 overflow-hidden',
+      'w-full bg-[#141210] text-[#F7F0E4] border-y border-[#D4A853]/45 overflow-hidden',
   },
   {
     text: 'from amdavad to the world',
     direction: 'right',
     durationSec: 26,
-    className: 'flex items-center h-14',
+    className: 'flex items-center h-12 sm:h-14',
     wrapperClassName:
-      'absolute top-1/2 -translate-y-1/2 -left-6 -rotate-[3.5deg] lg:-rotate-[2.5deg] bg-[#F97316] text-white border-y-2 border-[#141210] w-[112%] shadow-lg overflow-hidden',
+      'w-full bg-[#F97316] text-white border-b-2 border-[#141210] overflow-hidden',
   },
 ];
 
@@ -88,7 +88,7 @@ const ScrollMarquee = memo(() => {
   return (
     <div
       aria-hidden="true"
-      className="relative w-full overflow-x-clip overflow-y-hidden py-12 md:py-16 select-none"
+      className="relative w-full overflow-x-clip py-6 md:py-10 select-none flex flex-col"
     >
       {marqueeItems.map((item) => (
         <MarqueeStrip key={item.text} item={item} />

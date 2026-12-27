@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          '/(amdavad-logo.webp|amdavad-logo.png|sidi-saiyyed-jali.webp|ahmedabad-skyline.webp|amdavad-avatar.png|logo.png|logo.svg|hamburger.svg|pagebreak.svg)',
+          '/(amdavad-logo.webp|amdavad-logo.png|sidi-saiyyed-jali.webp|sidi-saiyyed-jali-portrait.webp|ahmedabad-skyline.webp|amdavad-avatar.png|logo.png|logo.svg|hamburger.svg|pagebreak.svg)',
         headers: [
           {
             key: 'Cache-Control',
