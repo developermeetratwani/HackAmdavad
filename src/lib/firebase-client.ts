@@ -98,10 +98,10 @@ function initOrGetFastAuth(
   mod: FirebaseAuthModule
 ): ReturnType<FirebaseAuthModule['getAuth']> {
   try {
-    // browserSessionPersistence avoids IndexedDB startup I/O while keeping
-    // reliable popup handler communication across browsers (our session uses HttpOnly cookies).
+    // inMemoryPersistence skips IndexedDB/sessionStorage I/O (our session uses HttpOnly cookies)
+    // and matches the working 337519e setup across mobile and desktop browsers.
     return mod.initializeAuth(app, {
-      persistence: mod.browserSessionPersistence,
+      persistence: mod.inMemoryPersistence,
       popupRedirectResolver: mod.browserPopupRedirectResolver,
     });
   } catch {
