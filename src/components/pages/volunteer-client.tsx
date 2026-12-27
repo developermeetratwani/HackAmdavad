@@ -128,6 +128,12 @@ export function VolunteerClient({
   // Sign in state
   const [loginCode, setLoginCode] = useState(initialCode.toUpperCase());
   const [loginPin, setLoginPin] = useState('');
+  const [loginMethod, setLoginMethod] = useState<'otp' | 'password'>('otp');
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpNotice, setOtpNotice] = useState<string | null>(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthSlowHint, setOauthSlowHint] = useState(false);
@@ -371,6 +377,75 @@ export function VolunteerClient({
       setOauthError('Network error during Google sign-in.');
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = window.setInterval(() => {
+      setOtpCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [otpCooldown]);
+
+  const handleSendVolunteerOtp = async () => {
+    setAuthError(null);
+    setOauthError(null);
+    setOtpNotice(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/volunteers/auth/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send', email: otpEmail.trim() }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Could not send login code.');
+        return;
+      }
+      setOtpSent(true);
+      setOtpCooldown(60);
+      setOtpNotice(
+        json.message ||
+          '6-digit login code sent from team@amdavadhacks.com. Check your inbox and spam folder.'
+      );
+    } catch {
+      setAuthError('Network error sending login code.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleVerifyVolunteerOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setOauthError(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/volunteers/auth/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify',
+          email: otpEmail.trim(),
+          otp: otpCode.trim(),
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Invalid login code.');
+        return;
+      }
+      window.location.href = '/volunteer/dashboard';
+    } catch {
+      setAuthError('Network error verifying login code.');
+    } finally {
+      setAuthSubmitting(false);
     }
   };
 
@@ -1383,65 +1458,206 @@ export function VolunteerClient({
                     <div className="relative flex items-center">
                       <div className="flex-grow border-t border-border-subtle" />
                       <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                        or sign in with email or code
+                        no popup — sign in via email code or password
                       </span>
                       <div className="flex-grow border-t border-border-subtle" />
                     </div>
 
-                    <form onSubmit={handleLoginSubmit} className="space-y-4">
-                      <div>
-                        <label
-                          htmlFor="vol-login-code"
-                          className="block text-xs font-bold text-ink-primary mb-1"
-                        >
-                          Registered Email or Volunteer Code
-                        </label>
-                        <input
-                          id="vol-login-code"
-                          type="text"
-                          required
-                          minLength={3}
-                          maxLength={120}
-                          autoCorrect="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          value={loginCode}
-                          onChange={(e) => setLoginCode(e.target.value)}
-                          placeholder="you@college.edu or LDCE2027"
-                          className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="vol-login-pin"
-                          className="block text-xs font-bold text-ink-primary mb-1"
-                        >
-                          Password / Passcode
-                        </label>
-                        <input
-                          id="vol-login-pin"
-                          type="password"
-                          required
-                          minLength={6}
-                          value={loginPin}
-                          onChange={(e) => setLoginPin(e.target.value)}
-                          placeholder="Minimum 6 characters"
-                          className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
-                        />
-                      </div>
-
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        disabled={authSubmitting || googleLoading}
-                        className="w-full py-3.5 font-bold text-sm"
+                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-surface-page p-1 border border-border-subtle">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod('otp');
+                          setAuthError(null);
+                          setOtpNotice(null);
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                          loginMethod === 'otp'
+                            ? 'bg-[#F97316] text-white'
+                            : 'text-ink-secondary hover:text-ink-primary'
+                        }`}
                       >
-                        {authSubmitting
-                          ? 'Signing in...'
-                          : 'Sign In to Volunteer Dashboard'}
-                      </Button>
-                    </form>
+                        Email OTP (Fastest)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod('password');
+                          setAuthError(null);
+                          setOtpNotice(null);
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                          loginMethod === 'password'
+                            ? 'bg-[#F97316] text-white'
+                            : 'text-ink-secondary hover:text-ink-primary'
+                        }`}
+                      >
+                        Code / Password
+                      </button>
+                    </div>
+
+                    {loginMethod === 'otp' ? (
+                      <form
+                        onSubmit={handleVerifyVolunteerOtp}
+                        className="space-y-4"
+                      >
+                        <div>
+                          <label
+                            htmlFor="vol-otp-email"
+                            className="block text-xs font-bold text-ink-primary mb-1"
+                          >
+                            Registered Volunteer Email
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              id="vol-otp-email"
+                              type="email"
+                              required
+                              autoComplete="email"
+                              value={otpEmail}
+                              onChange={(e) => {
+                                setOtpEmail(e.target.value);
+                                if (otpSent) {
+                                  setOtpSent(false);
+                                  setOtpCode('');
+                                  setOtpNotice(null);
+                                }
+                              }}
+                              placeholder="you@college.edu"
+                              className="flex-1 min-w-0 px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
+                            />
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              disabled={
+                                authSubmitting ||
+                                otpCooldown > 0 ||
+                                !otpEmail.trim()
+                              }
+                              onClick={() => void handleSendVolunteerOtp()}
+                              className="shrink-0 px-4 py-2.5 text-xs font-bold whitespace-nowrap"
+                            >
+                              {otpCooldown > 0
+                                ? `${otpCooldown}s`
+                                : otpSent
+                                  ? 'Resend'
+                                  : 'Send Code'}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {otpNotice && (
+                          <div
+                            role="status"
+                            className="rounded-xl bg-green-50 dark:bg-green-950/50 border border-green-300 dark:border-green-700/70 px-3.5 py-2.5 text-xs font-semibold text-green-800 dark:text-green-200"
+                          >
+                            {otpNotice}
+                          </div>
+                        )}
+
+                        {otpSent && (
+                          <>
+                            <div>
+                              <label
+                                htmlFor="vol-otp-code"
+                                className="block text-xs font-bold text-ink-primary mb-1"
+                              >
+                                6-Digit Login Code
+                              </label>
+                              <input
+                                id="vol-otp-code"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                required
+                                pattern="[0-9]{6}"
+                                maxLength={6}
+                                value={otpCode}
+                                onChange={(e) =>
+                                  setOtpCode(
+                                    e.target.value
+                                      .replace(/\D/g, '')
+                                      .slice(0, 6)
+                                  )
+                                }
+                                placeholder="123456"
+                                className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-base font-mono tracking-[0.28em] text-center focus:border-[#F97316] focus:outline-none"
+                              />
+                            </div>
+
+                            <Button
+                              type="submit"
+                              variant="primary"
+                              disabled={
+                                authSubmitting ||
+                                googleLoading ||
+                                otpCode.length !== 6
+                              }
+                              className="w-full py-3.5 font-bold text-sm"
+                            >
+                              {authSubmitting
+                                ? 'Verifying...'
+                                : 'Verify Code & Open Dashboard'}
+                            </Button>
+                          </>
+                        )}
+                      </form>
+                    ) : (
+                      <form onSubmit={handleLoginSubmit} className="space-y-4">
+                        <div>
+                          <label
+                            htmlFor="vol-login-code"
+                            className="block text-xs font-bold text-ink-primary mb-1"
+                          >
+                            Registered Email or Volunteer Code
+                          </label>
+                          <input
+                            id="vol-login-code"
+                            type="text"
+                            required
+                            minLength={3}
+                            maxLength={120}
+                            autoCorrect="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            value={loginCode}
+                            onChange={(e) => setLoginCode(e.target.value)}
+                            placeholder="you@college.edu or LDCE2027"
+                            className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="vol-login-pin"
+                            className="block text-xs font-bold text-ink-primary mb-1"
+                          >
+                            Password / Passcode
+                          </label>
+                          <input
+                            id="vol-login-pin"
+                            type="password"
+                            required
+                            minLength={6}
+                            value={loginPin}
+                            onChange={(e) => setLoginPin(e.target.value)}
+                            placeholder="Minimum 6 characters"
+                            className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border-2 border-border-subtle bg-surface-input text-sm focus:border-[#F97316] focus:outline-none"
+                          />
+                        </div>
+
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          disabled={authSubmitting || googleLoading}
+                          className="w-full py-3.5 font-bold text-sm"
+                        >
+                          {authSubmitting
+                            ? 'Signing in...'
+                            : 'Sign In to Volunteer Dashboard'}
+                        </Button>
+                      </form>
+                    )}
                   </div>
                 )}
               </div>

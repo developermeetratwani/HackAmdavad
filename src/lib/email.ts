@@ -664,22 +664,29 @@ export async function sendAuthOtpEmail(opts: {
   to: string;
   name?: string;
   code: string;
-  purpose: 'signup' | 'reset';
+  purpose: 'signup' | 'reset' | 'volunteer_login';
   expiresMinutes?: number;
 }): Promise<EmailDispatchResult> {
   const { db, to, name, code, purpose, expiresMinutes = 10 } = opts;
   const cfg = await getEffectiveIntegrations(db);
   const greetingName = name?.trim() || 'Builder';
   const isReset = purpose === 'reset';
-  const subject = isReset
-    ? `Reset Password Code — ${EVENT_CONFIG.name}`
-    : `Verify Your Email — ${EVENT_CONFIG.name}`;
-  const headline = isReset
-    ? 'Password Reset Verification Code'
-    : 'Verify Your Email Address';
-  const intro = isReset
-    ? `Use the 6-digit code below to reset your ${EVENT_CONFIG.name} account password.`
-    : `Welcome to ${EVENT_CONFIG.name}! Use the 6-digit code below to verify your email and activate your free Hacker Portal account.`;
+  const isVolunteerLogin = purpose === 'volunteer_login';
+  const subject = isVolunteerLogin
+    ? `Volunteer Login Code — ${EVENT_CONFIG.name}`
+    : isReset
+      ? `Reset Password Code — ${EVENT_CONFIG.name}`
+      : `Verify Your Email — ${EVENT_CONFIG.name}`;
+  const headline = isVolunteerLogin
+    ? 'Volunteer Dashboard Login Code'
+    : isReset
+      ? 'Password Reset Verification Code'
+      : 'Verify Your Email Address';
+  const intro = isVolunteerLogin
+    ? `Use the 6-digit code below to sign in to your ${EVENT_CONFIG.name} Volunteer Dashboard.`
+    : isReset
+      ? `Use the 6-digit code below to reset your ${EVENT_CONFIG.name} account password.`
+      : `Welcome to ${EVENT_CONFIG.name}! Use the 6-digit code below to verify your email and activate your free Hacker Portal account.`;
 
   const makeBodyHtml = (displayCode: string) => `
     <p style="margin:0 0 12px;font-size:15px;">Hi <strong>${escapeHtml(greetingName)}</strong>,</p>
