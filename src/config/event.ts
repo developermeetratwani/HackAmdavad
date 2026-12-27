@@ -19,12 +19,15 @@ export const EVENT_CONFIG: EventConfig = {
   registrationFeeStatus: '₹99 per person (Solo & Teams of 1–4 via Razorpay)',
   contact: {
     primaryName: 'Poonam Sahijwani',
+    primaryEmail: 'poonam@amdavadhacks.com',
     phone: '+91 79842 71795',
     phoneHref: 'tel:+917984271795',
     secondaryName: 'Kavyaan Peswani (Checo)',
+    secondaryEmail: 'kavyaan@amdavadhacks.com',
     secondaryPhone: '+91 97270 43255',
     secondaryPhoneHref: 'tel:+919727043255',
     tertiaryName: 'Meet Ratwani (Max)',
+    tertiaryEmail: 'meet@amdavadhacks.com',
     tertiaryPhone: '+91 87348 24104',
     tertiaryPhoneHref: 'tel:+918734824104',
     sponsorshipNote:

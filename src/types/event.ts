@@ -86,12 +86,15 @@ export interface EventConfig {
   registrationFeeStatus: string;
   contact: {
     primaryName: string;
+    primaryEmail?: string;
     phone: string;
     phoneHref: string;
     secondaryName?: string;
+    secondaryEmail?: string;
     secondaryPhone?: string;
     secondaryPhoneHref?: string;
     tertiaryName?: string;
+    tertiaryEmail?: string;
     tertiaryPhone?: string;
     tertiaryPhoneHref?: string;
     sponsorshipNote: string;

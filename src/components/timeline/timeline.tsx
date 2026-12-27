@@ -21,26 +21,17 @@ interface Point {
   y: number;
 }
 
-function buildSerpentinePath(points: Point[]): string {
+function buildStraightPath(points: Point[]): string {
   if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const dy = p1.y - p0.y;
-    const cp1x = p0.x;
-    const cp1y = p0.y + dy * 0.56;
-    const cp2x = p1.x;
-    const cp2y = p1.y - dy * 0.56;
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-  }
-  return d;
+  const first = points[0];
+  if (points.length === 1)
+    return `M ${first.x.toFixed(1)} ${first.y.toFixed(1)}`;
+  const last = points[points.length - 1];
+  return `M ${first.x.toFixed(1)} ${first.y.toFixed(1)} L ${first.x.toFixed(1)} ${last.y.toFixed(1)}`;
 }
 
 /**
- * Compact serpentine S-curve timeline for mobile & tablet viewports (< lg).
+ * Compact straight vertical timeline for mobile & tablet viewports (< lg).
  */
 function MobileCurvyTimeline() {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -86,7 +77,7 @@ function MobileCurvyTimeline() {
     }
     if (pts.length < 2) return;
 
-    const d = buildSerpentinePath(pts);
+    const d = buildStraightPath(pts);
     activePathDRef.current = d;
     setMobilePathD(d);
 
@@ -284,7 +275,6 @@ function MobileCurvyTimeline() {
 
         <div className="flex flex-col gap-7 relative z-20">
           {timelineData.events.map((event, idx) => {
-            const swayRight = idx % 2 === 1;
             const isReached = idx <= activeIndex;
 
             return (
@@ -292,16 +282,14 @@ function MobileCurvyTimeline() {
                 key={event.eventNumber}
                 className="relative flex items-center gap-3"
               >
-                <div className="relative w-14 shrink-0 flex items-center justify-center">
+                <div className="relative w-11 shrink-0 flex items-center justify-center">
                   <div
                     ref={(el) => {
                       mobileNodeRefs.current[idx] = el;
                     }}
                     className={`relative z-20 w-9 h-9 rounded-full border-2 flex items-center justify-center transition-all duration-300 shadow-sm ${
-                      swayRight ? 'translate-x-2.5' : '-translate-x-2.5'
-                    } ${
                       isReached
-                        ? 'bg-[#F97316] border-[#FFF9F0] text-white scale-105 shadow-[0_0_12px_rgba(249,115,22,0.55)]'
+                        ? 'bg-[#171717] border-[#D4A853] text-[#FFF9F0] scale-105 shadow-[0_0_12px_rgba(249,115,22,0.45)]'
                         : 'bg-surface-card border-border-gold text-ink-gold'
                     }`}
                   >
@@ -316,26 +304,42 @@ function MobileCurvyTimeline() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={SECTION_VIEWPORT}
                   transition={sectionTransition()}
-                  className="flex-1 min-w-0 rounded-2xl border-2 border-border-gold/80 bg-surface-card p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(249,115,22,0.2)]"
+                  className={`flex-1 min-w-0 rounded-2xl border-2 p-4 sm:p-5 transition-colors duration-300 ${
+                    isReached
+                      ? 'bg-[#171717] border-[#D4A853] shadow-[0_12px_28px_-10px_rgba(249,115,22,0.35)]'
+                      : 'bg-surface-card border-border-gold/80 shadow-[0_8px_24px_-12px_rgba(249,115,22,0.2)]'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-averta-std text-ink-primary font-extrabold text-base sm:text-lg leading-snug">
+                    <h3
+                      className={`font-averta-std font-extrabold text-base sm:text-lg leading-snug transition-colors duration-300 ${
+                        isReached ? 'text-[#FFF9F0]' : 'text-ink-primary'
+                      }`}
+                    >
                       {event.title}
                     </h3>
                     <span
                       aria-hidden="true"
-                      className={`font-averta-std font-black text-2xl leading-none shrink-0 ${
-                        isReached ? 'text-[#F97316]' : 'text-ink-gold'
+                      className={`font-averta-std font-black text-2xl leading-none shrink-0 transition-colors duration-300 ${
+                        isReached ? 'text-[#FB923C]' : 'text-ink-gold'
                       }`}
                     >
                       0{event.eventNumber}
                     </span>
                   </div>
                   <div className="h-[2px] w-24 bg-gradient-to-r from-[#F97316] via-[#D4A853] to-transparent rounded-full my-1.5" />
-                  <p className="font-averta-std text-xs font-bold text-ink-accent mb-1">
+                  <p
+                    className={`font-averta-std text-xs font-bold mb-1 transition-colors duration-300 ${
+                      isReached ? 'text-[#E5BC66]' : 'text-ink-accent'
+                    }`}
+                  >
                     {event.duration}
                   </p>
-                  <p className="font-averta-std text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                  <p
+                    className={`font-averta-std text-xs sm:text-sm leading-relaxed transition-colors duration-300 ${
+                      isReached ? 'text-[#E8D5B5]' : 'text-ink-secondary'
+                    }`}
+                  >
                     <HighlightPrizeText text={event.description} />
                   </p>
                 </motion.div>

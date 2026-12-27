@@ -107,52 +107,82 @@ export default function Footer() {
               <h3 className="font-averta-std font-bold text-ink-primary uppercase tracking-wider text-xs mb-4">
                 Sponsorship &amp; General Enquiries
               </h3>
-              <div className="rounded-xl bg-surface-card/96 border border-border-gold/60 p-4 mb-5 space-y-2">
+              <div className="rounded-xl bg-surface-card/96 border border-border-gold/60 p-4 mb-5 space-y-3">
                 <p className="text-xs font-semibold text-ink-muted mb-1">
                   Organizer Contacts
                 </p>
-                <a
-                  href={FOOTER_INFO.contactHref}
-                  className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
-                >
-                  <span className="flex flex-wrap items-baseline gap-x-1.5">
-                    <span>
-                      <StyledName name={FOOTER_INFO.contactName} />
-                    </span>
-                    <span className="whitespace-nowrap">
-                      {FOOTER_INFO.contactPhone}
-                    </span>
-                  </span>
-                </a>
-                {FOOTER_INFO.secondaryContactPhone && (
+                <div className="space-y-0.5">
                   <a
-                    href={FOOTER_INFO.secondaryContactHref}
+                    href={FOOTER_INFO.contactHref}
                     className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
                   >
                     <span className="flex flex-wrap items-baseline gap-x-1.5">
                       <span>
-                        <StyledName name={FOOTER_INFO.secondaryContactName} />
+                        <StyledName name={FOOTER_INFO.contactName} />
                       </span>
                       <span className="whitespace-nowrap">
-                        {FOOTER_INFO.secondaryContactPhone}
+                        {FOOTER_INFO.contactPhone}
                       </span>
                     </span>
                   </a>
+                  {FOOTER_INFO.contactEmail && (
+                    <a
+                      href={`mailto:${FOOTER_INFO.contactEmail}`}
+                      className="block text-xs font-medium text-ink-secondary hover:text-ink-accent transition-colors break-all"
+                    >
+                      {FOOTER_INFO.contactEmail}
+                    </a>
+                  )}
+                </div>
+                {FOOTER_INFO.secondaryContactPhone && (
+                  <div className="space-y-0.5">
+                    <a
+                      href={FOOTER_INFO.secondaryContactHref}
+                      className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                    >
+                      <span className="flex flex-wrap items-baseline gap-x-1.5">
+                        <span>
+                          <StyledName name={FOOTER_INFO.secondaryContactName} />
+                        </span>
+                        <span className="whitespace-nowrap">
+                          {FOOTER_INFO.secondaryContactPhone}
+                        </span>
+                      </span>
+                    </a>
+                    {FOOTER_INFO.secondaryContactEmail && (
+                      <a
+                        href={`mailto:${FOOTER_INFO.secondaryContactEmail}`}
+                        className="block text-xs font-medium text-ink-secondary hover:text-ink-accent transition-colors break-all"
+                      >
+                        {FOOTER_INFO.secondaryContactEmail}
+                      </a>
+                    )}
+                  </div>
                 )}
                 {FOOTER_INFO.tertiaryContactPhone && (
-                  <a
-                    href={FOOTER_INFO.tertiaryContactHref}
-                    className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
-                  >
-                    <span className="flex flex-wrap items-baseline gap-x-1.5">
-                      <span>
-                        <StyledName name={FOOTER_INFO.tertiaryContactName} />
+                  <div className="space-y-0.5">
+                    <a
+                      href={FOOTER_INFO.tertiaryContactHref}
+                      className="flex items-start font-bold text-ink-primary hover:text-ink-accent transition-colors text-sm"
+                    >
+                      <span className="flex flex-wrap items-baseline gap-x-1.5">
+                        <span>
+                          <StyledName name={FOOTER_INFO.tertiaryContactName} />
+                        </span>
+                        <span className="whitespace-nowrap">
+                          {FOOTER_INFO.tertiaryContactPhone}
+                        </span>
                       </span>
-                      <span className="whitespace-nowrap">
-                        {FOOTER_INFO.tertiaryContactPhone}
-                      </span>
-                    </span>
-                  </a>
+                    </a>
+                    {FOOTER_INFO.tertiaryContactEmail && (
+                      <a
+                        href={`mailto:${FOOTER_INFO.tertiaryContactEmail}`}
+                        className="block text-xs font-medium text-ink-secondary hover:text-ink-accent transition-colors break-all"
+                      >
+                        {FOOTER_INFO.tertiaryContactEmail}
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
 
