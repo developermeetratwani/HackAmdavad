@@ -20,7 +20,7 @@ export default function Button({
 }: ButtonProps) {
   const variantClasses =
     variant === 'secondary'
-      ? 'bg-[#FFF9F0] text-[#171717] border-[#171717] shadow-[0px_4px_0px_0px_#171717] hover:bg-[#FFEDD5]'
+      ? 'bg-[#FFF9F0] text-[#171717] border-[#D4A853] shadow-[0px_4px_0px_0px_#D4A853] hover:bg-[#FFEDD5]'
       : 'bg-[#F97316] text-white border-[#171717] shadow-[0px_4px_0px_0px_#171717,inset_0_0_0_2px_#FB923C] hover:brightness-105';
 
   return (

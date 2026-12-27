@@ -115,7 +115,11 @@ function DesktopNavbar({
       <div className="flex items-center gap-2.5 shrink-0">
         <Link
           href={accountHref}
-          className="inline-flex items-center justify-center h-10 px-5 rounded border-2 border-[#171717] bg-[#FFF9F0] text-[#171717] shadow-[0px_4px_0px_0px_#171717] hover:bg-[#FFEDD5] text-sm font-bold transition-transform active:translate-y-0.5 duration-150 whitespace-nowrap shrink-0"
+          className={`inline-flex items-center justify-center h-10 px-5 rounded border-2 text-sm font-bold transition-transform active:translate-y-0.5 duration-150 whitespace-nowrap shrink-0 ${
+            isBlackSection
+              ? 'border-[#D4A853] bg-[#1F1B18] text-[#F7F0E4] shadow-[0px_4px_0px_0px_#D4A853] hover:text-[#FB923C]'
+              : 'border-[#D4A853] bg-[#FFF9F0] text-[#171717] shadow-[0px_4px_0px_0px_#D4A853] hover:bg-[#FFEDD5]'
+          }`}
         >
           {accountLabel}
         </Link>
