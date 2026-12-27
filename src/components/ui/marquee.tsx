@@ -1,27 +1,29 @@
-import React, { memo, useMemo } from 'react';
-import ScrollVelocity from '../testimonials/scrollvelocity';
+import React, { memo } from 'react';
 
 interface MarqueeItem {
   text: string;
-  velocity: number;
-  className?: string;
-  wrapperClassName?: string;
+  direction: 'left' | 'right';
+  durationSec: number;
+  className: string;
+  wrapperClassName: string;
 }
 
 const marqueeItems: MarqueeItem[] = [
   {
     text: 'where heritage meets innovation',
-    velocity: -75,
+    direction: 'left',
+    durationSec: 28,
     className: 'flex items-center h-14',
     wrapperClassName:
-      'w-full bg-[#141210] text-[#F7F0E4] border-y border-[#D4A853]/45 relative z-10',
+      'w-full bg-[#141210] text-[#F7F0E4] border-y border-[#D4A853]/45 relative z-10 overflow-hidden',
   },
   {
     text: 'from amdavad to the world',
-    velocity: 75,
+    direction: 'right',
+    durationSec: 26,
     className: 'flex items-center h-14',
     wrapperClassName:
-      'absolute top-1/2 -translate-y-1/2 -left-6 -rotate-[3.5deg] lg:-rotate-[2.5deg] bg-[#F97316] text-white border-y-2 border-[#141210] w-[112%] shadow-lg',
+      'absolute top-1/2 -translate-y-1/2 -left-6 -rotate-[3.5deg] lg:-rotate-[2.5deg] bg-[#F97316] text-white border-y-2 border-[#141210] w-[112%] shadow-lg overflow-hidden',
   },
 ];
 
@@ -43,35 +45,42 @@ const JaliEmblem = () => (
   </svg>
 );
 
-const MarqueeContent = memo(({ text }: { text: string }) => (
-  <div className="flex items-center">
+const MarqueePhrase = memo(({ text }: { text: string }) => (
+  <span className="inline-flex items-center shrink-0">
     <JaliEmblem />
-    <span className="ml-4 2xl:ml-6 uppercase font-bold font-averta-std text-base sm:text-lg lg:text-xl py-2.5 inline-block tracking-[0.14em]">
+    <span className="ml-4 2xl:ml-6 uppercase font-bold font-averta-std text-base sm:text-lg lg:text-xl py-2.5 inline-block tracking-[0.14em] whitespace-nowrap">
       {text}
     </span>
-  </div>
+  </span>
 ));
 
-MarqueeContent.displayName = 'MarqueeContent';
+MarqueePhrase.displayName = 'MarqueePhrase';
 
-const MarqueeStrip = memo(
-  ({ item, index }: { item: MarqueeItem; index: number }) => {
-    const texts = useMemo(
-      () => [<MarqueeContent key={`${item.text}-${index}`} text={item.text} />],
-      [item.text, index]
-    );
-
-    return (
-      <div className={item.wrapperClassName}>
-        <ScrollVelocity
-          texts={texts}
-          velocity={item.velocity}
-          className={item.className}
-        />
+const MarqueeStrip = memo(({ item }: { item: MarqueeItem }) => {
+  const animClass =
+    item.direction === 'left' ? 'ah-marquee-left' : 'ah-marquee-right';
+  return (
+    <div className={item.wrapperClassName}>
+      <div
+        className={`flex w-max ${item.className} ${animClass}`}
+        style={{ animationDuration: `${item.durationSec}s` }}
+      >
+        <div className="flex shrink-0">
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+        </div>
+        <div className="flex shrink-0" aria-hidden="true">
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+          <MarqueePhrase text={item.text} />
+        </div>
       </div>
-    );
-  }
-);
+    </div>
+  );
+});
 
 MarqueeStrip.displayName = 'MarqueeStrip';
 
@@ -81,8 +90,8 @@ const ScrollMarquee = memo(() => {
       aria-hidden="true"
       className="relative w-full overflow-x-clip overflow-y-hidden py-12 md:py-16 select-none"
     >
-      {marqueeItems.map((item, index) => (
-        <MarqueeStrip key={item.text} item={item} index={index} />
+      {marqueeItems.map((item) => (
+        <MarqueeStrip key={item.text} item={item} />
       ))}
     </div>
   );

@@ -4,32 +4,32 @@ import localFont from 'next/font/local';
 export const avertaStd = localFont({
   src: [
     {
-      path: './averta-std/AvertaStd-Regular.ttf',
+      path: './averta-std/AvertaStd-Regular.woff2',
       weight: '400',
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-RegularItalic.ttf',
+      path: './averta-std/AvertaStd-RegularItalic.woff2',
       weight: '400',
       style: 'italic',
     },
     {
-      path: './averta-std/AvertaStd-Semibold.ttf',
+      path: './averta-std/AvertaStd-Semibold.woff2',
       weight: '600',
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-Bold.ttf',
+      path: './averta-std/AvertaStd-Bold.woff2',
       weight: '700',
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-ExtraBold.ttf',
+      path: './averta-std/AvertaStd-ExtraBold.woff2',
       weight: '800',
       style: 'normal',
     },
     {
-      path: './averta-std/AvertaStd-Black.ttf',
+      path: './averta-std/AvertaStd-Black.woff2',
       weight: '900',
       style: 'normal',
     },
@@ -39,7 +39,7 @@ export const avertaStd = localFont({
 });
 
 export const grutchShaded = localFont({
-  src: './grutch-shaded/GrutchShaded.ttf',
+  src: './grutch-shaded/GrutchShaded.woff2',
   variable: '--font-grutch-shaded',
   display: 'swap',
 });
@@ -78,7 +78,7 @@ export const museo = localFont({
 });
 
 export const sketchBlock = localFont({
-  src: './sketch-block/Sketch_Block.ttf',
+  src: './sketch-block/Sketch_Block.woff2',
   variable: '--font-sketch-block',
   display: 'swap',
 });
@@ -86,7 +86,7 @@ export const sketchBlock = localFont({
 export const wcRoughTrad = localFont({
   src: [
     {
-      path: './wc-rough-trad/WC_RoughTrad.otf',
+      path: './wc-rough-trad/WC_RoughTrad.woff2',
       weight: '400',
       style: 'normal',
     },

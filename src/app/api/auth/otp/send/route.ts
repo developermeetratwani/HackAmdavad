@@ -118,7 +118,9 @@ export async function POST(req: NextRequest) {
           statusCode: 409,
           payload: {
             ok: false,
-            error: 'An account with this email already exists. Please sign in.',
+            alreadyExists: true,
+            error:
+              'This email is already registered. Please sign in or reset your password.',
           },
         };
       }

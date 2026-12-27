@@ -543,16 +543,48 @@ dialog::backdrop {
   animation: ah-caret-blink 0.9s steps(1, end) infinite;
 }
 
+@keyframes ah-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ah-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ah-marquee-left {
+  animation: ah-marquee-left 28s linear infinite;
+  will-change: transform;
+}
+
+.ah-marquee-right {
+  animation: ah-marquee-right 26s linear infinite;
+  will-change: transform;
+}
+
 .ah-marquee-track {
   animation: ah-marquee 30s linear infinite;
 }
 
-.ah-marquee-track:hover {
+.ah-marquee-track:hover,
+.ah-marquee-left:hover,
+.ah-marquee-right:hover {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ah-marquee-track,
+  .ah-marquee-left,
+  .ah-marquee-right,
   .ah-caret-blink,
   .animate-float-slow,
   .animate-kite-drift {

@@ -98,10 +98,10 @@ function initOrGetFastAuth(
   mod: FirebaseAuthModule
 ): ReturnType<FirebaseAuthModule['getAuth']> {
   try {
-    // inMemoryPersistence skips IndexedDB startup I/O (our session uses HttpOnly cookies)
-    // and passing browserPopupRedirectResolver warms up the hidden auth iframe immediately.
+    // browserSessionPersistence avoids IndexedDB startup I/O while keeping
+    // reliable popup handler communication across browsers (our session uses HttpOnly cookies).
     return mod.initializeAuth(app, {
-      persistence: mod.inMemoryPersistence,
+      persistence: mod.browserSessionPersistence,
       popupRedirectResolver: mod.browserPopupRedirectResolver,
     });
   } catch {
@@ -181,7 +181,7 @@ function mapFirebaseAuthError(err: unknown, label: string): string {
     code === 'auth/popup-closed-by-user' ||
     code === 'auth/cancelled-popup-request'
   ) {
-    return `${label} sign-in window was closed.`;
+    return `${label} sign-in popup could not complete (window closed or blocked by Brave Shields / ad blocker). In Brave, turn Shields OFF for amdavadhacks.com and try again, or use Email + OTP below.`;
   }
   if (code === 'auth/popup-blocked') {
     return `Your browser blocked the ${label} sign-in popup. Allow popups for amdavadhacks.com and click again, or use Email + Password below.`;

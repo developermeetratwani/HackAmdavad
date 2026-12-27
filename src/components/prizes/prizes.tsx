@@ -47,21 +47,21 @@ export default function Prizes() {
                 'radial-gradient(ellipse 68% 78% at 50% 75%, rgba(251,146,60,0.13) 0%, rgba(247,227,181,0.05) 48%, transparent 82%)',
             }}
           />
-          <div
-            className="absolute inset-x-0 bottom-0 h-[76%] sm:h-[88%] flex items-end justify-center px-3 opacity-[0.12] sm:opacity-[0.16]"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)',
-              maskImage:
-                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)',
-            }}
-          >
+          <div className="absolute inset-x-0 bottom-0 h-[76%] sm:h-[88%] flex items-end justify-center px-3 opacity-[0.12] sm:opacity-[0.16]">
             <SidiSaiyyedJali
               className="w-[92%] max-w-[350px] sm:w-auto sm:max-w-[90%] sm:h-full"
               strokeColor="#F7E3B5"
               accentColor="#FDBA74"
+              animate={false}
             />
           </div>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, #171717 0%, rgba(23,23,23,0.45) 45%, rgba(23,23,23,0) 88%)',
+            }}
+          />
         </div>
 
         <div className="relative z-10 flex flex-col items-center">

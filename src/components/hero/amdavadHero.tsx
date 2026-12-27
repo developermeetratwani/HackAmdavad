@@ -27,22 +27,22 @@ export const AmdavadHero = () => {
                     'radial-gradient(ellipse 68% 76% at 50% 72%, rgba(249,115,22,0.08) 0%, rgba(212,168,83,0.05) 48%, transparent 82%)',
                 }}
               />
-              {/* Anchored flush to bottom sill with vertical fade so heading and finial never collide */}
-              <div
-                className="absolute inset-x-0 bottom-0 h-[84%] flex items-end justify-center px-4 opacity-[0.13] dark:opacity-[0.15]"
-                style={{
-                  WebkitMaskImage:
-                    'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 62%, transparent 100%)',
-                  maskImage:
-                    'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 62%, transparent 100%)',
-                }}
-              >
+              {/* Anchored flush to bottom sill with lightweight gradient scrim (avoids double GPU mask) */}
+              <div className="absolute inset-x-0 bottom-0 h-[84%] flex items-end justify-center px-4 opacity-[0.13] dark:opacity-[0.15]">
                 <SidiSaiyyedJali
                   className="h-full w-auto max-w-[92%]"
                   strokeColor="#D4A853"
                   accentColor="#F97316"
+                  animate={false}
                 />
               </div>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, var(--surface-hero-top) 0%, color-mix(in oklab, var(--surface-hero-top) 45%, transparent) 42%, transparent 86%)',
+                }}
+              />
             </div>
 
             {/* Corner Sandstone & Orange Diamond Accents */}

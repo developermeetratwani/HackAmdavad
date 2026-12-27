@@ -57,10 +57,12 @@ function GitHubMark() {
 
 export function AuthClient({
   initialMode = 'login',
+  initialEmail = '',
   hasSessionCookie = false,
   initialFirebaseWebConfig = null,
 }: {
-  initialMode?: 'login' | 'signup';
+  initialMode?: 'login' | 'signup' | 'reset';
+  initialEmail?: string;
   hasSessionCookie?: boolean;
   initialFirebaseWebConfig?: FirebaseWebConfig | null;
 }) {
@@ -81,10 +83,11 @@ export function AuthClient({
   );
   const [oauthError, setOauthError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [emailAlreadyUsed, setEmailAlreadyUsed] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   // Shared fields
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -125,6 +128,7 @@ export function AuthClient({
     setMode(next);
     setOauthError(null);
     setError(null);
+    setEmailAlreadyUsed(false);
     setStatusMsg(null);
     setOtp('');
     setOtpSent(false);
@@ -180,6 +184,7 @@ export function AuthClient({
   const handleSendOtp = async (purpose: 'signup' | 'reset') => {
     setSubmitting(true);
     setError(null);
+    setEmailAlreadyUsed(false);
     setStatusMsg(null);
     try {
       const res = await fetch('/api/auth/otp/send', {
@@ -193,10 +198,14 @@ export function AuthClient({
       });
       const json = (await res.json()) as {
         ok?: boolean;
+        alreadyExists?: boolean;
         error?: string;
         message?: string;
       };
       if (!res.ok || !json.ok) {
+        if (res.status === 409 && json.alreadyExists) {
+          setEmailAlreadyUsed(true);
+        }
         setError(json.error || 'Unable to send OTP code.');
         return;
       }
@@ -536,13 +545,16 @@ export function AuthClient({
                         {mode === 'reset' ? 'New Password *' : 'Password *'}
                       </label>
                       {mode === 'login' && (
-                        <button
-                          type="button"
-                          onClick={() => switchMode('reset')}
-                          className="text-xs font-bold text-ink-accent hover:underline cursor-pointer"
+                        <Link
+                          href={
+                            email.trim()
+                              ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                              : '/forgot-password'
+                          }
+                          className="text-xs font-bold text-ink-accent hover:underline"
                         >
                           Forgot password?
-                        </button>
+                        </Link>
                       )}
                     </div>
                     <input
@@ -690,9 +702,30 @@ export function AuthClient({
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300"
+                    className="rounded-xl bg-red-50 dark:bg-red-950/55 border border-red-300 dark:border-red-700/70 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300 space-y-2.5"
                   >
-                    {error}
+                    <p>{error}</p>
+                    {emailAlreadyUsed && (
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => switchMode('login')}
+                          className="px-3 py-1.5 rounded-lg bg-[#F97316] text-white text-xs font-bold cursor-pointer hover:bg-[#ea580c]"
+                        >
+                          Sign In Instead
+                        </button>
+                        <Link
+                          href={
+                            email.trim()
+                              ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                              : '/forgot-password'
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-surface-card border border-border-gold text-ink-primary text-xs font-bold hover:border-[#F97316]"
+                        >
+                          Forgot Password? →
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -722,13 +755,12 @@ export function AuthClient({
                 </Button>
 
                 {mode === 'reset' && (
-                  <button
-                    type="button"
-                    onClick={() => switchMode('login')}
-                    className="w-full py-2.5 text-sm font-bold text-ink-secondary hover:text-ink-primary underline cursor-pointer"
+                  <Link
+                    href="/login"
+                    className="block w-full py-2.5 text-center text-sm font-bold text-ink-secondary hover:text-ink-primary underline"
                   >
                     ← Back to Sign In
-                  </button>
+                  </Link>
                 )}
               </form>
             </div>

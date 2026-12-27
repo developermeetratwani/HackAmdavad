@@ -16,24 +16,26 @@ export const HeroMobile = React.memo(() => {
         </div>
 
         <div className="relative isolate w-full max-w-md overflow-hidden rounded-2xl border-2 border-border-gold bg-gradient-to-b from-surface-hero-top to-surface-hero-bottom/85 px-5 pt-6 pb-6 shadow-[0_12px_30px_-12px_rgba(249,115,22,0.22)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.7)]">
-          {/* Sidi Saiyyed Ni Jali — anchored flush to bottom, unclipped, softly faded behind lower card */}
+          {/* Sidi Saiyyed Ni Jali — anchored flush to bottom, unclipped, single GPU mask */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 94%)',
-              maskImage:
-                'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 94%)',
-            }}
           >
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-center px-3 opacity-[0.11] dark:opacity-[0.13]">
               <SidiSaiyyedJali
                 className="w-[92%] max-w-[330px] h-auto"
                 strokeColor="#D4A853"
                 accentColor="#F97316"
+                animate={false}
               />
             </div>
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, var(--surface-hero-top) 0%, color-mix(in oklab, var(--surface-hero-top) 48%, transparent) 44%, transparent 88%)',
+              }}
+            />
           </div>
 
           <div className="relative z-10">

@@ -678,7 +678,11 @@ export function DashboardClient({
                 Create free account →
               </Link>
               <Link
-                href="/login"
+                href={
+                  loginEmail.trim()
+                    ? `/forgot-password?email=${encodeURIComponent(loginEmail.trim())}`
+                    : '/forgot-password'
+                }
                 className="text-ink-secondary hover:text-ink-accent hover:underline"
               >
                 Forgot password?
