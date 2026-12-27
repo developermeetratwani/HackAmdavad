@@ -54,7 +54,7 @@ function MobileCurvyTimeline() {
   const markerX = useMotionValue(0);
   const markerY = useMotionValue(0);
   const markerReady = useMotionValue(0);
-  const thresholdsRef = useRef<number[]>([]);
+  const nodeYsRef = useRef<number[]>([]);
   const activePathDRef = useRef('');
 
   const { scrollYProgress } = useScroll({
@@ -90,10 +90,7 @@ function MobileCurvyTimeline() {
     activePathDRef.current = d;
     setMobilePathD(d);
 
-    const firstY = pts[0].y;
-    const lastY = pts[pts.length - 1].y;
-    const span = Math.max(1, lastY - firstY);
-    thresholdsRef.current = pts.map((p) => (p.y - firstY) / span);
+    nodeYsRef.current = pts.map((p) => p.y);
 
     requestAnimationFrame(() => {
       const pathEl = activePathRef.current;
@@ -158,11 +155,13 @@ function MobileCurvyTimeline() {
   useMotionValueEvent(clampedProgress, 'change', (latest) => {
     const p = Math.max(0, Math.min(1, latest));
     const pathEl = activePathRef.current;
+    let currentY = markerY.get();
     if (pathEl && activePathDRef.current) {
       try {
         const len = pathEl.getTotalLength();
         if (len > 0) {
           const pt = pathEl.getPointAtLength(len * p);
+          currentY = pt.y;
           markerX.set(pt.x);
           markerY.set(pt.y);
           if (markerReady.get() === 0) markerReady.set(1);
@@ -171,10 +170,10 @@ function MobileCurvyTimeline() {
         // Ignore transient SVG geometry errors
       }
     }
-    const thresholds = thresholdsRef.current;
+    const nodeYs = nodeYsRef.current;
     let reached = 0;
-    for (let i = 0; i < thresholds.length; i++) {
-      if (p >= thresholds[i] - 0.04) reached = i;
+    for (let i = 1; i < nodeYs.length; i++) {
+      if (currentY >= nodeYs[i] - 16) reached = i;
     }
     setActiveIndex((prev) => (prev === reached ? prev : reached));
   });

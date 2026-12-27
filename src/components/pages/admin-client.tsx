@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { DashboardSkeleton } from '@/components/ui/skeleton';
+import { DashboardSkeleton, Skeleton } from '@/components/ui/skeleton';
+import { usePrizePool } from '@/components/providers/prize-pool-provider';
+import { DEFAULT_PRIZE_POOL_LABEL, formatPrizePoolInr } from '@/lib/prize-pool';
 import {
   ArrowLeft,
   Check,
@@ -225,6 +227,7 @@ interface MaskedSettings {
   maxTeamSize: number;
   eventDatesText: string;
   venueText: string;
+  prizePoolLabel?: string;
   allowVolunteerSelfSignup?: boolean;
 }
 
@@ -264,6 +267,7 @@ type TabId =
 
 export function AdminClient() {
   const [sessionLoading, setSessionLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminConfigured, setAdminConfigured] = useState(true);
   const [setupAllowed, setSetupAllowed] = useState(false);
@@ -295,6 +299,7 @@ export function AdminClient() {
   >([]);
   const [settings, setSettings] = useState<MaskedSettings | null>(null);
 
+  const { setPrizePoolLabel: setGlobalPrizePool } = usePrizePool();
   const [registrationOpen, setRegistrationOpen] = useState(true);
   const [allowVolunteerSelfSignup, setAllowVolunteerSelfSignup] =
     useState(true);
@@ -302,6 +307,9 @@ export function AdminClient() {
   const [maxTeamSize, setMaxTeamSize] = useState(4);
   const [eventDatesText, setEventDatesText] = useState('');
   const [venueText, setVenueText] = useState('');
+  const [prizePoolInput, setPrizePoolInput] = useState(
+    DEFAULT_PRIZE_POOL_LABEL
+  );
 
   const [savingKeys, setSavingKeys] = useState(false);
   const [keysStatus, setKeysStatus] = useState<string | null>(null);
@@ -399,69 +407,78 @@ export function AdminClient() {
   const composeMessageRef = useRef<HTMLTextAreaElement | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
-    const [overviewRes, settingsRes, volunteersRes, leadsRes] =
-      await Promise.all([
-        fetch('/api/admin/overview'),
-        fetch('/api/admin/settings'),
-        fetch('/api/admin/volunteers'),
-        fetch('/api/admin/leads'),
-      ]);
+    setDataLoading(true);
+    try {
+      const [overviewRes, settingsRes, volunteersRes, leadsRes] =
+        await Promise.all([
+          fetch('/api/admin/overview'),
+          fetch('/api/admin/settings'),
+          fetch('/api/admin/volunteers'),
+          fetch('/api/admin/leads'),
+        ]);
 
-    if (overviewRes.ok) {
-      const ov = (await overviewRes.json()) as {
-        stats: AdminStats;
-        teams: AdminTeam[];
-        participants: AdminParticipant[];
-        payments: AdminPayment[];
-        emailLogs: AdminEmailLog[];
-        users?: Array<{
-          email: string;
-          name: string;
-          organization: string;
-          profileType: string;
-          createdAt: string;
-        }>;
-      };
-      setStats(ov.stats);
-      setTeams(ov.teams);
-      setParticipants(ov.participants);
-      setPayments(ov.payments);
-      setEmailLogs(ov.emailLogs);
-      if (ov.users) setPortalUsers(ov.users);
-    }
-
-    if (volunteersRes.ok) {
-      const vl = (await volunteersRes.json()) as {
-        ok?: boolean;
-        volunteers?: AdminVolunteerRow[];
-      };
-      if (vl.volunteers) {
-        setVolunteers(vl.volunteers);
+      if (overviewRes.ok) {
+        const ov = (await overviewRes.json()) as {
+          stats: AdminStats;
+          teams: AdminTeam[];
+          participants: AdminParticipant[];
+          payments: AdminPayment[];
+          emailLogs: AdminEmailLog[];
+          users?: Array<{
+            email: string;
+            name: string;
+            organization: string;
+            profileType: string;
+            createdAt: string;
+          }>;
+        };
+        setStats(ov.stats);
+        setTeams(ov.teams);
+        setParticipants(ov.participants);
+        setPayments(ov.payments);
+        setEmailLogs(ov.emailLogs);
+        if (ov.users) setPortalUsers(ov.users);
       }
-    }
 
-    if (leadsRes.ok) {
-      const ld = (await leadsRes.json()) as {
-        ok?: boolean;
-        interestLeads?: AdminInterestLead[];
-        sponsorEnquiries?: AdminSponsorEnquiry[];
-      };
-      if (ld.interestLeads) setInterestLeads(ld.interestLeads);
-      if (ld.sponsorEnquiries) setSponsorEnquiries(ld.sponsorEnquiries);
-    }
+      if (volunteersRes.ok) {
+        const vl = (await volunteersRes.json()) as {
+          ok?: boolean;
+          volunteers?: AdminVolunteerRow[];
+        };
+        if (vl.volunteers) {
+          setVolunteers(vl.volunteers);
+        }
+      }
 
-    if (settingsRes.ok) {
-      const st = (await settingsRes.json()) as { settings: MaskedSettings };
-      const s = st.settings;
-      setSettings(s);
-      setRegistrationOpen(s.registrationOpen);
-      setAllowVolunteerSelfSignup(s.allowVolunteerSelfSignup ?? true);
-      setTicketPriceInr(s.ticketPriceInr);
-      setMaxTeamSize(s.maxTeamSize);
-      setEventDatesText(s.eventDatesText);
-      setVenueText(s.venueText);
+      if (leadsRes.ok) {
+        const ld = (await leadsRes.json()) as {
+          ok?: boolean;
+          interestLeads?: AdminInterestLead[];
+          sponsorEnquiries?: AdminSponsorEnquiry[];
+        };
+        if (ld.interestLeads) setInterestLeads(ld.interestLeads);
+        if (ld.sponsorEnquiries) setSponsorEnquiries(ld.sponsorEnquiries);
+      }
+
+      if (settingsRes.ok) {
+        const st = (await settingsRes.json()) as { settings: MaskedSettings };
+        const s = st.settings;
+        setSettings(s);
+        setRegistrationOpen(s.registrationOpen);
+        setAllowVolunteerSelfSignup(s.allowVolunteerSelfSignup ?? true);
+        setTicketPriceInr(s.ticketPriceInr);
+        setMaxTeamSize(s.maxTeamSize);
+        setEventDatesText(s.eventDatesText);
+        setVenueText(s.venueText);
+        if (s.prizePoolLabel) {
+          setPrizePoolInput(s.prizePoolLabel);
+          setGlobalPrizePool(s.prizePoolLabel);
+        }
+      }
+    } finally {
+      setDataLoading(false);
     }
-  }, []);
+  }, [setGlobalPrizePool]);
 
   useEffect(() => {
     fetch('/api/admin/auth')
@@ -478,6 +495,7 @@ export function AdminClient() {
         setAdminConfigured(Boolean(d.adminConfigured));
         setSetupAllowed(Boolean(d.setupAllowed));
         if (d.authenticated) {
+          setDataLoading(true);
           loadAllAdminData();
         }
       })
@@ -548,6 +566,7 @@ export function AdminClient() {
           maxTeamSize,
           eventDatesText,
           venueText,
+          prizePoolLabel: prizePoolInput,
         }),
       });
 
@@ -560,6 +579,10 @@ export function AdminClient() {
         setKeysStatus(json.error || 'Unable to save settings.');
       } else {
         setSettings(json.settings);
+        if (json.settings.prizePoolLabel) {
+          setPrizePoolInput(json.settings.prizePoolLabel);
+          setGlobalPrizePool(json.settings.prizePoolLabel);
+        }
         setKeysStatus('Event settings saved successfully.');
       }
     } catch {
@@ -1481,21 +1504,27 @@ export function AdminClient() {
                     Organizer{' '}
                     <span className="text-[#F97316]">Command Center</span>
                   </h1>
-                  <p className="text-xs sm:text-sm text-ink-secondary">
-                    Payment Gateway:{' '}
-                    <strong className="uppercase">
-                      {settings?.paymentMode || 'razorpay'}
-                    </strong>{' '}
-                    ({settings?.razorpayEnv || 'test'}) • Email Transport:{' '}
-                    <strong className="uppercase">
-                      {settings?.resolvedEmailProvider}
-                    </strong>
-                  </p>
-                  {settings?.razorpayEnv === 'test' && (
-                    <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/55 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs font-bold">
-                      Razorpay Test Mode Active — Switch to Live keys before
-                      taking real public payments
-                    </p>
+                  {dataLoading && !settings ? (
+                    <Skeleton className="h-4 w-72 max-w-full mt-1.5 rounded-full" />
+                  ) : (
+                    <>
+                      <p className="text-xs sm:text-sm text-ink-secondary">
+                        Payment Gateway:{' '}
+                        <strong className="uppercase">
+                          {settings?.paymentMode || 'razorpay'}
+                        </strong>{' '}
+                        ({settings?.razorpayEnv || 'test'}) • Email Transport:{' '}
+                        <strong className="uppercase">
+                          {settings?.resolvedEmailProvider || '—'}
+                        </strong>
+                      </p>
+                      {settings?.razorpayEnv === 'test' && (
+                        <p className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/55 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs font-bold">
+                          Razorpay Test Mode Active — Switch to Live keys before
+                          taking real public payments
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -1572,1990 +1601,2102 @@ export function AdminClient() {
               </div>
             </div>
 
-            {/* Tab 1: Overview */}
-            {tab === 'overview' && stats && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[
-                    {
-                      label: 'Confirmed Teams',
-                      value: stats.totalTeams,
-                      sub: `${stats.soloTeams} solo • ${stats.referredTeamsCount || 0} referred`,
-                    },
-                    {
-                      label: 'Total Hackers',
-                      value: stats.totalParticipants,
-                      sub: `${stats.checkedInCount} checked in`,
-                    },
-                    {
-                      label: 'Net Razorpay Revenue',
-                      value: `₹${stats.totalRevenueInr}`,
-                      sub: `₹${stats.grossRevenueInr ?? stats.totalRevenueInr} gross • ${stats.completedPaymentsCount} paid`,
-                    },
-                    {
-                      label: 'Total Refunded',
-                      value: `₹${stats.refundedAmountInr ?? 0}`,
-                      sub: `${(stats.refundedPaymentsCount ?? 0) + (stats.partiallyRefundedPaymentsCount ?? 0)} refunded • ${stats.pendingRefundsCount ?? 0} pending`,
-                    },
-                  ].map((kpi) => (
-                    <div
-                      key={kpi.label}
-                      className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm"
-                    >
-                      <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                        {kpi.label}
-                      </p>
-                      <p className="text-3xl font-extrabold text-ink-primary mt-1 tabular-nums">
-                        {kpi.value}
-                      </p>
-                      <p className="text-xs text-ink-accent font-semibold mt-1">
-                        {kpi.sub}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <RevenuePieChart
-                  netReceivedInr={stats.totalRevenueInr}
-                  grossRevenueInr={
-                    stats.grossRevenueInr ?? stats.totalRevenueInr
-                  }
-                  slices={[
-                    {
-                      id: 'net',
-                      label: 'Net Received',
-                      amountInr: stats.totalRevenueInr,
-                      count: stats.completedPaymentsCount,
-                      color: '#16A34A',
-                      description:
-                        'Captured funds retained after processed refunds.',
-                    },
-                    {
-                      id: 'refunded',
-                      label: 'Refunded',
-                      amountInr: stats.refundedAmountInr ?? 0,
-                      count:
-                        (stats.refundedPaymentsCount ?? 0) +
-                        (stats.partiallyRefundedPaymentsCount ?? 0),
-                      color: '#DC2626',
-                      description:
-                        'Processed full and partial Razorpay refunds.',
-                    },
-                    {
-                      id: 'pending_refund',
-                      label: 'Pending Refund',
-                      amountInr: stats.pendingRefundAmountInr ?? 0,
-                      count: stats.pendingRefundsCount ?? 0,
-                      color: '#F59E0B',
-                      description:
-                        'Refunds initiated and awaiting bank settlement.',
-                    },
-                    {
-                      id: 'pending',
-                      label: 'Awaiting Payment',
-                      amountInr: stats.pendingPaymentsAmountInr ?? 0,
-                      count: stats.pendingPaymentsCount,
-                      color: '#3B82F6',
-                      description: 'Initiated orders not yet completed.',
-                    },
-                    {
-                      id: 'failed',
-                      label: 'Failed Attempts',
-                      amountInr: stats.failedPaymentsAmountInr ?? 0,
-                      count: stats.failedPaymentsCount ?? 0,
-                      color: '#64748B',
-                      description: 'Abandoned or failed checkout attempts.',
-                    },
-                  ]}
-                  onSelectSlice={(sliceId) => {
-                    if (
-                      sliceId === 'net' ||
-                      sliceId === 'refunded' ||
-                      sliceId === 'pending_refund' ||
-                      sliceId === 'pending' ||
-                      sliceId === 'failed'
-                    ) {
-                      setPaymentFilter(sliceId);
-                      setTab('payments');
-                    }
-                  }}
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
-                      Tracks Breakdown
-                    </h2>
-                    <ul className="space-y-2 text-sm">
-                      {Object.entries(stats.trackCounts).map(
-                        ([track, count]) => (
-                          <li key={track} className="flex justify-between">
-                            <span className="text-ink-secondary">{track}</span>
-                            <span className="font-bold text-ink-primary">
-                              {count}
-                            </span>
-                          </li>
-                        )
-                      )}
-                      {Object.keys(stats.trackCounts).length === 0 && (
-                        <li className="text-xs text-ink-muted">
-                          No teams registered yet.
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
-                      T-Shirt Inventory
-                    </h2>
-                    <ul className="space-y-2 text-sm">
-                      {Object.entries(stats.tshirtCounts).map(([sz, count]) => (
-                        <li key={sz} className="flex justify-between">
-                          <span className="text-ink-secondary">Size {sz}</span>
-                          <span className="font-bold text-ink-primary">
-                            {count}
-                          </span>
-                        </li>
-                      ))}
-                      {Object.keys(stats.tshirtCounts).length === 0 && (
-                        <li className="text-xs text-ink-muted">
-                          No tickets issued yet.
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
-                    <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
-                      Dietary Counts
-                    </h2>
-                    <ul className="space-y-2 text-sm">
-                      {Object.entries(stats.dietaryCounts).map(
-                        ([diet, count]) => (
-                          <li key={diet} className="flex justify-between">
-                            <span className="text-ink-secondary uppercase">
-                              {diet}
-                            </span>
-                            <span className="font-bold text-ink-primary">
-                              {count}
-                            </span>
-                          </li>
-                        )
-                      )}
-                      {Object.keys(stats.dietaryCounts).length === 0 && (
-                        <li className="text-xs text-ink-muted">
-                          No participants yet.
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 2: Teams */}
-            {tab === 'teams' && (
-              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
-                {teamActionMsg && (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-border-gold bg-surface-page px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink-primary"
-                  >
-                    {teamActionMsg}
-                  </div>
-                )}
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-labelledby="teams-table-caption"
-                  className="ah-table-wrapper"
-                >
-                  <table className="text-left text-xs sm:text-sm">
-                    <caption
-                      id="teams-table-caption"
-                      className="text-left font-bold text-lg text-ink-primary mb-3"
-                    >
-                      Registered Teams &amp; Leaders
-                    </caption>
-                    <thead className="bg-surface-page border-b-2 border-border-subtle">
-                      <tr>
-                        <th scope="col" className="p-3 font-bold">
-                          Team
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Leader Contact
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Organization
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Track
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Seats
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Paid
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Controls
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E8D5B5]">
-                      {filteredTeams.map((t) => (
-                        <tr
-                          key={t.teamCode}
-                          className="hover:bg-surface-elevated"
+            {dataLoading && !stats ? (
+              <DashboardSkeleton label="Loading admin dashboard data..." />
+            ) : (
+              <>
+                {/* Tab 1: Overview */}
+                {tab === 'overview' && stats && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      {[
+                        {
+                          label: 'Confirmed Teams',
+                          value: stats.totalTeams,
+                          sub: `${stats.soloTeams} solo • ${stats.referredTeamsCount || 0} referred`,
+                        },
+                        {
+                          label: 'Total Hackers',
+                          value: stats.totalParticipants,
+                          sub: `${stats.checkedInCount} checked in`,
+                        },
+                        {
+                          label: 'Net Razorpay Revenue',
+                          value: `₹${stats.totalRevenueInr}`,
+                          sub: `₹${stats.grossRevenueInr ?? stats.totalRevenueInr} gross • ${stats.completedPaymentsCount} paid`,
+                        },
+                        {
+                          label: 'Total Refunded',
+                          value: `₹${stats.refundedAmountInr ?? 0}`,
+                          sub: `${(stats.refundedPaymentsCount ?? 0) + (stats.partiallyRefundedPaymentsCount ?? 0)} refunded • ${stats.pendingRefundsCount ?? 0} pending`,
+                        },
+                      ].map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5 shadow-sm"
                         >
-                          <th
-                            scope="row"
-                            className="p-3 font-bold text-ink-primary"
-                          >
-                            <div>{t.teamName}</div>
-                            <div className="font-mono text-xs text-ink-accent">
-                              {t.teamCode} ({t.participationType})
-                            </div>
-                            {t.referralCode && (
-                              <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-tint border border-border-gold font-mono text-[10px] text-ink-accent">
-                                Ref: {t.referralCode}
-                                {t.volunteerName ? ` (${t.volunteerName})` : ''}
-                              </div>
-                            )}
-                          </th>
-                          <td className="p-3">
-                            <div className="font-semibold">{t.leader.name}</div>
-                            <div className="text-xs text-ink-secondary">
-                              {t.leader.email}
-                            </div>
-                            <div className="text-xs text-ink-secondary">
-                              {t.leader.phone} (WA: {t.leader.whatsappNumber})
-                            </div>
-                          </td>
-                          <td className="p-3 text-xs">
-                            <div>{t.leader.organization}</div>
-                            <div className="text-ink-muted">
-                              {t.leader.city}, {t.leader.state}
-                            </div>
-                          </td>
-                          <td className="p-3">{t.trackTitle}</td>
-                          <td className="p-3 font-semibold">
-                            {t.claimedSeats}/{t.maxTeamSize} ({t.paidSeats}{' '}
-                            paid)
-                          </td>
-                          <td className="p-3 font-bold text-[#16A34A]">
-                            <div>₹{t.totalPaidAmountInr}</div>
-                            {(t.totalDiscountInr ?? 0) > 0 && (
-                              <div className="text-[11px] font-medium text-ink-accent">
-                                -₹{t.totalDiscountInr} off
-                              </div>
-                            )}
-                            {(t.refundedAmountInr ?? 0) > 0 && (
-                              <div className="text-[11px] font-bold text-red-600 dark:text-red-400">
-                                -₹{t.refundedAmountInr} refunded
-                              </div>
-                            )}
-                            {t.refundStatus && t.refundStatus !== 'none' && (
-                              <span
-                                className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                                  t.refundStatus === 'refunded'
-                                    ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
-                                    : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
-                                }`}
-                              >
-                                {t.refundStatus.replace('_', ' ')}
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-3 whitespace-nowrap space-x-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openEditTeam(t)}
-                              className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                            >
-                              Manage
-                            </button>
-                            {payments.some(
-                              (p) =>
-                                p.teamCode === t.teamCode &&
-                                getRefundSummaryForPayment(p).canRefund
-                            ) && (
-                              <button
-                                type="button"
-                                onClick={() => openRefundForTeam(t.teamCode)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
-                              >
-                                <RotateCcw className="size-3" />
-                                <span>Refund</span>
-                              </button>
-                            )}
-                          </td>
-                        </tr>
+                          <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                            {kpi.label}
+                          </p>
+                          <p className="text-3xl font-extrabold text-ink-primary mt-1 tabular-nums">
+                            {kpi.value}
+                          </p>
+                          <p className="text-xs text-ink-accent font-semibold mt-1">
+                            {kpi.sub}
+                          </p>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 3: Participants & Check-in */}
-            {tab === 'participants' && (
-              <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-labelledby="participants-table-caption"
-                  className="ah-table-wrapper"
-                >
-                  <table className="text-left text-xs sm:text-sm">
-                    <caption
-                      id="participants-table-caption"
-                      className="text-left font-bold text-lg text-ink-primary mb-3"
-                    >
-                      All Confirmed Tickets &amp; Onsite Check-In
-                    </caption>
-                    <thead className="bg-surface-page border-b-2 border-border-subtle">
-                      <tr>
-                        <th scope="col" className="p-3 font-bold">
-                          Ticket ID
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Participant
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Team
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Logistics
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Email
-                        </th>
-                        <th scope="col" className="p-3 font-bold">
-                          Check-In
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E8D5B5]">
-                      {filteredParticipants.map((p) => (
-                        <tr
-                          key={p.ticketId}
-                          className="hover:bg-surface-elevated"
-                        >
-                          <th scope="row" className="p-3 font-mono text-xs">
-                            <Link
-                              href={`/ticket/${encodeURIComponent(p.ticketId)}`}
-                              className="text-ink-accent font-bold hover:underline"
-                            >
-                              {p.ticketId}
-                            </Link>
-                          </th>
-                          <td className="p-3">
-                            <div className="font-bold text-ink-primary">
-                              {p.fullName}{' '}
-                              <span className="text-[11px] text-ink-muted uppercase">
-                                ({p.role})
-                              </span>
-                            </div>
-                            <div className="text-xs text-ink-secondary">
-                              {p.email}
-                            </div>
-                            <div className="text-xs text-ink-secondary">
-                              {p.phone} • {p.organization}
-                            </div>
-                          </td>
-                          <td className="p-3">
-                            <div className="font-semibold">{p.teamName}</div>
-                            <div className="font-mono text-xs text-ink-muted">
-                              {p.teamCode}
-                            </div>
-                            {p.referralCode && (
-                              <div className="mt-0.5 font-mono text-[10px] font-bold text-ink-accent">
-                                Ref: {p.referralCode}
-                              </div>
-                            )}
-                          </td>
-                          <td className="p-3 text-xs">
-                            Tee: <strong>{p.tshirtSize}</strong> •{' '}
-                            {p.dietaryPreference.toUpperCase()}
-                          </td>
-                          <td className="p-3">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleResendParticipantEmail(p.ticketId)
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
-                            >
-                              <Mail className="size-3" />
-                              <span>
-                                {p.confirmationEmailSent ? 'Resend' : 'Send'}
-                              </span>
-                            </button>
-                          </td>
-                          <td className="p-3">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleToggleCheckin(p.ticketId, !p.checkedIn)
-                              }
-                              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                                p.checkedIn
-                                  ? 'bg-[#16A34A] text-white'
-                                  : 'bg-surface-page border border-ink-primary/70 text-ink-primary'
-                              }`}
-                            >
-                              <CheckCircle2 className="size-3.5" />
-                              <span>
-                                {p.checkedIn ? 'Checked In' : 'Check In'}
-                              </span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 3.5: Volunteers & Affiliate Leaderboard */}
-            {tab === 'volunteers' && (
-              <div className="space-y-6">
-                {volMessage && (
-                  <div className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3.5 text-sm font-semibold text-ink-primary">
-                    {volMessage}
-                  </div>
-                )}
-
-                {/* Volunteer Summary Row */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
-                    <p className="text-xs font-bold uppercase text-ink-muted">
-                      Total Volunteers
-                    </p>
-                    <p className="text-2xl font-extrabold text-ink-primary mt-1">
-                      {volunteers.length}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
-                    <p className="text-xs font-bold uppercase text-ink-muted">
-                      Total Link Clicks
-                    </p>
-                    <p className="text-2xl font-extrabold text-ink-primary mt-1">
-                      {volunteers.reduce((acc, v) => acc + v.linkClicks, 0)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
-                    <p className="text-xs font-bold uppercase text-ink-muted">
-                      Referred Teams
-                    </p>
-                    <p className="text-2xl font-extrabold text-ink-accent mt-1">
-                      {volunteers.reduce(
-                        (acc, v) => acc + v.referredTeamsCount,
-                        0
-                      )}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
-                    <p className="text-xs font-bold uppercase text-ink-muted">
-                      Referred Hackers
-                    </p>
-                    <p className="text-2xl font-extrabold text-[#16A34A] mt-1">
-                      {volunteers.reduce(
-                        (acc, v) => acc + v.referredParticipantsCount,
-                        0
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Create Volunteer Form */}
-                <form
-                  onSubmit={handleCreateVolunteer}
-                  className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 space-y-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-bold text-lg text-ink-primary flex items-center gap-2">
-                        <UserPlus className="size-5 text-[#F97316]" />
-                        <span>
-                          Create Volunteer Coupon Code &amp; Affiliate Link
-                        </span>
-                      </h2>
-                      <p className="text-xs text-ink-secondary mt-0.5">
-                        Organizers can create coupon codes with optional
-                        per-ticket discounts (enforced server-side above
-                        ₹1/ticket for Razorpay). Volunteers sign in at{' '}
-                        <code className="font-mono">/volunteer</code>.
-                      </p>
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                      <label
-                        htmlFor="adm-vol-name"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Volunteer Name *
-                      </label>
-                      <input
-                        id="adm-vol-name"
-                        type="text"
-                        required
-                        minLength={2}
-                        value={volName}
-                        onChange={(e) => setVolName(e.target.value)}
-                        placeholder="Aarav Mehta"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-email"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Email *
-                      </label>
-                      <input
-                        id="adm-vol-email"
-                        type="email"
-                        required
-                        value={volEmail}
-                        onChange={(e) => setVolEmail(e.target.value)}
-                        placeholder="aarav@college.edu"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-phone"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Phone / WhatsApp *
-                      </label>
-                      <input
-                        id="adm-vol-phone"
-                        type="tel"
-                        required
-                        value={volPhone}
-                        onChange={(e) => setVolPhone(e.target.value)}
-                        placeholder="+91 9876543210"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-org"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        College / Chapter
-                      </label>
-                      <input
-                        id="adm-vol-org"
-                        type="text"
-                        value={volOrg}
-                        onChange={(e) => setVolOrg(e.target.value)}
-                        placeholder="Nirma University"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-role"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Role Title
-                      </label>
-                      <input
-                        id="adm-vol-role"
-                        type="text"
-                        value={volRole}
-                        onChange={(e) => setVolRole(e.target.value)}
-                        placeholder="Campus Ambassador"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-code"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Coupon / Link Code *
-                      </label>
-                      <input
-                        id="adm-vol-code"
-                        type="text"
-                        required
-                        minLength={3}
-                        maxLength={20}
-                        pattern="[A-Za-z0-9_-]{3,20}"
-                        value={volCode}
-                        onChange={(e) =>
-                          setVolCode(e.target.value.toUpperCase())
-                        }
-                        placeholder="NIRMA20"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm uppercase"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-pin"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Volunteer Passcode (min 6 chars) *
-                      </label>
-                      <input
-                        id="adm-vol-pin"
-                        type="text"
-                        required
-                        minLength={6}
-                        value={volPin}
-                        onChange={(e) => setVolPin(e.target.value)}
-                        placeholder="Create dashboard PIN"
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-dtype"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Coupon Discount Mode
-                      </label>
-                      <select
-                        id="adm-vol-dtype"
-                        value={volDiscountType}
-                        onChange={(e) =>
-                          setVolDiscountType(
-                            e.target.value as VolunteerDiscountType
-                          )
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
-                      >
-                        <option value="none">Tracking Only (₹0 off)</option>
-                        <option value="flat_per_seat">
-                          Flat ₹ Off Per Ticket
-                        </option>
-                        <option value="percent">Percentage % Off</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="adm-vol-dval"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Discount Value (
-                        {volDiscountType === 'percent' ? '%' : '₹'})
-                      </label>
-                      <input
-                        id="adm-vol-dval"
-                        type="number"
-                        min={0}
-                        max={volDiscountType === 'percent' ? 99 : 500}
-                        disabled={volDiscountType === 'none'}
-                        value={
-                          volDiscountType === 'none' ? '0' : volDiscountValue
-                        }
-                        onChange={(e) => setVolDiscountValue(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm disabled:bg-surface-subtle"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-1">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={volSubmitting}
-                      className="px-6 py-2.5 text-sm font-bold inline-flex items-center gap-2"
-                    >
-                      <Gift className="size-4" />
-                      <span>
-                        {volSubmitting
-                          ? 'Creating...'
-                          : 'Create Volunteer Code'}
-                      </span>
-                    </Button>
-                  </div>
-                </form>
-
-                {/* Volunteers Leaderboard Table */}
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-labelledby="volunteers-leaderboard-caption"
-                    className="ah-table-wrapper"
-                  >
-                    <table className="text-left text-xs sm:text-sm">
-                      <caption
-                        id="volunteers-leaderboard-caption"
-                        className="text-left font-bold text-lg text-ink-primary mb-3"
-                      >
-                        Volunteer Leaderboard &amp; Affiliate Attribution
-                      </caption>
-                      <thead className="bg-surface-page border-b-2 border-border-subtle">
-                        <tr>
-                          <th scope="col" className="p-3 font-bold">
-                            Volunteer
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Code &amp; Link
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Discount
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Clicks
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Referred
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Revenue
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Controls
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E8D5B5]">
-                        {volunteers
-                          .filter(
-                            (v) =>
-                              !q ||
-                              v.code.toLowerCase().includes(q) ||
-                              v.name.toLowerCase().includes(q) ||
-                              v.email.toLowerCase().includes(q) ||
-                              v.organization.toLowerCase().includes(q)
-                          )
-                          .map((v) => (
-                            <tr
-                              key={v.code}
-                              className="hover:bg-surface-elevated"
-                            >
-                              <th scope="row" className="p-3">
-                                <div className="font-bold text-ink-primary">
-                                  {v.name}
-                                </div>
-                                <div className="text-xs text-ink-secondary">
-                                  {v.roleTitle} • {v.organization}
-                                  {v.city ? ` (${v.city})` : ''}
-                                </div>
-                                <div className="text-[11px] text-ink-muted">
-                                  {v.email} • {v.phone}
-                                  {v.availability
-                                    ? ` • ${v.availability.replace('_', ' ')}`
-                                    : ''}
-                                </div>
-                                {v.motivation && (
-                                  <div className="text-[11px] italic text-ink-accent mt-0.5 max-w-xs truncate">
-                                    “{v.motivation}”
-                                  </div>
-                                )}
-                              </th>
-                              <td className="p-3">
-                                <div className="font-mono font-bold text-ink-accent">
-                                  {v.code}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void handleCopyVolunteerLink(v.code)
-                                  }
-                                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-ink-primary hover:text-[#F97316] cursor-pointer"
-                                >
-                                  {copiedVolCode === v.code ? (
-                                    <Check className="size-3 text-[#16A34A]" />
-                                  ) : (
-                                    <Link2 className="size-3" />
-                                  )}
-                                  <span>
-                                    {copiedVolCode === v.code
-                                      ? 'Copied /r/' + v.code
-                                      : 'Copy /r/' + v.code}
-                                  </span>
-                                </button>
-                              </td>
-                              <td className="p-3 text-xs font-semibold text-ink-accent">
-                                {v.discountLabel}
-                              </td>
-                              <td className="p-3 font-bold">{v.linkClicks}</td>
-                              <td className="p-3">
-                                <div className="font-bold text-ink-primary">
-                                  {v.referredTeamsCount} teams
-                                </div>
-                                <div className="text-xs text-ink-secondary">
-                                  {v.referredParticipantsCount} hackers
-                                </div>
-                              </td>
-                              <td className="p-3">
-                                <div className="font-bold text-[#16A34A]">
-                                  ₹{v.referredRevenueInr}
-                                </div>
-                                {v.totalDiscountGivenInr > 0 && (
-                                  <div className="text-[11px] text-ink-accent">
-                                    -₹{v.totalDiscountGivenInr} saved
-                                  </div>
-                                )}
-                              </td>
-                              <td className="p-3 space-x-1.5 whitespace-nowrap">
-                                {v.approvalStatus === 'pending' ? (
-                                  <>
-                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/55 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/70">
-                                      Pending
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void handleReviewVolunteer(
-                                          v,
-                                          'approved'
-                                        )
-                                      }
-                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#16A34A] text-white border border-[#14532D] hover:bg-[#15803d]"
-                                    >
-                                      Approve
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void handleReviewVolunteer(
-                                          v,
-                                          'rejected'
-                                        )
-                                      }
-                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] hover:bg-[#fecaca]"
-                                    >
-                                      Reject
-                                    </button>
-                                  </>
-                                ) : v.approvalStatus === 'rejected' ? (
-                                  <>
-                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 dark:bg-red-900/55 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700/70">
-                                      Rejected
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void handleReviewVolunteer(
-                                          v,
-                                          'approved'
-                                        )
-                                      }
-                                      className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]"
-                                    >
-                                      Approve
-                                    </button>
-                                  </>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleToggleVolunteerActive(v)
-                                    }
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                                      v.active
-                                        ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
-                                        : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
-                                    }`}
-                                  >
-                                    {v.active ? 'Active' : 'Paused'}
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => openEditVolunteer(v)}
-                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                                >
-                                  Edit
-                                </button>
-                                {v.referredTeamsCount === 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleDeleteVolunteer(v)
-                                    }
-                                    aria-label={`Delete volunteer ${v.code}`}
-                                    className="inline-flex items-center px-2 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
-                                  >
-                                    <Trash2 className="size-3.5" />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        {volunteers.length === 0 && (
-                          <tr>
-                            <td
-                              colSpan={7}
-                              className="p-6 text-center text-xs text-ink-muted"
-                            >
-                              No volunteer codes created yet. Use the form above
-                              or share{' '}
-                              <code className="font-mono">/volunteer</code>.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 3.6: Sponsor Enquiries & Early-Bird Leads */}
-            {tab === 'leads' && (
-              <div className="space-y-6">
-                {leadsMessage && (
-                  <div
-                    role="status"
-                    className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3 text-sm font-semibold text-ink-primary"
-                  >
-                    {leadsMessage}
-                  </div>
-                )}
-
-                {/* Sponsor Enquiries */}
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 className="font-bold text-lg text-ink-primary">
-                      Sponsor &amp; Partner Enquiries ({sponsorEnquiries.length}
-                      )
-                    </h2>
-                    <a
-                      href="/api/admin/export?dataset=sponsors"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
-                    >
-                      <Download className="size-3.5" />
-                      <span>Export Sponsors CSV</span>
-                    </a>
-                  </div>
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-labelledby="sponsor-leads-caption"
-                    className="ah-table-wrapper"
-                  >
-                    <table className="text-left text-xs sm:text-sm">
-                      <caption id="sponsor-leads-caption" className="sr-only">
-                        Sponsorship and partnership enquiries
-                      </caption>
-                      <thead className="bg-surface-page border-b-2 border-border-subtle">
-                        <tr>
-                          <th scope="col" className="p-3 font-bold">
-                            Contact
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Tier &amp; Details
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Status &amp; Notes
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Remove
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E8D5B5]">
-                        {sponsorEnquiries
-                          .filter(
-                            (s) =>
-                              !q ||
-                              s.organization.toLowerCase().includes(q) ||
-                              s.contactName.toLowerCase().includes(q) ||
-                              s.email.toLowerCase().includes(q) ||
-                              s.tier.toLowerCase().includes(q)
-                          )
-                          .map((s) => (
-                            <tr
-                              key={s.id}
-                              className="hover:bg-surface-elevated"
-                            >
-                              <th scope="row" className="p-3">
-                                <div className="font-bold text-ink-primary">
-                                  {s.organization}
-                                </div>
-                                <div className="text-xs text-ink-secondary">
-                                  {s.contactName}
-                                </div>
-                                <div className="text-[11px] text-ink-muted">
-                                  {s.email} • {s.phone}
-                                </div>
-                              </th>
-                              <td className="p-3">
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-surface-tint text-ink-accent text-[11px] font-bold mb-1">
-                                  {s.tier}
-                                </span>
-                                <div className="text-xs text-ink-secondary max-w-xs">
-                                  {s.howToHelp}
-                                </div>
-                              </td>
-                              <td className="p-3 space-y-1.5">
-                                <select
-                                  aria-label={`Status for ${s.organization}`}
-                                  value={s.status}
-                                  onChange={(e) =>
-                                    void handleUpdateLead('sponsor', s.id, {
-                                      status: e.target.value as LeadStatus,
-                                    })
-                                  }
-                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
-                                >
-                                  <option value="new">New</option>
-                                  <option value="contacted">Contacted</option>
-                                  <option value="confirmed">Confirmed</option>
-                                  <option value="archived">Archived</option>
-                                </select>
-                                {s.adminNotes && (
-                                  <div className="text-[11px] text-ink-secondary">
-                                    Note: {s.adminNotes}
-                                  </div>
-                                )}
-                              </td>
-                              <td className="p-3">
-                                <button
-                                  type="button"
-                                  aria-label={`Delete sponsor lead ${s.organization}`}
-                                  onClick={() =>
-                                    void handleDeleteLead('sponsor', s.id)
-                                  }
-                                  className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        {sponsorEnquiries.length === 0 && (
-                          <tr>
-                            <td
-                              colSpan={4}
-                              className="p-6 text-center text-xs text-ink-muted"
-                            >
-                              No sponsorship enquiries submitted yet.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Early Bird Interest Leads */}
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 className="font-bold text-lg text-ink-primary">
-                      Early-Bird Interest Leads ({interestLeads.length})
-                    </h2>
-                    <a
-                      href="/api/admin/export?dataset=interest"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
-                    >
-                      <Download className="size-3.5" />
-                      <span>Export Interest CSV</span>
-                    </a>
-                  </div>
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-labelledby="interest-leads-caption"
-                    className="ah-table-wrapper"
-                  >
-                    <table className="text-left text-xs sm:text-sm">
-                      <caption id="interest-leads-caption" className="sr-only">
-                        Early-bird hacker interest leads
-                      </caption>
-                      <thead className="bg-surface-page border-b-2 border-border-subtle">
-                        <tr>
-                          <th scope="col" className="p-3 font-bold">
-                            Person
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Category &amp; Organization
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Status
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Remove
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E8D5B5]">
-                        {interestLeads
-                          .filter(
-                            (l) =>
-                              !q ||
-                              l.name.toLowerCase().includes(q) ||
-                              l.email.toLowerCase().includes(q) ||
-                              l.organization.toLowerCase().includes(q)
-                          )
-                          .map((l) => (
-                            <tr
-                              key={l.id}
-                              className="hover:bg-surface-elevated"
-                            >
-                              <th scope="row" className="p-3">
-                                <div className="font-bold text-ink-primary">
-                                  {l.name}
-                                </div>
-                                <div className="text-xs text-ink-secondary">
-                                  {l.email}
-                                </div>
-                              </th>
-                              <td className="p-3 text-xs">
-                                <span className="uppercase font-bold text-ink-accent">
-                                  {l.profileType}
-                                </span>{' '}
-                                • {l.organization}
-                                {l.professionRole
-                                  ? ` (${l.professionRole})`
-                                  : ''}
-                              </td>
-                              <td className="p-3">
-                                <select
-                                  aria-label={`Status for ${l.name}`}
-                                  value={l.status}
-                                  onChange={(e) =>
-                                    void handleUpdateLead('interest', l.id, {
-                                      status: e.target.value as LeadStatus,
-                                    })
-                                  }
-                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
-                                >
-                                  <option value="new">New</option>
-                                  <option value="contacted">Contacted</option>
-                                  <option value="confirmed">Confirmed</option>
-                                  <option value="archived">Archived</option>
-                                </select>
-                              </td>
-                              <td className="p-3">
-                                <button
-                                  type="button"
-                                  aria-label={`Delete interest lead ${l.name}`}
-                                  onClick={() =>
-                                    void handleDeleteLead('interest', l.id)
-                                  }
-                                  className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        {interestLeads.length === 0 && (
-                          <tr>
-                            <td
-                              colSpan={4}
-                              className="p-6 text-center text-xs text-ink-muted"
-                            >
-                              No early-bird leads submitted yet.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab: Compose Email via Resend */}
-            {tab === 'compose' && (
-              <form
-                action="/api/admin/emails/send"
-                method="POST"
-                noValidate
-                aria-labelledby="compose-email-heading"
-                onSubmit={handleSendCustomEmail}
-                className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-7 space-y-5 max-w-3xl"
-              >
-                <div>
-                  <h2
-                    id="compose-email-heading"
-                    className="font-bold text-xl text-ink-primary flex items-center gap-2"
-                  >
-                    <Mail className="size-5 text-[#F97316]" />
-                    <span>Compose &amp; Send Email</span>
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-secondary mt-1">
-                    Send directly from your verified{' '}
-                    <strong>@amdavadhacks.com</strong> addresses through Resend
-                    (active transport:{' '}
-                    <strong>{settings?.resolvedEmailProvider || 'auto'}</strong>
-                    ). No Gmail or Outlook setup required.
-                  </p>
-                </div>
-
-                {composeStatus && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold flex items-start gap-2 ${
-                      composeStatus.kind === 'ok'
-                        ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
-                        : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
-                    }`}
-                  >
-                    {composeStatus.kind === 'ok' ? (
-                      <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-                    ) : (
-                      <span aria-hidden="true">✕</span>
-                    )}
-                    <span>{composeStatus.text}</span>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="compose-from"
-                      className="text-xs sm:text-sm font-bold text-ink-primary"
-                    >
-                      From Address <span aria-hidden="true">*</span>
-                    </label>
-                    <select
-                      id="compose-from"
-                      name="fromEmail"
-                      required
-                      value={composeFrom}
-                      onChange={(e) => handleComposeFromChange(e.target.value)}
-                      className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-                    >
-                      {ADMIN_EMAIL_SENDERS.map((sender) => (
-                        <option key={sender.email} value={sender.email}>
-                          {sender.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="compose-from-name"
-                      className="text-xs sm:text-sm font-bold text-ink-primary"
-                    >
-                      Sender Display Name
-                    </label>
-                    <input
-                      id="compose-from-name"
-                      name="fromName"
-                      type="text"
-                      maxLength={80}
-                      value={composeFromName}
-                      onChange={(e) => setComposeFromName(e.target.value)}
-                      placeholder="Meet Ratwani — Amdavad Hacks"
-                      className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="compose-reply-to"
-                    className="text-xs sm:text-sm font-bold text-ink-primary"
-                  >
-                    Reply-To (Optional)
-                  </label>
-                  <span
-                    id="compose-reply-to-hint"
-                    className="text-xs text-ink-secondary"
-                  >
-                    Leave blank to receive replies at {composeFrom}.
-                  </span>
-                  <input
-                    id="compose-reply-to"
-                    name="replyTo"
-                    type="email"
-                    autoComplete="email"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    aria-describedby="compose-reply-to-hint"
-                    value={composeReplyTo}
-                    onChange={(e) => setComposeReplyTo(e.target.value)}
-                    placeholder={composeFrom}
-                    className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="compose-to"
-                    className="text-xs sm:text-sm font-bold text-ink-primary"
-                  >
-                    To (Recipients) <span aria-hidden="true">*</span>
-                  </label>
-                  <span
-                    id="compose-to-hint"
-                    className="text-xs text-ink-secondary"
-                  >
-                    Separate multiple emails with commas (max 50). Multiple
-                    recipients are sent privately via BCC.
-                  </span>
-                  <div className="flex flex-wrap gap-2 py-1">
-                    <button
-                      type="button"
-                      onClick={handleFillParticipants}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                    >
-                      <Users className="size-3.5" />
-                      <span>All Participants ({participants.length})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleFillTeamLeaders}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                    >
-                      <ShieldCheck className="size-3.5" />
-                      <span>Team Leaders ({teams.length})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleFillPortalUsers}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                    >
-                      <Users className="size-3.5" />
-                      <span>Signed-Up Users ({portalUsers.length})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleFillUnpaidSignups}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                    >
-                      <Mail className="size-3.5" />
-                      <span>Unpaid Signups</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleFillInterestLeads}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
-                    >
-                      <MessageSquareHeart className="size-3.5" />
-                      <span>Early-Bird Leads ({interestLeads.length})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setComposeTo('');
-                        setComposeToError(null);
-                      }}
-                      className="px-3 py-1.5 rounded-lg border border-border-subtle text-xs font-semibold text-ink-secondary cursor-pointer hover:border-ink-primary"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                  <input
-                    ref={composeToRef}
-                    id="compose-to"
-                    name="to"
-                    type="text"
-                    required
-                    inputMode="email"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    enterKeyHint="next"
-                    aria-invalid={composeToError ? 'true' : 'false'}
-                    aria-describedby={
-                      composeToError
-                        ? 'compose-to-hint compose-to-error'
-                        : 'compose-to-hint'
-                    }
-                    value={composeTo}
-                    onChange={(e) => {
-                      setComposeTo(e.target.value);
-                      if (composeToError) setComposeToError(null);
-                    }}
-                    onBlur={() => {
-                      if (composeTo.trim()) {
-                        setComposeToError(validateComposeTo(composeTo));
+                    <RevenuePieChart
+                      netReceivedInr={stats.totalRevenueInr}
+                      grossRevenueInr={
+                        stats.grossRevenueInr ?? stats.totalRevenueInr
                       }
-                    }}
-                    placeholder="participant@example.com, teammate@example.com"
-                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
-                      composeToError
-                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
-                        : 'border-border-subtle bg-surface-page'
-                    }`}
-                  />
-                  {composeToError ? (
-                    <p
-                      id="compose-to-error"
-                      className="text-xs font-semibold text-red-700 dark:text-red-300"
-                    >
-                      Error: {composeToError}
-                    </p>
-                  ) : composeRecipientList.length > 0 ? (
-                    <p className="text-xs text-ink-secondary">
-                      {composeRecipientList.length} unique recipient
-                      {composeRecipientList.length === 1 ? '' : 's'} queued
-                    </p>
-                  ) : null}
-                </div>
+                      slices={[
+                        {
+                          id: 'net',
+                          label: 'Net Received',
+                          amountInr: stats.totalRevenueInr,
+                          count: stats.completedPaymentsCount,
+                          color: '#16A34A',
+                          description:
+                            'Captured funds retained after processed refunds.',
+                        },
+                        {
+                          id: 'refunded',
+                          label: 'Refunded',
+                          amountInr: stats.refundedAmountInr ?? 0,
+                          count:
+                            (stats.refundedPaymentsCount ?? 0) +
+                            (stats.partiallyRefundedPaymentsCount ?? 0),
+                          color: '#DC2626',
+                          description:
+                            'Processed full and partial Razorpay refunds.',
+                        },
+                        {
+                          id: 'pending_refund',
+                          label: 'Pending Refund',
+                          amountInr: stats.pendingRefundAmountInr ?? 0,
+                          count: stats.pendingRefundsCount ?? 0,
+                          color: '#F59E0B',
+                          description:
+                            'Refunds initiated and awaiting bank settlement.',
+                        },
+                        {
+                          id: 'pending',
+                          label: 'Awaiting Payment',
+                          amountInr: stats.pendingPaymentsAmountInr ?? 0,
+                          count: stats.pendingPaymentsCount,
+                          color: '#3B82F6',
+                          description: 'Initiated orders not yet completed.',
+                        },
+                        {
+                          id: 'failed',
+                          label: 'Failed Attempts',
+                          amountInr: stats.failedPaymentsAmountInr ?? 0,
+                          count: stats.failedPaymentsCount ?? 0,
+                          color: '#64748B',
+                          description: 'Abandoned or failed checkout attempts.',
+                        },
+                      ]}
+                      onSelectSlice={(sliceId) => {
+                        if (
+                          sliceId === 'net' ||
+                          sliceId === 'refunded' ||
+                          sliceId === 'pending_refund' ||
+                          sliceId === 'pending' ||
+                          sliceId === 'failed'
+                        ) {
+                          setPaymentFilter(sliceId);
+                          setTab('payments');
+                        }
+                      }}
+                    />
 
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="compose-subject"
-                    className="text-xs sm:text-sm font-bold text-ink-primary"
-                  >
-                    Subject <span aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    ref={composeSubjectRef}
-                    id="compose-subject"
-                    name="subject"
-                    type="text"
-                    required
-                    maxLength={200}
-                    enterKeyHint="next"
-                    aria-invalid={composeSubjectError ? 'true' : 'false'}
-                    aria-describedby={
-                      composeSubjectError ? 'compose-subject-error' : undefined
-                    }
-                    value={composeSubject}
-                    onChange={(e) => {
-                      setComposeSubject(e.target.value);
-                      if (composeSubjectError) setComposeSubjectError(null);
-                    }}
-                    onBlur={() => {
-                      if (!composeSubject.trim()) return;
-                      setComposeSubjectError(null);
-                    }}
-                    placeholder="Important update for Amdavad Hacks 2027"
-                    className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
-                      composeSubjectError
-                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
-                        : 'border-border-subtle bg-surface-page'
-                    }`}
-                  />
-                  {composeSubjectError && (
-                    <p
-                      id="compose-subject-error"
-                      className="text-xs font-semibold text-red-700 dark:text-red-300"
-                    >
-                      Error: {composeSubjectError}
-                    </p>
-                  )}
-                </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                        <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
+                          Tracks Breakdown
+                        </h2>
+                        <ul className="space-y-2 text-sm">
+                          {Object.entries(stats.trackCounts).map(
+                            ([track, count]) => (
+                              <li key={track} className="flex justify-between">
+                                <span className="text-ink-secondary">
+                                  {track}
+                                </span>
+                                <span className="font-bold text-ink-primary">
+                                  {count}
+                                </span>
+                              </li>
+                            )
+                          )}
+                          {Object.keys(stats.trackCounts).length === 0 && (
+                            <li className="text-xs text-ink-muted">
+                              No teams registered yet.
+                            </li>
+                          )}
+                        </ul>
+                      </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="compose-message"
-                    className="text-xs sm:text-sm font-bold text-ink-primary"
-                  >
-                    Message <span aria-hidden="true">*</span>
-                  </label>
-                  <span
-                    id="compose-message-hint"
-                    className="text-xs text-ink-secondary"
-                  >
-                    Automatically wrapped in the Amdavad Hacks 2027 email
-                    template and saved to the Email Preview Vault.
-                  </span>
-                  <textarea
-                    ref={composeMessageRef}
-                    id="compose-message"
-                    name="message"
-                    required
-                    rows={7}
-                    maxLength={10000}
-                    aria-invalid={composeMessageError ? 'true' : 'false'}
-                    aria-describedby={
-                      composeMessageError
-                        ? 'compose-message-hint compose-message-error'
-                        : 'compose-message-hint'
-                    }
-                    value={composeMessage}
-                    onChange={(e) => {
-                      setComposeMessage(e.target.value);
-                      if (composeMessageError) setComposeMessageError(null);
-                    }}
-                    placeholder="Namaste builders,&#10;&#10;Here is your update regarding Amdavad Hacks 2027..."
-                    className={`w-full resize-y rounded-xl border-2 px-3 py-3 text-base leading-relaxed text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
-                      composeMessageError
-                        ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
-                        : 'border-border-subtle bg-surface-page'
-                    }`}
-                  />
-                  {composeMessageError && (
-                    <p
-                      id="compose-message-error"
-                      className="text-xs font-semibold text-red-700 dark:text-red-300"
-                    >
-                      Error: {composeMessageError}
-                    </p>
-                  )}
-                </div>
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                        <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
+                          T-Shirt Inventory
+                        </h2>
+                        <ul className="space-y-2 text-sm">
+                          {Object.entries(stats.tshirtCounts).map(
+                            ([sz, count]) => (
+                              <li key={sz} className="flex justify-between">
+                                <span className="text-ink-secondary">
+                                  Size {sz}
+                                </span>
+                                <span className="font-bold text-ink-primary">
+                                  {count}
+                                </span>
+                              </li>
+                            )
+                          )}
+                          {Object.keys(stats.tshirtCounts).length === 0 && (
+                            <li className="text-xs text-ink-muted">
+                              No tickets issued yet.
+                            </li>
+                          )}
+                        </ul>
+                      </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setTab('payments')}
-                    className="text-xs sm:text-sm font-bold text-ink-secondary underline cursor-pointer hover:text-[#F97316]"
-                  >
-                    View sent emails in Preview Vault
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={composeSending}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#F97316] text-white text-sm sm:text-base font-bold shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c] disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    <Send className="size-4" />
-                    <span>{composeSending ? 'Sending...' : 'Send Email'}</span>
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Tab 4: Payments, Refunds & Email Preview Vault */}
-            {tab === 'payments' && (
-              <div className="space-y-6">
-                {paymentFeedback && (
-                  <div
-                    role="status"
-                    className={`rounded-2xl border-2 px-4 py-3 text-xs sm:text-sm font-semibold ${
-                      paymentFeedback.kind === 'ok'
-                        ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
-                        : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
-                    }`}
-                  >
-                    {paymentFeedback.text}
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-5">
+                        <h2 className="font-bold text-sm uppercase tracking-wider text-ink-accent mb-3">
+                          Dietary Counts
+                        </h2>
+                        <ul className="space-y-2 text-sm">
+                          {Object.entries(stats.dietaryCounts).map(
+                            ([diet, count]) => (
+                              <li key={diet} className="flex justify-between">
+                                <span className="text-ink-secondary uppercase">
+                                  {diet}
+                                </span>
+                                <span className="font-bold text-ink-primary">
+                                  {count}
+                                </span>
+                              </li>
+                            )
+                          )}
+                          {Object.keys(stats.dietaryCounts).length === 0 && (
+                            <li className="text-xs text-ink-muted">
+                              No participants yet.
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2
-                        id="payments-table-caption"
-                        className="font-bold text-lg text-ink-primary"
+                {/* Tab 2: Teams */}
+                {tab === 'teams' && (
+                  <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
+                    {teamActionMsg && (
+                      <div
+                        role="status"
+                        className="rounded-xl border border-border-gold bg-surface-page px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink-primary"
                       >
-                        Razorpay Transactions &amp; Refund Ledger
-                      </h2>
-                      <p className="text-xs text-ink-secondary">
-                        Use the search bar above to find any team code, payer,
-                        Razorpay payment ID, or refund ID.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={syncingAllRefunds}
-                      onClick={() => void handleSyncAllRefunds()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                        {teamActionMsg}
+                      </div>
+                    )}
+                    <div
+                      tabIndex={0}
+                      role="region"
+                      aria-labelledby="teams-table-caption"
+                      className="ah-table-wrapper"
                     >
-                      <RefreshCw
-                        className={`size-3.5 ${syncingAllRefunds ? 'animate-spin' : ''}`}
-                      />
-                      <span>
-                        {syncingAllRefunds
-                          ? 'Syncing Razorpay...'
-                          : 'Sync Refunds from Razorpay'}
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      {
-                        id: 'all' as PaymentFilterId,
-                        label: `All (${payments.length})`,
-                      },
-                      {
-                        id: 'net' as PaymentFilterId,
-                        label: `Net Paid (${stats?.completedPaymentsCount ?? 0})`,
-                      },
-                      {
-                        id: 'refunded' as PaymentFilterId,
-                        label: `Refunded / Partial (${(stats?.refundedPaymentsCount ?? 0) + (stats?.partiallyRefundedPaymentsCount ?? 0)})`,
-                      },
-                      {
-                        id: 'pending_refund' as PaymentFilterId,
-                        label: `Pending Refund (${stats?.pendingRefundsCount ?? 0})`,
-                      },
-                      {
-                        id: 'pending' as PaymentFilterId,
-                        label: `Awaiting Pay (${stats?.pendingPaymentsCount ?? 0})`,
-                      },
-                      {
-                        id: 'failed' as PaymentFilterId,
-                        label: `Failed (${stats?.failedPaymentsCount ?? 0})`,
-                      },
-                    ].map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setPaymentFilter(f.id)}
-                        className={`px-3 py-1 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
-                          paymentFilter === f.id
-                            ? 'bg-[#171717] text-[#FFF9F0] border-[#171717]'
-                            : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-border-gold'
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-labelledby="payments-table-caption"
-                    className="ah-table-wrapper"
-                  >
-                    <table className="text-left text-xs sm:text-sm">
-                      <thead className="bg-surface-page border-b-2 border-border-subtle">
-                        <tr>
-                          <th scope="col" className="p-3 font-bold">
-                            Order &amp; Razorpay IDs
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Payer &amp; Team
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Amount / Refund
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Mode
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Status
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Actions
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E8D5B5]">
-                        {filteredPayments.map((pay) => {
-                          const rf = getRefundSummaryForPayment(pay);
-                          const isSyncing =
-                            syncingOrderId === pay.merchantOrderId;
-                          return (
-                            <tr key={pay.merchantOrderId}>
-                              <th scope="row" className="p-3 font-mono text-xs">
-                                <div>{pay.merchantOrderId}</div>
-                                {pay.razorpayPaymentId && (
-                                  <div className="text-[11px] text-ink-muted">
-                                    RZP: {pay.razorpayPaymentId}
-                                  </div>
-                                )}
-                                {pay.refundId && (
-                                  <div className="text-[11px] text-red-600 dark:text-red-400">
-                                    RFND: {pay.refundId}
+                      <table className="text-left text-xs sm:text-sm">
+                        <caption
+                          id="teams-table-caption"
+                          className="text-left font-bold text-lg text-ink-primary mb-3"
+                        >
+                          Registered Teams &amp; Leaders
+                        </caption>
+                        <thead className="bg-surface-page border-b-2 border-border-subtle">
+                          <tr>
+                            <th scope="col" className="p-3 font-bold">
+                              Team
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Leader Contact
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Organization
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Track
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Seats
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Paid
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Controls
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E8D5B5]">
+                          {filteredTeams.map((t) => (
+                            <tr
+                              key={t.teamCode}
+                              className="hover:bg-surface-elevated"
+                            >
+                              <th
+                                scope="row"
+                                className="p-3 font-bold text-ink-primary"
+                              >
+                                <div>{t.teamName}</div>
+                                <div className="font-mono text-xs text-ink-accent">
+                                  {t.teamCode} ({t.participationType})
+                                </div>
+                                {t.referralCode && (
+                                  <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-tint border border-border-gold font-mono text-[10px] text-ink-accent">
+                                    Ref: {t.referralCode}
+                                    {t.volunteerName
+                                      ? ` (${t.volunteerName})`
+                                      : ''}
                                   </div>
                                 )}
                               </th>
                               <td className="p-3">
-                                <div className="font-bold">{pay.payerName}</div>
+                                <div className="font-semibold">
+                                  {t.leader.name}
+                                </div>
                                 <div className="text-xs text-ink-secondary">
-                                  {pay.teamCode} • {pay.purpose}
+                                  {t.leader.email}
+                                </div>
+                                <div className="text-xs text-ink-secondary">
+                                  {t.leader.phone} (WA:{' '}
+                                  {t.leader.whatsappNumber})
                                 </div>
                               </td>
-                              <td className="p-3 tabular-nums">
-                                <div className="font-bold">
-                                  ₹{pay.amountInr} ({pay.seatsPurchased} seat)
+                              <td className="p-3 text-xs">
+                                <div>{t.leader.organization}</div>
+                                <div className="text-ink-muted">
+                                  {t.leader.city}, {t.leader.state}
                                 </div>
-                                {rf.processedInr > 0 && (
+                              </td>
+                              <td className="p-3">{t.trackTitle}</td>
+                              <td className="p-3 font-semibold">
+                                {t.claimedSeats}/{t.maxTeamSize} ({t.paidSeats}{' '}
+                                paid)
+                              </td>
+                              <td className="p-3 font-bold text-[#16A34A]">
+                                <div>₹{t.totalPaidAmountInr}</div>
+                                {(t.totalDiscountInr ?? 0) > 0 && (
+                                  <div className="text-[11px] font-medium text-ink-accent">
+                                    -₹{t.totalDiscountInr} off
+                                  </div>
+                                )}
+                                {(t.refundedAmountInr ?? 0) > 0 && (
                                   <div className="text-[11px] font-bold text-red-600 dark:text-red-400">
-                                    -₹{rf.processedInr} refunded
+                                    -₹{t.refundedAmountInr} refunded
                                   </div>
                                 )}
-                                {rf.pendingInr > 0 && (
-                                  <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                                    ₹{rf.pendingInr} refund pending
-                                  </div>
-                                )}
-                              </td>
-                              <td className="p-3 text-xs uppercase">
-                                {pay.providerMode} ({pay.providerEnv})
-                              </td>
-                              <td className="p-3 space-y-1">
-                                <span
-                                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                    pay.status === 'COMPLETED'
-                                      ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
-                                      : pay.status === 'REFUNDED'
-                                        ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
-                                        : pay.status === 'PARTIALLY_REFUNDED'
-                                          ? 'bg-orange-100 dark:bg-orange-900/55 text-orange-800 dark:text-orange-200'
-                                          : pay.status === 'FAILED'
-                                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                                            : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
-                                  }`}
-                                >
-                                  {pay.status}
-                                </span>
-                                {pay.refundStatus && (
-                                  <div className="text-[10px] font-bold uppercase text-ink-secondary">
-                                    Refund: {pay.refundStatus}
-                                  </div>
-                                )}
+                                {t.refundStatus &&
+                                  t.refundStatus !== 'none' && (
+                                    <span
+                                      className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                        t.refundStatus === 'refunded'
+                                          ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                          : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
+                                      }`}
+                                    >
+                                      {t.refundStatus.replace('_', ' ')}
+                                    </span>
+                                  )}
                               </td>
                               <td className="p-3 whitespace-nowrap space-x-1.5">
-                                {rf.canRefund && (
+                                <button
+                                  type="button"
+                                  onClick={() => openEditTeam(t)}
+                                  className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                                >
+                                  Manage
+                                </button>
+                                {payments.some(
+                                  (p) =>
+                                    p.teamCode === t.teamCode &&
+                                    getRefundSummaryForPayment(p).canRefund
+                                ) && (
                                   <button
                                     type="button"
-                                    onClick={() => openRefundForPayment(pay)}
+                                    onClick={() =>
+                                      openRefundForTeam(t.teamCode)
+                                    }
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
                                   >
                                     <RotateCcw className="size-3" />
                                     <span>Refund</span>
                                   </button>
                                 )}
-                                {pay.razorpayPaymentId &&
-                                  pay.razorpayPaymentId.startsWith('pay_') && (
-                                    <button
-                                      type="button"
-                                      disabled={isSyncing}
-                                      onClick={() =>
-                                        void handleSyncRefundsForPayment(pay)
-                                      }
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
-                                    >
-                                      <RefreshCw
-                                        className={`size-3 ${isSyncing ? 'animate-spin' : ''}`}
-                                      />
-                                      <span>Sync</span>
-                                    </button>
-                                  )}
                               </td>
                             </tr>
-                          );
-                        })}
-                        {filteredPayments.length === 0 && (
-                          <tr>
-                            <td
-                              colSpan={6}
-                              className="p-6 text-center text-xs text-ink-muted"
-                            >
-                              No payments match the current search or filter.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <p className="text-[11px] text-ink-secondary border-t border-border-subtle pt-3">
-                    Automatic webhook endpoint:{' '}
-                    <code className="font-mono font-semibold">
-                      POST /api/payments/razorpay/webhook
-                    </code>{' '}
-                    (events: <code>refund.created</code>,{' '}
-                    <code>refund.processed</code>, <code>refund.failed</code>,{' '}
-                    <code>payment.captured</code>, <code>payment.failed</code>).
-                    Requires <code>RAZORPAY_WEBHOOK_SECRET</code> set in
-                    Cloudflare Worker secrets; until then, use the{' '}
-                    <strong>Sync Refunds from Razorpay</strong> button above.
-                  </p>
-                </div>
-
-                {/* Email Preview Vault */}
-                <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-labelledby="emails-table-caption"
-                    className="ah-table-wrapper"
-                  >
-                    <table className="text-left text-xs sm:text-sm">
-                      <caption
-                        id="emails-table-caption"
-                        className="text-left font-bold text-lg text-ink-primary mb-3"
-                      >
-                        Confirmation Emails &amp; Preview Vault
-                      </caption>
-                      <thead className="bg-surface-page border-b-2 border-border-subtle">
-                        <tr>
-                          <th scope="col" className="p-3 font-bold">
-                            Recipient
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Subject
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Provider
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Status
-                          </th>
-                          <th scope="col" className="p-3 font-bold">
-                            Inspect
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E8D5B5]">
-                        {emailLogs.map((log) => (
-                          <tr key={log._id}>
-                            <td className="p-3 font-semibold">{log.to}</td>
-                            <td className="p-3">
-                              <div>{log.subject}</div>
-                              {log.from && (
-                                <div className="text-[11px] text-ink-secondary">
-                                  From: {log.from}
-                                </div>
-                              )}
-                            </td>
-                            <td className="p-3 text-xs">{log.provider}</td>
-                            <td className="p-3">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                                  log.status === 'sent'
-                                    ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
-                                    : log.status === 'failed'
-                                      ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
-                                      : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
-                                }`}
-                              >
-                                {log.status}
-                              </span>
-                            </td>
-                            <td className="p-3">
-                              <button
-                                type="button"
-                                onClick={() => openEmailPreview(log)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
-                              >
-                                <Eye className="size-3.5" />
-                                <span>Preview HTML</span>
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 5: Razorpay & Email Keys Configuration Interface */}
-            {tab === 'keys' && (
-              <form onSubmit={handleSaveKeys} className="space-y-6">
-                {keysStatus && (
-                  <div
-                    role="status"
-                    className="rounded-2xl bg-surface-tint border-2 border-[#F97316] px-5 py-3.5 text-sm font-bold text-ink-primary"
-                  >
-                    {keysStatus}
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
 
-                {/* Event Controls */}
-                <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
-                  <h2 className="font-bold text-xl text-ink-primary">
-                    Hackathon Pricing &amp; Registration Controls
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
-                      <label
-                        htmlFor="ev-price"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Ticket Price (₹ / Person)
-                      </label>
-                      <input
-                        id="ev-price"
-                        type="number"
-                        min={1}
-                        value={ticketPriceInr}
-                        onChange={(e) =>
-                          setTicketPriceInr(Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="ev-max"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Max Team Size (1–4)
-                      </label>
-                      <input
-                        id="ev-max"
-                        type="number"
-                        min={1}
-                        max={4}
-                        value={maxTeamSize}
-                        onChange={(e) => setMaxTeamSize(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="ev-dates"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Event Dates Label
-                      </label>
-                      <input
-                        id="ev-dates"
-                        type="text"
-                        value={eventDatesText}
-                        onChange={(e) => setEventDatesText(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="ev-venue"
-                        className="block text-xs font-bold mb-1"
-                      >
-                        Venue Label
-                      </label>
-                      <input
-                        id="ev-venue"
-                        type="text"
-                        value={venueText}
-                        onChange={(e) => setVenueText(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-6">
-                    <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={registrationOpen}
-                        onChange={(e) => setRegistrationOpen(e.target.checked)}
-                        className="size-4 accent-[#F97316]"
-                      />
-                      <span>Registrations Open Publicly</span>
-                    </label>
-
-                    <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={allowVolunteerSelfSignup}
-                        onChange={(e) =>
-                          setAllowVolunteerSelfSignup(e.target.checked)
-                        }
-                        className="size-4 accent-[#F97316]"
-                      />
-                      <span>Allow Volunteer Self-Signup (/volunteer)</span>
-                    </label>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={savingKeys}
-                      className="py-3 px-7 flex items-center gap-2 font-bold"
+                {/* Tab 3: Participants & Check-in */}
+                {tab === 'participants' && (
+                  <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                    <div
+                      tabIndex={0}
+                      role="region"
+                      aria-labelledby="participants-table-caption"
+                      className="ah-table-wrapper"
                     >
-                      <Save className="size-4" />
-                      <span>{savingKeys ? 'Saving...' : 'Save Settings'}</span>
-                    </Button>
+                      <table className="text-left text-xs sm:text-sm">
+                        <caption
+                          id="participants-table-caption"
+                          className="text-left font-bold text-lg text-ink-primary mb-3"
+                        >
+                          All Confirmed Tickets &amp; Onsite Check-In
+                        </caption>
+                        <thead className="bg-surface-page border-b-2 border-border-subtle">
+                          <tr>
+                            <th scope="col" className="p-3 font-bold">
+                              Ticket ID
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Participant
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Team
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Logistics
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Email
+                            </th>
+                            <th scope="col" className="p-3 font-bold">
+                              Check-In
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E8D5B5]">
+                          {filteredParticipants.map((p) => (
+                            <tr
+                              key={p.ticketId}
+                              className="hover:bg-surface-elevated"
+                            >
+                              <th scope="row" className="p-3 font-mono text-xs">
+                                <Link
+                                  href={`/ticket/${encodeURIComponent(p.ticketId)}`}
+                                  className="text-ink-accent font-bold hover:underline"
+                                >
+                                  {p.ticketId}
+                                </Link>
+                              </th>
+                              <td className="p-3">
+                                <div className="font-bold text-ink-primary">
+                                  {p.fullName}{' '}
+                                  <span className="text-[11px] text-ink-muted uppercase">
+                                    ({p.role})
+                                  </span>
+                                </div>
+                                <div className="text-xs text-ink-secondary">
+                                  {p.email}
+                                </div>
+                                <div className="text-xs text-ink-secondary">
+                                  {p.phone} • {p.organization}
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                <div className="font-semibold">
+                                  {p.teamName}
+                                </div>
+                                <div className="font-mono text-xs text-ink-muted">
+                                  {p.teamCode}
+                                </div>
+                                {p.referralCode && (
+                                  <div className="mt-0.5 font-mono text-[10px] font-bold text-ink-accent">
+                                    Ref: {p.referralCode}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="p-3 text-xs">
+                                Tee: <strong>{p.tshirtSize}</strong> •{' '}
+                                {p.dietaryPreference.toUpperCase()}
+                              </td>
+                              <td className="p-3">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleResendParticipantEmail(p.ticketId)
+                                  }
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                                >
+                                  <Mail className="size-3" />
+                                  <span>
+                                    {p.confirmationEmailSent
+                                      ? 'Resend'
+                                      : 'Send'}
+                                  </span>
+                                </button>
+                              </td>
+                              <td className="p-3">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleCheckin(
+                                      p.ticketId,
+                                      !p.checkedIn
+                                    )
+                                  }
+                                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                    p.checkedIn
+                                      ? 'bg-[#16A34A] text-white'
+                                      : 'bg-surface-page border border-ink-primary/70 text-ink-primary'
+                                  }`}
+                                >
+                                  <CheckCircle2 className="size-3.5" />
+                                  <span>
+                                    {p.checkedIn ? 'Checked In' : 'Check In'}
+                                  </span>
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </section>
-              </form>
+                )}
+
+                {/* Tab 3.5: Volunteers & Affiliate Leaderboard */}
+                {tab === 'volunteers' && (
+                  <div className="space-y-6">
+                    {volMessage && (
+                      <div className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3.5 text-sm font-semibold text-ink-primary">
+                        {volMessage}
+                      </div>
+                    )}
+
+                    {/* Volunteer Summary Row */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                        <p className="text-xs font-bold uppercase text-ink-muted">
+                          Total Volunteers
+                        </p>
+                        <p className="text-2xl font-extrabold text-ink-primary mt-1">
+                          {volunteers.length}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                        <p className="text-xs font-bold uppercase text-ink-muted">
+                          Total Link Clicks
+                        </p>
+                        <p className="text-2xl font-extrabold text-ink-primary mt-1">
+                          {volunteers.reduce((acc, v) => acc + v.linkClicks, 0)}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                        <p className="text-xs font-bold uppercase text-ink-muted">
+                          Referred Teams
+                        </p>
+                        <p className="text-2xl font-extrabold text-ink-accent mt-1">
+                          {volunteers.reduce(
+                            (acc, v) => acc + v.referredTeamsCount,
+                            0
+                          )}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border-2 border-border-subtle bg-surface-card p-4">
+                        <p className="text-xs font-bold uppercase text-ink-muted">
+                          Referred Hackers
+                        </p>
+                        <p className="text-2xl font-extrabold text-[#16A34A] mt-1">
+                          {volunteers.reduce(
+                            (acc, v) => acc + v.referredParticipantsCount,
+                            0
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Create Volunteer Form */}
+                    <form
+                      onSubmit={handleCreateVolunteer}
+                      className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="font-bold text-lg text-ink-primary flex items-center gap-2">
+                            <UserPlus className="size-5 text-[#F97316]" />
+                            <span>
+                              Create Volunteer Coupon Code &amp; Affiliate Link
+                            </span>
+                          </h2>
+                          <p className="text-xs text-ink-secondary mt-0.5">
+                            Organizers can create coupon codes with optional
+                            per-ticket discounts (enforced server-side above
+                            ₹1/ticket for Razorpay). Volunteers sign in at{' '}
+                            <code className="font-mono">/volunteer</code>.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <label
+                            htmlFor="adm-vol-name"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Volunteer Name *
+                          </label>
+                          <input
+                            id="adm-vol-name"
+                            type="text"
+                            required
+                            minLength={2}
+                            value={volName}
+                            onChange={(e) => setVolName(e.target.value)}
+                            placeholder="Aarav Mehta"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-email"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Email *
+                          </label>
+                          <input
+                            id="adm-vol-email"
+                            type="email"
+                            required
+                            value={volEmail}
+                            onChange={(e) => setVolEmail(e.target.value)}
+                            placeholder="aarav@college.edu"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-phone"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Phone / WhatsApp *
+                          </label>
+                          <input
+                            id="adm-vol-phone"
+                            type="tel"
+                            required
+                            value={volPhone}
+                            onChange={(e) => setVolPhone(e.target.value)}
+                            placeholder="+91 9876543210"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-org"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            College / Chapter
+                          </label>
+                          <input
+                            id="adm-vol-org"
+                            type="text"
+                            value={volOrg}
+                            onChange={(e) => setVolOrg(e.target.value)}
+                            placeholder="Nirma University"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-role"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Role Title
+                          </label>
+                          <input
+                            id="adm-vol-role"
+                            type="text"
+                            value={volRole}
+                            onChange={(e) => setVolRole(e.target.value)}
+                            placeholder="Campus Ambassador"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-code"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Coupon / Link Code *
+                          </label>
+                          <input
+                            id="adm-vol-code"
+                            type="text"
+                            required
+                            minLength={3}
+                            maxLength={20}
+                            pattern="[A-Za-z0-9_-]{3,20}"
+                            value={volCode}
+                            onChange={(e) =>
+                              setVolCode(e.target.value.toUpperCase())
+                            }
+                            placeholder="NIRMA20"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm uppercase"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-pin"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Volunteer Passcode (min 6 chars) *
+                          </label>
+                          <input
+                            id="adm-vol-pin"
+                            type="text"
+                            required
+                            minLength={6}
+                            value={volPin}
+                            onChange={(e) => setVolPin(e.target.value)}
+                            placeholder="Create dashboard PIN"
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle font-mono text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-dtype"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Coupon Discount Mode
+                          </label>
+                          <select
+                            id="adm-vol-dtype"
+                            value={volDiscountType}
+                            onChange={(e) =>
+                              setVolDiscountType(
+                                e.target.value as VolunteerDiscountType
+                              )
+                            }
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm"
+                          >
+                            <option value="none">Tracking Only (₹0 off)</option>
+                            <option value="flat_per_seat">
+                              Flat ₹ Off Per Ticket
+                            </option>
+                            <option value="percent">Percentage % Off</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="adm-vol-dval"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Discount Value (
+                            {volDiscountType === 'percent' ? '%' : '₹'})
+                          </label>
+                          <input
+                            id="adm-vol-dval"
+                            type="number"
+                            min={0}
+                            max={volDiscountType === 'percent' ? 99 : 500}
+                            disabled={volDiscountType === 'none'}
+                            value={
+                              volDiscountType === 'none'
+                                ? '0'
+                                : volDiscountValue
+                            }
+                            onChange={(e) =>
+                              setVolDiscountValue(e.target.value)
+                            }
+                            className="w-full px-3 py-2 rounded-xl border border-border-subtle text-sm disabled:bg-surface-subtle"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-1">
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          disabled={volSubmitting}
+                          className="px-6 py-2.5 text-sm font-bold inline-flex items-center gap-2"
+                        >
+                          <Gift className="size-4" />
+                          <span>
+                            {volSubmitting
+                              ? 'Creating...'
+                              : 'Create Volunteer Code'}
+                          </span>
+                        </Button>
+                      </div>
+                    </form>
+
+                    {/* Volunteers Leaderboard Table */}
+                    <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                      <div
+                        tabIndex={0}
+                        role="region"
+                        aria-labelledby="volunteers-leaderboard-caption"
+                        className="ah-table-wrapper"
+                      >
+                        <table className="text-left text-xs sm:text-sm">
+                          <caption
+                            id="volunteers-leaderboard-caption"
+                            className="text-left font-bold text-lg text-ink-primary mb-3"
+                          >
+                            Volunteer Leaderboard &amp; Affiliate Attribution
+                          </caption>
+                          <thead className="bg-surface-page border-b-2 border-border-subtle">
+                            <tr>
+                              <th scope="col" className="p-3 font-bold">
+                                Volunteer
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Code &amp; Link
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Discount
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Clicks
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Referred
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Revenue
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Controls
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8D5B5]">
+                            {volunteers
+                              .filter(
+                                (v) =>
+                                  !q ||
+                                  v.code.toLowerCase().includes(q) ||
+                                  v.name.toLowerCase().includes(q) ||
+                                  v.email.toLowerCase().includes(q) ||
+                                  v.organization.toLowerCase().includes(q)
+                              )
+                              .map((v) => (
+                                <tr
+                                  key={v.code}
+                                  className="hover:bg-surface-elevated"
+                                >
+                                  <th scope="row" className="p-3">
+                                    <div className="font-bold text-ink-primary">
+                                      {v.name}
+                                    </div>
+                                    <div className="text-xs text-ink-secondary">
+                                      {v.roleTitle} • {v.organization}
+                                      {v.city ? ` (${v.city})` : ''}
+                                    </div>
+                                    <div className="text-[11px] text-ink-muted">
+                                      {v.email} • {v.phone}
+                                      {v.availability
+                                        ? ` • ${v.availability.replace('_', ' ')}`
+                                        : ''}
+                                    </div>
+                                    {v.motivation && (
+                                      <div className="text-[11px] italic text-ink-accent mt-0.5 max-w-xs truncate">
+                                        “{v.motivation}”
+                                      </div>
+                                    )}
+                                  </th>
+                                  <td className="p-3">
+                                    <div className="font-mono font-bold text-ink-accent">
+                                      {v.code}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void handleCopyVolunteerLink(v.code)
+                                      }
+                                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-ink-primary hover:text-[#F97316] cursor-pointer"
+                                    >
+                                      {copiedVolCode === v.code ? (
+                                        <Check className="size-3 text-[#16A34A]" />
+                                      ) : (
+                                        <Link2 className="size-3" />
+                                      )}
+                                      <span>
+                                        {copiedVolCode === v.code
+                                          ? 'Copied /r/' + v.code
+                                          : 'Copy /r/' + v.code}
+                                      </span>
+                                    </button>
+                                  </td>
+                                  <td className="p-3 text-xs font-semibold text-ink-accent">
+                                    {v.discountLabel}
+                                  </td>
+                                  <td className="p-3 font-bold">
+                                    {v.linkClicks}
+                                  </td>
+                                  <td className="p-3">
+                                    <div className="font-bold text-ink-primary">
+                                      {v.referredTeamsCount} teams
+                                    </div>
+                                    <div className="text-xs text-ink-secondary">
+                                      {v.referredParticipantsCount} hackers
+                                    </div>
+                                  </td>
+                                  <td className="p-3">
+                                    <div className="font-bold text-[#16A34A]">
+                                      ₹{v.referredRevenueInr}
+                                    </div>
+                                    {v.totalDiscountGivenInr > 0 && (
+                                      <div className="text-[11px] text-ink-accent">
+                                        -₹{v.totalDiscountGivenInr} saved
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="p-3 space-x-1.5 whitespace-nowrap">
+                                    {v.approvalStatus === 'pending' ? (
+                                      <>
+                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/55 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/70">
+                                          Pending
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            void handleReviewVolunteer(
+                                              v,
+                                              'approved'
+                                            )
+                                          }
+                                          className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#16A34A] text-white border border-[#14532D] hover:bg-[#15803d]"
+                                        >
+                                          Approve
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            void handleReviewVolunteer(
+                                              v,
+                                              'rejected'
+                                            )
+                                          }
+                                          className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] hover:bg-[#fecaca]"
+                                        >
+                                          Reject
+                                        </button>
+                                      </>
+                                    ) : v.approvalStatus === 'rejected' ? (
+                                      <>
+                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 dark:bg-red-900/55 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700/70">
+                                          Rejected
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            void handleReviewVolunteer(
+                                              v,
+                                              'approved'
+                                            )
+                                          }
+                                          className="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]"
+                                        >
+                                          Approve
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          void handleToggleVolunteerActive(v)
+                                        }
+                                        className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                                          v.active
+                                            ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]'
+                                            : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
+                                        }`}
+                                      >
+                                        {v.active ? 'Active' : 'Paused'}
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => openEditVolunteer(v)}
+                                      className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                                    >
+                                      Edit
+                                    </button>
+                                    {v.referredTeamsCount === 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          void handleDeleteVolunteer(v)
+                                        }
+                                        aria-label={`Delete volunteer ${v.code}`}
+                                        className="inline-flex items-center px-2 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                                      >
+                                        <Trash2 className="size-3.5" />
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            {volunteers.length === 0 && (
+                              <tr>
+                                <td
+                                  colSpan={7}
+                                  className="p-6 text-center text-xs text-ink-muted"
+                                >
+                                  No volunteer codes created yet. Use the form
+                                  above or share{' '}
+                                  <code className="font-mono">/volunteer</code>.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 3.6: Sponsor Enquiries & Early-Bird Leads */}
+                {tab === 'leads' && (
+                  <div className="space-y-6">
+                    {leadsMessage && (
+                      <div
+                        role="status"
+                        className="rounded-2xl border-2 border-border-gold bg-surface-card px-5 py-3 text-sm font-semibold text-ink-primary"
+                      >
+                        {leadsMessage}
+                      </div>
+                    )}
+
+                    {/* Sponsor Enquiries */}
+                    <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 className="font-bold text-lg text-ink-primary">
+                          Sponsor &amp; Partner Enquiries (
+                          {sponsorEnquiries.length})
+                        </h2>
+                        <a
+                          href="/api/admin/export?dataset=sponsors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
+                        >
+                          <Download className="size-3.5" />
+                          <span>Export Sponsors CSV</span>
+                        </a>
+                      </div>
+                      <div
+                        tabIndex={0}
+                        role="region"
+                        aria-labelledby="sponsor-leads-caption"
+                        className="ah-table-wrapper"
+                      >
+                        <table className="text-left text-xs sm:text-sm">
+                          <caption
+                            id="sponsor-leads-caption"
+                            className="sr-only"
+                          >
+                            Sponsorship and partnership enquiries
+                          </caption>
+                          <thead className="bg-surface-page border-b-2 border-border-subtle">
+                            <tr>
+                              <th scope="col" className="p-3 font-bold">
+                                Contact
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Tier &amp; Details
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Status &amp; Notes
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Remove
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8D5B5]">
+                            {sponsorEnquiries
+                              .filter(
+                                (s) =>
+                                  !q ||
+                                  s.organization.toLowerCase().includes(q) ||
+                                  s.contactName.toLowerCase().includes(q) ||
+                                  s.email.toLowerCase().includes(q) ||
+                                  s.tier.toLowerCase().includes(q)
+                              )
+                              .map((s) => (
+                                <tr
+                                  key={s.id}
+                                  className="hover:bg-surface-elevated"
+                                >
+                                  <th scope="row" className="p-3">
+                                    <div className="font-bold text-ink-primary">
+                                      {s.organization}
+                                    </div>
+                                    <div className="text-xs text-ink-secondary">
+                                      {s.contactName}
+                                    </div>
+                                    <div className="text-[11px] text-ink-muted">
+                                      {s.email} • {s.phone}
+                                    </div>
+                                  </th>
+                                  <td className="p-3">
+                                    <span className="inline-block px-2 py-0.5 rounded-full bg-surface-tint text-ink-accent text-[11px] font-bold mb-1">
+                                      {s.tier}
+                                    </span>
+                                    <div className="text-xs text-ink-secondary max-w-xs">
+                                      {s.howToHelp}
+                                    </div>
+                                  </td>
+                                  <td className="p-3 space-y-1.5">
+                                    <select
+                                      aria-label={`Status for ${s.organization}`}
+                                      value={s.status}
+                                      onChange={(e) =>
+                                        void handleUpdateLead('sponsor', s.id, {
+                                          status: e.target.value as LeadStatus,
+                                        })
+                                      }
+                                      className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
+                                    >
+                                      <option value="new">New</option>
+                                      <option value="contacted">
+                                        Contacted
+                                      </option>
+                                      <option value="confirmed">
+                                        Confirmed
+                                      </option>
+                                      <option value="archived">Archived</option>
+                                    </select>
+                                    {s.adminNotes && (
+                                      <div className="text-[11px] text-ink-secondary">
+                                        Note: {s.adminNotes}
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="p-3">
+                                    <button
+                                      type="button"
+                                      aria-label={`Delete sponsor lead ${s.organization}`}
+                                      onClick={() =>
+                                        void handleDeleteLead('sponsor', s.id)
+                                      }
+                                      className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                                    >
+                                      <Trash2 className="size-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            {sponsorEnquiries.length === 0 && (
+                              <tr>
+                                <td
+                                  colSpan={4}
+                                  className="p-6 text-center text-xs text-ink-muted"
+                                >
+                                  No sponsorship enquiries submitted yet.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Early Bird Interest Leads */}
+                    <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 className="font-bold text-lg text-ink-primary">
+                          Early-Bird Interest Leads ({interestLeads.length})
+                        </h2>
+                        <a
+                          href="/api/admin/export?dataset=interest"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFF9F0] text-xs font-bold"
+                        >
+                          <Download className="size-3.5" />
+                          <span>Export Interest CSV</span>
+                        </a>
+                      </div>
+                      <div
+                        tabIndex={0}
+                        role="region"
+                        aria-labelledby="interest-leads-caption"
+                        className="ah-table-wrapper"
+                      >
+                        <table className="text-left text-xs sm:text-sm">
+                          <caption
+                            id="interest-leads-caption"
+                            className="sr-only"
+                          >
+                            Early-bird hacker interest leads
+                          </caption>
+                          <thead className="bg-surface-page border-b-2 border-border-subtle">
+                            <tr>
+                              <th scope="col" className="p-3 font-bold">
+                                Person
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Category &amp; Organization
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Status
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Remove
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8D5B5]">
+                            {interestLeads
+                              .filter(
+                                (l) =>
+                                  !q ||
+                                  l.name.toLowerCase().includes(q) ||
+                                  l.email.toLowerCase().includes(q) ||
+                                  l.organization.toLowerCase().includes(q)
+                              )
+                              .map((l) => (
+                                <tr
+                                  key={l.id}
+                                  className="hover:bg-surface-elevated"
+                                >
+                                  <th scope="row" className="p-3">
+                                    <div className="font-bold text-ink-primary">
+                                      {l.name}
+                                    </div>
+                                    <div className="text-xs text-ink-secondary">
+                                      {l.email}
+                                    </div>
+                                  </th>
+                                  <td className="p-3 text-xs">
+                                    <span className="uppercase font-bold text-ink-accent">
+                                      {l.profileType}
+                                    </span>{' '}
+                                    • {l.organization}
+                                    {l.professionRole
+                                      ? ` (${l.professionRole})`
+                                      : ''}
+                                  </td>
+                                  <td className="p-3">
+                                    <select
+                                      aria-label={`Status for ${l.name}`}
+                                      value={l.status}
+                                      onChange={(e) =>
+                                        void handleUpdateLead(
+                                          'interest',
+                                          l.id,
+                                          {
+                                            status: e.target
+                                              .value as LeadStatus,
+                                          }
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-lg border border-border-gold bg-surface-card text-xs font-bold"
+                                    >
+                                      <option value="new">New</option>
+                                      <option value="contacted">
+                                        Contacted
+                                      </option>
+                                      <option value="confirmed">
+                                        Confirmed
+                                      </option>
+                                      <option value="archived">Archived</option>
+                                    </select>
+                                  </td>
+                                  <td className="p-3">
+                                    <button
+                                      type="button"
+                                      aria-label={`Delete interest lead ${l.name}`}
+                                      onClick={() =>
+                                        void handleDeleteLead('interest', l.id)
+                                      }
+                                      className="p-1.5 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                                    >
+                                      <Trash2 className="size-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            {interestLeads.length === 0 && (
+                              <tr>
+                                <td
+                                  colSpan={4}
+                                  className="p-6 text-center text-xs text-ink-muted"
+                                >
+                                  No early-bird leads submitted yet.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab: Compose Email via Resend */}
+                {tab === 'compose' && (
+                  <form
+                    action="/api/admin/emails/send"
+                    method="POST"
+                    noValidate
+                    aria-labelledby="compose-email-heading"
+                    onSubmit={handleSendCustomEmail}
+                    className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-7 space-y-5 max-w-3xl"
+                  >
+                    <div>
+                      <h2
+                        id="compose-email-heading"
+                        className="font-bold text-xl text-ink-primary flex items-center gap-2"
+                      >
+                        <Mail className="size-5 text-[#F97316]" />
+                        <span>Compose &amp; Send Email</span>
+                      </h2>
+                      <p className="text-xs sm:text-sm text-ink-secondary mt-1">
+                        Send directly from your verified{' '}
+                        <strong>@amdavadhacks.com</strong> addresses through
+                        Resend (active transport:{' '}
+                        <strong>
+                          {settings?.resolvedEmailProvider || 'auto'}
+                        </strong>
+                        ). No Gmail or Outlook setup required.
+                      </p>
+                    </div>
+
+                    {composeStatus && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold flex items-start gap-2 ${
+                          composeStatus.kind === 'ok'
+                            ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
+                            : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
+                        }`}
+                      >
+                        {composeStatus.kind === 'ok' ? (
+                          <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+                        ) : (
+                          <span aria-hidden="true">✕</span>
+                        )}
+                        <span>{composeStatus.text}</span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="compose-from"
+                          className="text-xs sm:text-sm font-bold text-ink-primary"
+                        >
+                          From Address <span aria-hidden="true">*</span>
+                        </label>
+                        <select
+                          id="compose-from"
+                          name="fromEmail"
+                          required
+                          value={composeFrom}
+                          onChange={(e) =>
+                            handleComposeFromChange(e.target.value)
+                          }
+                          className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                        >
+                          {ADMIN_EMAIL_SENDERS.map((sender) => (
+                            <option key={sender.email} value={sender.email}>
+                              {sender.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="compose-from-name"
+                          className="text-xs sm:text-sm font-bold text-ink-primary"
+                        >
+                          Sender Display Name
+                        </label>
+                        <input
+                          id="compose-from-name"
+                          name="fromName"
+                          type="text"
+                          maxLength={80}
+                          value={composeFromName}
+                          onChange={(e) => setComposeFromName(e.target.value)}
+                          placeholder="Meet Ratwani — Amdavad Hacks"
+                          className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="compose-reply-to"
+                        className="text-xs sm:text-sm font-bold text-ink-primary"
+                      >
+                        Reply-To (Optional)
+                      </label>
+                      <span
+                        id="compose-reply-to-hint"
+                        className="text-xs text-ink-secondary"
+                      >
+                        Leave blank to receive replies at {composeFrom}.
+                      </span>
+                      <input
+                        id="compose-reply-to"
+                        name="replyTo"
+                        type="email"
+                        autoComplete="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        aria-describedby="compose-reply-to-hint"
+                        value={composeReplyTo}
+                        onChange={(e) => setComposeReplyTo(e.target.value)}
+                        placeholder={composeFrom}
+                        className="min-h-12 w-full rounded-xl border-2 border-border-subtle bg-surface-page px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="compose-to"
+                        className="text-xs sm:text-sm font-bold text-ink-primary"
+                      >
+                        To (Recipients) <span aria-hidden="true">*</span>
+                      </label>
+                      <span
+                        id="compose-to-hint"
+                        className="text-xs text-ink-secondary"
+                      >
+                        Separate multiple emails with commas (max 50). Multiple
+                        recipients are sent privately via BCC.
+                      </span>
+                      <div className="flex flex-wrap gap-2 py-1">
+                        <button
+                          type="button"
+                          onClick={handleFillParticipants}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                        >
+                          <Users className="size-3.5" />
+                          <span>All Participants ({participants.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleFillTeamLeaders}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                        >
+                          <ShieldCheck className="size-3.5" />
+                          <span>Team Leaders ({teams.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleFillPortalUsers}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                        >
+                          <Users className="size-3.5" />
+                          <span>Signed-Up Users ({portalUsers.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleFillUnpaidSignups}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                        >
+                          <Mail className="size-3.5" />
+                          <span>Unpaid Signups</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleFillInterestLeads}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316]"
+                        >
+                          <MessageSquareHeart className="size-3.5" />
+                          <span>Early-Bird Leads ({interestLeads.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setComposeTo('');
+                            setComposeToError(null);
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-border-subtle text-xs font-semibold text-ink-secondary cursor-pointer hover:border-ink-primary"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                      <input
+                        ref={composeToRef}
+                        id="compose-to"
+                        name="to"
+                        type="text"
+                        required
+                        inputMode="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        aria-invalid={composeToError ? 'true' : 'false'}
+                        aria-describedby={
+                          composeToError
+                            ? 'compose-to-hint compose-to-error'
+                            : 'compose-to-hint'
+                        }
+                        value={composeTo}
+                        onChange={(e) => {
+                          setComposeTo(e.target.value);
+                          if (composeToError) setComposeToError(null);
+                        }}
+                        onBlur={() => {
+                          if (composeTo.trim()) {
+                            setComposeToError(validateComposeTo(composeTo));
+                          }
+                        }}
+                        placeholder="participant@example.com, teammate@example.com"
+                        className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                          composeToError
+                            ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                            : 'border-border-subtle bg-surface-page'
+                        }`}
+                      />
+                      {composeToError ? (
+                        <p
+                          id="compose-to-error"
+                          className="text-xs font-semibold text-red-700 dark:text-red-300"
+                        >
+                          Error: {composeToError}
+                        </p>
+                      ) : composeRecipientList.length > 0 ? (
+                        <p className="text-xs text-ink-secondary">
+                          {composeRecipientList.length} unique recipient
+                          {composeRecipientList.length === 1 ? '' : 's'} queued
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="compose-subject"
+                        className="text-xs sm:text-sm font-bold text-ink-primary"
+                      >
+                        Subject <span aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        ref={composeSubjectRef}
+                        id="compose-subject"
+                        name="subject"
+                        type="text"
+                        required
+                        maxLength={200}
+                        enterKeyHint="next"
+                        aria-invalid={composeSubjectError ? 'true' : 'false'}
+                        aria-describedby={
+                          composeSubjectError
+                            ? 'compose-subject-error'
+                            : undefined
+                        }
+                        value={composeSubject}
+                        onChange={(e) => {
+                          setComposeSubject(e.target.value);
+                          if (composeSubjectError) setComposeSubjectError(null);
+                        }}
+                        onBlur={() => {
+                          if (!composeSubject.trim()) return;
+                          setComposeSubjectError(null);
+                        }}
+                        placeholder="Important update for Amdavad Hacks 2027"
+                        className={`min-h-12 w-full rounded-xl border-2 px-3 py-2 text-base text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                          composeSubjectError
+                            ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                            : 'border-border-subtle bg-surface-page'
+                        }`}
+                      />
+                      {composeSubjectError && (
+                        <p
+                          id="compose-subject-error"
+                          className="text-xs font-semibold text-red-700 dark:text-red-300"
+                        >
+                          Error: {composeSubjectError}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="compose-message"
+                        className="text-xs sm:text-sm font-bold text-ink-primary"
+                      >
+                        Message <span aria-hidden="true">*</span>
+                      </label>
+                      <span
+                        id="compose-message-hint"
+                        className="text-xs text-ink-secondary"
+                      >
+                        Automatically wrapped in the Amdavad Hacks 2027 email
+                        template and saved to the Email Preview Vault.
+                      </span>
+                      <textarea
+                        ref={composeMessageRef}
+                        id="compose-message"
+                        name="message"
+                        required
+                        rows={7}
+                        maxLength={10000}
+                        aria-invalid={composeMessageError ? 'true' : 'false'}
+                        aria-describedby={
+                          composeMessageError
+                            ? 'compose-message-hint compose-message-error'
+                            : 'compose-message-hint'
+                        }
+                        value={composeMessage}
+                        onChange={(e) => {
+                          setComposeMessage(e.target.value);
+                          if (composeMessageError) setComposeMessageError(null);
+                        }}
+                        placeholder="Namaste builders,&#10;&#10;Here is your update regarding Amdavad Hacks 2027..."
+                        className={`w-full resize-y rounded-xl border-2 px-3 py-3 text-base leading-relaxed text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                          composeMessageError
+                            ? 'border-red-600 bg-red-50 dark:bg-red-950/55'
+                            : 'border-border-subtle bg-surface-page'
+                        }`}
+                      />
+                      {composeMessageError && (
+                        <p
+                          id="compose-message-error"
+                          className="text-xs font-semibold text-red-700 dark:text-red-300"
+                        >
+                          Error: {composeMessageError}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setTab('payments')}
+                        className="text-xs sm:text-sm font-bold text-ink-secondary underline cursor-pointer hover:text-[#F97316]"
+                      >
+                        View sent emails in Preview Vault
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={composeSending}
+                        className="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-2.5 rounded-xl border-2 border-ink-primary/70 bg-[#F97316] text-white text-sm sm:text-base font-bold shadow-[0_3px_0_0_#171717] cursor-pointer hover:bg-[#ea580c] disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <Send className="size-4" />
+                        <span>
+                          {composeSending ? 'Sending...' : 'Send Email'}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Tab 4: Payments, Refunds & Email Preview Vault */}
+                {tab === 'payments' && (
+                  <div className="space-y-6">
+                    {paymentFeedback && (
+                      <div
+                        role="status"
+                        className={`rounded-2xl border-2 px-4 py-3 text-xs sm:text-sm font-semibold ${
+                          paymentFeedback.kind === 'ok'
+                            ? 'bg-green-50 dark:bg-green-950/50 border-green-600 text-green-900 dark:text-green-200'
+                            : 'bg-red-50 dark:bg-red-950/55 border-red-600 text-red-900 dark:text-red-200'
+                        }`}
+                      >
+                        {paymentFeedback.text}
+                      </div>
+                    )}
+
+                    <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h2
+                            id="payments-table-caption"
+                            className="font-bold text-lg text-ink-primary"
+                          >
+                            Razorpay Transactions &amp; Refund Ledger
+                          </h2>
+                          <p className="text-xs text-ink-secondary">
+                            Use the search bar above to find any team code,
+                            payer, Razorpay payment ID, or refund ID.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={syncingAllRefunds}
+                          onClick={() => void handleSyncAllRefunds()}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                        >
+                          <RefreshCw
+                            className={`size-3.5 ${syncingAllRefunds ? 'animate-spin' : ''}`}
+                          />
+                          <span>
+                            {syncingAllRefunds
+                              ? 'Syncing Razorpay...'
+                              : 'Sync Refunds from Razorpay'}
+                          </span>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          {
+                            id: 'all' as PaymentFilterId,
+                            label: `All (${payments.length})`,
+                          },
+                          {
+                            id: 'net' as PaymentFilterId,
+                            label: `Net Paid (${stats?.completedPaymentsCount ?? 0})`,
+                          },
+                          {
+                            id: 'refunded' as PaymentFilterId,
+                            label: `Refunded / Partial (${(stats?.refundedPaymentsCount ?? 0) + (stats?.partiallyRefundedPaymentsCount ?? 0)})`,
+                          },
+                          {
+                            id: 'pending_refund' as PaymentFilterId,
+                            label: `Pending Refund (${stats?.pendingRefundsCount ?? 0})`,
+                          },
+                          {
+                            id: 'pending' as PaymentFilterId,
+                            label: `Awaiting Pay (${stats?.pendingPaymentsCount ?? 0})`,
+                          },
+                          {
+                            id: 'failed' as PaymentFilterId,
+                            label: `Failed (${stats?.failedPaymentsCount ?? 0})`,
+                          },
+                        ].map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setPaymentFilter(f.id)}
+                            className={`px-3 py-1 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
+                              paymentFilter === f.id
+                                ? 'bg-[#171717] text-[#FFF9F0] border-[#171717]'
+                                : 'bg-surface-page text-ink-secondary border-border-subtle hover:border-border-gold'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div
+                        tabIndex={0}
+                        role="region"
+                        aria-labelledby="payments-table-caption"
+                        className="ah-table-wrapper"
+                      >
+                        <table className="text-left text-xs sm:text-sm">
+                          <thead className="bg-surface-page border-b-2 border-border-subtle">
+                            <tr>
+                              <th scope="col" className="p-3 font-bold">
+                                Order &amp; Razorpay IDs
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Payer &amp; Team
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Amount / Refund
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Mode
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Status
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Actions
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8D5B5]">
+                            {filteredPayments.map((pay) => {
+                              const rf = getRefundSummaryForPayment(pay);
+                              const isSyncing =
+                                syncingOrderId === pay.merchantOrderId;
+                              return (
+                                <tr key={pay.merchantOrderId}>
+                                  <th
+                                    scope="row"
+                                    className="p-3 font-mono text-xs"
+                                  >
+                                    <div>{pay.merchantOrderId}</div>
+                                    {pay.razorpayPaymentId && (
+                                      <div className="text-[11px] text-ink-muted">
+                                        RZP: {pay.razorpayPaymentId}
+                                      </div>
+                                    )}
+                                    {pay.refundId && (
+                                      <div className="text-[11px] text-red-600 dark:text-red-400">
+                                        RFND: {pay.refundId}
+                                      </div>
+                                    )}
+                                  </th>
+                                  <td className="p-3">
+                                    <div className="font-bold">
+                                      {pay.payerName}
+                                    </div>
+                                    <div className="text-xs text-ink-secondary">
+                                      {pay.teamCode} • {pay.purpose}
+                                    </div>
+                                  </td>
+                                  <td className="p-3 tabular-nums">
+                                    <div className="font-bold">
+                                      ₹{pay.amountInr} ({pay.seatsPurchased}{' '}
+                                      seat)
+                                    </div>
+                                    {rf.processedInr > 0 && (
+                                      <div className="text-[11px] font-bold text-red-600 dark:text-red-400">
+                                        -₹{rf.processedInr} refunded
+                                      </div>
+                                    )}
+                                    {rf.pendingInr > 0 && (
+                                      <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                                        ₹{rf.pendingInr} refund pending
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="p-3 text-xs uppercase">
+                                    {pay.providerMode} ({pay.providerEnv})
+                                  </td>
+                                  <td className="p-3 space-y-1">
+                                    <span
+                                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                        pay.status === 'COMPLETED'
+                                          ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
+                                          : pay.status === 'REFUNDED'
+                                            ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                            : pay.status ===
+                                                'PARTIALLY_REFUNDED'
+                                              ? 'bg-orange-100 dark:bg-orange-900/55 text-orange-800 dark:text-orange-200'
+                                              : pay.status === 'FAILED'
+                                                ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                                                : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
+                                      }`}
+                                    >
+                                      {pay.status}
+                                    </span>
+                                    {pay.refundStatus && (
+                                      <div className="text-[10px] font-bold uppercase text-ink-secondary">
+                                        Refund: {pay.refundStatus}
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="p-3 whitespace-nowrap space-x-1.5">
+                                    {rf.canRefund && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          openRefundForPayment(pay)
+                                        }
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/55 text-xs font-bold text-red-700 dark:text-red-300 cursor-pointer hover:bg-red-100"
+                                      >
+                                        <RotateCcw className="size-3" />
+                                        <span>Refund</span>
+                                      </button>
+                                    )}
+                                    {pay.razorpayPaymentId &&
+                                      pay.razorpayPaymentId.startsWith(
+                                        'pay_'
+                                      ) && (
+                                        <button
+                                          type="button"
+                                          disabled={isSyncing}
+                                          onClick={() =>
+                                            void handleSyncRefundsForPayment(
+                                              pay
+                                            )
+                                          }
+                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold bg-surface-page text-xs font-bold text-ink-primary cursor-pointer hover:border-[#F97316] disabled:opacity-60"
+                                        >
+                                          <RefreshCw
+                                            className={`size-3 ${isSyncing ? 'animate-spin' : ''}`}
+                                          />
+                                          <span>Sync</span>
+                                        </button>
+                                      )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                            {filteredPayments.length === 0 && (
+                              <tr>
+                                <td
+                                  colSpan={6}
+                                  className="p-6 text-center text-xs text-ink-muted"
+                                >
+                                  No payments match the current search or
+                                  filter.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <p className="text-[11px] text-ink-secondary border-t border-border-subtle pt-3">
+                        Automatic webhook endpoint:{' '}
+                        <code className="font-mono font-semibold">
+                          POST /api/payments/razorpay/webhook
+                        </code>{' '}
+                        (events: <code>refund.created</code>,{' '}
+                        <code>refund.processed</code>,{' '}
+                        <code>refund.failed</code>,{' '}
+                        <code>payment.captured</code>,{' '}
+                        <code>payment.failed</code>). Requires{' '}
+                        <code>RAZORPAY_WEBHOOK_SECRET</code> set in Cloudflare
+                        Worker secrets; until then, use the{' '}
+                        <strong>Sync Refunds from Razorpay</strong> button
+                        above.
+                      </p>
+                    </div>
+
+                    {/* Email Preview Vault */}
+                    <div className="rounded-3xl border-2 border-border-gold bg-surface-card p-5 sm:p-6">
+                      <div
+                        tabIndex={0}
+                        role="region"
+                        aria-labelledby="emails-table-caption"
+                        className="ah-table-wrapper"
+                      >
+                        <table className="text-left text-xs sm:text-sm">
+                          <caption
+                            id="emails-table-caption"
+                            className="text-left font-bold text-lg text-ink-primary mb-3"
+                          >
+                            Confirmation Emails &amp; Preview Vault
+                          </caption>
+                          <thead className="bg-surface-page border-b-2 border-border-subtle">
+                            <tr>
+                              <th scope="col" className="p-3 font-bold">
+                                Recipient
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Subject
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Provider
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Status
+                              </th>
+                              <th scope="col" className="p-3 font-bold">
+                                Inspect
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8D5B5]">
+                            {emailLogs.map((log) => (
+                              <tr key={log._id}>
+                                <td className="p-3 font-semibold">{log.to}</td>
+                                <td className="p-3">
+                                  <div>{log.subject}</div>
+                                  {log.from && (
+                                    <div className="text-[11px] text-ink-secondary">
+                                      From: {log.from}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="p-3 text-xs">{log.provider}</td>
+                                <td className="p-3">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                                      log.status === 'sent'
+                                        ? 'bg-green-100 dark:bg-green-900/55 text-green-800 dark:text-green-200'
+                                        : log.status === 'failed'
+                                          ? 'bg-red-100 dark:bg-red-900/55 text-red-700 dark:text-red-300'
+                                          : 'bg-amber-100 dark:bg-amber-900/55 text-amber-800 dark:text-amber-200'
+                                    }`}
+                                  >
+                                    {log.status}
+                                  </span>
+                                </td>
+                                <td className="p-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEmailPreview(log)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border-gold text-xs font-bold cursor-pointer hover:border-[#F97316]"
+                                  >
+                                    <Eye className="size-3.5" />
+                                    <span>Preview HTML</span>
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 5: Razorpay & Email Keys Configuration Interface */}
+                {tab === 'keys' && (
+                  <form onSubmit={handleSaveKeys} className="space-y-6">
+                    {keysStatus && (
+                      <div
+                        role="status"
+                        className="rounded-2xl bg-surface-tint border-2 border-[#F97316] px-5 py-3.5 text-sm font-bold text-ink-primary"
+                      >
+                        {keysStatus}
+                      </div>
+                    )}
+
+                    {/* Event Controls */}
+                    <section className="rounded-3xl border-2 border-border-gold bg-surface-card p-6 sm:p-8 space-y-5">
+                      <h2 className="font-bold text-xl text-ink-primary">
+                        Hackathon Pricing &amp; Registration Controls
+                      </h2>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                          <label
+                            htmlFor="ev-price"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Ticket Price (₹ / Person)
+                          </label>
+                          <input
+                            id="ev-price"
+                            type="number"
+                            min={1}
+                            value={ticketPriceInr}
+                            onChange={(e) =>
+                              setTicketPriceInr(Number(e.target.value))
+                            }
+                            className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="ev-max"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Max Team Size (1–4)
+                          </label>
+                          <input
+                            id="ev-max"
+                            type="number"
+                            min={1}
+                            max={4}
+                            value={maxTeamSize}
+                            onChange={(e) =>
+                              setMaxTeamSize(Number(e.target.value))
+                            }
+                            className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="ev-dates"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Event Dates Label
+                          </label>
+                          <input
+                            id="ev-dates"
+                            type="text"
+                            value={eventDatesText}
+                            onChange={(e) => setEventDatesText(e.target.value)}
+                            className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="ev-venue"
+                            className="block text-xs font-bold mb-1"
+                          >
+                            Venue Label
+                          </label>
+                          <input
+                            id="ev-venue"
+                            type="text"
+                            value={venueText}
+                            onChange={(e) => setVenueText(e.target.value)}
+                            className="w-full px-3 py-2.5 rounded-xl border border-border-subtle text-sm"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl bg-surface-page border border-border-gold/70 p-4 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label
+                            htmlFor="ev-prize-pool"
+                            className="block text-xs font-bold text-ink-primary"
+                          >
+                            Prize Pool Label (updates across the whole site)
+                          </label>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-tint border border-[#F97316]/50 text-ink-accent text-xs font-extrabold">
+                            Preview: {formatPrizePoolInr(prizePoolInput)}
+                          </span>
+                        </div>
+                        <input
+                          id="ev-prize-pool"
+                          type="text"
+                          maxLength={60}
+                          value={prizePoolInput}
+                          onChange={(e) => setPrizePoolInput(e.target.value)}
+                          placeholder="e.g. 15+ Lakhs, 13 Lakh+, or 1500000"
+                          className="w-full sm:max-w-md px-3 py-2.5 rounded-xl border border-border-subtle bg-surface-input text-sm font-bold"
+                        />
+                        <p className="text-[11px] text-ink-muted">
+                          Enter text like <strong>15+ Lakhs</strong>,{' '}
+                          <strong>13 Lakh+</strong>, or an exact number like{' '}
+                          <strong>1500000</strong> (auto-formatted as
+                          ₹15,00,000).
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-6">
+                        <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={registrationOpen}
+                            onChange={(e) =>
+                              setRegistrationOpen(e.target.checked)
+                            }
+                            className="size-4 accent-[#F97316]"
+                          />
+                          <span>Registrations Open Publicly</span>
+                        </label>
+
+                        <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={allowVolunteerSelfSignup}
+                            onChange={(e) =>
+                              setAllowVolunteerSelfSignup(e.target.checked)
+                            }
+                            className="size-4 accent-[#F97316]"
+                          />
+                          <span>Allow Volunteer Self-Signup (/volunteer)</span>
+                        </label>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          disabled={savingKeys}
+                          className="py-3 px-7 flex items-center gap-2 font-bold"
+                        >
+                          <Save className="size-4" />
+                          <span>
+                            {savingKeys ? 'Saving...' : 'Save Settings'}
+                          </span>
+                        </Button>
+                      </div>
+                    </section>
+                  </form>
+                )}
+              </>
             )}
           </div>
         )}

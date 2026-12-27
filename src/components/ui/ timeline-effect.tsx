@@ -16,10 +16,22 @@ const transition = {
 };
 
 interface CardAnchor {
+  eventNumber: number;
   topX: number;
   topY: number;
   bottomX: number;
   bottomY: number;
+}
+
+const MARKER_RADIUS = 38;
+
+function interpolateNumberColor(t: number): string {
+  const c = Math.max(0, Math.min(1, t));
+  // Mustard (#D4A853) -> Near-black (#171717)
+  const r = Math.round(212 + (23 - 212) * c);
+  const g = Math.round(168 + (23 - 168) * c);
+  const b = Math.round(83 + (23 - 83) * c);
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 function buildStructuredPath(anchors: CardAnchor[]): string {
@@ -64,6 +76,8 @@ export const TimelineEffect = ({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const markerRef = useRef<SVGGElement | null>(null);
+  const anchorsRef = useRef<CardAnchor[]>([]);
+  const numberElsRef = useRef<Map<number, HTMLElement>>(new Map());
   const lastKeyRef = useRef('');
   const [svgSize, setSvgSize] = useState({ width: 0, height: 0 });
   const [pathD, setPathD] = useState('');
@@ -92,6 +106,20 @@ export const TimelineEffect = ({
         `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`
       );
       marker.style.opacity = '1';
+
+      // Sync phase numbers 2..N directly to the marker's actual Y position
+      // relative to each card's top border so every number transitions from
+      // mustard (#D4A853) to black (#171717) right when the circle lands on it.
+      const anchors = anchorsRef.current;
+      for (let i = 1; i < anchors.length; i++) {
+        const anchor = anchors[i];
+        const numEl = numberElsRef.current.get(anchor.eventNumber);
+        if (!numEl) continue;
+        const startY = anchor.topY - (MARKER_RADIUS + 2);
+        const endY = anchor.topY;
+        const t = (pt.y - startY) / Math.max(1, endY - startY);
+        numEl.style.color = interpolateNumberColor(t);
+      }
     } catch {
       // Ignore transient SVG geometry errors during resize.
     }
@@ -117,16 +145,26 @@ export const TimelineEffect = ({
 
     if (cards.length < 2) return false;
 
+    const nextNumberEls = new Map<number, HTMLElement>();
     const anchors: CardAnchor[] = cards.map((card) => {
+      const eventNumber = Number(card.dataset.timelineCard || 0);
+      const numEl = card.querySelector<HTMLElement>('[data-timeline-number]');
+      if (numEl && eventNumber > 0) {
+        nextNumberEls.set(eventNumber, numEl);
+      }
       const r = card.getBoundingClientRect();
       const centerX = r.left - cRect.left + r.width / 2;
       return {
+        eventNumber,
         topX: centerX,
         topY: r.top - cRect.top,
         bottomX: centerX,
         bottomY: r.bottom - cRect.top,
       };
     });
+
+    anchorsRef.current = anchors;
+    numberElsRef.current = nextNumberEls;
 
     const nextD = buildStructuredPath(anchors);
     if (!nextD) return false;

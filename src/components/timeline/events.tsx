@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { cn } from '@/lib/utils';
 
 function Event({
@@ -18,13 +18,6 @@ function Event({
   description: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start 60%', 'end 60%'],
-  });
-
-  const color = useTransform(scrollYProgress, [0, 0.4], ['#D4A853', '#171717']);
 
   const [isLgScreen, setIsLgScreen] = useState(false);
 
@@ -49,13 +42,14 @@ function Event({
       )}
     >
       <div className="sm:self-start shrink-0">
-        <motion.span
+        <span
           aria-hidden="true"
-          style={{ color }}
+          data-timeline-number={eventNumber}
+          style={{ color: eventNumber === 1 ? '#171717' : '#D4A853' }}
           className="block font-sketch-block font-normal text-[64px] sm:text-[90px] md:text-[110px] lg:text-[120px] xlg:text-[160px] xl:text-[180px] 2xl:text-[210px] leading-[110%] tracking-[4px]"
         >
           {eventNumber}
-        </motion.span>
+        </span>
       </div>
       <div className="lg:py-4 px-3 sm:px-5 flex flex-col">
         <h3 className="font-averta-std text-[#F97316] leading-tight pt-2 lg:pt-0 font-bold text-lg sm:text-xl lg:text-2xl xlg:text-3xl">
@@ -69,7 +63,7 @@ function Event({
             {duration}
           </p>
           <p className="font-averta-std text-sm sm:text-base font-normal text-[#524a40] leading-relaxed">
-            {description}
+            <HighlightPrizeText text={description} />
           </p>
         </div>
       </div>

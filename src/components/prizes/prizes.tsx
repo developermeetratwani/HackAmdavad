@@ -8,10 +8,12 @@ import {
   sectionTransition,
 } from '@/lib/motion';
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
+import { usePrizePool } from '@/components/providers/prize-pool-provider';
 import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { prizeHeader, rewardHighlights } from '@/config/prizes';
 
 export default function Prizes() {
+  const { prizePoolLabel } = usePrizePool();
   return (
     <section
       id="prizes"
@@ -93,7 +95,7 @@ export default function Prizes() {
             </p>
             <p className="font-grutch-shaded text-[clamp(2.5rem,7vw,4.8rem)] leading-none text-[#FB923C] tracking-wide">
               <span className="font-averta-std font-extrabold mr-1">₹</span>
-              15+ LAKHS
+              {prizePoolLabel.toUpperCase()}
             </p>
           </div>
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readPublicFirebaseWebConfig } from '@/lib/firebase-config';
 import { getDatabaseName, withMongoDb } from '@/lib/mongodb';
+import { DEFAULT_PRIZE_POOL_LABEL } from '@/lib/prize-pool';
 import { inferRazorpayEnv } from '@/lib/razorpay';
 import { getEffectiveIntegrations } from '@/lib/settings';
 import { MAX_TEAM_SIZE, TICKET_PRICE_INR } from '@/types/registration';
@@ -37,6 +38,7 @@ export async function GET(req: NextRequest) {
         eventDatesText: 'Coming Soon (2-Stage Hybrid Hackathon)',
         venueText:
           'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
+        prizePoolLabel: DEFAULT_PRIZE_POOL_LABEL,
       });
     }
 
@@ -54,10 +56,15 @@ export async function GET(req: NextRequest) {
         firebaseWebConfig,
         eventDatesText: cfg.eventDatesText,
         venueText: cfg.venueText,
+        prizePoolLabel: cfg.prizePoolLabel,
       };
     });
 
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: {
+        'Cache-Control': 'no-store, max-age=0',
+      },
+    });
   } catch (err) {
     console.error('Public config error:', err);
     return NextResponse.json(

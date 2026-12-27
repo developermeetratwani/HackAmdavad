@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { GujaratiPattern } from '@/components/artwork/GujaratiPattern';
+import { usePrizePool } from '@/components/providers/prize-pool-provider';
+import { formatPrizePoolInr } from '@/lib/prize-pool';
 
-const HIGHLIGHTS = [
-  { label: '₹15+ Lakhs Prize Pool', featured: true },
+const BASE_HIGHLIGHTS = [
   { label: 'Problem Statements Soon', featured: false },
   { label: 'Round 1 · Online Qualifier', featured: false },
   { label: 'Round 2 · Onsite Grand Finale', featured: false },
@@ -17,6 +18,14 @@ const HIGHLIGHTS = [
  * High-contrast architectural ticker strip anchoring the hero section.
  */
 export default function Clouds() {
+  const { prizePoolLabel } = usePrizePool();
+  const HIGHLIGHTS = [
+    {
+      label: `${formatPrizePoolInr(prizePoolLabel)} Prize Pool`,
+      featured: true,
+    },
+    ...BASE_HIGHLIGHTS,
+  ];
   return (
     <div className="relative z-20 w-full mt-8 lg:mt-10 overflow-hidden">
       <div

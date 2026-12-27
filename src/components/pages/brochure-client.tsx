@@ -1,4 +1,5 @@
 import Typography from '@/components/Typography';
+import { HighlightPrizeText } from '@/components/ui/highlight-prize';
 import { brochures } from '@/config/brochure';
 
 export function BrochureClient() {
@@ -44,7 +45,7 @@ export function BrochureClient() {
                   {brochure.title}
                 </Typography.H2>
                 <Typography.P className="text-ink-secondary mb-6">
-                  {brochure.description}
+                  <HighlightPrizeText text={brochure.description} />
                 </Typography.P>
 
                 <div className="flex gap-4">

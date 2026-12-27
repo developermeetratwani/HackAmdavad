@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { formatPrizePoolInr } from '@/lib/prize-pool';
 import { EVENT_CONFIG } from '@/config/event';
 import { hashPasskeyPbkdf2, verifyPasskeyHash } from '@/lib/crypto-utils';
 import { generateQrCodeDataUrl } from '@/lib/email';
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
 
       const whatsappShareUrl = affiliateUrl
         ? `https://wa.me/?text=${encodeURIComponent(
-            `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ₹15+ Lakhs! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
+            `Join ${EVENT_CONFIG.name} (${EVENT_CONFIG.location}) — Prizes worth up to ${formatPrizePoolInr(cfg.prizePoolLabel)}! Solo & Teams (1–4) allowed.\n\n${waDiscountLine}\n\nRegister here: ${affiliateUrl}`
           )}`
         : null;
 

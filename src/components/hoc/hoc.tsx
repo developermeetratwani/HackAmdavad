@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 
 import Footer from '../marginals/footer';
 import Navbar from '../marginals/navbar';
+import { PrizePoolProvider } from '../providers/prize-pool-provider';
 import CookieConsentBanner from '../ui/cookie-consent';
 
 const WebMcpProvider = dynamic(() => import('../agent/webmcp-provider'), {
@@ -22,14 +23,14 @@ function HOC({
   gaMeasurementId?: string;
 }) {
   return (
-    <>
+    <PrizePoolProvider>
       <WebMcpProvider />
       <ConsentAnalytics gaMeasurementId={gaMeasurementId} />
       <Navbar />
       {children}
       <Footer />
       <CookieConsentBanner />
-    </>
+    </PrizePoolProvider>
   );
 }
 

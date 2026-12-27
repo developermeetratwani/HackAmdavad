@@ -3,11 +3,13 @@
 import React from 'react';
 
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
+import { usePrizePool } from '@/components/providers/prize-pool-provider';
 import { EVENT_CONFIG } from '@/config/event';
 import Typography from '../Typography';
 import HeroButtons from './hero-buttons';
 
 export const HeroMobile = React.memo(() => {
+  const { prizePoolLabel } = usePrizePool();
   return (
     <div className="relative w-full overflow-hidden px-4 pt-6 pb-6">
       <div className="relative z-10 flex flex-col items-center text-center">
@@ -54,7 +56,7 @@ export const HeroMobile = React.memo(() => {
                     <span className="font-averta-std font-extrabold mr-0.5">
                       ₹
                     </span>
-                    15+ LAKHS
+                    {prizePoolLabel.toUpperCase()}
                   </span>
                 </div>
               </div>

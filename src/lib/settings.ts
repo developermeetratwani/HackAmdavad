@@ -10,6 +10,10 @@ import {
 } from '@/lib/crypto-utils';
 import { inferRazorpayEnv } from '@/lib/razorpay';
 import {
+  DEFAULT_PRIZE_POOL_LABEL,
+  normalizePrizePoolLabel,
+} from '@/lib/prize-pool';
+import {
   EmailProviderMode,
   MAX_TEAM_SIZE,
   PaymentGatewayMode,
@@ -37,6 +41,7 @@ export interface EffectiveIntegrationsConfig {
   maxTeamSize: number;
   eventDatesText: string;
   venueText: string;
+  prizePoolLabel: string;
   hasAdminConfigured: boolean;
 }
 
@@ -63,6 +68,7 @@ export interface MaskedIntegrationsConfig {
   maxTeamSize: number;
   eventDatesText: string;
   venueText: string;
+  prizePoolLabel: string;
   sourceSummary: {
     razorpayFromEnv: boolean;
     emailFromEnv: boolean;
@@ -210,6 +216,7 @@ export async function getEffectiveIntegrations(
     venueText:
       doc?.venueText ||
       'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
+    prizePoolLabel: normalizePrizePoolLabel(doc?.prizePoolLabel),
     hasAdminConfigured,
   };
 }
@@ -256,6 +263,7 @@ export async function getPublicMaskedIntegrations(
     maxTeamSize: cfg.maxTeamSize,
     eventDatesText: cfg.eventDatesText,
     venueText: cfg.venueText,
+    prizePoolLabel: cfg.prizePoolLabel,
     sourceSummary: {
       razorpayFromEnv: Boolean(process.env.RAZORPAY_KEY_ID?.trim()),
       emailFromEnv: Boolean(
@@ -384,6 +392,7 @@ export interface SaveIntegrationsPayload {
   maxTeamSize?: number;
   eventDatesText?: string;
   venueText?: string;
+  prizePoolLabel?: string;
   clearSecrets?: string[];
 }
 
@@ -489,6 +498,9 @@ export async function saveIntegrationsSettings(
   if (typeof input.venueText === 'string' && input.venueText.trim()) {
     nextSet.venueText = input.venueText.trim();
   }
+  if (typeof input.prizePoolLabel === 'string') {
+    nextSet.prizePoolLabel = normalizePrizePoolLabel(input.prizePoolLabel);
+  }
 
   const defaults: SiteIntegrationsSettingsDoc = {
     _id: 'integrations_config',
@@ -504,6 +516,9 @@ export async function saveIntegrationsSettings(
     venueText:
       existing?.venueText ||
       'Ahmedabad, Gujarat, India (Online Qualifier + Onsite Finale)',
+    prizePoolLabel: normalizePrizePoolLabel(
+      existing?.prizePoolLabel || DEFAULT_PRIZE_POOL_LABEL
+    ),
     updatedAt: new Date(),
   };
 

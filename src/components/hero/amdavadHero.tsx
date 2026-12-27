@@ -4,10 +4,12 @@ import React from 'react';
 
 import { SidiSaiyyedJali } from '@/components/artwork/SidiSaiyyedJali';
 import HeroButtons from '@/components/hero/hero-buttons';
+import { usePrizePool } from '@/components/providers/prize-pool-provider';
 import { EVENT_CONFIG } from '@/config/event';
 import Typography from '../Typography';
 
 export const AmdavadHero = () => {
+  const { prizePoolLabel } = usePrizePool();
   return (
     <div className="relative w-full overflow-hidden pt-6 pb-6 px-[5vw]">
       <div className="relative z-10 flex flex-col items-center justify-center max-w-5xl mx-auto">
@@ -88,7 +90,7 @@ export const AmdavadHero = () => {
                       <span className="font-averta-std font-extrabold mr-0.5">
                         ₹
                       </span>
-                      15+ LAKHS
+                      {prizePoolLabel.toUpperCase()}
                     </span>
                   </div>
                 </div>

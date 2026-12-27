@@ -407,6 +407,7 @@ export interface SiteIntegrationsSettingsDoc {
   maxTeamSize: number;
   eventDatesText: string;
   venueText: string;
+  prizePoolLabel?: string;
   updatedAt: Date;
 }
 
