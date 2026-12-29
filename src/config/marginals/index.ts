@@ -55,8 +55,8 @@ export const SOCIALS: Social[] = [
   },
   {
     name: 'LINKEDIN',
-    href: null,
-    status: 'Coming Soon',
+    href: 'https://www.linkedin.com/company/amdavadhacks/',
+    status: 'Live',
   },
 ];
 
