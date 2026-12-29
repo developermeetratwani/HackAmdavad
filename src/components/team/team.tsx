@@ -104,7 +104,6 @@ function TeamStampCard({
     stampColor.toUpperCase() === '#FACC15' ||
     stampColor.toUpperCase() === '#D4A853';
   const stampTextClass = isLightStamp ? 'text-[#171717]' : 'text-white';
-  const isKavyaan = organizer.id === 'kavyaan-peswani';
   const isUtkarsh = organizer.id === 'utkarsh-barad';
 
   useEffect(() => {
@@ -245,7 +244,7 @@ function TeamStampCard({
                   fill
                   sizes="(max-width: 768px) 90vw, 380px"
                   className={
-                    isKavyaan || isUtkarsh
+                    isUtkarsh
                       ? 'object-cover object-center'
                       : 'object-cover object-top'
                   }
@@ -260,7 +259,7 @@ function TeamStampCard({
                     alt=""
                     aria-hidden="true"
                     className={`team-dither-top ${
-                      isKavyaan || isUtkarsh ? '!object-center' : ''
+                      isUtkarsh ? '!object-center' : ''
                     }`}
                   />
                 )}
@@ -331,7 +330,6 @@ function MemberProfileModal({
 
   const stampColor = member?.stampColor || '#F97316';
   const paragraphs = member ? member.bio.split('\n\n').filter(Boolean) : [];
-  const isKavyaan = member?.id === 'kavyaan-peswani';
   const isUtkarsh = member?.id === 'utkarsh-barad';
 
   return (
@@ -390,7 +388,7 @@ function MemberProfileModal({
                       fill
                       sizes="220px"
                       className={
-                        isKavyaan || isUtkarsh
+                        isUtkarsh
                           ? 'object-cover object-center'
                           : 'object-cover object-top'
                       }
