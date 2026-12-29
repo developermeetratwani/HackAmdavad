@@ -47,7 +47,7 @@
 
 - **Location:** Ahmedabad, Gujarat, India (Hybrid)
 - **Official Repository:** [Amdavad Hacks on GitHub](https://github.com/developermeetratwani/HackAmdavad)
-- **Tagline:** *Where Heritage Meets Innovation. From Amdavad to the World.*
+- **Tagline:** _Where Heritage Meets Innovation. From Amdavad to the World._
 
 ---
 
@@ -101,14 +101,14 @@ Participants can build solutions across 8 cutting-edge problem domains:
 
 ## 🛠 Tech Stack
 
-| Layer | Technologies |
-|---|---|
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
-| **Frontend UI** | [React 19](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/) |
-| **Motion & UX** | [Framer Motion](https://www.framer.com/motion/), [Lenis Smooth Scroll](https://lenis.darkroom.engineering/) |
-| **Icons & Typography** | [Lucide React](https://lucide.dev/), Custom Google Fonts |
-| **Database** | [MongoDB Atlas](https://www.mongodb.com/atlas) (Official MongoDB Node SDK) |
-| **Deployment** | Firebase / Vercel / Node.js Production Server |
+| Layer                  | Technologies                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Framework**          | [Next.js 16](https://nextjs.org/) (App Router, Turbopack)                                                   |
+| **Frontend UI**        | [React 19](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/)                                 |
+| **Motion & UX**        | [Framer Motion](https://www.framer.com/motion/), [Lenis Smooth Scroll](https://lenis.darkroom.engineering/) |
+| **Icons & Typography** | [Lucide React](https://lucide.dev/), Custom Google Fonts                                                    |
+| **Database**           | [MongoDB Atlas](https://www.mongodb.com/atlas) (Official MongoDB Node SDK)                                  |
+| **Deployment**         | Firebase / Vercel / Node.js Production Server                                                               |
 
 ---
 
@@ -215,7 +215,11 @@ Amdavad Hacks is organized by tech enthusiasts and community builders:
 - **Kavyaan Peswani (Checo)** — Lead Organizer  
   📞 Phone: `+91 97270 43255`
 
-- **Jayesh Rajpalani (Jack)** — Marketing Lead
+- **Darshil Talreja** — Marketing Lead
+
+- **Himanshu Chelani** — Social Media Lead
+
+- **Jayesh Rajpalani (Jack)** — Creative Lead
 
 For partnership enquiries, sponsorship decks, or questions:  
 Visit our `/sponsor` page or reach out directly to the organizers.

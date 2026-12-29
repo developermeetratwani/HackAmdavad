@@ -193,7 +193,7 @@ export function answerQuestion(prompt: string): string {
   }
 
   if (
-    /\b(contact|email|organizer|team|founder|meet|kavyaan|poonam|jayesh|phone)\b/.test(
+    /\b(contact|email|organizer|team|founder|meet|kavyaan|poonam|jayesh|darshil|himanshu|phone)\b/.test(
       q
     )
   ) {
